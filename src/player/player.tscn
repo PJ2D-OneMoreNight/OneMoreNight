@@ -1,101 +1,174 @@
 [gd_scene format=3 uid="uid://1ixmseie3mhv"]
 
-[ext_resource type="Texture2D" uid="uid://b0fjqvl2uimei" path="res://icon.svg" id="1_4anbu"]
+[ext_resource type="Script" uid="uid://b0mavf5q7eskf" path="res://src/player/player.gd" id="1_4anbu"]
 
-[node name="RigidBody2D" type="Node2D" unique_id=910490454]
+[sub_resource type="CircleShape2D" id="CircleShape2D_nlwiv"]
+radius = 20.024984
 
-[node name="Node2D" type="Node2D" parent="." unique_id=603663638]
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_rxibo"]
+radius = 15.0
+height = 42.0
 
-[node name="Arm" type="Polygon2D" parent="Node2D" unique_id=583550690]
-texture = ExtResource("1_4anbu")
-skeleton = NodePath("../../Skeleton2D")
-polygon = PackedVector2Array(8, 88.00001, 24, 88.00001, 23.999992, 8, 8, 8)
-uv = PackedVector2Array(6.6729774, 36.659985, 15.145672, 36.80863, 20.496845, 10.647333, 7.564842, 10.94462)
-bones = ["Base", PackedFloat32Array(0, 0, 0, 0), "Base/Body", PackedFloat32Array(0, 0, 0, 0), "Base/Body/Head", PackedFloat32Array(0, 0, 0, 0), "Base/Body/LeftShoulder", PackedFloat32Array(1, 1, 1, 1), "Base/Body/LeftShoulder/LeftArm", PackedFloat32Array(1, 1, 0, 0), "Base/Body/LeftShoulder/LeftArm/LeftHand", PackedFloat32Array(1, 1, 0, 0), "Base/Body/RightShoulder", PackedFloat32Array(0, 0, 0, 0), "Base/Body/RightShoulder/RightArm", PackedFloat32Array(0, 0, 0, 0), "Base/Body/RightShoulder/RightArm/RightHand", PackedFloat32Array(0, 0, 0, 0), "Base/LeftHip", PackedFloat32Array(0, 0, 0, 0), "Base/LeftHip/LeftUpperLeg", PackedFloat32Array(0, 0, 0, 0), "Base/LeftHip/LeftUpperLeg/LeftLowerLeg", PackedFloat32Array(0, 0, 0, 0), "Base/RightHip2", PackedFloat32Array(0, 0, 0, 0), "Base/RightHip2/RightUpperLeg", PackedFloat32Array(0, 0, 0, 0), "Base/RightHip2/RightUpperLeg/RightLowerLeg", PackedFloat32Array(0, 0, 0, 0)]
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_5qypf"]
+radius = 20.0
+height = 52.0
 
-[node name="Arm2" type="Polygon2D" parent="Node2D" unique_id=935909481]
-texture = ExtResource("1_4anbu")
-polygon = PackedVector2Array(80, 88, 96, 88, 96, 8.000001, 80, 8.000001)
-uv = PackedVector2Array(8.30806, 37.254562, 13.807877, 37.403206, 13.807877, 11.093264, 7.862129, 10.94462)
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_f785h"]
+radius = 6.0
 
-[node name="Body" type="Polygon2D" parent="Node2D" unique_id=372677781]
-texture = ExtResource("1_4anbu")
-polygon = PackedVector2Array(24, 56, 80, 56, 80, 8.000001, 24, 8.000001)
-uv = PackedVector2Array(40.502945, 50.831226, 49.104454, 42.22972, 32.880585, 23.30199, 25.2621, 29.445925)
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_kpfxa"]
+radius = 6.0
 
-[node name="Leg" type="Polygon2D" parent="Node2D" unique_id=877626773]
-texture = ExtResource("1_4anbu")
-polygon = PackedVector2Array(32.000015, 120, 40.000015, 120, 40.000015, 56, 32.000015, 56)
-uv = PackedVector2Array(25.703709, 54.27565, 50.949688, 52.264908, 40.67314, 45.340694, 29.278938, 45.787525)
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_4anbu"]
+radius = 6.0
 
-[node name="Leg2" type="Polygon2D" parent="Node2D" unique_id=377867961]
-texture = ExtResource("1_4anbu")
-polygon = PackedVector2Array(64, 120, 72, 120, 72, 55.999996, 64, 55.999996)
-uv = PackedVector2Array(25.043457, 51.31788, 40.98973, 44.771515, 27.227715, 40.40583, 21.85633, 44.60222)
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hfqx5"]
+radius = 6.0
 
-[node name="Polygon2D3" type="Polygon2D" parent="Node2D" unique_id=136388052]
-texture = ExtResource("1_4anbu")
-polygon = PackedVector2Array(32, 8.000004, 71.999985, 8.000002, 72, -23.999998, 32, -23.999998)
-uv = PackedVector2Array(17.305721, 110.7313, 112.1656, 107.75764, 110.97554, 19.73809, 14.62952, 18.547134)
+[node name="Player" type="Node2D" unique_id=910490454]
+script = ExtResource("1_4anbu")
 
-[node name="Skeleton2D" type="Skeleton2D" parent="." unique_id=1520846346]
+[node name="Head" type="RigidBody2D" parent="." unique_id=2081622280]
 
-[node name="Base" type="Bone2D" parent="Skeleton2D" unique_id=2061224486]
-position = Vector2(53, 55)
-rest = Transform2D(1, 0, 0, 1, 53, 55)
+[node name="ColorRect" type="ColorRect" parent="Head" unique_id=128722659]
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+metadata/_edit_use_anchors_ = true
+metadata/_edit_group_ = true
 
-[node name="Body" type="Bone2D" parent="Skeleton2D/Base" unique_id=570060359]
-position = Vector2(0, -15)
-rest = Transform2D(1, 0, 0, 1, 0, -15)
+[node name="ColorRect2" type="ColorRect" parent="Head/ColorRect" unique_id=2021483422]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 31.0
+offset_right = 36.0
+offset_bottom = 35.0
+color = Color(0.23753911, 0.23753914, 0.23753911, 1)
+metadata/_edit_use_anchors_ = true
 
-[node name="Head" type="Bone2D" parent="Skeleton2D/Base/Body" unique_id=89535149]
-position = Vector2(-1, -32)
-rest = Transform2D(1, 0, 0, 1, -1, -32)
+[node name="ColorRect3" type="ColorRect" parent="Head/ColorRect" unique_id=1135635081]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 9.0
+offset_right = 14.0
+offset_bottom = 12.0
+color = Color(0.23753911, 0.23753914, 0.23753911, 1)
+metadata/_edit_use_anchors_ = true
 
-[node name="LeftShoulder" type="Bone2D" parent="Skeleton2D/Base/Body" unique_id=292351835]
-position = Vector2(-39, -31)
-rest = Transform2D(1, 0, 0, 1, -39, -31)
+[node name="ColorRect4" type="ColorRect" parent="Head/ColorRect" unique_id=370095400]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 9.0
+offset_right = 35.0
+offset_bottom = 12.0
+color = Color(0.23753911, 0.23753914, 0.23753911, 1)
+metadata/_edit_use_anchors_ = true
 
-[node name="LeftArm" type="Bone2D" parent="Skeleton2D/Base/Body/LeftShoulder" unique_id=383076855]
-position = Vector2(1, 66)
-rest = Transform2D(1, 0, 0, 1, 1, 66)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Head" unique_id=671638701]
+shape = SubResource("CircleShape2D_nlwiv")
 
-[node name="LeftHand" type="Bone2D" parent="Skeleton2D/Base/Body/LeftShoulder/LeftArm" unique_id=1815673322]
-position = Vector2(0, 12)
-rest = Transform2D(1, 0, 0, 1, 0, 12)
-
-[node name="RightShoulder" type="Bone2D" parent="Skeleton2D/Base/Body" unique_id=1421341355]
-position = Vector2(35, -32)
-rest = Transform2D(1, 0, 0, 1, 35, -32)
-
-[node name="RightArm" type="Bone2D" parent="Skeleton2D/Base/Body/RightShoulder" unique_id=1907077118]
-position = Vector2(0, 69)
-rest = Transform2D(1, 0, 0, 1, 0, 69)
-
-[node name="RightHand" type="Bone2D" parent="Skeleton2D/Base/Body/RightShoulder/RightArm" unique_id=1694366218]
-position = Vector2(0, 10)
-rest = Transform2D(1, 0, 0, 1, 0, 10)
-
-[node name="LeftHip" type="Bone2D" parent="Skeleton2D/Base" unique_id=2047977783]
-position = Vector2(-17, 2)
-rest = Transform2D(1, 0, 0, 1, -17, 2)
-
-[node name="LeftUpperLeg" type="Bone2D" parent="Skeleton2D/Base/LeftHip" unique_id=488282488]
+[node name="BodyUpper" type="RigidBody2D" parent="." unique_id=143791919]
 position = Vector2(0, 35)
-rest = Transform2D(1, 0, 0, 1, 0, 35)
 
-[node name="LeftLowerLeg" type="Bone2D" parent="Skeleton2D/Base/LeftHip/LeftUpperLeg" unique_id=5997231]
-position = Vector2(0, 27)
-rest = Transform2D(1, 0, 0, 1, 0, 27)
+[node name="ColorRect" type="ColorRect" parent="BodyUpper" unique_id=1149648258]
+offset_left = -30.0
+offset_top = -15.0
+offset_right = 30.0
+offset_bottom = 15.0
 
-[node name="RightHip2" type="Bone2D" parent="Skeleton2D/Base" unique_id=406397467]
-position = Vector2(15, 2)
-rest = Transform2D(1, 0, 0, 1, 15, 2)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BodyUpper" unique_id=1577071417]
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_rxibo")
 
-[node name="RightUpperLeg" type="Bone2D" parent="Skeleton2D/Base/RightHip2" unique_id=1660605482]
-position = Vector2(0, 35)
-rest = Transform2D(1, 0, 0, 1, 0, 35)
+[node name="BodyLower" type="RigidBody2D" parent="." unique_id=993396609]
+position = Vector2(0, 75)
 
-[node name="RightLowerLeg" type="Bone2D" parent="Skeleton2D/Base/RightHip2/RightUpperLeg" unique_id=2068931535]
-position = Vector2(0, 27)
-rest = Transform2D(1, 0, 0, 1, 0, 27)
+[node name="ColorRect" type="ColorRect" parent="BodyLower" unique_id=1794962692]
+offset_left = -20.0
+offset_top = -25.0
+offset_right = 20.0
+offset_bottom = 25.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BodyLower" unique_id=1999288040]
+shape = SubResource("CapsuleShape2D_5qypf")
+
+[node name="LeftArmUpper" type="RigidBody2D" parent="." unique_id=903534048]
+position = Vector2(-36, 35)
+
+[node name="ColorRect" type="ColorRect" parent="LeftArmUpper" unique_id=428132098]
+offset_left = -6.0
+offset_top = -15.0
+offset_right = 6.0
+offset_bottom = 15.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftArmUpper" unique_id=510166656]
+shape = SubResource("CapsuleShape2D_f785h")
+
+[node name="LeftArmLower" type="RigidBody2D" parent="." unique_id=1500655867]
+position = Vector2(-36, 65)
+
+[node name="ColorRect" type="ColorRect" parent="LeftArmLower" unique_id=884965270]
+offset_left = -6.0
+offset_top = -15.0
+offset_right = 6.0
+offset_bottom = 15.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftArmLower" unique_id=1123390297]
+shape = SubResource("CapsuleShape2D_kpfxa")
+
+[node name="RightArmUpper" type="RigidBody2D" parent="." unique_id=1308886214]
+position = Vector2(36, 35)
+
+[node name="ColorRect" type="ColorRect" parent="RightArmUpper" unique_id=613432538]
+offset_left = -6.0
+offset_top = -15.0
+offset_right = 6.0
+offset_bottom = 15.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightArmUpper" unique_id=164825088]
+shape = SubResource("CapsuleShape2D_4anbu")
+
+[node name="RightArmLower" type="RigidBody2D" parent="." unique_id=1508178065]
+position = Vector2(36, 65)
+
+[node name="ColorRect" type="ColorRect" parent="RightArmLower" unique_id=679466589]
+offset_left = -6.0
+offset_top = -15.0
+offset_right = 6.0
+offset_bottom = 15.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightArmLower" unique_id=205278931]
+shape = SubResource("CapsuleShape2D_hfqx5")
+
+[node name="Joints" type="Node2D" parent="." unique_id=411137262]
+
+[node name="PinJoint2D" type="PinJoint2D" parent="Joints" unique_id=1841785013]
+position = Vector2(0, 20)
+node_a = NodePath("../../Head")
+node_b = NodePath("../../BodyUpper")
+
+[node name="PinJoint2D2" type="PinJoint2D" parent="Joints" unique_id=988687125]
+position = Vector2(0, 50)
+node_a = NodePath("../../BodyUpper")
+node_b = NodePath("../../BodyLower")
+
+[node name="PinJoint2D3" type="PinJoint2D" parent="Joints" unique_id=1224946674]
+position = Vector2(-30, 29)
+node_a = NodePath("../../BodyUpper")
+node_b = NodePath("../../LeftArmUpper")
+
+[node name="PinJoint2D4" type="PinJoint2D" parent="Joints" unique_id=1378383957]
+position = Vector2(-36, 51)
+node_a = NodePath("../../LeftArmUpper")
+node_b = NodePath("../../LeftArmLower")
+
+[node name="PinJoint2D5" type="PinJoint2D" parent="Joints" unique_id=545554303]
+position = Vector2(30, 29)
+node_a = NodePath("../../BodyUpper")
+node_b = NodePath("../../RightArmUpper")
+
+[node name="PinJoint2D6" type="PinJoint2D" parent="Joints" unique_id=707001910]
+position = Vector2(36, 51)
+node_a = NodePath("../../RightArmUpper")
+node_b = NodePath("../../RightArmLower")
