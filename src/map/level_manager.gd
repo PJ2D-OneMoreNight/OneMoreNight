@@ -1,31 +1,28 @@
 extends Node2D
 
 const ItemBase = preload("res://src/items/item.gd")
-const GARLIC_SCENE: PackedScene = preload("res://src/items/garlic.tscn")
+const PlacementLogic = preload("res://src/map/grid_placement.gd")
+const LevelConfigData = preload("res://src/map/level_configs.gd")
 const DRAG_THRESHOLD: float = 8.0
 
+var item_scenes: Array[PackedScene] = [
+	preload("res://src/items/garlic.tscn")
+]
 var max_grid_size = Vector2i(3, 3)
-
 var cell_square_size: float = 64.0
 
-var level_configs = {
-	1: [
-		[1,1,1],
-		[1,1,1],
-		[1,1,0]
-	]
-}
+var level_configs: Dictionary = LevelConfigData.LEVELS
+var grid_placement: PlacementLogic = PlacementLogic.new()
 
 var current_level = 1
-var current_matrix = []
+var current_tiles: Array = []
 var rows: int = 0 
 var cols: int = 0
-var pointer_down_on_garlic := false
+var pointer_down_on_item := false
 var pointer_press_position := Vector2.ZERO
 var dragging_item: ItemBase
 var selected_item: ItemBase
 var placed_items: Array[ItemBase] = []
-var occupied_cells: Dictionary = {}
 
 @onready var garlic_icon: TextureRect = $CanvasLayer/GarlicIcon
 @onready var delete_button: Button = $CanvasLayer/DeleteButton
@@ -33,6 +30,14 @@ var occupied_cells: Dictionary = {}
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	if item_scenes.is_empty():
+		garlic_icon.hide()
+	else:
+		var icon_item := item_scenes[0].instantiate() as ItemBase
+		if icon_item != null:
+			garlic_icon.texture = icon_item.icon_texture
+			icon_item.free()
+
 	load_level(current_level)
 	delete_button.pressed.connect(_delete_selected_item)
 	rotate_button.pressed.connect(_rotate_selected_item)
@@ -41,18 +46,18 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
-			if not pointer_down_on_garlic and garlic_icon.get_global_rect().has_point(event.position):
-				pointer_down_on_garlic = true
+			if not pointer_down_on_item and garlic_icon.get_global_rect().has_point(event.position):
+				pointer_down_on_item = true
 				pointer_press_position = event.position
 				get_viewport().set_input_as_handled()
 			elif Rect2(Vector2.ZERO, Vector2(cols, rows) * cell_square_size).has_point(to_local(get_global_mouse_position())):
 				_select_item_at_mouse()
-		elif pointer_down_on_garlic:
+		elif pointer_down_on_item:
 			if dragging_item != null:
 				_finish_drag(to_local(get_global_mouse_position()))
-			pointer_down_on_garlic = false
+			pointer_down_on_item = false
 			get_viewport().set_input_as_handled()
-	elif event is InputEventMouseMotion and pointer_down_on_garlic and dragging_item == null:
+	elif event is InputEventMouseMotion and pointer_down_on_item and dragging_item == null:
 		if event.position.distance_to(pointer_press_position) >= DRAG_THRESHOLD:
 			_start_drag()
 			get_viewport().set_input_as_handled()
@@ -94,7 +99,7 @@ func _delete_selected_item() -> void:
 	if selected_item == null:
 		return
 
-	_release_item_cells(selected_item, selected_item.grid_shape)
+	grid_placement.release(selected_item, selected_item.grid_shape)
 	placed_items.erase(selected_item)
 	selected_item.queue_free()
 	selected_item = null
@@ -105,20 +110,24 @@ func _rotate_selected_item() -> void:
 	if selected_item == null:
 		return
 
-	var previous_shape: Array = selected_item.grid_shape
-	var rotated_shape: Array = selected_item.get_rotated_grid_shape()
-	selected_item.grid_shape = rotated_shape
-	if not _can_place_item(selected_item, selected_item.grid_position, selected_item):
-		selected_item.grid_shape = previous_shape
+	var target_rotation: int = grid_placement.find_next_valid_rotation(
+		selected_item,
+		selected_item.grid_position
+	)
+	if target_rotation == selected_item.rotated:
 		return
 
-	_release_item_cells(selected_item, previous_shape)
-	selected_item.rotate_visual_clockwise(previous_shape, cell_square_size)
-	_occupy_item_cells(selected_item)
+	var previous_shape: Array = selected_item.grid_shape.duplicate(true)
+	grid_placement.release(selected_item, previous_shape)
+	selected_item.set_orientation(target_rotation, cell_square_size)
+	grid_placement.occupy(selected_item)
 	queue_redraw()
 
 func _start_drag() -> void:
-	dragging_item = ItemBase.create_item(GARLIC_SCENE, self, [[1]], 1)
+	if item_scenes.is_empty():
+		return
+
+	dragging_item = ItemBase.create_item(item_scenes[0], self, [])
 	if dragging_item == null:
 		return
 
@@ -131,67 +140,23 @@ func _finish_drag(mouse_position: Vector2) -> void:
 	var shape_size := Vector2(dragging_item.grid_shape[0].size(), dragging_item.grid_shape.size())
 	var item_top_left := mouse_position - shape_size * cell_square_size * 0.5
 	var target_origin := item_top_left / cell_square_size
-	var closest_cell: Vector2i = _find_closest_valid_cell(dragging_item, target_origin)
+	var placement: Dictionary = grid_placement.find_nearest_placement(dragging_item, target_origin)
 
-	if closest_cell.x < 0:
+	if placement.is_empty():
 		dragging_item.queue_free()
 		dragging_item = null
 		return
 
+	var closest_cell: Vector2i = placement["cell"]
+	var target_rotation: int = placement["rotation"]
+	dragging_item.set_orientation(target_rotation, cell_square_size)
 	dragging_item.grid_position = closest_cell
 	dragging_item.position = Vector2(closest_cell) * cell_square_size
 	dragging_item.z_index = 0
 	dragging_item.modulate = Color.WHITE
 	placed_items.append(dragging_item)
-	_occupy_item_cells(dragging_item)
+	grid_placement.occupy(dragging_item)
 	dragging_item = null
-
-func _find_closest_valid_cell(item: ItemBase, target_origin: Vector2) -> Vector2i:
-	var closest_cell := Vector2i(-1, -1)
-	var closest_distance: float = INF
-
-	for row in range(rows):
-		for column in range(cols):
-			var candidate := Vector2i(column, row)
-			if not _can_place_item(item, candidate):
-				continue
-
-			var distance: float = Vector2(candidate).distance_squared_to(target_origin)
-			if distance < closest_distance:
-				closest_cell = candidate
-				closest_distance = distance
-
-	return closest_cell
-
-func _can_place_item(item: ItemBase, origin: Vector2i, ignored_item: ItemBase = null) -> bool:
-	for row in range(item.grid_shape.size()):
-		for column in range(item.grid_shape[row].size()):
-			if item.grid_shape[row][column] == 0:
-				continue
-
-			var cell := origin + Vector2i(column, row)
-			if cell.x < 0 or cell.x >= cols or cell.y < 0 or cell.y >= rows:
-				return false
-			if current_matrix[cell.y][cell.x] == 0:
-				return false
-			if occupied_cells.has(cell) and occupied_cells[cell] != ignored_item:
-				return false
-
-	return true
-
-func _occupy_item_cells(item: ItemBase) -> void:
-	for row in range(item.grid_shape.size()):
-		for column in range(item.grid_shape[row].size()):
-			if item.grid_shape[row][column] == 1:
-				occupied_cells[item.grid_position + Vector2i(column, row)] = item
-
-func _release_item_cells(item: ItemBase, shape: Array) -> void:
-	for row in range(shape.size()):
-		for column in range(shape[row].size()):
-			if shape[row][column] == 1:
-				var cell := item.grid_position + Vector2i(column, row)
-				if occupied_cells.get(cell) == item:
-					occupied_cells.erase(cell)
 
 func load_level(level_number: int):
 	if not level_configs.has(level_number):
@@ -199,16 +164,18 @@ func load_level(level_number: int):
 		return 
 	clear_current_grid()
 	
-	var matrix_data = level_configs[level_number]
-	var check_rows = matrix_data.size()
-	var check_cols = matrix_data[0].size() if check_rows > 0 else 0
+	var matrix_data: Array = level_configs[level_number]
+	var check_rows: int = matrix_data.size()
+	var check_cols: int = matrix_data[0].size() if check_rows > 0 else 0
 	
 	if check_cols > max_grid_size.x or check_rows > max_grid_size.y:
 		print("mal formato no nível ", level_number)
 		return
+	if not grid_placement.configure(matrix_data):
+		print("tiles inválidos no nível ", level_number)
+		return
 	
-	# Se passar na validação, carregamos o nível
-	current_matrix = matrix_data
+	current_tiles = matrix_data.duplicate(true)
 	rows = check_rows
 	cols = check_cols
 	
@@ -216,14 +183,14 @@ func load_level(level_number: int):
 
 
 func clear_current_grid():
-	current_matrix = []
+	current_tiles.clear()
+	grid_placement.clear()
 	rows = 0
 	cols = 0
 	queue_redraw()
-	pass
 
 func _draw() -> void:
-	if current_matrix.is_empty():
+	if current_tiles.is_empty():
 		return
 	
 	draw_rect(
@@ -234,10 +201,25 @@ func _draw() -> void:
 	)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if dragging_item == null:
 		return
 
+	_update_drag_preview(to_local(get_global_mouse_position()))
+
+func _update_drag_preview(mouse_position: Vector2) -> void:
 	var shape_size := Vector2(dragging_item.grid_shape[0].size(), dragging_item.grid_shape.size())
-	var mouse_position := to_local(get_global_mouse_position())
-	dragging_item.position = mouse_position - shape_size * cell_square_size * 0.5
+	var item_top_left := mouse_position - shape_size * cell_square_size * 0.5
+	var target_origin := item_top_left / cell_square_size
+	var placement: Dictionary = grid_placement.find_nearest_placement(dragging_item, target_origin)
+
+	if placement.is_empty():
+		dragging_item.position = item_top_left
+		dragging_item.modulate = Color(1.0, 0.25, 0.25, 0.85)
+		return
+
+	var target_rotation: int = placement["rotation"]
+	dragging_item.set_orientation(target_rotation, cell_square_size)
+	dragging_item.grid_position = placement["cell"]
+	dragging_item.position = Vector2(dragging_item.grid_position) * cell_square_size
+	dragging_item.modulate = Color(1.0, 1.0, 1.0, 0.85)

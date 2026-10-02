@@ -1,12 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b1ijt83j2dknk"]
 
-[ext_resource type="Texture2D" path="res://icon.svg" id="1"]
-[ext_resource type="Script" path="res://src/items/garlic.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://b0fjqvl2uimei" path="res://icon.svg" id="1"]
+[ext_resource type="Script" uid="uid://6fp71w0xuto7" path="res://src/items/garlic.gd" id="2"]
 
-[node name="Garlic" type="Node2D"]
+[node name="Garlic" type="Node2D" unique_id=1316029442]
 script = ExtResource("2")
 
-[node name="Icon" type="Sprite2D" parent="."]
+[node name="Icon" type="Sprite2D" parent="." unique_id=954316342]
 position = Vector2(32, 32)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("1")
