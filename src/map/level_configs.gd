@@ -3,7 +3,7 @@ extends RefCounted
 const LEVELS: Dictionary = {
 	1: [
 		["cce", "pc", "ccd"],
-		["pe", "tile", "pd"],
-		["cbe", "pb", "0"]
+		["pe", "tile", "cbd"],
+		["cbe", "cbd", "0"]
 	]
 }
