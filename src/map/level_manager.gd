@@ -19,7 +19,9 @@ var current_tiles: Array = []
 var rows: int = 0 
 var cols: int = 0
 var pointer_down_on_item := false
+var drag_gesture_started := false
 var pointer_press_position := Vector2.ZERO
+var drag_preview_mouse_position := Vector2.ZERO
 var dragging_item: ItemBase
 var selected_item: ItemBase
 var placed_items: Array[ItemBase] = []
@@ -40,26 +42,47 @@ func _ready() -> void:
 
 	load_level(current_level)
 	delete_button.pressed.connect(_delete_selected_item)
-	rotate_button.pressed.connect(_rotate_selected_item)
+	rotate_button.pressed.connect(_rotate_dragging_item)
 	_update_action_buttons()
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
+		_rotate_dragging_item()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
-			if not pointer_down_on_item and garlic_icon.get_global_rect().has_point(event.position):
+			var mouse_position := to_local(get_global_mouse_position())
+			var point_is_inside_grid := Rect2(
+				Vector2.ZERO,
+				Vector2(cols, rows) * cell_square_size
+			).has_point(mouse_position)
+			if dragging_item != null and point_is_inside_grid and not pointer_down_on_item:
+				_finish_drag(mouse_position)
+				get_viewport().set_input_as_handled()
+			elif not pointer_down_on_item and garlic_icon.get_global_rect().has_point(event.position):
 				pointer_down_on_item = true
+				drag_gesture_started = false
 				pointer_press_position = event.position
 				get_viewport().set_input_as_handled()
-			elif Rect2(Vector2.ZERO, Vector2(cols, rows) * cell_square_size).has_point(to_local(get_global_mouse_position())):
+			elif dragging_item == null and point_is_inside_grid:
 				_select_item_at_mouse()
 		elif pointer_down_on_item:
 			if dragging_item != null:
-				_finish_drag(to_local(get_global_mouse_position()))
+				if not rotate_button.get_global_rect().has_point(event.position):
+					_finish_drag(to_local(get_global_mouse_position()))
+			elif not drag_gesture_started:
+				pointer_down_on_item = false
+				_start_drag()
 			pointer_down_on_item = false
+			drag_gesture_started = false
 			get_viewport().set_input_as_handled()
-	elif event is InputEventMouseMotion and pointer_down_on_item and dragging_item == null:
-		if event.position.distance_to(pointer_press_position) >= DRAG_THRESHOLD:
-			_start_drag()
+	elif event is InputEventMouseMotion and pointer_down_on_item:
+		if not drag_gesture_started and event.position.distance_to(pointer_press_position) >= DRAG_THRESHOLD:
+			drag_gesture_started = true
+		if dragging_item == null and drag_gesture_started:
+			var mouse_position := to_local(get_global_mouse_position())
+			if _is_inside_grid(mouse_position):
+				_start_drag()
 			get_viewport().set_input_as_handled()
 
 func _select_item_at_mouse() -> void:
@@ -93,7 +116,7 @@ func _select_item_at_mouse() -> void:
 func _update_action_buttons() -> void:
 	var has_selection := selected_item != null
 	delete_button.disabled = not has_selection
-	rotate_button.disabled = not has_selection
+	rotate_button.disabled = dragging_item == null
 
 func _delete_selected_item() -> void:
 	if selected_item == null:
@@ -106,22 +129,12 @@ func _delete_selected_item() -> void:
 	_update_action_buttons()
 	queue_redraw()
 
-func _rotate_selected_item() -> void:
-	if selected_item == null:
+func _rotate_dragging_item() -> void:
+	if dragging_item == null:
 		return
 
-	var target_rotation: int = grid_placement.find_next_valid_rotation(
-		selected_item,
-		selected_item.grid_position
-	)
-	if target_rotation == selected_item.rotated:
-		return
-
-	var previous_shape: Array = selected_item.grid_shape.duplicate(true)
-	grid_placement.release(selected_item, previous_shape)
-	selected_item.set_orientation(target_rotation, cell_square_size)
-	grid_placement.occupy(selected_item)
-	queue_redraw()
+	dragging_item.rotate_shape(90, cell_square_size)
+	_update_drag_preview(drag_preview_mouse_position)
 
 func _start_drag() -> void:
 	if item_scenes.is_empty():
@@ -133,10 +146,16 @@ func _start_drag() -> void:
 
 	dragging_item.z_index = 10
 	dragging_item.modulate = Color(1, 1, 1, 0.85)
-	var shape_size := Vector2(dragging_item.grid_shape[0].size(), dragging_item.grid_shape.size())
-	dragging_item.position = to_local(get_global_mouse_position()) - shape_size * cell_square_size * 0.5
+	_update_action_buttons()
+	_update_drag_preview(to_local(get_global_mouse_position()))
 
 func _finish_drag(mouse_position: Vector2) -> void:
+	if not _is_inside_grid(mouse_position):
+		dragging_item.queue_free()
+		dragging_item = null
+		_update_action_buttons()
+		return
+
 	var shape_size := Vector2(dragging_item.grid_shape[0].size(), dragging_item.grid_shape.size())
 	var item_top_left := mouse_position - shape_size * cell_square_size * 0.5
 	var target_origin := item_top_left / cell_square_size
@@ -145,6 +164,7 @@ func _finish_drag(mouse_position: Vector2) -> void:
 	if placement.is_empty():
 		dragging_item.queue_free()
 		dragging_item = null
+		_update_action_buttons()
 		return
 
 	var closest_cell: Vector2i = placement["cell"]
@@ -157,6 +177,7 @@ func _finish_drag(mouse_position: Vector2) -> void:
 	placed_items.append(dragging_item)
 	grid_placement.occupy(dragging_item)
 	dragging_item = null
+	_update_action_buttons()
 
 func load_level(level_number: int):
 	if not level_configs.has(level_number):
@@ -202,12 +223,19 @@ func _draw() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
-	if dragging_item == null:
+	if dragging_item == null or not pointer_down_on_item:
 		return
 
 	_update_drag_preview(to_local(get_global_mouse_position()))
 
 func _update_drag_preview(mouse_position: Vector2) -> void:
+	drag_preview_mouse_position = mouse_position
+	if pointer_down_on_item and not _is_inside_grid(mouse_position):
+		dragging_item.queue_free()
+		dragging_item = null
+		_update_action_buttons()
+		return
+
 	var shape_size := Vector2(dragging_item.grid_shape[0].size(), dragging_item.grid_shape.size())
 	var item_top_left := mouse_position - shape_size * cell_square_size * 0.5
 	var target_origin := item_top_left / cell_square_size
@@ -215,7 +243,7 @@ func _update_drag_preview(mouse_position: Vector2) -> void:
 
 	if placement.is_empty():
 		dragging_item.position = item_top_left
-		dragging_item.modulate = Color(1.0, 0.25, 0.25, 0.85)
+		dragging_item.modulate = Color(1.0, 0.85, 0.2, 0.85)
 		return
 
 	var target_rotation: int = placement["rotation"]
@@ -223,3 +251,6 @@ func _update_drag_preview(mouse_position: Vector2) -> void:
 	dragging_item.grid_position = placement["cell"]
 	dragging_item.position = Vector2(dragging_item.grid_position) * cell_square_size
 	dragging_item.modulate = Color(1.0, 1.0, 1.0, 0.85)
+
+func _is_inside_grid(position: Vector2) -> bool:
+	return Rect2(Vector2.ZERO, Vector2(cols, rows) * cell_square_size).has_point(position)

@@ -13,13 +13,33 @@ signal broken
 @export var wall_only: bool = false
 var grid_position: Vector2i = Vector2i.ZERO
 
+func _ready() -> void:
+	_fit_visuals_to_grid(64.0)
+
 func set_grid_shape(shape: Array) -> bool:
 	if not _is_valid_grid_shape(shape):
 		push_error("A forma da grid deve ser uma matriz retangular não vazia de 0 e 1.")
 		return false
 
 	grid_shape = shape.duplicate(true)
+	_fit_visuals_to_grid(64.0)
 	return true
+
+func _fit_visuals_to_grid(cell_size: float) -> void:
+	if grid_shape.is_empty():
+		return
+
+	var grid_pixel_size := Vector2(grid_shape[0].size(), grid_shape.size()) * cell_size
+	for child in get_children():
+		if not child is Sprite2D or child.texture == null:
+			continue
+
+		var texture_size: Vector2 = child.texture.get_size()
+		if texture_size.x <= 0.0 or texture_size.y <= 0.0:
+			continue
+
+		child.position = grid_pixel_size * 0.5
+		child.scale = grid_pixel_size / texture_size
 
 func rotate_shape(amount: int = 90, cell_size: float = 64.0) -> void:
 	set_orientation(rotated + amount, cell_size)
