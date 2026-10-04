@@ -42,34 +42,26 @@ func clear() -> void:
 	rows = 0
 	columns = 0
 
-func find_nearest_placement(item: ItemBase, target_origin: Vector2) -> Dictionary:
-	var best_cell := Vector2i(-1, -1)
-	var best_rotation: int = item.rotated
-	var best_distance: float = INF
-	var rotations_to_test: Array[int] = [item.rotated]
-	if item.wall_only:
-		for candidate_rotation in [0, 90, 180, 270]:
-			var rotation: int = int(candidate_rotation)
-			if not rotations_to_test.has(rotation):
-				rotations_to_test.append(rotation)
-
+func clear_occupancy() -> void:
 	for row in range(rows):
 		for column in range(columns):
-			var candidate_cell := Vector2i(column, row)
-			for candidate_rotation in rotations_to_test:
-				var candidate_shape: Array = item.get_grid_shape_for_rotation(candidate_rotation)
-				if not can_place(item, candidate_cell, candidate_rotation, candidate_shape):
-					continue
+			occupancy_grid[row][column] = null
 
-				var distance: float = Vector2(candidate_cell).distance_squared_to(target_origin)
-				if distance < best_distance:
-					best_cell = candidate_cell
-					best_rotation = candidate_rotation
-					best_distance = distance
+func find_placement_at(item: ItemBase, target_origin: Vector2) -> Dictionary:
+	var target_cell := Vector2i(roundi(target_origin.x), roundi(target_origin.y))
+	var rotations_to_test: Array[int] = []
+	if item.wall_only:
+		for step in range(4):
+			rotations_to_test.append(posmod(item.rotated + step * 90, 360))
+	else:
+		rotations_to_test.append(item.rotated)
 
-	if best_cell.x < 0:
-		return {}
-	return {"cell": best_cell, "rotation": best_rotation}
+	for candidate_rotation in rotations_to_test:
+		var candidate_shape: Array = item.get_grid_shape_for_rotation(candidate_rotation)
+		if can_place(item, target_cell, candidate_rotation, candidate_shape):
+			return {"cell": target_cell, "rotation": candidate_rotation}
+
+	return {}
 
 func find_next_valid_rotation(item: ItemBase, origin: Vector2i) -> int:
 	for step in range(1, 5):

@@ -3,7 +3,7 @@ extends RefCounted
 const TILE_DATA: Dictionary = {
 	"0": {"playable": false, "wall": false, "rotations": []},
 	"tile": {"playable": true, "wall": false, "rotations": [0, 90, 180, 270]},
-	"cbd": {"playable": true, "wall": true, "rotations": [0, 270]},
+	"cbd": {"playable": true, "wall": true, "rotations": [270, 0]},
 	"cbe": {"playable": true, "wall": true, "rotations": [0, 90]},
 	"ccd": {"playable": true, "wall": true, "rotations": [180, 270]},
 	"cce": {"playable": true, "wall": true, "rotations": [90, 180]},
