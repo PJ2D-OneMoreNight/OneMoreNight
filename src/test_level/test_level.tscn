@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://clq3yuxbsbkhj"]
+
+[ext_resource type="Script" uid="uid://dfg7ugrkb1qq6" path="res://src/test_level/test_level.gd" id="1_kn6ao"]
+[ext_resource type="Texture2D" uid="uid://b0fjqvl2uimei" path="res://icon.svg" id="2_1tflg"]
+[ext_resource type="Script" uid="uid://cprkhejl4mi82" path="res://src/test_level/player_spawner.gd" id="2_f0rv0"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nlwiv"]
+size = Vector2(514, 67)
+
+[node name="Node2D" type="Node2D" unique_id=1941985287]
+script = ExtResource("1_kn6ao")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=452026489]
+
+[node name="ColorRect" type="ColorRect" parent="StaticBody2D" unique_id=1703330339]
+offset_right = 514.0
+offset_bottom = 67.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=2079951236]
+position = Vector2(257, 33.5)
+shape = SubResource("RectangleShape2D_nlwiv")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=397824239]
+position = Vector2(294, -80)
+zoom = Vector2(0.75, 0.75)
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=636378347]
+
+[node name="Control" type="MarginContainer" parent="HUD" unique_id=457657142]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="StartButton" type="Button" parent="HUD/Control" unique_id=602665157]
+custom_minimum_size = Vector2(200, 100)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 28
+text = "Start"
+
+[node name="PlayerSpawner" type="Sprite2D" parent="." unique_id=962141940]
+position = Vector2(675, -94)
+texture = ExtResource("2_1tflg")
+script = ExtResource("2_f0rv0")
+
+[connection signal="pressed" from="HUD/Control/StartButton" to="." method="_on_start_button_pressed"]
+[connection signal="dispawned_player" from="PlayerSpawner" to="." method="_on_player_spawner_dispawned_player"]
+[connection signal="spawned_player" from="PlayerSpawner" to="." method="_on_player_spawner_spawned_player"]
