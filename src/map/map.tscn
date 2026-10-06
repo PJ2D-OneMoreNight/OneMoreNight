@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://cah1tmomddkqb"]
+
+[ext_resource type="Script" uid="uid://qs1xv6cheu6f" path="res://src/map/level_manager.gd" id="1_5o7fj"]
+[ext_resource type="Texture2D" uid="uid://b0fjqvl2uimei" path="res://icon.svg" id="2_icon"]
+
+[node name="Map" type="Node2D" unique_id=1792189795]
+script = ExtResource("1_5o7fj")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1803200212]
+
+[node name="GarlicIcon" type="TextureRect" parent="CanvasLayer" unique_id=1467201197]
+offset_left = 220.0
+offset_top = 16.0
+offset_right = 348.0
+offset_bottom = 144.0
+scale = Vector2(0.705, 0.705)
+mouse_filter = 2
+texture = ExtResource("2_icon")
+
+[node name="DeleteButton" type="Button" parent="CanvasLayer" unique_id=1623385712]
+offset_left = 218.0
+offset_top = 155.0
+offset_right = 354.0
+offset_bottom = 187.0
+disabled = true
+text = "Eliminar"
+
+[node name="RotateButton" type="Button" parent="CanvasLayer" unique_id=790231310]
+offset_left = 218.0
+offset_top = 195.0
+offset_right = 354.0
+offset_bottom = 227.0
+disabled = true
+text = "Rodar ou R"
+
+[node name="ClearGridButton" type="Button" parent="CanvasLayer" unique_id=1064694472]
+offset_left = 218.0
+offset_top = 235.0
+offset_right = 354.0
+offset_bottom = 267.0
+text = "Limpar grelha"
