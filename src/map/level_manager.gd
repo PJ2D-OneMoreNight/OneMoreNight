@@ -1,6 +1,5 @@
 extends Node2D
 
-const ItemBase = preload("res://src/items/item.gd")
 const PlacementLogic = preload("res://src/map/grid_placement.gd")
 const LevelConfigData = preload("res://src/map/level_configs.gd")
 const DRAG_THRESHOLD: float = 8.0
@@ -25,9 +24,9 @@ var drag_gesture_started := false
 var pressed_item_index: int = -1
 var pointer_press_position := Vector2.ZERO
 var drag_preview_mouse_position := Vector2.ZERO
-var dragging_item: ItemBase
-var selected_item: ItemBase
-var placed_items: Array[ItemBase] = []
+var dragging_item: Item
+var selected_item: Item
+var placed_items: Array[Item] = []
 
 @onready var garlic_icon: TextureRect = $CanvasLayer/GarlicIcon
 @onready var delete_button: Button = $CanvasLayer/DeleteButton
@@ -96,7 +95,7 @@ func _setup_item_icons() -> void:
 	var icon_scale := garlic_icon.scale
 	var icon_position := garlic_icon.position
 	for item_index in range(item_scenes.size()):
-		var item_instance := item_scenes[item_index].instantiate() as ItemBase
+		var item_instance = item_scenes[item_index].instantiate() as Item
 		if item_instance == null:
 			continue
 
@@ -129,7 +128,7 @@ func _select_item_at_mouse() -> void:
 		floori(mouse_position.x / cell_square_size),
 		floori(mouse_position.y / cell_square_size)
 	)
-	var next_selection: ItemBase
+	var next_selection: Item
 
 	for item in placed_items:
 		var relative_cell := mouse_cell - item.grid_position
@@ -188,7 +187,7 @@ func _start_drag(item_index: int) -> void:
 	if item_index < 0 or item_index >= item_scenes.size():
 		return
 
-	dragging_item = ItemBase.create_item(item_scenes[item_index], self, [])
+	dragging_item = Item.create_item(item_scenes[item_index], self, [])
 	if dragging_item == null:
 		return
 

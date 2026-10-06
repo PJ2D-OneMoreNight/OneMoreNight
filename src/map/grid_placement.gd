@@ -1,6 +1,5 @@
 extends RefCounted
 
-const ItemBase = preload("res://src/items/item.gd")
 const TileDefinitions = preload("res://src/map/tiles.gd")
 
 var tile_codes: Array = []
@@ -47,7 +46,7 @@ func clear_occupancy() -> void:
 		for column in range(columns):
 			occupancy_grid[row][column] = null
 
-func find_placement_at(item: ItemBase, target_origin: Vector2) -> Dictionary:
+func find_placement_at(item: Item, target_origin: Vector2) -> Dictionary:
 	var target_cell := Vector2i(roundi(target_origin.x), roundi(target_origin.y))
 	var rotations_to_test: Array[int] = []
 	if item.wall_only:
@@ -63,7 +62,7 @@ func find_placement_at(item: ItemBase, target_origin: Vector2) -> Dictionary:
 
 	return {}
 
-func find_next_valid_rotation(item: ItemBase, origin: Vector2i) -> int:
+func find_next_valid_rotation(item: Item, origin: Vector2i) -> int:
 	for step in range(1, 5):
 		var candidate_rotation: int = posmod(item.rotated + step * 90, 360)
 		var candidate_shape: Array = item.get_grid_shape_for_rotation(candidate_rotation)
@@ -73,11 +72,11 @@ func find_next_valid_rotation(item: ItemBase, origin: Vector2i) -> int:
 	return item.rotated
 
 func can_place(
-	item: ItemBase,
+	item: Item,
 	origin: Vector2i,
 	item_rotation: int,
 	shape: Array,
-	ignored_item: ItemBase = null
+	ignored_item: Item = null
 ) -> bool:
 	for row in range(shape.size()):
 		for column in range(shape[row].size()):
@@ -96,7 +95,7 @@ func can_place(
 				var tile_rotations: Array = tile_data["rotations"]
 				if not tile_data["wall"] or not tile_rotations.has(item_rotation):
 					return false
-			var occupying_item: ItemBase = occupancy_grid[cell.y][cell.x]
+			var occupying_item: Item = occupancy_grid[cell.y][cell.x]
 			if occupying_item != null and occupying_item != ignored_item:
 				return false
 
@@ -114,14 +113,14 @@ func _is_wall_contact_cell(row: int, column: int, shape: Array, item_rotation: i
 			return column == shape[0].size() - 1
 	return false
 
-func occupy(item: ItemBase) -> void:
+func occupy(item: Item) -> void:
 	for row in range(item.grid_shape.size()):
 		for column in range(item.grid_shape[row].size()):
 			if item.grid_shape[row][column] == 1:
 				var cell := item.grid_position + Vector2i(column, row)
 				occupancy_grid[cell.y][cell.x] = item
 
-func release(item: ItemBase, shape: Array) -> void:
+func release(item: Item, shape: Array) -> void:
 	for row in range(shape.size()):
 		for column in range(shape[row].size()):
 			if shape[row][column] == 1:
