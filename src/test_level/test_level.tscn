@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dfg7ugrkb1qq6" path="res://src/test_level/test_level.gd" id="1_kn6ao"]
 [ext_resource type="Texture2D" uid="uid://b0fjqvl2uimei" path="res://icon.svg" id="2_1tflg"]
-[ext_resource type="Script" uid="uid://cprkhejl4mi82" path="res://src/test_level/player_spawner.gd" id="2_f0rv0"]
+[ext_resource type="Script" uid="uid://cprkhejl4mi82" path="res://src/player/player_spawner.gd" id="2_f0rv0"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nlwiv"]
 size = Vector2(514, 67)

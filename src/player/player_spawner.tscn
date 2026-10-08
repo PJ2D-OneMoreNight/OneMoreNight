@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://ccrsjyrvw67ks"]
+
+[ext_resource type="Script" uid="uid://cprkhejl4mi82" path="res://src/player/player_spawner.gd" id="1_rq3ny"]
+[ext_resource type="Texture2D" uid="uid://b0fjqvl2uimei" path="res://icon.svg" id="1_yxoew"]
+
+[node name="Player_spawner" type="Sprite2D" unique_id=237823923]
+texture = ExtResource("1_yxoew")
+script = ExtResource("1_rq3ny")

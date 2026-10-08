@@ -28,10 +28,30 @@ var dragging_item: Item
 var selected_item: Item
 var placed_items: Array[Item] = []
 
-@onready var garlic_icon: TextureRect = $CanvasLayer/GarlicIcon
-@onready var delete_button: Button = $CanvasLayer/DeleteButton
-@onready var rotate_button: Button = $CanvasLayer/RotateButton
-@onready var clear_grid_button: Button = $CanvasLayer/ClearGridButton
+@onready var garlic_icon: TextureRect = $HUD/GarlicIcon
+@onready var delete_button: Button = $HUD/DeleteButton
+@onready var rotate_button: Button = $HUD/RotateButton
+@onready var clear_grid_button: Button = $HUD/ClearGridButton
+
+@onready var hud: CanvasLayer = $HUD
+@onready var player_spawner: Sprite2D = $HUD/Player_spawner
+
+var player: Player
+
+func start() -> void:
+	hud.hide()
+	if player != null:
+		player.enable()
+
+func _on_start_button_pressed() -> void:
+	start()
+	player_spawner.enabled = false
+
+func _on_player_spawner_spawned_player(pl: Player) -> void:
+	player = pl
+
+func _on_player_spawner_dispawned_player() -> void:
+	player = null
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -90,7 +110,6 @@ func _setup_item_icons() -> void:
 		garlic_icon.hide()
 		return
 
-	var canvas_layer: CanvasLayer = $CanvasLayer
 	var icon_size := garlic_icon.size
 	var icon_scale := garlic_icon.scale
 	var icon_position := garlic_icon.position
@@ -104,7 +123,7 @@ func _setup_item_icons() -> void:
 			icon = garlic_icon
 		else:
 			icon = TextureRect.new()
-			canvas_layer.add_child(icon)
+			hud.add_child(icon)
 
 		icon.texture = item_instance.icon_texture
 		icon.size = icon_size
