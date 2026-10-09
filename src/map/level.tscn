@@ -3,7 +3,9 @@
 [ext_resource type="Script" uid="uid://qs1xv6cheu6f" path="res://src/map/level_manager.gd" id="1_rcnp0"]
 [ext_resource type="PackedScene" uid="uid://ct6lp5xcmjuxv" path="res://src/items/item_spawner.tscn" id="3_sydkg"]
 [ext_resource type="PackedScene" uid="uid://ccrsjyrvw67ks" path="res://src/player/player_spawner.tscn" id="4_3mhmm"]
+[ext_resource type="PackedScene" uid="uid://b1ijt83j2dknk" path="res://src/items/garlic.tscn" id="4_pwpgi"]
 [ext_resource type="PackedScene" uid="uid://r5q3ip7wom40" path="res://src/map/map.tscn" id="4_rcnp0"]
+[ext_resource type="PackedScene" path="res://src/items/spikes.tscn" id="6_sydkg"]
 
 [node name="Level" type="Node2D" unique_id=1792189795]
 script = ExtResource("1_rcnp0")
@@ -12,17 +14,53 @@ script = ExtResource("1_rcnp0")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1803200212]
 
-[node name="ItemSpawner" parent="HUD" unique_id=176806194 instance=ExtResource("3_sydkg")]
-visible = false
-
 [node name="Control" type="MarginContainer" parent="HUD" unique_id=487433952]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_left = 20
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HUD/Control" unique_id=841620828]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+
+[node name="ItemSpawner" parent="HUD/Control/VBoxContainer" unique_id=176806194 node_paths=PackedStringArray("map") instance=ExtResource("3_sydkg")]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+item_scene = ExtResource("4_pwpgi")
+map = NodePath("../../../../Map")
+
+[node name="ItemSpawner2" parent="HUD/Control/VBoxContainer" unique_id=1754172275 node_paths=PackedStringArray("map") instance=ExtResource("3_sydkg")]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+item_scene = ExtResource("6_sydkg")
+map = NodePath("../../../../Map")
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="HUD/Control" unique_id=891526481]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 8
+
+[node name="DeleteButton" type="Button" parent="HUD/Control/VBoxContainer2" unique_id=1623385712]
+layout_mode = 2
+disabled = true
+text = "Eliminar"
+
+[node name="RotateButton" type="Button" parent="HUD/Control/VBoxContainer2" unique_id=790231310]
+layout_mode = 2
+disabled = true
+text = "Rodar ou R"
+
+[node name="ClearGridButton" type="Button" parent="HUD/Control/VBoxContainer2" unique_id=1064694472]
+layout_mode = 2
+text = "Limpar grelha"
 
 [node name="Player_spawner" parent="HUD/Control" unique_id=237823923 instance=ExtResource("4_3mhmm")]
 position = Vector2(1073, 121)
@@ -34,32 +72,6 @@ size_flags_horizontal = 8
 size_flags_vertical = 8
 theme_override_font_sizes/font_size = 28
 text = "Start"
-
-[node name="DeleteButton" type="Button" parent="HUD" unique_id=1623385712]
-visible = false
-offset_left = 218.0
-offset_top = 155.0
-offset_right = 354.0
-offset_bottom = 187.0
-disabled = true
-text = "Eliminar"
-
-[node name="RotateButton" type="Button" parent="HUD" unique_id=790231310]
-visible = false
-offset_left = 218.0
-offset_top = 195.0
-offset_right = 354.0
-offset_bottom = 227.0
-disabled = true
-text = "Rodar ou R"
-
-[node name="ClearGridButton" type="Button" parent="HUD" unique_id=1064694472]
-visible = false
-offset_left = 218.0
-offset_top = 235.0
-offset_right = 354.0
-offset_bottom = 267.0
-text = "Limpar grelha"
 
 [connection signal="dispawned_player" from="HUD/Control/Player_spawner" to="." method="_on_player_spawner_dispawned_player"]
 [connection signal="spawned_player" from="HUD/Control/Player_spawner" to="." method="_on_player_spawner_spawned_player"]
