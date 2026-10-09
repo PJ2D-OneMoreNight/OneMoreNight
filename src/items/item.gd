@@ -1,5 +1,4 @@
-class_name Item
-extends Node2D
+class_name Item extends Node2D
 
 signal durability_changed(current_durability: int)
 signal broken
@@ -62,14 +61,6 @@ func lose_durability(amount: int = 1) -> int:
 			broken.emit()
 
 	return durability
-
-func create_ui_icon() -> TextureRect:
-	var icon := TextureRect.new()
-	icon.texture = icon_texture
-	icon.custom_minimum_size = Vector2(64, 64)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	return icon
 
 func get_rotated_grid_shape() -> Array:
 	return get_grid_shape_for_rotation(rotated + 90)
