@@ -1,11 +1,164 @@
 class_name Map extends TileMapLayer
 
+# Should move this somewhere else
+const CELL_SIZE: float = 32.0
 
-# Called when the node enters the scene tree for the first time.
+var occupancy: Dictionary[Vector2i, Item] = {} ## Maps map coordinates with items (for simpler collision)
+var placed_items: Array[Item] = [] ## All the items currently placed
+
 func _ready() -> void:
-	pass # Replace with function body.
+	hide_body()
 
+## Hides ONLY the map body
+func hide_body():
+	self_modulate.a = 0
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
+## Shows ONLY the map body
+func show_body():
+	self_modulate.a = 1 
+
+func get_tile_at(cell: Vector2i) -> MapTile:
+	return MapTile.get_tile(get_cell_atlas_coords(cell))
+
+func is_cell_playable(cell: Vector2i) -> bool:
+	return get_tile_at(cell).playable
+
+func is_cell_wall(cell: Vector2i) -> bool:
+	return get_tile_at(cell).wall
+
+## Returns the cell coordinates on the (global) [param world_position].
+func world_to_cell(world_position: Vector2) -> Vector2i:
+	var local_pos := to_local(world_position)
+	return Vector2i(floori(local_pos.x / CELL_SIZE), floori(local_pos.y / CELL_SIZE))
+
+## Converts cell coordinates into a position for an item.
+func cell_to_local_pos(cell: Vector2i) -> Vector2:
+	return Vector2(cell) * CELL_SIZE
+
+## Returns [code]true[/code] when [param world_position] is inside the map (on a playable cell).
+func is_point_inside(world_position: Vector2) -> bool:
+	var cell := world_to_cell(world_position)
+	return is_cell_playable(cell)
+
+## Returns [code]true[/code] if [param item] can be placed on the map.
+## [param origin], [param item_rotation] and [param shape] are overrides for item properties.
+func can_place_item(
+	item: Item,
+	origin: Vector2i = item.grid_position,
+	item_rotation: int = item.rotated,
+	shape: Array = item.shape,
+) -> bool:
+	for row in range(shape.size()):
+		for column in range(shape[row].size()):
+			if shape[row][column] == 0:
+				continue
+			
+			var cell := origin + Vector2i(column, row)
+			var tile := get_tile_at(cell)
+			if not tile.playable:
+				return false
+			
+			if item.wall_only and _is_wall_contact_cell(row, column, shape, item_rotation):
+				var tile_rotations: Array = tile.rotations
+				if not tile.wall or not tile_rotations.has(item_rotation):
+					return false
+			
+			var occupying_item: Item = occupancy.get(cell, null)
+			if occupying_item != null and item != occupying_item: # This assumes the item itself should not be counted
+				return false
+
+	return true
+
+func _is_wall_contact_cell(row: int, column: int, shape: Array, item_rotation: int) -> bool:
+	match posmod(item_rotation, 360):
+		0:
+			return row == shape.size() - 1
+		90:
+			return column == 0
+		180:
+			return row == 0
+		270:
+			return column == shape[0].size() - 1
+	return false
+
+func find_placement_at(item: Item, target_origin: Vector2) -> Dictionary:
+	var target_cell := Vector2i(roundi(target_origin.x), roundi(target_origin.y))
+	var rotations_to_test: Array[int] = []
+	if item.wall_only:
+		for step in range(4):
+			rotations_to_test.append(posmod(item.rotated + step * 90, 360))
+	else:
+		rotations_to_test.append(item.rotated)
+
+	for candidate_rotation in rotations_to_test:
+		var candidate_shape: Array = item.get_grid_shape_for_rotation(candidate_rotation)
+		if can_place_item(item, target_cell, candidate_rotation, candidate_shape):
+			return {"cell": target_cell, "rotation": candidate_rotation}
+
+	return {}
+
+func find_next_valid_rotation(item: Item) -> int:
+	for step in range(1, 5):
+		var candidate_rotation: int = posmod(item.rotated + step * 90, 360)
+		var candidate_shape: Array = item.get_grid_shape_for_rotation(candidate_rotation)
+		if can_place_item(item, item.grid_position, candidate_rotation, candidate_shape):
+			return candidate_rotation
+
+	return item.rotated
+
+func place_item(item: Item, cell: Vector2i, target_rotation: int) -> bool:
+	var shape: Array = item.get_grid_shape_for_rotation(target_rotation)
+	if not can_place_item(item, cell, target_rotation, shape):
+		return false
+
+	item.set_orientation(target_rotation, CELL_SIZE)
+	item.grid_position = cell
+	item.position = cell_to_local_pos(cell)
+	item.z_index = 0
+	item.modulate = Color.WHITE
+
+	if item.get_parent() != self:
+		if item.get_parent() != null:
+			item.get_parent().remove_child(item)
+		add_child(item)
+
+	occupy_item(item)
+	if not placed_items.has(item):
+		placed_items.append(item)
+	return true
+
+func occupy_item(item: Item) -> void:
+	for row in range(item.grid_shape.size()):
+		for col in range(item.grid_shape[row].size()):
+			if item.grid_shape[row][col] == 1:
+				var cell := item.grid_position + Vector2i(col, row)
+				occupancy[cell] = item
+
+func release_item(item: Item) -> void:
+	for row in range(item.grid_shape.size()):
+		for col in range(item.grid_shape[row].size()):
+			if item.grid_shape[row][col] == 1:
+				var cell := item.grid_position + Vector2i(col, row)
+				if occupancy.get(cell) == item:
+					occupancy.erase(cell)
+
+func remove_item(item: Item) -> void:
+	if item == null:
+		return
+	release_item(item)
+	placed_items.erase(item)
+	item.queue_free()
+
+func clear_placed_items() -> void:
+	for item in placed_items:
+		if is_instance_valid(item):
+			item.queue_free()
+	placed_items.clear()
+	occupancy.clear()
+
+func get_item_at(world_position: Vector2) -> Item:
+	var cell := world_to_cell(world_position)
+	return get_item_at_cell(cell)
+
+func get_item_at_cell(cell: Vector2i) -> Item:
+	return occupancy.get(cell, null)
