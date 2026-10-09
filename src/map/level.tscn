@@ -11,6 +11,7 @@
 script = ExtResource("1_rcnp0")
 
 [node name="Map" parent="." unique_id=743369778 instance=ExtResource("4_rcnp0")]
+hide_on_start = false
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1803200212]
 

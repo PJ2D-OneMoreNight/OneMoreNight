@@ -6,8 +6,11 @@ const CELL_SIZE: float = 32.0
 var occupancy: Dictionary[Vector2i, Item] = {} ## Maps map coordinates with items (for simpler collision)
 var placed_items: Array[Item] = [] ## All the items currently placed
 
+@export var hide_on_start: bool = true ## Debugging: Disable this to show the body at runtime
+
 func _ready() -> void:
-	hide_body()
+	if hide_on_start:
+		hide_body()
 
 ## Hides ONLY the map body
 func hide_body():
