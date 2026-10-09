@@ -15,6 +15,7 @@ var grid_position: Vector2i = Vector2i.ZERO
 
 func _ready() -> void:
 	_fit_visuals_to_grid(64.0)
+	
 
 func set_grid_shape(shape: Array) -> bool:
 	if not _is_valid_grid_shape(shape):

@@ -29,6 +29,7 @@ radius = 6.0
 script = ExtResource("1_4anbu")
 
 [node name="Head" type="RigidBody2D" parent="." unique_id=2081622280]
+collision_mask = 6
 
 [node name="ColorRect" type="ColorRect" parent="Head" unique_id=128722659]
 offset_left = -20.0
@@ -70,6 +71,7 @@ shape = SubResource("CircleShape2D_nlwiv")
 
 [node name="BodyUpper" type="RigidBody2D" parent="." unique_id=143791919]
 position = Vector2(0, 35)
+collision_mask = 6
 
 [node name="ColorRect" type="ColorRect" parent="BodyUpper" unique_id=1149648258]
 offset_left = -30.0
@@ -85,6 +87,7 @@ shape = SubResource("CapsuleShape2D_rxibo")
 
 [node name="BodyLower" type="RigidBody2D" parent="." unique_id=993396609]
 position = Vector2(0, 75)
+collision_mask = 6
 
 [node name="ColorRect" type="ColorRect" parent="BodyLower" unique_id=1794962692]
 offset_left = -20.0
@@ -99,6 +102,7 @@ shape = SubResource("CapsuleShape2D_5qypf")
 
 [node name="LeftArmUpper" type="RigidBody2D" parent="." unique_id=903534048]
 position = Vector2(-36, 35)
+collision_mask = 6
 
 [node name="ColorRect" type="ColorRect" parent="LeftArmUpper" unique_id=428132098]
 offset_left = -6.0
@@ -113,6 +117,7 @@ shape = SubResource("CapsuleShape2D_f785h")
 
 [node name="LeftArmLower" type="RigidBody2D" parent="." unique_id=1500655867]
 position = Vector2(-36, 65)
+collision_mask = 6
 
 [node name="ColorRect" type="ColorRect" parent="LeftArmLower" unique_id=884965270]
 offset_left = -6.0
@@ -127,6 +132,7 @@ shape = SubResource("CapsuleShape2D_kpfxa")
 
 [node name="RightArmUpper" type="RigidBody2D" parent="." unique_id=1308886214]
 position = Vector2(36, 35)
+collision_mask = 6
 
 [node name="ColorRect" type="ColorRect" parent="RightArmUpper" unique_id=613432538]
 offset_left = -6.0
@@ -141,6 +147,7 @@ shape = SubResource("CapsuleShape2D_4anbu")
 
 [node name="RightArmLower" type="RigidBody2D" parent="." unique_id=1508178065]
 position = Vector2(36, 65)
+collision_mask = 6
 
 [node name="ColorRect" type="ColorRect" parent="RightArmLower" unique_id=679466589]
 offset_left = -6.0
@@ -155,6 +162,7 @@ shape = SubResource("CapsuleShape2D_hfqx5")
 
 [node name="RightLegUpper" type="RigidBody2D" parent="." unique_id=1152254777]
 position = Vector2(14, 115)
+collision_mask = 6
 
 [node name="ColorRect" type="ColorRect" parent="RightLegUpper" unique_id=641062926]
 offset_left = -6.0
@@ -169,6 +177,7 @@ shape = SubResource("CapsuleShape2D_4anbu")
 
 [node name="RightLegLower" type="RigidBody2D" parent="." unique_id=1332678165]
 position = Vector2(14, 145)
+collision_mask = 6
 
 [node name="ColorRect" type="ColorRect" parent="RightLegLower" unique_id=1175169563]
 offset_left = -6.0
@@ -183,6 +192,7 @@ shape = SubResource("CapsuleShape2D_hfqx5")
 
 [node name="LeftLegUpper" type="RigidBody2D" parent="." unique_id=873977508]
 position = Vector2(-14, 115)
+collision_mask = 6
 
 [node name="ColorRect" type="ColorRect" parent="LeftLegUpper" unique_id=350625847]
 offset_left = -6.0
@@ -197,6 +207,7 @@ shape = SubResource("CapsuleShape2D_4anbu")
 
 [node name="LeftLegLower" type="RigidBody2D" parent="." unique_id=20656847]
 position = Vector2(-14, 145)
+collision_mask = 6
 
 [node name="ColorRect" type="ColorRect" parent="LeftLegLower" unique_id=319943826]
 offset_left = -6.0
