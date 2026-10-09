@@ -4,6 +4,10 @@ extends Node2D
 signal durability_changed(current_durability: int)
 signal broken
 
+# Should move this somewhere else
+const CELL_SIZE: float = 32.0
+
+## Matrix representing the shape of the item body with 1 and 0 (Array[Array[int]])
 @export var grid_shape: Array = [
 	[1]
 ]
@@ -14,19 +18,20 @@ signal broken
 var grid_position: Vector2i = Vector2i.ZERO
 
 func _ready() -> void:
-	_fit_visuals_to_grid(64.0)
-	
+	_fit_visuals_to_grid(CELL_SIZE)
 
 func set_grid_shape(shape: Array) -> bool:
-	if not _is_valid_grid_shape(shape):
-		push_error("A forma da grid deve ser uma matriz retangular não vazia de 0 e 1.")
+	if not is_valid_grid_shape(shape):
+		push_error("The grid shape must be a matrix of 0s and 1s.")
 		return false
 
 	grid_shape = shape.duplicate(true)
-	_fit_visuals_to_grid(64.0)
+	_fit_visuals_to_grid(CELL_SIZE)
 	return true
 
-func _fit_visuals_to_grid(cell_size: float) -> void:
+## PLACEHOLDER. Stretches the sprite textures to fit the item's grid dimensions.
+## TODO: Remove after when real sprites are added (or maybe keep for some items)
+func _fit_visuals_to_grid(cell_size: float = CELL_SIZE) -> void:
 	if grid_shape.is_empty():
 		return
 
@@ -42,7 +47,7 @@ func _fit_visuals_to_grid(cell_size: float) -> void:
 		child.position = grid_pixel_size * 0.5
 		child.scale = grid_pixel_size / texture_size
 
-func rotate_shape(amount: int = 90, cell_size: float = 64.0) -> void:
+func rotate_shape(amount: int = 90, cell_size: float = CELL_SIZE) -> void:
 	set_orientation(rotated + amount, cell_size)
 
 func lose_durability(amount: int = 1) -> int:
@@ -76,7 +81,7 @@ func get_grid_shape_for_rotation(target_rotation: int) -> Array:
 		result = _rotate_shape_clockwise(result)
 	return result
 
-func set_orientation(target_rotation: int, cell_size: float) -> void:
+func set_orientation(target_rotation: int, cell_size: float = CELL_SIZE) -> void:
 	var normalized_rotation: int = posmod(target_rotation, 360)
 	var rotation_steps: int = int(posmod(normalized_rotation - rotated, 360) / 90.0)
 	for _step in range(rotation_steps):
@@ -96,48 +101,15 @@ func _rotate_shape_clockwise(shape: Array) -> Array:
 		rotated_shape.append(row)
 	return rotated_shape
 
-func rotate_visual_clockwise(previous_shape: Array, cell_size: float) -> void:
+func rotate_visual_clockwise(previous_shape: Array, cell_size: float = CELL_SIZE) -> void:
 	var old_height: int = previous_shape.size()
 	for child in get_children():
 		if child is Node2D:
 			child.position = Vector2(old_height * cell_size - child.position.y, child.position.x)
 			child.rotation += PI * 0.5
 
-static func create_item(
-	item_scene: PackedScene,
-	parent: Node,
-	shape: Array = [],
-	starting_durability: int = -1
-) -> Item:
-	if item_scene == null or parent == null:
-		push_error("A cena do item e o nó pai são obrigatórios.")
-		return null
-
-	var instance := item_scene.instantiate()
-	var item := instance as Item
-	if item == null:
-		instance.free()
-		push_error("A raiz da cena tem de herdar de Item.")
-		return null
-
-	if not shape.is_empty():
-		if not _is_valid_grid_shape(shape):
-			item.free()
-			push_error("A forma da grid deve ser uma matriz retangular não vazia de 0 e 1.")
-			return null
-		item.grid_shape = shape.duplicate(true)
-	if starting_durability >= 0:
-		item.durability = starting_durability
-
-	if not _is_valid_grid_shape(item.grid_shape):
-		item.free()
-		push_error("A forma da grid do item deve ser uma matriz retangular não vazia de 0 e 1.")
-		return null
-
-	parent.add_child(item)
-	return item
-
-static func _is_valid_grid_shape(shape: Array) -> bool:
+## Checks whether [param shape] is valid for an item body.
+func is_valid_grid_shape(shape: Array) -> bool:
 	if shape.is_empty():
 		return false
 
