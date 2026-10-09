@@ -55,12 +55,12 @@ func _on_player_spawner_dispawned_player() -> void:
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	_setup_item_icons()
 	load_level(current_level)
 	delete_button.pressed.connect(_delete_selected_item)
 	rotate_button.pressed.connect(_rotate_dragging_item)
 	clear_grid_button.pressed.connect(_clear_placed_items)
 	_update_action_buttons()
+	
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
@@ -103,37 +103,6 @@ func _input(event: InputEvent) -> void:
 			if _is_inside_grid(mouse_position):
 				_start_drag(pressed_item_index)
 			get_viewport().set_input_as_handled()
-
-func _setup_item_icons() -> void:
-	item_icons.clear()
-	if item_scenes.is_empty():
-		garlic_icon.hide()
-		return
-
-	var icon_size := garlic_icon.size
-	var icon_scale := garlic_icon.scale
-	var icon_position := garlic_icon.position
-	for item_index in range(item_scenes.size()):
-		var item_instance = item_scenes[item_index].instantiate() as Item
-		if item_instance == null:
-			continue
-
-		var icon: TextureRect
-		if item_index == 0:
-			icon = garlic_icon
-		else:
-			icon = TextureRect.new()
-			hud.add_child(icon)
-
-		icon.texture = item_instance.icon_texture
-		icon.size = icon_size
-		icon.scale = icon_scale
-		icon.position = icon_position + Vector2(item_index * (icon_size.x + 12.0), 0.0)
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		item_icons.append(icon)
-		item_instance.free()
 
 func _get_item_icon_index_at(screen_position: Vector2) -> int:
 	for item_index in range(item_icons.size()):
@@ -268,24 +237,12 @@ func load_level(level_number: int):
 	
 	queue_redraw()
 
-
 func clear_current_grid():
 	current_tiles.clear()
 	grid_placement.clear()
 	rows = 0
 	cols = 0
 	queue_redraw()
-
-func _draw() -> void:
-	if current_tiles.is_empty():
-		return
-	
-	draw_rect(
-		Rect2(Vector2.ZERO, Vector2(cols, rows) * cell_square_size),
-		Color(0.4, 0.5, 0.6),
-		false,
-		2.0
-	)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
