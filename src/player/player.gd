@@ -1,4 +1,4 @@
-class_name Player extends Node2D
+class_name Player extends Item
 
 @onready var body_lower: RigidBody2D = $BodyLower
 @onready var left_arm_lower: RigidBody2D = $LeftArmLower
@@ -6,6 +6,17 @@ class_name Player extends Node2D
 @onready var head: RigidBody2D = $Head
 
 var picked_up: bool = false
+
+func _init() -> void:
+	grid_shape = [
+		[1, 1],
+		[1, 1],
+		[1, 1],
+		[1, 1],
+		]
+	durability = 1
+	icon_texture = preload("res://assets/level/map_body.png")
+	wall_only = false
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and picked_up:
