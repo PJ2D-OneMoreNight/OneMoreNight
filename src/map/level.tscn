@@ -15,6 +15,8 @@ tile_map_data = PackedByteArray("AAACAAAAAAABAAAAAAADAAAAAAABAAAAAAAEAAAAAAABAAA
 hide_on_start = false
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1803200212]
+scale = Vector2(1.115, 1.115)
+transform = Transform2D(1.115, 0, 0, 1.115, 0, 0)
 
 [node name="Control" type="MarginContainer" parent="HUD" unique_id=487433952]
 anchors_preset = 15
