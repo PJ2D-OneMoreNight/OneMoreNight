@@ -12,10 +12,14 @@ var player: Player = null
 var dragging_item: Item = null
 var selected_item: Item = null
 
-var pointer_down_on_spawner := false
+var is_pointer_down := false
 var drag_gesture_started := false
 var pointer_press_position := Vector2.ZERO
 var drag_preview_mouse_position := Vector2.ZERO
+
+var is_dragging_placed_item := false
+var drag_original_cell := Vector2i.ZERO
+var drag_original_rotation := 0
 
 func _ready() -> void:
 	delete_button.pressed.connect(_delete_selected_item)
@@ -32,15 +36,27 @@ func _connect_item_spawners() -> void:
 func _on_item_spawner_spawned(item: Item) -> void:
 	if item is Player:
 		player = item
-	
+	start_dragging(item)
+
+func start_dragging(item: Item) -> void:
 	if dragging_item != null and is_instance_valid(dragging_item):
-		dragging_item.queue_free()
+		if is_dragging_placed_item:
+			map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
+		else:
+			dragging_item.queue_free()
 
 	_deselect_item()
 	dragging_item = item
+
+	is_dragging_placed_item = map.placed_items.has(item)
+	if is_dragging_placed_item:
+		drag_original_cell = item.grid_position
+		drag_original_rotation = item.rotated
+		map.release_item(item)
+
 	dragging_item.z_index = 10
 	dragging_item.modulate = Color(1.0, 1.0, 1.0, 0.85)
-	pointer_down_on_spawner = true
+	is_pointer_down = true
 	drag_gesture_started = false
 	pointer_press_position = get_viewport().get_mouse_position()
 	_update_action_buttons()
@@ -53,8 +69,12 @@ func start() -> void:
 	else:
 		player = null
 	if dragging_item != null and is_instance_valid(dragging_item):
-		dragging_item.queue_free()
+		if is_dragging_placed_item:
+			map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
+		else:
+			dragging_item.queue_free()
 		dragging_item = null
+		is_dragging_placed_item = false
 
 func _on_start_button_pressed() -> void:
 	start()
@@ -66,31 +86,47 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			var global_mouse := get_global_mouse_position()
-			if dragging_item != null and not pointer_down_on_spawner:
+			if dragging_item != null and not is_pointer_down:
 				_finish_drag(global_mouse)
 				get_viewport().set_input_as_handled()
 			elif dragging_item == null and map.is_point_inside(global_mouse):
-				_select_item_at_mouse(global_mouse)
+				var clicked_item := map.get_item_at(global_mouse)
+				if clicked_item != null:
+					start_dragging(clicked_item)
+					get_viewport().set_input_as_handled()
+				else:
+					_deselect_item()
 		else:
-			if pointer_down_on_spawner:
+			if is_pointer_down:
 				var global_mouse := get_global_mouse_position()
-				if dragging_item != null and drag_gesture_started:
-					_finish_drag(global_mouse)
-				pointer_down_on_spawner = false
+				if dragging_item != null:
+					if drag_gesture_started:
+						_finish_drag(global_mouse)
+					elif is_dragging_placed_item:
+						map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
+						var clicked := dragging_item
+						dragging_item = null
+						is_dragging_placed_item = false
+						_select_item(clicked)
+				is_pointer_down = false
 				drag_gesture_started = false
 				get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
 		if dragging_item != null:
-			dragging_item.queue_free()
+			if is_dragging_placed_item:
+				map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
+			else:
+				dragging_item.queue_free()
 			dragging_item = null
-			pointer_down_on_spawner = false
+			is_dragging_placed_item = false
+			is_pointer_down = false
 			drag_gesture_started = false
 			_update_action_buttons()
 			get_viewport().set_input_as_handled()
 		elif selected_item != null:
 			_deselect_item()
 			get_viewport().set_input_as_handled()
-	elif event is InputEventMouseMotion and pointer_down_on_spawner:
+	elif event is InputEventMouseMotion and is_pointer_down:
 		if not drag_gesture_started and event.position.distance_to(pointer_press_position) >= DRAG_THRESHOLD:
 			drag_gesture_started = true
 
@@ -134,8 +170,12 @@ func _finish_drag(global_mouse_pos: Vector2) -> void:
 	var placement: Dictionary = map.find_placement_at(dragging_item, target_origin)
 
 	if placement.is_empty():
-		dragging_item.queue_free()
+		if is_dragging_placed_item:
+			map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
+		else:
+			dragging_item.queue_free()
 		dragging_item = null
+		is_dragging_placed_item = false
 		_update_action_buttons()
 		return
 
@@ -143,6 +183,7 @@ func _finish_drag(global_mouse_pos: Vector2) -> void:
 	var target_rotation: int = placement["rotation"]
 	map.place_item(dragging_item, target_cell, target_rotation)
 	dragging_item = null
+	is_dragging_placed_item = false
 	_update_action_buttons()
 
 func _select_item_at_mouse(global_mouse_pos: Vector2) -> void:
@@ -175,19 +216,19 @@ func _clear_placed_items() -> void:
 	_update_action_buttons()
 
 func _rotate_action() -> void:
-	if dragging_item != null:
+	if dragging_item != null and dragging_item.can_rotate:
 		_rotate_dragging_item()
-	elif selected_item != null:
+	elif selected_item != null and selected_item.can_rotate:
 		_rotate_selected_item()
 
 func _rotate_dragging_item() -> void:
-	if dragging_item == null:
+	if dragging_item == null or not dragging_item.can_rotate:
 		return
 	dragging_item.rotate_shape(90, map.CELL_SIZE)
 	_update_drag_preview(drag_preview_mouse_position)
 
 func _rotate_selected_item() -> void:
-	if selected_item == null:
+	if selected_item == null or not selected_item.can_rotate:
 		return
 	var next_rot := map.find_next_valid_rotation(selected_item)
 	if next_rot != selected_item.rotated:
