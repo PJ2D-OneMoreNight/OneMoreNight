@@ -48,8 +48,6 @@ func _fit_visuals_to_grid(cell_size: float = CELL_SIZE) -> void:
 		child.scale = grid_pixel_size / texture_size
 
 func rotate_shape(amount: int = 90, cell_size: float = CELL_SIZE) -> void:
-	if !can_rotate:
-		return
 	set_orientation(rotated + amount, cell_size)
 
 func lose_durability(amount: int = 1) -> int:
@@ -76,6 +74,9 @@ func get_grid_shape_for_rotation(target_rotation: int) -> Array:
 	return result
 
 func set_orientation(target_rotation: int, cell_size: float = CELL_SIZE) -> void:
+	if !can_rotate:
+		return
+	
 	var normalized_rotation: int = posmod(target_rotation, 360)
 	var rotation_steps: int = int(posmod(normalized_rotation - rotated, 360) / 90.0)
 	for _step in range(rotation_steps):
