@@ -1,5 +1,6 @@
 class_name Level extends Node2D
 
+## Threshold (in pixels) of the movement needed to trigger a drag for an existing item.
 const DRAG_THRESHOLD: float = 8.0
 
 @onready var map: Map = $Map
@@ -80,38 +81,37 @@ func _on_start_button_pressed() -> void:
 	start()
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
+	if event.is_action_pressed("rotate_item"):
 		_rotate_action()
 		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed:
+	elif event.is_action_pressed("select_item"):
+		var global_mouse := get_global_mouse_position()
+		if dragging_item != null and not is_pointer_down:
+			_finish_drag(global_mouse)
+			get_viewport().set_input_as_handled()
+		elif dragging_item == null and map.is_point_inside(global_mouse):
+			var clicked_item := map.get_item_at(global_mouse)
+			if clicked_item != null:
+				start_dragging(clicked_item)
+				get_viewport().set_input_as_handled()
+			else:
+				_deselect_item()
+	elif event.is_action_released("select_item"):
+		if is_pointer_down:
 			var global_mouse := get_global_mouse_position()
-			if dragging_item != null and not is_pointer_down:
-				_finish_drag(global_mouse)
-				get_viewport().set_input_as_handled()
-			elif dragging_item == null and map.is_point_inside(global_mouse):
-				var clicked_item := map.get_item_at(global_mouse)
-				if clicked_item != null:
-					start_dragging(clicked_item)
-					get_viewport().set_input_as_handled()
-				else:
-					_deselect_item()
-		else:
-			if is_pointer_down:
-				var global_mouse := get_global_mouse_position()
-				if dragging_item != null:
-					if drag_gesture_started:
-						_finish_drag(global_mouse)
-					elif is_dragging_placed_item:
-						map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
-						var clicked := dragging_item
-						dragging_item = null
-						is_dragging_placed_item = false
-						_select_item(clicked)
-				is_pointer_down = false
-				drag_gesture_started = false
-				get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			if dragging_item != null:
+				if drag_gesture_started:
+					_finish_drag(global_mouse)
+				elif is_dragging_placed_item:
+					map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
+					var clicked := dragging_item
+					dragging_item = null
+					is_dragging_placed_item = false
+					_select_item(clicked)
+			is_pointer_down = false
+			drag_gesture_started = false
+			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("cancel_drag"):
 		if dragging_item != null:
 			if is_dragging_placed_item:
 				map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
