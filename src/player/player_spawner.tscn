@@ -8,4 +8,3 @@
 script = ExtResource("2_yxoew")
 item_scene = ExtResource("3_a4out")
 
-[connection signal="item_spawned" from="." to="." method="_on_item_spawned"]

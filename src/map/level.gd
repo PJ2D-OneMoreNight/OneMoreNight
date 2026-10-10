@@ -48,8 +48,10 @@ func _on_item_spawner_spawned(item: Item) -> void:
 
 func start() -> void:
 	hud.hide()
-	if player != null:
+	if is_instance_valid(player):
 		player.enable()
+	else:
+		player = null
 	if dragging_item != null and is_instance_valid(dragging_item):
 		dragging_item.queue_free()
 		dragging_item = null
@@ -196,4 +198,4 @@ func _rotate_selected_item() -> void:
 func _update_action_buttons() -> void:
 	var has_selection := selected_item != null
 	delete_button.disabled = not has_selection
-	rotate_button.disabled = dragging_item == null and not has_selection
+	rotate_button.disabled = (dragging_item == null or not dragging_item.can_rotate) and (selected_item == null or not selected_item.can_rotate)
