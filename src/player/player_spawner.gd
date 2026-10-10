@@ -7,7 +7,7 @@ func spawn_item() -> Item:
 		return null
 	player = null
 	
-player = super.spawn_item() as Player
+	player = super.spawn_item() as Player
 	if player == null:
 		return null
 	player.disable()

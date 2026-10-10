@@ -7,4 +7,3 @@
 [node name="PlayerSpawner" unique_id=1754172275 instance=ExtResource("1_rq3ny")]
 script = ExtResource("2_yxoew")
 item_scene = ExtResource("3_a4out")
-
