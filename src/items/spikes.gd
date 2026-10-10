@@ -1,5 +1,5 @@
 class_name Spikes
-extends "res://src/items/item.gd"
+extends Item
 
 func _init() -> void:
 	grid_shape = [[1, 1]]

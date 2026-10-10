@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://ct6lp5xcmjuxv"]
+
+[ext_resource type="Script" uid="uid://bg47peosdstve" path="res://src/items/item_spawner.gd" id="1_2rjqw"]
+
+[node name="ItemSpawner" type="TextureButton" unique_id=1754172275]
+script = ExtResource("1_2rjqw")
+
+[connection signal="button_down" from="." to="." method="_on_button_down"]
