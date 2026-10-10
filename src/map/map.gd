@@ -51,6 +51,7 @@ func can_place_item(
 	item_rotation: int = item.rotated,
 	shape: Array = item.grid_shape,
 ) -> bool:
+	var all_cells_are_background := true
 	for row in range(shape.size()):
 		for column in range(shape[row].size()):
 			if shape[row][column] == 0:
@@ -60,19 +61,77 @@ func can_place_item(
 			var tile := get_tile_at(cell)
 			if not tile.playable:
 				return false
-			
-			if item.wall_only and _is_wall_contact_cell(row, column, shape, item_rotation):
-				var tile_rotations: Array = tile.rotations
-				if not tile.wall or not tile_rotations.has(item_rotation):
-					return false
+
+			if tile.placement_surfaces != Item.PlacementSurface.BACKGROUND:
+				all_cells_are_background = false
 			
 			var occupying_item: Item = occupancy.get(cell, null)
 			if occupying_item != null and item != occupying_item: # This assumes the item itself should not be counted
 				return false
 
-	return true
+	var can_place_on_background := (
+		(item.allowed_surfaces & Item.PlacementSurface.BACKGROUND) != 0
+		and all_cells_are_background
+	)
+	var can_place_on_surface := _has_valid_surface_contact(
+		item, origin, shape, item_rotation
+	)
+	return can_place_on_background or can_place_on_surface
 
-func _is_wall_contact_cell(row: int, column: int, shape: Array, item_rotation: int) -> bool:
+func _has_valid_surface_contact(
+	item: Item,
+	origin: Vector2i,
+	shape: Array,
+	item_rotation: int
+) -> bool:
+	var allowed_surfaces := item.allowed_surfaces & (
+		Item.PlacementSurface.CEILING
+		| Item.PlacementSurface.WALLS
+		| Item.PlacementSurface.FLOOR
+	)
+	var contact_surface := _get_contact_surface(item_rotation)
+	if (
+		allowed_surfaces == 0
+		or contact_surface == 0
+		or (allowed_surfaces & contact_surface) == 0
+	):
+		return false
+
+	var contact_found := false
+	for row in range(shape.size()):
+		for column in range(shape[row].size()):
+			if shape[row][column] == 0 or not _is_surface_contact_cell(
+				row, column, shape, item_rotation
+			):
+				continue
+
+			contact_found = true
+			var cell := origin + Vector2i(column, row)
+			var tile := get_tile_at(cell)
+			if (
+				(tile.placement_surfaces & contact_surface) == 0
+				or not tile.rotations.has(item_rotation)
+			):
+				return false
+
+	return contact_found
+
+func _get_contact_surface(item_rotation: int) -> int:
+	match posmod(item_rotation, 360):
+		0:
+			return Item.PlacementSurface.FLOOR
+		90, 270:
+			return Item.PlacementSurface.WALLS
+		180:
+			return Item.PlacementSurface.CEILING
+	return 0
+
+func _is_surface_contact_cell(
+	row: int,
+	column: int,
+	shape: Array,
+	item_rotation: int
+) -> bool:
 	match posmod(item_rotation, 360):
 		0:
 			return row == shape.size() - 1
@@ -87,7 +146,12 @@ func _is_wall_contact_cell(row: int, column: int, shape: Array, item_rotation: i
 func find_placement_at(item: Item, target_origin: Vector2) -> Dictionary:
 	var target_cell := Vector2i(roundi(target_origin.x), roundi(target_origin.y))
 	var rotations_to_test: Array[int] = []
-	if item.wall_only:
+	var surface_flags := item.allowed_surfaces & (
+		Item.PlacementSurface.CEILING
+		| Item.PlacementSurface.WALLS
+		| Item.PlacementSurface.FLOOR
+	)
+	if item.can_rotate and surface_flags != 0:
 		for step in range(4):
 			rotations_to_test.append(posmod(item.rotated + step * 90, 360))
 	else:
