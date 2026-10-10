@@ -14,6 +14,7 @@ const CELL_SIZE: float = 32.0
 @export var durability: int = 100
 @export var icon_texture: Texture2D
 @export var wall_only: bool = false
+@export var can_rotate: bool = true
 var grid_position: Vector2i = Vector2i.ZERO
 
 func _ready() -> void:
@@ -47,6 +48,8 @@ func _fit_visuals_to_grid(cell_size: float = CELL_SIZE) -> void:
 		child.scale = grid_pixel_size / texture_size
 
 func rotate_shape(amount: int = 90, cell_size: float = CELL_SIZE) -> void:
+	if !can_rotate:
+		return
 	set_orientation(rotated + amount, cell_size)
 
 func lose_durability(amount: int = 1) -> int:

@@ -5,25 +5,23 @@ class_name Player extends Item
 @onready var right_arm_lower: RigidBody2D = $RightArmLower
 @onready var head: RigidBody2D = $Head
 
-var picked_up: bool = false
-
 func _init() -> void:
 	grid_shape = [
-		[1, 1],
-		[1, 1],
-		[1, 1],
-		[1, 1],
-		]
-	durability = 1
+		[1, 1, 1],
+		[1, 1, 1],
+		[1, 1, 1],
+		[1, 1, 1],
+		[1, 1, 1],
+		[1, 1, 1],
+	]
+	durability = -1
 	icon_texture = preload("res://assets/level/map_body.png")
 	wall_only = false
+	can_rotate = false
 
-func _input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and picked_up:
-		global_position = get_global_mouse_position()
-	
-	if event is InputEventMouseButton and not event.pressed:
-		picked_up = false
+# Infinite durability
+func lose_durability(_amount: int = 1) -> int:
+	return durability
 
 func enable() -> void:
 	set_physics_process(true)
@@ -31,8 +29,6 @@ func enable() -> void:
 	for child in get_children():
 		if child is RigidBody2D:
 			child.freeze = false
-	
-	picked_up = false
 
 func disable() -> void:
 	set_physics_process(false)
@@ -40,8 +36,6 @@ func disable() -> void:
 	for child in get_children():
 		if child is RigidBody2D:
 			child.freeze = true
-	
-	picked_up = false
 
 func _physics_process(delta: float) -> void:
 	if Input.is_action_pressed("ui_left"):
