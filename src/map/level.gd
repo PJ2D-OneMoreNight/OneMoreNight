@@ -7,7 +7,6 @@ const DRAG_THRESHOLD: float = 8.0
 @onready var delete_button: Button = $HUD/Control/VBoxContainer2/DeleteButton
 @onready var rotate_button: Button = $HUD/Control/VBoxContainer2/RotateButton
 @onready var clear_grid_button: Button = $HUD/Control/VBoxContainer2/ClearGridButton
-@onready var player_spawner: Sprite2D = $HUD/Control/Player_spawner
 
 var player: Player = null
 var dragging_item: Item = null
@@ -31,6 +30,9 @@ func _connect_item_spawners() -> void:
 			child.item_spawned.connect(_on_item_spawner_spawned)
 
 func _on_item_spawner_spawned(item: Item) -> void:
+	if item is Player:
+		player = item
+	
 	if dragging_item != null and is_instance_valid(dragging_item):
 		dragging_item.queue_free()
 
@@ -54,13 +56,6 @@ func start() -> void:
 
 func _on_start_button_pressed() -> void:
 	start()
-	player_spawner.enabled = false
-
-func _on_player_spawner_spawned_player(pl: Player) -> void:
-	player = pl
-
-func _on_player_spawner_dispawned_player() -> void:
-	player = null
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:

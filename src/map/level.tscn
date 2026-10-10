@@ -44,6 +44,10 @@ size_flags_vertical = 4
 item_scene = ExtResource("6_sydkg")
 map = NodePath("../../../../Map")
 
+[node name="PlayerSpawner" parent="HUD/Control/VBoxContainer" unique_id=679697405 node_paths=PackedStringArray("map") instance=ExtResource("4_3mhmm")]
+layout_mode = 2
+map = NodePath("../../../../Map")
+
 [node name="VBoxContainer2" type="VBoxContainer" parent="HUD/Control" unique_id=891526481]
 layout_mode = 2
 size_flags_horizontal = 0
@@ -63,9 +67,6 @@ text = "Rodar ou R"
 layout_mode = 2
 text = "Limpar grelha"
 
-[node name="Player_spawner" parent="HUD/Control" unique_id=237823923 instance=ExtResource("4_3mhmm")]
-position = Vector2(1073, 121)
-
 [node name="StartButton" type="Button" parent="HUD/Control" unique_id=1332028120]
 custom_minimum_size = Vector2(200, 100)
 layout_mode = 2
@@ -74,6 +75,4 @@ size_flags_vertical = 8
 theme_override_font_sizes/font_size = 28
 text = "Start"
 
-[connection signal="dispawned_player" from="HUD/Control/Player_spawner" to="." method="_on_player_spawner_dispawned_player"]
-[connection signal="spawned_player" from="HUD/Control/Player_spawner" to="." method="_on_player_spawner_spawned_player"]
 [connection signal="pressed" from="HUD/Control/StartButton" to="." method="_on_start_button_pressed"]
