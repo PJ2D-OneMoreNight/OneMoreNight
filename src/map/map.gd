@@ -47,9 +47,9 @@ func is_point_inside(world_position: Vector2) -> bool:
 ## [param origin], [param item_rotation] and [param shape] are overrides for item properties.
 func can_place_item(
 	item: Item,
-	origin: Vector2i,
-	item_rotation: int,
-	shape: Array,
+	origin: Vector2i = item.grid_position,
+	item_rotation: int = item.rotated,
+	shape: Array = item.grid_shape,
 ) -> bool:
 	for row in range(shape.size()):
 		for column in range(shape[row].size()):
