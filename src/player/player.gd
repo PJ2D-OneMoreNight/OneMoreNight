@@ -16,7 +16,6 @@ func _init() -> void:
 	]
 	durability = -1
 	icon_texture = preload("res://assets/level/map_body.png")
-	wall_only = false
 	can_rotate = false
 
 # Infinite durability

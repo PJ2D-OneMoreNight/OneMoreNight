@@ -1,10 +1,18 @@
 class_name Item extends Node2D
 
+enum PlacementSurface {
+	CEILING = 1,
+	WALLS = 2,
+	FLOOR = 4,
+	BACKGROUND = 8,
+}
+
 signal durability_changed(current_durability: int)
 signal broken
 
 # Should move this somewhere else
 const CELL_SIZE: float = 32.0
+const ALL_PLACEMENT_SURFACES: int = 15
 
 ## Matrix representing the shape of the item body with 1 and 0 (Array[Array[int]])
 @export var grid_shape: Array = [
@@ -13,7 +21,8 @@ const CELL_SIZE: float = 32.0
 @export_range(0, 270, 90) var rotated: int = 0
 @export var durability: int = 100
 @export var icon_texture: Texture2D
-@export var wall_only: bool = false
+@export_flags("Ceiling", "Walls", "Floor", "Background")
+var allowed_surfaces: int = ALL_PLACEMENT_SURFACES
 @export var can_rotate: bool = true
 var grid_position: Vector2i = Vector2i.ZERO
 

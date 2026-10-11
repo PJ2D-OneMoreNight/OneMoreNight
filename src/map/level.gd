@@ -12,6 +12,7 @@ const DRAG_THRESHOLD: float = 8.0
 var player: Player = null
 var dragging_item: Item = null
 var selected_item: Item = null
+var has_started := false
 
 var is_pointer_down := false
 var drag_gesture_started := false
@@ -35,11 +36,16 @@ func _connect_item_spawners() -> void:
 			child.item_spawned.connect(_on_item_spawner_spawned)
 
 func _on_item_spawner_spawned(item: Item) -> void:
+	if has_started:
+		item.queue_free()
+		return
 	if item is Player:
 		player = item
 	start_dragging(item)
 
 func start_dragging(item: Item) -> void:
+	if has_started:
+		return
 	if dragging_item != null and is_instance_valid(dragging_item):
 		if is_dragging_placed_item:
 			map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
@@ -64,6 +70,9 @@ func start_dragging(item: Item) -> void:
 	_update_drag_preview(get_global_mouse_position())
 
 func start() -> void:
+	if has_started:
+		return
+	has_started = true
 	hud.hide()
 	if is_instance_valid(player):
 		player.enable()
@@ -81,6 +90,9 @@ func _on_start_button_pressed() -> void:
 	start()
 
 func _input(event: InputEvent) -> void:
+	if has_started:
+		return
+
 	if event.is_action_pressed("rotate_item"):
 		_rotate_action()
 		get_viewport().set_input_as_handled()
@@ -204,18 +216,22 @@ func _deselect_item() -> void:
 	_select_item(null)
 
 func _delete_selected_item() -> void:
-	if selected_item == null:
+	if has_started or selected_item == null:
 		return
 	map.remove_item(selected_item)
 	selected_item = null
 	_update_action_buttons()
 
 func _clear_placed_items() -> void:
+	if has_started:
+		return
 	_deselect_item()
 	map.clear_placed_items()
 	_update_action_buttons()
 
 func _rotate_action() -> void:
+	if has_started:
+		return
 	if dragging_item != null and dragging_item.can_rotate:
 		_rotate_dragging_item()
 	elif selected_item != null and selected_item.can_rotate:
@@ -238,5 +254,9 @@ func _rotate_selected_item() -> void:
 
 func _update_action_buttons() -> void:
 	var has_selection := selected_item != null
-	delete_button.disabled = not has_selection
-	rotate_button.disabled = (dragging_item == null or not dragging_item.can_rotate) and (selected_item == null or not selected_item.can_rotate)
+	delete_button.disabled = self.has_started or not has_selection
+	rotate_button.disabled = self.has_started or (
+		(dragging_item == null or not dragging_item.can_rotate)
+		and (selected_item == null or not selected_item.can_rotate)
+	)
+	clear_grid_button.disabled = self.has_started

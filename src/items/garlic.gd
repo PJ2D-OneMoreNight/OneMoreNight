@@ -7,4 +7,4 @@ func _init() -> void:
 		]
 	durability = 1
 	icon_texture = preload("res://icon.svg")
-	wall_only = true
+	allowed_surfaces = Item.PlacementSurface.WALLS
