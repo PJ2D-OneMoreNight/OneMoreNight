@@ -3,6 +3,19 @@
 [ext_resource type="Script" uid="uid://b0mavf5q7eskf" path="res://src/player/player.gd" id="1_4anbu"]
 [ext_resource type="Texture2D" uid="uid://bv2r0d766rica" path="res://assets/PLACEHOLDER_player_body.png" id="2_rxibo"]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_adxkb"]
+size = Vector2(12, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rxibo"]
+size = Vector2(12, 38)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nlwiv"]
+size = Vector2(12, 4)
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_nlwiv"]
+radius = 12.999998
+height = 36.0
+
 [node name="Player" type="Node2D" unique_id=910490454]
 script = ExtResource("1_4anbu")
 metadata/_edit_vertical_guides_ = [48.0]
@@ -20,6 +33,9 @@ offset_bottom = 12.0
 pivot_offset_ratio = Vector2(0.5, 0.5)
 color = Color(0.851964, 0.32172427, 0.4561661, 1)
 
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftArmUpper" unique_id=532912991]
+shape = SubResource("RectangleShape2D_adxkb")
+
 [node name="RightArmUpper" type="RigidBody2D" parent="." unique_id=1308886214]
 position = Vector2(69, 48)
 collision_mask = 6
@@ -31,7 +47,10 @@ offset_top = -12.0
 offset_right = 6.0
 offset_bottom = 12.0
 pivot_offset_ratio = Vector2(0.5, 0.5)
-color = Color(0.851964, 0.32172427, 0.4561661, 1)
+color = Color(0.64705294, 0.3582843, 0.935556, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightArmUpper" unique_id=121171737]
+shape = SubResource("RectangleShape2D_adxkb")
 
 [node name="RightLegUpper" type="RigidBody2D" parent="." unique_id=1152254777]
 position = Vector2(57, 113)
@@ -39,8 +58,12 @@ collision_mask = 6
 metadata/_edit_group_ = true
 
 [node name="Polygon2D" type="Polygon2D" parent="RightLegUpper" unique_id=340835317]
+color = Color(0.9324952, 0.54019105, 0.6228426, 1)
 polygon = PackedVector2Array(-7, -19, 9, -19, 7, 16, -7, 16)
 uv = PackedVector2Array(-26, -59, 20, -47, 10, -9, -26, -12)
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="RightLegUpper" unique_id=180235337]
+polygon = PackedVector2Array(-7, -19, 9, -19, 7, 16, -7, 16)
 
 [node name="RightLegLower" type="RigidBody2D" parent="." unique_id=1332678165]
 position = Vector2(57, 157)
@@ -48,8 +71,12 @@ collision_mask = 6
 metadata/_edit_group_ = true
 
 [node name="Polygon2D" type="Polygon2D" parent="RightLegLower" unique_id=1208325110]
+color = Color(0.2986632, 0.50817055, 0.8461295, 1)
 polygon = PackedVector2Array(-7, -28, -7.000002, 28, 4, 28, 7, -28)
 uv = PackedVector2Array(-167.99994, -73, -167.99994, -36, -36, -31, 99, -71)
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="RightLegLower" unique_id=1607771027]
+polygon = PackedVector2Array(-7, -28, -7, 28, 4, 28, 7, -28)
 
 [node name="LeftLegUpper" type="RigidBody2D" parent="." unique_id=873977508]
 position = Vector2(39, 113)
@@ -57,8 +84,12 @@ collision_mask = 6
 metadata/_edit_group_ = true
 
 [node name="Polygon2D" type="Polygon2D" parent="LeftLegUpper" unique_id=1075030297]
+color = Color(0.74167204, 0.6853136, 0.942266, 1)
 polygon = PackedVector2Array(-9, -19, 6.9999924, -18.999996, 6.9999924, 15.999998, -7, 15.999998)
 uv = PackedVector2Array(-26, -59, 20, -47, 10, -9, -26, -12)
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="LeftLegUpper" unique_id=404045543]
+polygon = PackedVector2Array(-9, -19, 7, -19, 7, 16, -7, 16)
 
 [node name="LeftLegLower" type="RigidBody2D" parent="." unique_id=20656847]
 position = Vector2(39, 157)
@@ -66,8 +97,12 @@ collision_mask = 6
 metadata/_edit_group_ = true
 
 [node name="Polygon2D" type="Polygon2D" parent="LeftLegLower" unique_id=1059347155]
+color = Color(1, 1, 0.6313726, 1)
 polygon = PackedVector2Array(-7.000001, -28, -4.000002, 28.000004, 7.000002, 28.000004, 7, -28)
 uv = PackedVector2Array(-167.99994, -73, -167.99994, -36, -36, -31, 99, -71)
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="LeftLegLower" unique_id=1554768392]
+polygon = PackedVector2Array(-7, -28, -4, 28, 7, 28, 7, -28)
 
 [node name="BodyLower" type="RigidBody2D" parent="." unique_id=993396609]
 position = Vector2(48, 81)
@@ -78,6 +113,9 @@ metadata/_edit_group_ = true
 color = Color(1, 0.70980394, 1, 1)
 polygon = PackedVector2Array(-11.999996, -12.999996, 12, -13, 23, 13, -22.999996, 13.000004)
 uv = PackedVector2Array(-68, -18, -58, -18, -52.999996, -11.999999, -72, -9.999999)
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="BodyLower" unique_id=85237353]
+polygon = PackedVector2Array(-12, -13, 12, -13, 23, 13, -23, 13)
 
 [node name="LeftArmLower" type="RigidBody2D" parent="." unique_id=1500655867]
 position = Vector2(27, 79)
@@ -92,6 +130,9 @@ offset_bottom = 19.0
 pivot_offset_ratio = Vector2(0.5, 0.5)
 color = Color(0.515321, 0.70033085, 0.93319106, 1)
 
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftArmLower" unique_id=617918498]
+shape = SubResource("RectangleShape2D_rxibo")
+
 [node name="RightArmLower" type="RigidBody2D" parent="." unique_id=1508178065]
 position = Vector2(69, 79)
 collision_mask = 6
@@ -103,7 +144,10 @@ offset_top = -19.0
 offset_right = 6.0
 offset_bottom = 19.0
 pivot_offset_ratio = Vector2(0.5, 0.5)
-color = Color(0.515321, 0.70033085, 0.93319106, 1)
+color = Color(0.16597158, 0.795861, 0.6665644, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightArmLower" unique_id=826667282]
+shape = SubResource("RectangleShape2D_rxibo")
 
 [node name="BodyUpper" type="RigidBody2D" parent="." unique_id=143791919]
 position = Vector2(48, 52)
@@ -121,6 +165,13 @@ offset_top = -21.0
 offset_right = 6.0
 offset_bottom = -16.0
 
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="BodyUpper" unique_id=371946250]
+polygon = PackedVector2Array(-19, -16, 19, -16, 15, 16, -15, 16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BodyUpper" unique_id=1416410543]
+position = Vector2(0, -18)
+shape = SubResource("RectangleShape2D_nlwiv")
+
 [node name="Head" type="RigidBody2D" parent="." unique_id=2081622280]
 position = Vector2(48, 20)
 collision_mask = 6
@@ -132,11 +183,16 @@ offset_top = -16.0
 offset_right = 18.0
 offset_bottom = 13.0
 
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Head" unique_id=1453053543]
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_nlwiv")
+
 [node name="Joints" type="Node2D" parent="." unique_id=411137262]
+visible = false
 position = Vector2(48, 25)
 
 [node name="PinJoint2D" type="PinJoint2D" parent="Joints" unique_id=1841785013]
-position = Vector2(-1, 8)
+position = Vector2(0, 8)
 node_a = NodePath("../../Head")
 node_b = NodePath("../../BodyUpper")
 angular_limit_enabled = true
@@ -144,7 +200,7 @@ angular_limit_lower = -0.6981317
 angular_limit_upper = 0.6981317
 
 [node name="PinJoint2D2" type="PinJoint2D" parent="Joints" unique_id=1619877307]
-position = Vector2(-1, 43)
+position = Vector2(0, 43)
 node_a = NodePath("../../BodyUpper")
 node_b = NodePath("../../BodyLower")
 angular_limit_enabled = true
@@ -152,7 +208,7 @@ angular_limit_lower = -0.43633232
 angular_limit_upper = 0.43633232
 
 [node name="PinJoint2D3" type="PinJoint2D" parent="Joints" unique_id=1224946674]
-position = Vector2(-25, 20)
+position = Vector2(-22, 11)
 node_a = NodePath("../../BodyUpper")
 node_b = NodePath("../../LeftArmUpper")
 angular_limit_enabled = true
@@ -160,7 +216,7 @@ angular_limit_lower = -0.34906584
 angular_limit_upper = 2.9670596
 
 [node name="PinJoint2D4" type="PinJoint2D" parent="Joints" unique_id=1378383957]
-position = Vector2(-36, 51)
+position = Vector2(-21, 35)
 node_a = NodePath("../../LeftArmUpper")
 node_b = NodePath("../../LeftArmLower")
 angular_limit_enabled = true
@@ -168,7 +224,7 @@ angular_limit_lower = -2.443461
 angular_limit_upper = 0.08726646
 
 [node name="PinJoint2D5" type="PinJoint2D" parent="Joints" unique_id=545554303]
-position = Vector2(25, 20)
+position = Vector2(22, 11)
 node_a = NodePath("../../BodyUpper")
 node_b = NodePath("../../RightArmUpper")
 angular_limit_enabled = true
@@ -176,7 +232,7 @@ angular_limit_lower = -2.9670596
 angular_limit_upper = 0.34906584
 
 [node name="PinJoint2D6" type="PinJoint2D" parent="Joints" unique_id=707001910]
-position = Vector2(36, 51)
+position = Vector2(21, 35)
 node_a = NodePath("../../RightArmUpper")
 node_b = NodePath("../../RightArmLower")
 angular_limit_enabled = true
@@ -184,7 +240,7 @@ angular_limit_lower = -0.08726646
 angular_limit_upper = 2.443461
 
 [node name="PinJoint2D7" type="PinJoint2D" parent="Joints" unique_id=2001482215]
-position = Vector2(-14, 100)
+position = Vector2(-10, 69)
 node_a = NodePath("../../BodyLower")
 node_b = NodePath("../../LeftLegUpper")
 angular_limit_enabled = true
@@ -192,7 +248,7 @@ angular_limit_lower = -0.43633232
 angular_limit_upper = 0.43633232
 
 [node name="PinJoint2D8" type="PinJoint2D" parent="Joints" unique_id=1004393352]
-position = Vector2(14, 100)
+position = Vector2(10, 69)
 node_a = NodePath("../../BodyLower")
 node_b = NodePath("../../RightLegUpper")
 angular_limit_enabled = true
@@ -200,7 +256,7 @@ angular_limit_lower = -0.43633232
 angular_limit_upper = 0.43633232
 
 [node name="PinJoint2D9" type="PinJoint2D" parent="Joints" unique_id=584821116]
-position = Vector2(-14, 130)
+position = Vector2(-9, 104)
 node_a = NodePath("../../LeftLegUpper")
 node_b = NodePath("../../LeftLegLower")
 angular_limit_enabled = true
@@ -208,7 +264,7 @@ angular_limit_lower = -0.43633232
 angular_limit_upper = 0.43633232
 
 [node name="PinJoint2D10" type="PinJoint2D" parent="Joints" unique_id=1783148232]
-position = Vector2(14, 130)
+position = Vector2(9, 104)
 node_a = NodePath("../../RightLegUpper")
 node_b = NodePath("../../RightLegLower")
 angular_limit_enabled = true
