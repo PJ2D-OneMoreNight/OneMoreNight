@@ -1,231 +1,142 @@
 [gd_scene format=3 uid="uid://1ixmseie3mhv"]
 
 [ext_resource type="Script" uid="uid://b0mavf5q7eskf" path="res://src/player/player.gd" id="1_4anbu"]
-
-[sub_resource type="CircleShape2D" id="CircleShape2D_nlwiv"]
-radius = 20.024984
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_rxibo"]
-radius = 15.0
-height = 60.0
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_5qypf"]
-radius = 20.0
-height = 52.0
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_f785h"]
-radius = 6.0
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_kpfxa"]
-radius = 6.0
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_4anbu"]
-radius = 6.0
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hfqx5"]
-radius = 6.0
+[ext_resource type="Texture2D" uid="uid://bv2r0d766rica" path="res://assets/PLACEHOLDER_player_body.png" id="2_rxibo"]
 
 [node name="Player" type="Node2D" unique_id=910490454]
 script = ExtResource("1_4anbu")
-
-[node name="Head" type="RigidBody2D" parent="." unique_id=2081622280]
-position = Vector2(48, 25)
-collision_mask = 6
-
-[node name="ColorRect" type="ColorRect" parent="Head" unique_id=128722659]
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
-metadata/_edit_use_anchors_ = true
-metadata/_edit_group_ = true
-
-[node name="ColorRect2" type="ColorRect" parent="Head/ColorRect" unique_id=2021483422]
-layout_mode = 0
-offset_left = 4.0
-offset_top = 31.0
-offset_right = 36.0
-offset_bottom = 35.0
-color = Color(0.23753911, 0.23753914, 0.23753911, 1)
-metadata/_edit_use_anchors_ = true
-
-[node name="ColorRect3" type="ColorRect" parent="Head/ColorRect" unique_id=1135635081]
-layout_mode = 0
-offset_left = 5.0
-offset_top = 9.0
-offset_right = 14.0
-offset_bottom = 12.0
-color = Color(0.23753911, 0.23753914, 0.23753911, 1)
-metadata/_edit_use_anchors_ = true
-
-[node name="ColorRect4" type="ColorRect" parent="Head/ColorRect" unique_id=370095400]
-layout_mode = 0
-offset_left = 26.0
-offset_top = 9.0
-offset_right = 35.0
-offset_bottom = 12.0
-color = Color(0.23753911, 0.23753914, 0.23753911, 1)
-metadata/_edit_use_anchors_ = true
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Head" unique_id=671638701]
-shape = SubResource("CircleShape2D_nlwiv")
-
-[node name="BodyUpper" type="RigidBody2D" parent="." unique_id=143791919]
-position = Vector2(48, 60)
-collision_mask = 6
-
-[node name="ColorRect" type="ColorRect" parent="BodyUpper" unique_id=1149648258]
-offset_left = -30.0
-offset_top = -15.0
-offset_right = 30.0
-offset_bottom = 15.0
-color = Color(0.43319732, 0.6693767, 0.55765784, 1)
-metadata/_edit_use_anchors_ = true
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BodyUpper" unique_id=1577071417]
-rotation = 1.5707964
-shape = SubResource("CapsuleShape2D_rxibo")
-
-[node name="BodyLower" type="RigidBody2D" parent="." unique_id=993396609]
-position = Vector2(48, 100)
-collision_mask = 6
-
-[node name="ColorRect" type="ColorRect" parent="BodyLower" unique_id=1794962692]
-offset_left = -20.0
-offset_top = -25.0
-offset_right = 20.0
-offset_bottom = 25.0
-color = Color(0.9757617, 0.70207715, 0.799295, 1)
-metadata/_edit_use_anchors_ = true
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BodyLower" unique_id=1999288040]
-shape = SubResource("CapsuleShape2D_5qypf")
+metadata/_edit_vertical_guides_ = [48.0]
 
 [node name="LeftArmUpper" type="RigidBody2D" parent="." unique_id=903534048]
-position = Vector2(12, 60)
+position = Vector2(27, 48)
 collision_mask = 6
+metadata/_edit_group_ = true
 
 [node name="ColorRect" type="ColorRect" parent="LeftArmUpper" unique_id=428132098]
 offset_left = -6.0
-offset_top = -15.0
+offset_top = -12.0
 offset_right = 6.0
-offset_bottom = 15.0
+offset_bottom = 12.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
 color = Color(0.851964, 0.32172427, 0.4561661, 1)
-metadata/_edit_use_anchors_ = true
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftArmUpper" unique_id=510166656]
-shape = SubResource("CapsuleShape2D_f785h")
+[node name="RightArmUpper" type="RigidBody2D" parent="." unique_id=1308886214]
+position = Vector2(69, 48)
+collision_mask = 6
+metadata/_edit_group_ = true
+
+[node name="ColorRect" type="ColorRect" parent="RightArmUpper" unique_id=1512259343]
+offset_left = -6.0
+offset_top = -12.0
+offset_right = 6.0
+offset_bottom = 12.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+color = Color(0.851964, 0.32172427, 0.4561661, 1)
+
+[node name="RightLegUpper" type="RigidBody2D" parent="." unique_id=1152254777]
+position = Vector2(57, 113)
+collision_mask = 6
+metadata/_edit_group_ = true
+
+[node name="Polygon2D" type="Polygon2D" parent="RightLegUpper" unique_id=340835317]
+polygon = PackedVector2Array(-7, -19, 9, -19, 7, 16, -7, 16)
+uv = PackedVector2Array(-26, -59, 20, -47, 10, -9, -26, -12)
+
+[node name="RightLegLower" type="RigidBody2D" parent="." unique_id=1332678165]
+position = Vector2(57, 157)
+collision_mask = 6
+metadata/_edit_group_ = true
+
+[node name="Polygon2D" type="Polygon2D" parent="RightLegLower" unique_id=1208325110]
+polygon = PackedVector2Array(-7, -28, -7.000002, 28, 4, 28, 7, -28)
+uv = PackedVector2Array(-167.99994, -73, -167.99994, -36, -36, -31, 99, -71)
+
+[node name="LeftLegUpper" type="RigidBody2D" parent="." unique_id=873977508]
+position = Vector2(39, 113)
+collision_mask = 6
+metadata/_edit_group_ = true
+
+[node name="Polygon2D" type="Polygon2D" parent="LeftLegUpper" unique_id=1075030297]
+polygon = PackedVector2Array(-9, -19, 6.9999924, -18.999996, 6.9999924, 15.999998, -7, 15.999998)
+uv = PackedVector2Array(-26, -59, 20, -47, 10, -9, -26, -12)
+
+[node name="LeftLegLower" type="RigidBody2D" parent="." unique_id=20656847]
+position = Vector2(39, 157)
+collision_mask = 6
+metadata/_edit_group_ = true
+
+[node name="Polygon2D" type="Polygon2D" parent="LeftLegLower" unique_id=1059347155]
+polygon = PackedVector2Array(-7.000001, -28, -4.000002, 28.000004, 7.000002, 28.000004, 7, -28)
+uv = PackedVector2Array(-167.99994, -73, -167.99994, -36, -36, -31, 99, -71)
+
+[node name="BodyLower" type="RigidBody2D" parent="." unique_id=993396609]
+position = Vector2(48, 81)
+collision_mask = 6
+metadata/_edit_group_ = true
+
+[node name="Polygon2D" type="Polygon2D" parent="BodyLower" unique_id=340047672]
+color = Color(1, 0.70980394, 1, 1)
+polygon = PackedVector2Array(-11.999996, -12.999996, 12, -13, 23, 13, -22.999996, 13.000004)
+uv = PackedVector2Array(-68, -18, -58, -18, -52.999996, -11.999999, -72, -9.999999)
 
 [node name="LeftArmLower" type="RigidBody2D" parent="." unique_id=1500655867]
-position = Vector2(12, 90)
+position = Vector2(27, 79)
 collision_mask = 6
+metadata/_edit_group_ = true
 
 [node name="ColorRect" type="ColorRect" parent="LeftArmLower" unique_id=884965270]
 offset_left = -6.0
-offset_top = -15.0
+offset_top = -19.0
 offset_right = 6.0
-offset_bottom = 15.0
+offset_bottom = 19.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
 color = Color(0.515321, 0.70033085, 0.93319106, 1)
-metadata/_edit_use_anchors_ = true
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftArmLower" unique_id=1123390297]
-shape = SubResource("CapsuleShape2D_kpfxa")
-
-[node name="RightArmUpper" type="RigidBody2D" parent="." unique_id=1308886214]
-position = Vector2(84, 60)
-collision_mask = 6
-
-[node name="ColorRect" type="ColorRect" parent="RightArmUpper" unique_id=613432538]
-offset_left = -6.0
-offset_top = -15.0
-offset_right = 6.0
-offset_bottom = 15.0
-color = Color(0.43952498, 0.4008407, 0.7294447, 1)
-metadata/_edit_use_anchors_ = true
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="RightArmUpper" unique_id=164825088]
-shape = SubResource("CapsuleShape2D_4anbu")
 
 [node name="RightArmLower" type="RigidBody2D" parent="." unique_id=1508178065]
-position = Vector2(84, 90)
+position = Vector2(69, 79)
 collision_mask = 6
+metadata/_edit_group_ = true
 
-[node name="ColorRect" type="ColorRect" parent="RightArmLower" unique_id=679466589]
+[node name="ColorRect" type="ColorRect" parent="RightArmLower" unique_id=733291200]
 offset_left = -6.0
-offset_top = -15.0
+offset_top = -19.0
 offset_right = 6.0
-offset_bottom = 15.0
-color = Color(0.44413823, 0.8460681, 0.57998955, 1)
-metadata/_edit_use_anchors_ = true
+offset_bottom = 19.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+color = Color(0.515321, 0.70033085, 0.93319106, 1)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="RightArmLower" unique_id=205278931]
-shape = SubResource("CapsuleShape2D_hfqx5")
-
-[node name="RightLegUpper" type="RigidBody2D" parent="." unique_id=1152254777]
-position = Vector2(62, 140)
+[node name="BodyUpper" type="RigidBody2D" parent="." unique_id=143791919]
+position = Vector2(48, 52)
 collision_mask = 6
+metadata/_edit_group_ = true
 
-[node name="ColorRect" type="ColorRect" parent="RightLegUpper" unique_id=641062926]
+[node name="Polygon2D" type="Polygon2D" parent="BodyUpper" unique_id=48502079]
+color = Color(0.2901961, 1, 1, 1)
+polygon = PackedVector2Array(-19, -16, 19, -16, 15.000004, 16, -15, 16)
+uv = PackedVector2Array(-199.99997, -56.000008, -24, -64.00001, -64, 7.9999847, -207.99997, 7.9999847)
+
+[node name="ColorRect2" type="ColorRect" parent="BodyUpper" unique_id=1668229152]
 offset_left = -6.0
-offset_top = -15.0
+offset_top = -21.0
 offset_right = 6.0
-offset_bottom = 15.0
-color = Color(0.43952498, 0.4008407, 0.7294447, 1)
-metadata/_edit_use_anchors_ = true
+offset_bottom = -16.0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="RightLegUpper" unique_id=27067465]
-shape = SubResource("CapsuleShape2D_4anbu")
-
-[node name="RightLegLower" type="RigidBody2D" parent="." unique_id=1332678165]
-position = Vector2(62, 170)
+[node name="Head" type="RigidBody2D" parent="." unique_id=2081622280]
+position = Vector2(48, 20)
 collision_mask = 6
+metadata/_edit_group_ = true
 
-[node name="ColorRect" type="ColorRect" parent="RightLegLower" unique_id=1175169563]
-offset_left = -6.0
-offset_top = -15.0
-offset_right = 6.0
-offset_bottom = 15.0
-color = Color(0.44413823, 0.8460681, 0.57998955, 1)
-metadata/_edit_use_anchors_ = true
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="RightLegLower" unique_id=121129476]
-shape = SubResource("CapsuleShape2D_hfqx5")
-
-[node name="LeftLegUpper" type="RigidBody2D" parent="." unique_id=873977508]
-position = Vector2(34, 140)
-collision_mask = 6
-
-[node name="ColorRect" type="ColorRect" parent="LeftLegUpper" unique_id=350625847]
-offset_left = -6.0
-offset_top = -15.0
-offset_right = 6.0
-offset_bottom = 15.0
-color = Color(0.43952498, 0.4008407, 0.7294447, 1)
-metadata/_edit_use_anchors_ = true
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftLegUpper" unique_id=1195117615]
-shape = SubResource("CapsuleShape2D_4anbu")
-
-[node name="LeftLegLower" type="RigidBody2D" parent="." unique_id=20656847]
-position = Vector2(34, 170)
-collision_mask = 6
-
-[node name="ColorRect" type="ColorRect" parent="LeftLegLower" unique_id=319943826]
-offset_left = -6.0
-offset_top = -15.0
-offset_right = 6.0
-offset_bottom = 15.0
-color = Color(0.44413823, 0.8460681, 0.57998955, 1)
-metadata/_edit_use_anchors_ = true
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftLegLower" unique_id=2106462067]
-shape = SubResource("CapsuleShape2D_hfqx5")
+[node name="ColorRect" type="ColorRect" parent="Head" unique_id=128722659]
+offset_left = -18.0
+offset_top = -16.0
+offset_right = 18.0
+offset_bottom = 13.0
 
 [node name="Joints" type="Node2D" parent="." unique_id=411137262]
 position = Vector2(48, 25)
 
 [node name="PinJoint2D" type="PinJoint2D" parent="Joints" unique_id=1841785013]
-position = Vector2(0, 20)
+position = Vector2(-1, 8)
 node_a = NodePath("../../Head")
 node_b = NodePath("../../BodyUpper")
 angular_limit_enabled = true
@@ -233,7 +144,7 @@ angular_limit_lower = -0.6981317
 angular_limit_upper = 0.6981317
 
 [node name="PinJoint2D2" type="PinJoint2D" parent="Joints" unique_id=1619877307]
-position = Vector2(0, 50)
+position = Vector2(-1, 43)
 node_a = NodePath("../../BodyUpper")
 node_b = NodePath("../../BodyLower")
 angular_limit_enabled = true
@@ -303,3 +214,10 @@ node_b = NodePath("../../RightLegLower")
 angular_limit_enabled = true
 angular_limit_lower = -0.43633232
 angular_limit_upper = 0.43633232
+
+[node name="PLACEHOLDER_POSE" type="Sprite2D" parent="." unique_id=168757804]
+visible = false
+self_modulate = Color(1, 1, 1, 0.30980393)
+position = Vector2(46, 92.00001)
+scale = Vector2(0.33, 0.33)
+texture = ExtResource("2_rxibo")
