@@ -4,6 +4,8 @@ class_name Player extends Item
 @onready var left_arm_lower: RigidBody2D = $LeftArmLower
 @onready var right_arm_lower: RigidBody2D = $RightArmLower
 @onready var head: RigidBody2D = $Head
+@onready var left_leg_lower: RigidBody2D = $LeftLegLower
+@onready var body_upper: RigidBody2D = $BodyUpper
 
 func _init() -> void:
 	grid_shape = [
@@ -14,10 +16,6 @@ func _init() -> void:
 		[1, 1, 1],
 		[1, 1, 1],
 	]
-	durability = -1
-	icon_texture = preload("res://assets/level/map_body.png")
-	wall_only = false
-	can_rotate = false
 
 # Infinite durability
 func lose_durability(_amount: int = 1) -> int:
@@ -37,11 +35,17 @@ func disable() -> void:
 		if child is RigidBody2D:
 			child.freeze = true
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	if Input.is_action_pressed("ui_left"):
-		left_arm_lower.apply_impulse(Vector2.LEFT * 6000 * delta)
+		left_arm_lower.apply_force(Vector2.LEFT * 20000)
 	if Input.is_action_pressed("ui_right"):
-		right_arm_lower.apply_impulse(Vector2.RIGHT * 6000 * delta)
+		right_arm_lower.apply_force(Vector2.RIGHT * 20000)
 		
 	if Input.is_action_pressed("ui_up"):
-		head.apply_impulse(Vector2.UP * 6000 * delta)
+		head.apply_force(Vector2.UP * 20000)
+		
+	if Input.is_action_pressed("ui_down"):
+		left_leg_lower.apply_force(Vector2.UP * 20000)
+		
+	if Input.is_action_just_pressed("ui_accept"):
+		body_upper.apply_impulse(Vector2.UP * 20000)

@@ -6,7 +6,8 @@ signal broken
 # Should move this somewhere else
 const CELL_SIZE: float = 32.0
 
-## Matrix representing the shape of the item body with 1 and 0 (Array[Array[int]])
+## Matrix representing the shape of the item body with 1 and 0 ([code]Array[Array[int]][/code]). [br]
+## [b]NOTE[/b]: Its more comfortable to change this in the [method Item._init] method for the new class than in the inspector
 @export var grid_shape: Array = [
 	[1]
 ]
