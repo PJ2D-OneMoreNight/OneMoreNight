@@ -86,6 +86,13 @@ uv = PackedVector2Array(-167.99994, -73, -167.99994, -36, -36, -31, 99, -71)
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="RightLegLower" unique_id=1607771027]
 polygon = PackedVector2Array(-7, -28, -7, 28, 4, 28, 7, -28)
 
+[node name="ColorRect" type="ColorRect" parent="RightLegLower" unique_id=1224652944]
+offset_left = -7.0
+offset_top = 16.0
+offset_right = 4.0
+offset_bottom = 28.0
+color = Color(0.77983046, 0, 0.2745958, 1)
+
 [node name="LeftLegUpper" type="RigidBody2D" parent="." unique_id=873977508]
 position = Vector2(39, 113)
 collision_mask = 7
@@ -114,6 +121,13 @@ uv = PackedVector2Array(-167.99994, -73, -167.99994, -36, -36, -31, 99, -71)
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="LeftLegLower" unique_id=1554768392]
 polygon = PackedVector2Array(-7, -28, -4, 28, 7, 28, 7, -28)
 
+[node name="ColorRect" type="ColorRect" parent="LeftLegLower" unique_id=1262779865]
+offset_left = -4.0
+offset_top = 16.0
+offset_right = 7.0
+offset_bottom = 28.0
+color = Color(0.77983046, 0, 0.2745958, 1)
+
 [node name="BodyLower" type="RigidBody2D" parent="." unique_id=993396609]
 position = Vector2(48, 81)
 collision_mask = 7
@@ -141,6 +155,14 @@ offset_bottom = 19.0
 pivot_offset_ratio = Vector2(0.5, 0.5)
 color = Color(0.515321, 0.70033085, 0.93319106, 1)
 
+[node name="ColorRect2" type="ColorRect" parent="LeftArmLower" unique_id=1358111482]
+offset_left = -6.0
+offset_top = 8.0
+offset_right = 6.0
+offset_bottom = 19.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+color = Color(0.36100438, 0.14690408, 0.43859828, 1)
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="LeftArmLower" unique_id=617918498]
 shape = SubResource("RectangleShape2D_rxibo")
 
@@ -159,6 +181,14 @@ color = Color(0.16597158, 0.795861, 0.6665644, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RightArmLower" unique_id=826667282]
 shape = SubResource("RectangleShape2D_rxibo")
+
+[node name="ColorRect2" type="ColorRect" parent="RightArmLower" unique_id=221386769]
+offset_left = -6.0
+offset_top = 8.0
+offset_right = 6.0
+offset_bottom = 19.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+color = Color(0.36100438, 0.14690408, 0.43859828, 1)
 
 [node name="BodyUpper" type="RigidBody2D" parent="." unique_id=143791919]
 position = Vector2(48, 52)
@@ -201,7 +231,6 @@ rotation = 1.5707964
 shape = SubResource("CapsuleShape2D_nlwiv")
 
 [node name="Joints" type="Node2D" parent="." unique_id=411137262]
-visible = false
 position = Vector2(48, 25)
 
 [node name="PinJoint2D" type="PinJoint2D" parent="Joints" unique_id=1841785013]
