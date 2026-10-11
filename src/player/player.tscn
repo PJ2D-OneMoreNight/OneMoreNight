@@ -188,6 +188,7 @@ rotation = 1.5707964
 shape = SubResource("CapsuleShape2D_nlwiv")
 
 [node name="Joints" type="Node2D" parent="." unique_id=411137262]
+visible = false
 position = Vector2(48, 25)
 
 [node name="PinJoint2D" type="PinJoint2D" parent="Joints" unique_id=1841785013]
