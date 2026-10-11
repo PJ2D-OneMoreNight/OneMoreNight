@@ -51,7 +51,9 @@ func can_place_item(
 	item_rotation: int = item.rotated,
 	shape: Array = item.grid_shape,
 ) -> bool:
-	var all_cells_are_background := true
+	var allows_background := (
+		(item.allowed_surfaces & Item.PlacementSurface.BACKGROUND) != 0
+	)
 	for row in range(shape.size()):
 		for column in range(shape[row].size()):
 			if shape[row][column] == 0:
@@ -64,24 +66,16 @@ func can_place_item(
 			if tile.wall and _shape_crosses_wall(row, column, shape, tile.rotations):
 				return false
 
-			if tile.placement_surfaces != Item.PlacementSurface.BACKGROUND:
-				all_cells_are_background = false
+			if allows_background and (tile.placement_surfaces & item.allowed_surfaces) == 0:
+				return false
 			
 			var occupying_item: Item = occupancy.get(cell, null)
 			if occupying_item != null and item != occupying_item: # This assumes the item itself should not be counted
 				return false
 
-	if item is Player:
-		return true
-
-	var can_place_on_background := (
-		(item.allowed_surfaces & Item.PlacementSurface.BACKGROUND) != 0
-		and all_cells_are_background
-	)
-	var can_place_on_surface := _has_valid_surface_contact(
+	return allows_background or _has_valid_surface_contact(
 		item, origin, shape, item_rotation
 	)
-	return can_place_on_background or can_place_on_surface
 
 func _shape_crosses_wall(
 	row: int,
