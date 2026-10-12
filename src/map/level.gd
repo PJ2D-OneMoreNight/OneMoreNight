@@ -125,7 +125,6 @@ func _input(event: InputEvent) -> void:
 					_select_item(clicked)
 			is_pointer_down = false
 			drag_gesture_started = false
-			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("cancel_drag"):
 		if dragging_item != null:
 			if is_dragging_placed_item:
