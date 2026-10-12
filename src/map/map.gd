@@ -237,11 +237,16 @@ func release_item(item: Item) -> void:
 				if occupancy.get(cell) == item:
 					occupancy.erase(cell)
 
-func remove_item(item: Item) -> void:
+func unregister_item(item: Item) -> void:
 	if item == null:
 		return
 	release_item(item)
 	placed_items.erase(item)
+
+func remove_item(item: Item) -> void:
+	if item == null:
+		return
+	unregister_item(item)
 	item.queue_free()
 
 func clear_placed_items() -> void:

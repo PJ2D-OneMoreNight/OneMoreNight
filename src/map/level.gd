@@ -78,6 +78,9 @@ func start() -> void:
 		player.enable()
 	else:
 		player = null
+	for item in map.placed_items:
+		if item is Garlic:
+			item.activate()
 	if dragging_item != null and is_instance_valid(dragging_item):
 		if is_dragging_placed_item:
 			map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
