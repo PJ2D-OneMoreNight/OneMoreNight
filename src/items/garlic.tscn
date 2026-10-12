@@ -3,6 +3,9 @@
 [ext_resource type="Texture2D" uid="uid://b0fjqvl2uimei" path="res://icon.svg" id="1"]
 [ext_resource type="Script" uid="uid://6fp71w0xuto7" path="res://src/items/garlic.gd" id="2"]
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_osmcb"]
+radius = 24.083189
+
 [node name="Garlic" type="Node2D" unique_id=1316029442]
 script = ExtResource("2")
 
@@ -10,3 +13,10 @@ script = ExtResource("2")
 position = Vector2(32, 32)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("1")
+
+[node name="TriggerArea" type="Area2D" parent="." unique_id=1286530451]
+position = Vector2(32, 32)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TriggerArea" unique_id=360438115]
+position = Vector2(0, 1)
+shape = SubResource("CircleShape2D_osmcb")
