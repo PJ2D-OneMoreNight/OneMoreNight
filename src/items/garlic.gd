@@ -52,7 +52,7 @@ func _on_broken() -> void:
 	
 	var tween = create_tween()
 	tween.set_parallel()
-	tween.tween_property(explosion, "scale", Vector2.ONE, 0.2)
-	tween.tween_property(explosion, "modulate", Color.TRANSPARENT, 0.4)
+	tween.tween_property(explosion, "scale", Vector2(0.25, 0.25), 0.2)
+	tween.tween_property(explosion, "modulate", Color.TRANSPARENT, 0.2)
 	tween.set_parallel(false)
 	tween.tween_callback(queue_free)
