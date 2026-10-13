@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://tbqiltctgovg"
-path="res://.godot/imported/black-white-comic-explosion-vector-bold-lines-halftone-style-simple-design_1119746-9918-removebg-preview.png-3192567068aceb711e4a16b8acc4b2e0.ctex"
+uid="uid://cyevjkw3cn3si"
+path="res://.godot/imported/explosion_animation.png-9ccb07926eefa18b9fc8b990cc3c3a9a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/items/explosion_animation/black-white-comic-explosion-vector-bold-lines-halftone-style-simple-design_1119746-9918-removebg-preview.png"
-dest_files=["res://.godot/imported/black-white-comic-explosion-vector-bold-lines-halftone-style-simple-design_1119746-9918-removebg-preview.png-3192567068aceb711e4a16b8acc4b2e0.ctex"]
+source_file="res://assets/items/explosion_animation/explosion_animation.png"
+dest_files=["res://.godot/imported/explosion_animation.png-9ccb07926eefa18b9fc8b990cc3c3a9a.ctex"]
 
 [params]
 
