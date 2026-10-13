@@ -1,12 +1,73 @@
 [gd_scene format=3 uid="uid://b1ijt83j2dknk"]
 
-[ext_resource type="Texture2D" uid="uid://b0fjqvl2uimei" path="res://icon.svg" id="1"]
 [ext_resource type="Script" uid="uid://6fp71w0xuto7" path="res://src/items/garlic.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://cyevjkw3cn3si" path="res://assets/items/explosion_animation/explosion_animation.png" id="2_46qfr"]
+[ext_resource type="Texture2D" uid="uid://bgkalwd8lg0xf" path="res://assets/items/garlic_bomb/frame0000.png" id="3_frame0000"]
+[ext_resource type="Texture2D" uid="uid://b3375hh7wkavv" path="res://assets/items/garlic_bomb/frame0001.png" id="4_frame0001"]
+[ext_resource type="Texture2D" uid="uid://c4kr0cu8dgorx" path="res://assets/items/garlic_bomb/frame0002.png" id="5_frame0002"]
+[ext_resource type="Texture2D" uid="uid://cu1n6c45cgh4d" path="res://assets/items/garlic_bomb/frame0003.png" id="6_frame0003"]
+[ext_resource type="Texture2D" uid="uid://bqmq6bydjys78" path="res://assets/items/garlic_bomb/frame0004.png" id="7_frame0004"]
+[ext_resource type="Texture2D" uid="uid://cn7olkxetm1es" path="res://assets/items/garlic_bomb/frame0005.png" id="8_frame0005"]
 
-[node name="Garlic" type="Node2D" unique_id=1316029442]
+[sub_resource type="SpriteFrames" id="SpriteFrames_explosion"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_frame0000")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_frame0001")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_frame0002")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_frame0003")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_frame0004")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_frame0005")
+}],
+"loop": 0,
+"name": &"explode",
+"speed": 60.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_frame0000")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_osmcb"]
+radius = 22.0
+
+[node name="Garlic" type="Node2D" unique_id=927169481]
 script = ExtResource("2")
 
-[node name="Icon" type="Sprite2D" parent="." unique_id=954316342]
+[node name="Explosion" type="Sprite2D" parent="." unique_id=58736815]
+position = Vector2(34.5, 34.5)
+scale = Vector2(1e-05, 1e-05)
+texture = ExtResource("2_46qfr")
+
+[node name="Icon" type="AnimatedSprite2D" parent="." unique_id=1947734210]
+position = Vector2(34.5, 34.5)
+scale = Vector2(0.069, 0.069)
+sprite_frames = SubResource("SpriteFrames_explosion")
+animation = &"idle"
+
+[node name="TriggerArea" type="Area2D" parent="." unique_id=1286530451]
 position = Vector2(32, 32)
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("1")
+collision_layer = 4
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TriggerArea" unique_id=360438115]
+position = Vector2(2, 0)
+shape = SubResource("CircleShape2D_osmcb")
+
+[connection signal="broken" from="." to="." method="_on_broken"]
+[connection signal="body_entered" from="TriggerArea" to="." method="_on_body_entered"]

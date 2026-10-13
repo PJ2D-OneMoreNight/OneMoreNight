@@ -10,6 +10,6 @@ func spawn_item() -> Item:
 	player = super.spawn_item() as Player
 	if player == null:
 		return null
-	player.disable()
+	player.deactivate()
 	
 	return player

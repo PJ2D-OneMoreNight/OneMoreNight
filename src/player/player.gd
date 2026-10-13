@@ -21,19 +21,33 @@ func _init() -> void:
 func lose_durability(_amount: int = 1) -> int:
 	return durability
 
-func enable() -> void:
+func _on_activate() -> void:
 	set_physics_process(true)
 	
 	for child in get_children():
 		if child is RigidBody2D:
 			child.freeze = false
 
-func disable() -> void:
+func _on_deactivate() -> void:
 	set_physics_process(false)
 	
 	for child in get_children():
 		if child is RigidBody2D:
 			child.freeze = true
+
+func apply_knockback_from(
+	member: RigidBody2D,
+	source_position: Vector2,
+	strength: float
+) -> void:
+	if member == null or member.get_parent() != self:
+		push_warning("Knockback target must be a rigid-body member of this player.")
+		return
+
+	var direction := member.global_position - source_position
+	if direction.is_zero_approx():
+		direction = Vector2.UP
+	member.apply_central_impulse(direction.normalized() * member.mass * strength)
 
 func _physics_process(_delta: float) -> void:
 	if Input.is_action_pressed("ui_left"):
