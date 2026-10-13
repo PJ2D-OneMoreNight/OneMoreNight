@@ -9,7 +9,6 @@ const DRAG_THRESHOLD: float = 8.0
 @onready var rotate_button: Button = $HUD/Control/VBoxContainer2/RotateButton
 @onready var clear_grid_button: Button = $HUD/Control/VBoxContainer2/ClearGridButton
 
-var player: Player = null
 var dragging_item: Item = null
 var selected_item: Item = null
 var has_started := false
@@ -39,8 +38,6 @@ func _on_item_spawner_spawned(item: Item) -> void:
 	if has_started:
 		item.queue_free()
 		return
-	if item is Player:
-		player = item
 	start_dragging(item)
 
 func start_dragging(item: Item) -> void:
@@ -74,13 +71,8 @@ func start() -> void:
 		return
 	has_started = true
 	hud.hide()
-	if is_instance_valid(player):
-		player.enable()
-	else:
-		player = null
 	for item in map.placed_items:
-		if item is Garlic:
-			item.activate()
+		item.activate()
 	if dragging_item != null and is_instance_valid(dragging_item):
 		if is_dragging_placed_item:
 			map.place_item(dragging_item, drag_original_cell, drag_original_rotation)

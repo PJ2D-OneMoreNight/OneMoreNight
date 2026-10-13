@@ -1,11 +1,11 @@
 class_name Garlic
 extends Item
 
-const KNOCKBACK_SPEED: float = 6000.0
+const KNOCKBACK_SPEED: float = 16000.0
 
 @onready var trigger_area: Area2D = $TriggerArea
-@onready var icon: Sprite2D = $Icon
-@onready var explosion: AnimatedSprite2D = $Explosion
+@onready var icon: AnimatedSprite2D = $Icon
+@onready var explosion: Sprite2D = $Explosion
 var _triggered := false
 
 func _init() -> void:
@@ -16,9 +16,17 @@ func _init() -> void:
 	durability = 1
 	icon_texture = preload("res://assets/items/garlic_bomb/garlic_bomb.png")
 
-func activate() -> void:
+func _ready() -> void:
+	super._ready()
+	icon.play(&"idle")
+
+func _on_activate() -> void:
 	if not _triggered:
 		trigger_area.set_deferred("monitoring", true)
+	explosion.scale = Vector2.ZERO
+
+func _on_deactivate() -> void:
+	return
 
 func _on_body_entered(body: Node2D) -> void:
 	if _triggered:
@@ -39,17 +47,12 @@ func _on_body_entered(body: Node2D) -> void:
 	lose_durability(1)
 
 func _on_broken() -> void:
-	var ancestor := get_parent()
-	while ancestor != null:
-		var map := ancestor as Map
-		if map != null:
-			map.unregister_item(self)
-			break
-		ancestor = ancestor.get_parent()
-
-	icon.hide()
-	explosion.show()
-	explosion.play(&"explode")
-
-func _on_explosion_animation_finished() -> void:
-	queue_free()
+	icon.show()
+	icon.play(&"explode")
+	
+	var tween = create_tween()
+	tween.set_parallel()
+	tween.tween_property(explosion, "scale", Vector2.ONE, 0.2)
+	tween.tween_property(explosion, "modulate", Color.TRANSPARENT, 0.4)
+	tween.set_parallel(false)
+	tween.tween_callback(queue_free)

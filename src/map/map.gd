@@ -216,7 +216,7 @@ func place_item(item: Item, cell: Vector2i, target_rotation: int) -> bool:
 		if item.get_parent() != null:
 			item.get_parent().remove_child(item)
 		add_child(item)
-
+	
 	occupy_item(item)
 	if not placed_items.has(item):
 		placed_items.append(item)

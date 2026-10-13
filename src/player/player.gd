@@ -21,14 +21,14 @@ func _init() -> void:
 func lose_durability(_amount: int = 1) -> int:
 	return durability
 
-func enable() -> void:
+func _on_activate() -> void:
 	set_physics_process(true)
 	
 	for child in get_children():
 		if child is RigidBody2D:
 			child.freeze = false
 
-func disable() -> void:
+func _on_deactivate() -> void:
 	set_physics_process(false)
 	
 	for child in get_children():

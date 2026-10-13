@@ -1,4 +1,7 @@
-class_name Item extends Node2D
+@abstract class_name Item extends Node2D
+
+const OUTLINE_SPRITE_TEXTURE: Texture2D = preload("res://assets/items/placeholder_item_border.png")
+const OUTLINE_SHADER: Shader = preload("res://resources/shaders/item_outline.gdshader")
 
 enum PlacementSurface {
 	CEILING = 1,
@@ -27,8 +30,11 @@ var allowed_surfaces: int = ALL_PLACEMENT_SURFACES
 @export var can_rotate: bool = true
 var grid_position: Vector2i = Vector2i.ZERO
 
+var outline_sprite: Sprite2D
+
 func _ready() -> void:
-	_fit_visuals_to_grid(CELL_SIZE)
+	_create_placement_outline()
+	_fit_placement_outline_to_grid(CELL_SIZE)
 
 func set_grid_shape(shape: Array) -> bool:
 	if not is_valid_grid_shape(shape):
@@ -36,26 +42,34 @@ func set_grid_shape(shape: Array) -> bool:
 		return false
 
 	grid_shape = shape.duplicate(true)
-	_fit_visuals_to_grid(CELL_SIZE)
+	_fit_placement_outline_to_grid(CELL_SIZE)
 	return true
 
-## PLACEHOLDER. Stretches the sprite textures to fit the item's grid dimensions.
-## TODO: Remove after when real sprites are added (or maybe keep for some items)
-func _fit_visuals_to_grid(cell_size: float = CELL_SIZE) -> void:
+func _create_placement_outline():
+	outline_sprite = Sprite2D.new()
+	outline_sprite.name = "OUTLINE_SPRITE"
+	outline_sprite.texture = OUTLINE_SPRITE_TEXTURE
+	var mat = ShaderMaterial.new()
+	mat.shader = OUTLINE_SHADER
+	outline_sprite.material = mat
+	outline_sprite.show_behind_parent = true
+	
+	add_child(outline_sprite)
+
+## Sets up the outline sprite to fit the item's grid dimensions.
+func _fit_placement_outline_to_grid(cell_size: float = CELL_SIZE) -> void:
 	if grid_shape.is_empty():
 		return
 
 	var grid_pixel_size := Vector2(grid_shape[0].size(), grid_shape.size()) * cell_size
-	for child in get_children():
-		if not child is Sprite2D or child.texture == null:
-			continue
 
-		var texture_size: Vector2 = child.texture.get_size()
-		if texture_size.x <= 0.0 or texture_size.y <= 0.0:
-			continue
-
-		child.position = grid_pixel_size * 0.5
-		child.scale = grid_pixel_size / texture_size
+	var texture_size: Vector2 = outline_sprite.texture.get_size()
+	if texture_size.x <= 0.0 or texture_size.y <= 0.0:
+		return
+	outline_sprite.position = grid_pixel_size * 0.5
+	outline_sprite.scale = grid_pixel_size / texture_size
+	
+	outline_sprite.material.set_shader_parameter("rect_size", outline_sprite.scale)
 
 func rotate_shape(amount: int = 90, cell_size: float = CELL_SIZE) -> void:
 	set_orientation(rotated + amount, cell_size)
@@ -132,3 +146,21 @@ func is_valid_grid_shape(shape: Array) -> bool:
 				return false
 
 	return column_count > 0
+
+## Enables this item for normal use.
+func activate() -> void:
+	outline_sprite.hide()
+	_on_activate()
+
+## Disables the normal use of this item.
+func deactivate() -> void:
+	outline_sprite.show()
+	_on_deactivate()
+
+## Called when [method Item.activate] is called.
+@abstract
+func _on_activate() -> void;
+
+## Called when [method Item.deactivate] is called.
+@abstract
+func _on_deactivate() -> void;
