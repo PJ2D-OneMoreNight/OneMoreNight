@@ -29,7 +29,7 @@ metadata/_edit_vertical_guides_ = [48.0]
 position = Vector2(29.905003, 55.674995)
 rotation = 0.2443461
 collision_mask = 6
-mass = 1.5
+mass = 3.0
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="LeftArmUpper" unique_id=470873636]
@@ -47,7 +47,7 @@ shape = SubResource("RectangleShape2D_adxkb")
 position = Vector2(64.405, 54.474995)
 rotation = -0.2443461
 collision_mask = 6
-mass = 1.5
+mass = 3.0
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="RightArmUpper" unique_id=310258758]
@@ -64,7 +64,7 @@ shape = SubResource("RectangleShape2D_adxkb")
 [node name="RightLegUpper" type="RigidBody2D" parent="." unique_id=1152254777]
 position = Vector2(56.905003, 119.174995)
 collision_mask = 6
-mass = 4.0
+mass = 8.0
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="RightLegUpper" unique_id=1625056220]
@@ -80,7 +80,7 @@ polygon = PackedVector2Array(-8, -17, 8, -17, 2, 10, -7, 10)
 [node name="RightLegLower" type="RigidBody2D" parent="." unique_id=1332678165]
 position = Vector2(54.905003, 155.17499)
 collision_mask = 6
-mass = 3.0
+mass = 6.0
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="RightLegLower" unique_id=1485545879]
@@ -96,7 +96,7 @@ polygon = PackedVector2Array(-5, -26, -6, 27, 3, 27, 4, -26)
 [node name="LeftLegUpper" type="RigidBody2D" parent="." unique_id=873977508]
 position = Vector2(38.905003, 119.174995)
 collision_mask = 6
-mass = 4.0
+mass = 8.0
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="LeftLegUpper" unique_id=130220637]
@@ -112,7 +112,7 @@ polygon = PackedVector2Array(-8, -17, 8, -17, 7, 10, -3, 10)
 [node name="LeftLegLower" type="RigidBody2D" parent="." unique_id=20656847]
 position = Vector2(40.905003, 155.17499)
 collision_mask = 6
-mass = 3.0
+mass = 6.0
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="LeftLegLower" unique_id=1471276538]
@@ -127,7 +127,7 @@ polygon = PackedVector2Array(-5, -26, -4, 27, 6, 27, 5, -26)
 [node name="BodyLower" type="RigidBody2D" parent="." unique_id=993396609]
 position = Vector2(47.905003, 89.174995)
 collision_mask = 7
-mass = 7.0
+mass = 14.0
 metadata/_edit_group_ = true
 
 [node name="Polygon2D2" type="Polygon2D" parent="BodyLower" unique_id=1099472998]
@@ -144,6 +144,7 @@ polygon = PackedVector2Array(-10, -13, 10, -13, 17, 13, -17, 13)
 position = Vector2(22.789003, 84.770996)
 rotation = 0.2443461
 collision_mask = 6
+mass = 2.0
 metadata/_edit_group_ = true
 
 [node name="Polygon2D" type="Polygon2D" parent="LeftArmLower" unique_id=2070528006]
@@ -162,6 +163,7 @@ shape = SubResource("RectangleShape2D_rxibo")
 position = Vector2(71.618, 83.672)
 rotation = -0.2443461
 collision_mask = 6
+mass = 2.0
 metadata/_edit_group_ = true
 
 [node name="Polygon2D" type="Polygon2D" parent="RightArmLower" unique_id=286725435]
@@ -179,7 +181,7 @@ shape = SubResource("RectangleShape2D_rxibo")
 [node name="Head" type="RigidBody2D" parent="." unique_id=2081622280]
 position = Vector2(47.905003, 28.174995)
 collision_mask = 7
-mass = 3.0
+mass = 6.0
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="Head" unique_id=89116848]
@@ -195,7 +197,7 @@ shape = SubResource("CapsuleShape2D_nlwiv")
 [node name="BodyUpper" type="RigidBody2D" parent="." unique_id=143791919]
 position = Vector2(47.905003, 60.174995)
 collision_mask = 7
-mass = 7.0
+mass = 14.0
 metadata/_edit_group_ = true
 
 [node name="Polygon2D2" type="Polygon2D" parent="BodyUpper" unique_id=912849629]
