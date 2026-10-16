@@ -5,18 +5,41 @@
 [ext_resource type="Texture2D" uid="uid://tj45kskwpsiq" path="res://assets/player/PLACEHOLDER_player_body.png" id="2_rxibo"]
 [ext_resource type="Texture2D" uid="uid://dt4wjqi0wpskd" path="res://assets/player/player_body.png" id="3_244u8"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_adxkb"]
-size = Vector2(12, 22.671951)
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_jiejy"]
+radius = 4.2939034
+height = 24.226974
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_o822w"]
+radius = 3.8450508
+height = 22.52446
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_lb0fl"]
+radius = 7.0949974
+height = 25.65001
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_83sfp"]
+radius = 5.0949974
+height = 51.650024
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_j1fjd"]
+radius = 11.0
+height = 34.0
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_nlwiv"]
 radius = 12.0
 height = 34.0
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_nlwiv"]
-size = Vector2(12, 2)
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_adxkb"]
+radius = 15.094997
+height = 37.65001
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_rxibo"]
-size = Vector2(12, 36.826653)
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_244u8"]
+radius = 4.3832283
+height = 36.44107
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_5f2sf"]
+radius = 4.4144135
+height = 37.404633
 
 [node name="Player" type="Node2D" unique_id=910490454]
 script = ExtResource("1_4anbu")
@@ -41,7 +64,7 @@ region_rect = Rect2(1276.3962, 1049.0486, 520.8391, 579.10986)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="LeftArmUpper" unique_id=532912991]
 position = Vector2(0, -0.66402435)
-shape = SubResource("RectangleShape2D_adxkb")
+shape = SubResource("CapsuleShape2D_jiejy")
 
 [node name="RightArmUpper" type="RigidBody2D" parent="." unique_id=1308886214]
 position = Vector2(64.405, 54.474995)
@@ -59,7 +82,7 @@ region_rect = Rect2(2588.901, 1024.6179, 473.6648, 564.3822)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RightArmUpper" unique_id=121171737]
 position = Vector2(0, -0.664)
-shape = SubResource("RectangleShape2D_adxkb")
+shape = SubResource("CapsuleShape2D_o822w")
 
 [node name="RightLegUpper" type="RigidBody2D" parent="." unique_id=1152254777]
 position = Vector2(56.905003, 119.174995)
@@ -74,8 +97,9 @@ texture = ExtResource("3_244u8")
 region_enabled = true
 region_rect = Rect2(2330.88, 2472.5364, 451.3114, 748.94775)
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="RightLegUpper" unique_id=180235337]
-polygon = PackedVector2Array(-8, -17, 8, -17, 2, 10, -7, 10)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightLegUpper" unique_id=2092578383]
+position = Vector2(0, -4)
+shape = SubResource("CapsuleShape2D_lb0fl")
 
 [node name="RightLegLower" type="RigidBody2D" parent="." unique_id=1332678165]
 position = Vector2(54.905003, 155.17499)
@@ -91,8 +115,8 @@ texture = ExtResource("3_244u8")
 region_enabled = true
 region_rect = Rect2(2290.624, 3261.2766, 443.41748, 1397.5334)
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="RightLegLower" unique_id=1607771027]
-polygon = PackedVector2Array(-5, -26, -4, 27, 5, 27, 4, -26)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightLegLower" unique_id=1185683357]
+shape = SubResource("CapsuleShape2D_83sfp")
 
 [node name="LeftLegUpper" type="RigidBody2D" parent="." unique_id=873977508]
 position = Vector2(38.905003, 119.174995)
@@ -107,8 +131,9 @@ texture = ExtResource("3_244u8")
 region_enabled = true
 region_rect = Rect2(1654.9669, 2477.2666, 451.3114, 748.94775)
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="LeftLegUpper" unique_id=404045543]
-polygon = PackedVector2Array(-8, -17, 8, -17, 7, 10, -3, 10)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftLegUpper" unique_id=318263018]
+position = Vector2(0, -4)
+shape = SubResource("CapsuleShape2D_lb0fl")
 
 [node name="LeftLegLower" type="RigidBody2D" parent="." unique_id=20656847]
 position = Vector2(40.905003, 155.17499)
@@ -123,11 +148,11 @@ texture = ExtResource("3_244u8")
 region_enabled = true
 region_rect = Rect2(1679.226, 3220.925, 443.4176, 1426.4924)
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="LeftLegLower" unique_id=1554768392]
-polygon = PackedVector2Array(-5, -26, -5, 27, 4, 27, 5, -26)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftLegLower" unique_id=438010390]
+shape = SubResource("CapsuleShape2D_83sfp")
 
 [node name="BodyLower" type="RigidBody2D" parent="." unique_id=993396609]
-position = Vector2(47.905003, 89.174995)
+position = Vector2(48, 90)
 collision_mask = 7
 mass = 14.0
 metadata/_edit_group_ = true
@@ -139,8 +164,9 @@ texture = ExtResource("3_244u8")
 polygon = PackedVector2Array(1648.9722, 2459.1719, 1990.4315, 2490.6604, 2355.0193, 2476.823, 2664.111, 2448.6436, 2521.5776, 1767.5596, 2216.9102, 1797.198, 1866.9116, 1779.9253)
 uv = PackedVector2Array(1648.9722, 2459.1719, 1990.4315, 2490.6604, 2355.0193, 2476.823, 2664.111, 2448.6436, 2521.5776, 1767.5596, 2216.9102, 1797.198, 1866.9116, 1779.9253)
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="BodyLower" unique_id=85237353]
-polygon = PackedVector2Array(-10, -13, 10, -13, 17, 13, -17, 13)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BodyLower" unique_id=1870436336]
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_j1fjd")
 
 [node name="Head" type="RigidBody2D" parent="." unique_id=2081622280]
 position = Vector2(47.905003, 28.174995)
@@ -178,12 +204,8 @@ texture = ExtResource("3_244u8")
 polygon = PackedVector2Array(2911.224, 638.15497, 3295.5698, 645.22876, 3309.7173, 866.876, 2880.5708, 866.876)
 uv = PackedVector2Array(2911.224, 638.15497, 3295.5698, 645.22876, 3309.7173, 866.876, 2880.5708, 866.876)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BodyUpper" unique_id=1416410543]
-position = Vector2(0, -19)
-shape = SubResource("RectangleShape2D_nlwiv")
-
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="BodyUpper" unique_id=371946250]
-polygon = PackedVector2Array(-16, -18, 15, -18, 11, 16, -11, 16)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BodyUpper" unique_id=2011195890]
+shape = SubResource("CapsuleShape2D_adxkb")
 
 [node name="LeftArmLower" type="RigidBody2D" parent="." unique_id=1500655867]
 position = Vector2(22.789003, 84.770996)
@@ -202,7 +224,7 @@ uv = PackedVector2Array(1177.0725, 1529.2639, 1399.616, 1689.0388, 797.6073, 249
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="LeftArmLower" unique_id=617918498]
 position = Vector2(3.8146973e-06, -0.5866699)
-shape = SubResource("RectangleShape2D_rxibo")
+shape = SubResource("CapsuleShape2D_244u8")
 
 [node name="RightArmLower" type="RigidBody2D" parent="." unique_id=1508178065]
 position = Vector2(71.618, 83.672)
@@ -221,7 +243,7 @@ uv = PackedVector2Array(2905.8809, 1689.6387, 3150.0894, 1475.0313, 3816.1123, 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RightArmLower" unique_id=826667282]
 position = Vector2(0, -0.587)
-shape = SubResource("RectangleShape2D_rxibo")
+shape = SubResource("CapsuleShape2D_5f2sf")
 
 [node name="Joints" type="Node2D" parent="." unique_id=411137262]
 position = Vector2(47.905003, 33.174995)
