@@ -5,9 +5,11 @@ const DRAG_THRESHOLD: float = 8.0
 
 @onready var map: Map = $Map
 @onready var hud: CanvasLayer = $HUD
-@onready var delete_button: Button = $HUD/Control/VBoxContainer2/DeleteButton
-@onready var rotate_button: Button = $HUD/Control/VBoxContainer2/RotateButton
-@onready var clear_grid_button: Button = $HUD/Control/VBoxContainer2/ClearGridButton
+@onready var delete_button: Button = $HUD/PlacementHUD/VBoxContainer2/DeleteButton
+@onready var rotate_button: Button = $HUD/PlacementHUD/VBoxContainer2/RotateButton
+@onready var clear_grid_button: Button = $HUD/PlacementHUD/VBoxContainer2/ClearGridButton
+@onready var placement_hud: MarginContainer = $HUD/PlacementHUD
+@onready var running_hud: MarginContainer = $HUD/RunningHUD
 
 var dragging_item: Item = null
 var selected_item: Item = null
@@ -70,7 +72,8 @@ func start() -> void:
 	if has_started:
 		return
 	has_started = true
-	hud.hide()
+	placement_hud.hide()
+	running_hud.show()
 	for item in map.placed_items:
 		item.activate()
 	if dragging_item != null and is_instance_valid(dragging_item):
@@ -254,3 +257,6 @@ func _update_action_buttons() -> void:
 		and (selected_item == null or not selected_item.can_rotate)
 	)
 	clear_grid_button.disabled = self.has_started
+
+func _on_restart_button_pressed() -> void:
+	get_tree().reload_current_scene()
