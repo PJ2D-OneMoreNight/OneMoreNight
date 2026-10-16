@@ -15,7 +15,7 @@ height = 22.52446
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_lb0fl"]
 radius = 7.0949974
-height = 25.65001
+height = 31.65001
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_83sfp"]
 radius = 5.0949974
@@ -31,7 +31,7 @@ height = 34.0
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_adxkb"]
 radius = 15.094997
-height = 37.65001
+height = 47.65001
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_244u8"]
 radius = 4.3832283
@@ -53,6 +53,7 @@ position = Vector2(29.905003, 55.674995)
 rotation = 0.2443461
 collision_mask = 7
 mass = 3.0
+continuous_cd = 1
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="LeftArmUpper" unique_id=470873636]
@@ -71,6 +72,7 @@ position = Vector2(64.405, 54.474995)
 rotation = -0.2443461
 collision_mask = 7
 mass = 3.0
+continuous_cd = 1
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="RightArmUpper" unique_id=310258758]
@@ -88,6 +90,7 @@ shape = SubResource("CapsuleShape2D_o822w")
 position = Vector2(56.905003, 119.174995)
 collision_mask = 7
 mass = 8.0
+continuous_cd = 1
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="RightLegUpper" unique_id=1625056220]
@@ -98,7 +101,7 @@ region_enabled = true
 region_rect = Rect2(2330.88, 2472.5364, 451.3114, 748.94775)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RightLegUpper" unique_id=2092578383]
-position = Vector2(0, -4)
+position = Vector2(0, -2)
 shape = SubResource("CapsuleShape2D_lb0fl")
 
 [node name="RightLegLower" type="RigidBody2D" parent="." unique_id=1332678165]
@@ -106,6 +109,7 @@ position = Vector2(54.905003, 155.17499)
 collision_mask = 7
 mass = 6.0
 gravity_scale = 2.0
+continuous_cd = 1
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="RightLegLower" unique_id=1485545879]
@@ -122,6 +126,7 @@ shape = SubResource("CapsuleShape2D_83sfp")
 position = Vector2(38.905003, 119.174995)
 collision_mask = 7
 mass = 8.0
+continuous_cd = 1
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="LeftLegUpper" unique_id=130220637]
@@ -132,7 +137,7 @@ region_enabled = true
 region_rect = Rect2(1654.9669, 2477.2666, 451.3114, 748.94775)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="LeftLegUpper" unique_id=318263018]
-position = Vector2(0, -4)
+position = Vector2(0, -2)
 shape = SubResource("CapsuleShape2D_lb0fl")
 
 [node name="LeftLegLower" type="RigidBody2D" parent="." unique_id=20656847]
@@ -140,6 +145,7 @@ position = Vector2(40.905003, 155.17499)
 collision_mask = 7
 mass = 6.0
 gravity_scale = 2.0
+continuous_cd = 1
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="LeftLegLower" unique_id=1471276538]
@@ -155,6 +161,7 @@ shape = SubResource("CapsuleShape2D_83sfp")
 position = Vector2(48, 90)
 collision_mask = 7
 mass = 14.0
+continuous_cd = 1
 metadata/_edit_group_ = true
 
 [node name="Polygon2D2" type="Polygon2D" parent="BodyLower" unique_id=1099472998]
@@ -172,6 +179,7 @@ shape = SubResource("CapsuleShape2D_j1fjd")
 position = Vector2(47.905003, 28.174995)
 collision_mask = 7
 mass = 6.0
+continuous_cd = 1
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="Head" unique_id=89116848]
@@ -188,6 +196,7 @@ shape = SubResource("CapsuleShape2D_nlwiv")
 position = Vector2(47.905003, 60.174995)
 collision_mask = 7
 mass = 14.0
+continuous_cd = 1
 metadata/_edit_group_ = true
 
 [node name="Polygon2D2" type="Polygon2D" parent="BodyUpper" unique_id=912849629]
@@ -205,6 +214,7 @@ polygon = PackedVector2Array(2911.224, 638.15497, 3295.5698, 645.22876, 3309.717
 uv = PackedVector2Array(2911.224, 638.15497, 3295.5698, 645.22876, 3309.7173, 866.876, 2880.5708, 866.876)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BodyUpper" unique_id=2011195890]
+position = Vector2(0, 3)
 shape = SubResource("CapsuleShape2D_adxkb")
 
 [node name="LeftArmLower" type="RigidBody2D" parent="." unique_id=1500655867]
@@ -212,6 +222,8 @@ position = Vector2(22.789003, 84.770996)
 rotation = 0.2443461
 collision_mask = 7
 mass = 2.0
+gravity_scale = 3.0
+continuous_cd = 1
 metadata/_edit_group_ = true
 
 [node name="Polygon2D" type="Polygon2D" parent="LeftArmLower" unique_id=2070528006]
@@ -231,6 +243,8 @@ position = Vector2(71.618, 83.672)
 rotation = -0.2443461
 collision_mask = 7
 mass = 2.0
+gravity_scale = 3.0
+continuous_cd = 1
 metadata/_edit_group_ = true
 
 [node name="Polygon2D" type="Polygon2D" parent="RightArmLower" unique_id=286725435]
@@ -274,7 +288,7 @@ angular_limit_enabled = true
 angular_limit_lower = 0.5235988
 angular_limit_upper = 2.268928
 motor_enabled = true
-motor_target_velocity = 0.05235988
+motor_target_velocity = 0.17453292
 
 [node name="PinJoint2D4" type="PinJoint2D" parent="Joints" unique_id=1378383957]
 position = Vector2(-21, 33)
@@ -293,7 +307,7 @@ angular_limit_enabled = true
 angular_limit_lower = -2.268928
 angular_limit_upper = -0.5235988
 motor_enabled = true
-motor_target_velocity = 0.05235988
+motor_target_velocity = 0.17453292
 
 [node name="PinJoint2D6" type="PinJoint2D" parent="Joints" unique_id=707001910]
 position = Vector2(19, 33)
@@ -322,7 +336,7 @@ angular_limit_lower = -0.5235988
 position = Vector2(-9, 96)
 node_a = NodePath("../../LeftLegUpper")
 node_b = NodePath("../../LeftLegLower")
-bias = 0.4
+bias = 0.6
 softness = 0.01
 angular_limit_enabled = true
 angular_limit_lower = -0.43633232
@@ -332,7 +346,7 @@ angular_limit_upper = 0.2617994
 position = Vector2(9, 96)
 node_a = NodePath("../../RightLegUpper")
 node_b = NodePath("../../RightLegLower")
-bias = 0.4
+bias = 0.6
 softness = 0.01
 angular_limit_enabled = true
 angular_limit_lower = -0.2617994
