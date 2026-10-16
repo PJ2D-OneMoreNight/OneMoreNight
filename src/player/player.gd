@@ -16,6 +16,7 @@ func _init() -> void:
 		[1, 1, 1],
 		[1, 1, 1],
 	]
+	Engine.time_scale = 0.1
 
 # Infinite durability
 func lose_durability(_amount: int = 1) -> int:
@@ -51,15 +52,22 @@ func apply_knockback_from(
 
 func _physics_process(_delta: float) -> void:
 	if Input.is_action_pressed("ui_left"):
-		left_arm_lower.apply_force(Vector2.LEFT * 20000)
+		left_arm_lower.apply_force((Vector2.UP + Vector2.LEFT) * 40000)
 	if Input.is_action_pressed("ui_right"):
-		right_arm_lower.apply_force(Vector2.RIGHT * 20000)
+		right_arm_lower.apply_force((Vector2.UP + Vector2.RIGHT) * 40000)
 		
 	if Input.is_action_pressed("ui_up"):
-		head.apply_force(Vector2.UP * 20000)
+		head.apply_force(Vector2.UP * 40000)
 		
 	if Input.is_action_pressed("ui_down"):
-		left_leg_lower.apply_force(Vector2.UP * 20000)
+		left_leg_lower.apply_force(Vector2.UP * 40000)
 		
 	if Input.is_action_just_pressed("ui_accept"):
-		body_upper.apply_impulse(Vector2.UP * 20000)
+		body_upper.apply_impulse(Vector2.UP * 40000)
+	
+	if Input.is_action_just_pressed("ui_cancel"):
+		if Engine.time_scale == 1:
+			Engine.time_scale = 0.1
+		else:
+			Engine.time_scale = 1
+		
