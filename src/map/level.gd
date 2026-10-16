@@ -70,6 +70,7 @@ func start() -> void:
 	if has_started:
 		return
 	has_started = true
+	_deselect_item()
 	hud.hide()
 	for item in map.placed_items:
 		item.activate()
