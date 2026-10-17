@@ -51,7 +51,7 @@ map = NodePath("../../../../Map")
 
 [node name="VBoxContainer2" type="VBoxContainer" parent="HUD/Control" unique_id=891526481]
 layout_mode = 2
-size_flags_horizontal = 0
+size_flags_horizontal = 8
 size_flags_vertical = 8
 
 [node name="DeleteButton" type="Button" parent="HUD/Control/VBoxContainer2" unique_id=1623385712]
@@ -68,7 +68,7 @@ text = "Rodar ou R"
 layout_mode = 2
 text = "Limpar grelha"
 
-[node name="StartButton" type="Button" parent="HUD/Control" unique_id=1332028120]
+[node name="StartButton" type="Button" parent="HUD/Control/VBoxContainer2" unique_id=1332028120]
 custom_minimum_size = Vector2(200, 100)
 layout_mode = 2
 size_flags_horizontal = 8
@@ -76,4 +76,4 @@ size_flags_vertical = 8
 theme_override_font_sizes/font_size = 28
 text = "Start"
 
-[connection signal="pressed" from="HUD/Control/StartButton" to="." method="_on_start_button_pressed"]
+[connection signal="pressed" from="HUD/Control/VBoxContainer2/StartButton" to="." method="_on_start_button_pressed"]
