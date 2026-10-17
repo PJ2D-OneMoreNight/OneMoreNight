@@ -1,6 +1,6 @@
 class_name ItemSpawner extends TextureButton
 
-signal item_spawned(item: Item)
+signal item_spawned(item: Item, scene: PackedScene, spawner: ItemSpawner)
 
 @export var item_scene: PackedScene
 @export var map: Map
@@ -41,5 +41,5 @@ func spawn_item() -> Item:
 		push_warning("ItemSpawner: no map node, adding item as sibling.")
 		add_sibling(item)
 
-	item_spawned.emit(item)
+	item_spawned.emit(item, item_scene, self)
 	return item
