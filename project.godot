@@ -50,6 +50,7 @@ rotate_item={
 
 2d/physics_engine="Rapier2D"
 3d/physics_engine="Jolt Physics"
+2d/default_gravity=1960.0
 
 [rendering]
 
