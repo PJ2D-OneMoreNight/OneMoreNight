@@ -46,6 +46,25 @@ size_flags_vertical = 0
 text = "FPS: ##"
 horizontal_alignment = 2
 
+[node name="PhysicsPauseButton" type="Button" parent="DEBUG_UI/MarginContainer/VBoxContainer" unique_id=892348123]
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Pause Physics"
+
+[node name="PhysicsSpeedLabel" type="Label" parent="DEBUG_UI/MarginContainer/VBoxContainer" unique_id=892348124]
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Physics Speed: 1.00"
+horizontal_alignment = 2
+
+[node name="PhysicsSpeedSlider" type="HSlider" parent="DEBUG_UI/MarginContainer/VBoxContainer" unique_id=892348125]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+size_flags_horizontal = 8
+max_value = 1.0
+step = 0.01
+value = 1.0
+
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1803200212]
 
 [node name="Control" type="MarginContainer" parent="HUD" unique_id=487433952]
