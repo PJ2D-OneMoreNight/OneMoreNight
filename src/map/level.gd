@@ -46,7 +46,7 @@ func _on_item_spawner_spawned(item: Item, scene: PackedScene, spawner: ItemSpawn
 		return
 	if dragging_item != null and is_instance_valid(dragging_item):
 		_cancel_equipped_item()
-	equipped_scene = scene if item.can_place_multiple else null
+	equipped_scene = scene if spawner.can_place_multiple else null
 	_set_equipped_spawner(spawner)
 	start_dragging(item)
 

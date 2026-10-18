@@ -8,7 +8,6 @@ class_name Player extends Item
 @onready var body_upper: RigidBody2D = $BodyUpper
 
 func _init() -> void:
-	can_place_multiple = false
 	grid_shape = [
 		[1, 1, 1],
 		[1, 1, 1],

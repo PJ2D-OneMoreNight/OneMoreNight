@@ -4,6 +4,9 @@ signal item_spawned(item: Item, scene: PackedScene, spawner: ItemSpawner)
 
 @export var item_scene: PackedScene
 @export var map: Map
+@export var can_place_multiple: bool = true
+
+var single_instance_item: Item
 
 func _ready() -> void:
 	init_button_texture()
@@ -30,16 +33,30 @@ func spawn_item() -> Item:
 		push_warning("ItemSpawner: no item scene.")
 		return null
 
+	if is_instance_valid(single_instance_item):
+		return null
+
 	var item := item_scene.instantiate() as Item
 	if item == null:
 		push_error("ItemSpawner: item scene is not an Item type.")
 		return null
-	
+
+	if not can_place_multiple:
+		single_instance_item = item
+		disabled = true
+		item.tree_exiting.connect(_on_single_instance_item_exiting.bind(item), CONNECT_ONE_SHOT)
+
 	if map != null:
 		map.add_child(item)
 	else:
 		push_warning("ItemSpawner: no map node, adding item as sibling.")
 		add_sibling(item)
 
+	item.deactivate()
 	item_spawned.emit(item, item_scene, self)
 	return item
+
+func _on_single_instance_item_exiting(item: Item) -> void:
+	if single_instance_item == item:
+		single_instance_item = null
+		disabled = false

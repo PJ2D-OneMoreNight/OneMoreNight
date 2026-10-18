@@ -28,7 +28,6 @@ const ALL_PLACEMENT_SURFACES: int = 15
 @export_flags("Ceiling", "Walls", "Floor", "Background")
 var allowed_surfaces: int = ALL_PLACEMENT_SURFACES
 @export var can_rotate: bool = true
-@export var can_place_multiple: bool = true
 var grid_position: Vector2i = Vector2i.ZERO
 
 var outline_sprite: Sprite2D

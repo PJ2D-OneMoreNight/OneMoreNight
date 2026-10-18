@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://qs1xv6cheu6f" path="res://src/map/level.gd" id="1_rcnp0"]
 [ext_resource type="PackedScene" uid="uid://ct6lp5xcmjuxv" path="res://src/items/item_spawner.tscn" id="3_sydkg"]
-[ext_resource type="PackedScene" uid="uid://ccrsjyrvw67ks" path="res://src/player/player_spawner.tscn" id="4_3mhmm"]
+[ext_resource type="PackedScene" uid="uid://1ixmseie3mhv" path="res://src/player/player.tscn" id="4_3mhmm"]
 [ext_resource type="PackedScene" uid="uid://b1ijt83j2dknk" path="res://src/items/garlic.tscn" id="4_pwpgi"]
 [ext_resource type="PackedScene" uid="uid://r5q3ip7wom40" path="res://src/map/map.tscn" id="4_rcnp0"]
 [ext_resource type="PackedScene" path="res://src/items/spikes.tscn" id="6_sydkg"]
@@ -45,9 +45,11 @@ size_flags_vertical = 4
 item_scene = ExtResource("6_sydkg")
 map = NodePath("../../../../Map")
 
-[node name="PlayerSpawner" parent="HUD/Control/VBoxContainer" unique_id=679697405 node_paths=PackedStringArray("map") instance=ExtResource("4_3mhmm")]
+[node name="PlayerSpawner" parent="HUD/Control/VBoxContainer" unique_id=679697405 node_paths=PackedStringArray("map") instance=ExtResource("3_sydkg")]
 layout_mode = 2
+item_scene = ExtResource("4_3mhmm")
 map = NodePath("../../../../Map")
+can_place_multiple = false
 
 [node name="VBoxContainer2" type="VBoxContainer" parent="HUD/Control" unique_id=891526481]
 layout_mode = 2
