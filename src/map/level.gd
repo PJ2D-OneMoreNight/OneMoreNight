@@ -13,6 +13,8 @@ const DRAG_THRESHOLD: float = 8.0
 
 var dragging_item: Item = null
 var selected_item: Item = null
+var equipped_scene: PackedScene = null
+var equipped_spawner: ItemSpawner = null
 var has_started := false
 
 var is_pointer_down := false
@@ -36,10 +38,18 @@ func _connect_item_spawners() -> void:
 		if child is ItemSpawner:
 			child.item_spawned.connect(_on_item_spawner_spawned)
 
-func _on_item_spawner_spawned(item: Item) -> void:
+func _on_item_spawner_spawned(item: Item, scene: PackedScene, spawner: ItemSpawner) -> void:
 	if has_started:
 		item.queue_free()
 		return
+	if equipped_spawner == spawner and dragging_item != null and not is_dragging_placed_item:
+		item.queue_free()
+		_cancel_equipped_item()
+		return
+	if dragging_item != null and is_instance_valid(dragging_item):
+		_cancel_equipped_item()
+	equipped_scene = scene if spawner.can_place_multiple else null
+	_set_equipped_spawner(spawner)
 	start_dragging(item)
 
 func start_dragging(item: Item) -> void:
@@ -72,10 +82,13 @@ func start() -> void:
 	if has_started:
 		return
 	has_started = true
+	_deselect_item()
 	placement_hud.hide()
 	running_hud.show()
 	for item in map.placed_items:
 		item.activate()
+	equipped_scene = null
+	_set_equipped_spawner(null)
 	if dragging_item != null and is_instance_valid(dragging_item):
 		if is_dragging_placed_item:
 			map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
@@ -97,12 +110,17 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("select_item"):
 		var global_mouse := get_global_mouse_position()
 		if dragging_item != null and not is_pointer_down:
-			_finish_drag(global_mouse)
-			get_viewport().set_input_as_handled()
-		elif dragging_item == null and map.is_point_inside(global_mouse):
 			var clicked_item := map.get_item_at(global_mouse)
 			if clicked_item != null:
+				_cancel_equipped_item()
 				start_dragging(clicked_item)
+			else:
+				_finish_drag(global_mouse)
+			get_viewport().set_input_as_handled()
+		elif dragging_item == null and map.is_point_inside(global_mouse):
+			var clicked_placed_item := map.get_item_at(global_mouse)
+			if clicked_placed_item != null:
+				start_dragging(clicked_placed_item)
 				get_viewport().set_input_as_handled()
 			else:
 				_deselect_item()
@@ -122,15 +140,7 @@ func _input(event: InputEvent) -> void:
 			drag_gesture_started = false
 	elif event.is_action_pressed("cancel_drag"):
 		if dragging_item != null:
-			if is_dragging_placed_item:
-				map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
-			else:
-				dragging_item.queue_free()
-			dragging_item = null
-			is_dragging_placed_item = false
-			is_pointer_down = false
-			drag_gesture_started = false
-			_update_action_buttons()
+			_cancel_equipped_item()
 			get_viewport().set_input_as_handled()
 		elif selected_item != null:
 			_deselect_item()
@@ -172,6 +182,8 @@ func _finish_drag(global_mouse_pos: Vector2) -> void:
 	if dragging_item == null:
 		return
 
+	var dragged_item := dragging_item
+	var was_placed_item := is_dragging_placed_item
 	var map_local_mouse := map.to_local(global_mouse_pos)
 	var shape_size := Vector2(dragging_item.grid_shape[0].size(), dragging_item.grid_shape.size())
 	var item_top_left := map_local_mouse - shape_size * map.CELL_SIZE * 0.5
@@ -179,21 +191,31 @@ func _finish_drag(global_mouse_pos: Vector2) -> void:
 	var placement: Dictionary = map.find_placement_at(dragging_item, target_origin)
 
 	if placement.is_empty():
-		if is_dragging_placed_item:
+		var target_cell := Vector2i(roundi(target_origin.x), roundi(target_origin.y))
+		if was_placed_item and map.is_item_fully_outside_playable_area(
+			target_cell, dragged_item.grid_shape
+		):
+			map.remove_item(dragged_item)
+			_clear_drag_state()
+		elif was_placed_item:
 			map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
+			_clear_drag_state()
+		elif equipped_scene != null and map.is_point_inside(global_mouse_pos):
+			_update_drag_preview(global_mouse_pos)
 		else:
-			dragging_item.queue_free()
-		dragging_item = null
-		is_dragging_placed_item = false
-		_update_action_buttons()
+			_cancel_equipped_item()
 		return
 
 	var target_cell: Vector2i = placement["cell"]
 	var target_rotation: int = placement["rotation"]
-	map.place_item(dragging_item, target_cell, target_rotation)
-	dragging_item = null
-	is_dragging_placed_item = false
-	_update_action_buttons()
+	if not map.place_item(dragged_item, target_cell, target_rotation):
+		return
+
+	if not was_placed_item and equipped_scene != null:
+		_clear_drag_state()
+		_spawn_equipped_preview()
+	else:
+		_clear_drag_state()
 
 func _select_item_at_mouse(global_mouse_pos: Vector2) -> void:
 	var item := map.get_item_at(global_mouse_pos)
@@ -211,6 +233,45 @@ func _select_item(item: Item) -> void:
 
 func _deselect_item() -> void:
 	_select_item(null)
+
+func _spawn_equipped_preview() -> void:
+	if equipped_scene == null:
+		return
+
+	var item := equipped_scene.instantiate() as Item
+	if item == null:
+		push_error("Level: equipped scene is not an Item type.")
+		_cancel_equipped_item()
+		return
+
+	map.add_child(item)
+	start_dragging(item)
+
+func _clear_drag_state() -> void:
+	dragging_item = null
+	is_dragging_placed_item = false
+	is_pointer_down = false
+	drag_gesture_started = false
+	if equipped_scene == null:
+		_set_equipped_spawner(null)
+	_update_action_buttons()
+
+func _cancel_equipped_item() -> void:
+	if dragging_item != null and is_instance_valid(dragging_item):
+		if is_dragging_placed_item:
+			map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
+		else:
+			dragging_item.queue_free()
+	equipped_scene = null
+	_set_equipped_spawner(null)
+	_clear_drag_state()
+
+func _set_equipped_spawner(spawner: ItemSpawner) -> void:
+	if is_instance_valid(equipped_spawner):
+		equipped_spawner.self_modulate = Color.WHITE
+	equipped_spawner = spawner
+	if is_instance_valid(equipped_spawner):
+		equipped_spawner.self_modulate = Color(1.0, 0.8, 0.45)
 
 func _delete_selected_item() -> void:
 	if has_started or selected_item == null:
