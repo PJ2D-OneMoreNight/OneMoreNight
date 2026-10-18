@@ -65,6 +65,13 @@ max_value = 1.0
 step = 0.01
 value = 1.0
 
+[node name="PlayerBodyInfoLabel" type="Label" parent="DEBUG_UI/MarginContainer/VBoxContainer" unique_id=892348126]
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_font_sizes/font_size = 12
+text = "Player Body Parts: N/A"
+horizontal_alignment = 2
+
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1803200212]
 
 [node name="Control" type="MarginContainer" parent="HUD" unique_id=487433952]

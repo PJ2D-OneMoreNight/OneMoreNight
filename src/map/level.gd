@@ -13,6 +13,7 @@ const DRAG_THRESHOLD: float = 8.0
 @onready var debug_physics_pause_button: Button = $DEBUG_UI/MarginContainer/VBoxContainer/PhysicsPauseButton
 @onready var debug_physics_speed_label: Label = $DEBUG_UI/MarginContainer/VBoxContainer/PhysicsSpeedLabel
 @onready var debug_physics_speed_slider: HSlider = $DEBUG_UI/MarginContainer/VBoxContainer/PhysicsSpeedSlider
+@onready var debug_player_body_info_label: Label = $DEBUG_UI/MarginContainer/VBoxContainer/PlayerBodyInfoLabel
 
 var debug_is_physics_paused: bool = false
 var debug_physics_speed: float = 1.0
@@ -166,6 +167,41 @@ func _process(_delta: float) -> void:
 			Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS),
 			(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) / (1.0 / 60.0)) * 100
 		]
+		_update_debug_player_info()
+
+func _update_debug_player_info() -> void:
+	var player := _get_player()
+	if player == null:
+		debug_player_body_info_label.text = "Player: Not in level"
+		return
+
+	var lines: PackedStringArray = ["--- Body Parts ---"]
+	for child in player.get_children():
+		if child is RigidBody2D:
+			var vel: Vector2 = child.linear_velocity
+			var pos: Vector2 = child.global_position
+			lines.append("%s: pos(%.0f, %.0f) vel(%.1f, %.1f) spd: %.1f" % [
+				child.name,
+				pos.x,
+				pos.y,
+				vel.x,
+				vel.y,
+				vel.length()
+			])
+	debug_player_body_info_label.text = "\n".join(lines)
+
+func _get_player() -> Player:
+	if dragging_item is Player:
+		return dragging_item as Player
+	if selected_item is Player:
+		return selected_item as Player
+	for item in map.placed_items:
+		if item is Player:
+			return item as Player
+	for child in map.get_children():
+		if child is Player:
+			return child as Player
+	return null
 
 func _update_drag_preview(global_mouse_pos: Vector2) -> void:
 	if dragging_item == null:
