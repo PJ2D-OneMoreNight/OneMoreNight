@@ -8,6 +8,8 @@ const DRAG_THRESHOLD: float = 8.0
 @onready var delete_button: Button = $HUD/Control/VBoxContainer2/DeleteButton
 @onready var rotate_button: Button = $HUD/Control/VBoxContainer2/RotateButton
 @onready var clear_grid_button: Button = $HUD/Control/VBoxContainer2/ClearGridButton
+@onready var debug_ui: CanvasLayer = $DEBUG_UI
+@onready var debug_fps_counter: Label = $DEBUG_UI/MarginContainer/VBoxContainer/Fps_counter
 
 var dragging_item: Item = null
 var selected_item: Item = null
@@ -28,6 +30,8 @@ func _ready() -> void:
 	clear_grid_button.pressed.connect(_clear_placed_items)
 	_connect_item_spawners()
 	_update_action_buttons()
+	
+	DebugManager.debug_mode_toggled.connect(_on_debug_mode_toggled)
 
 func _connect_item_spawners() -> void:
 	for child in hud.find_children("*", "", true, false):
@@ -139,6 +143,13 @@ func _input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if dragging_item != null:
 		_update_drag_preview(get_global_mouse_position())
+	
+	if DebugManager.debug_mode:
+		debug_fps_counter.text = "FPS: %f\nPhysics Process: %f (%.2f %%)" % [
+			Performance.get_monitor(Performance.TIME_FPS),
+			Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS),
+			(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) / (1.0 / 60.0)) * 100
+		]
 
 func _update_drag_preview(global_mouse_pos: Vector2) -> void:
 	if dragging_item == null:
@@ -254,3 +265,6 @@ func _update_action_buttons() -> void:
 		and (selected_item == null or not selected_item.can_rotate)
 	)
 	clear_grid_button.disabled = self.has_started
+
+func _on_debug_mode_toggled(new_val: bool) -> void:
+	debug_ui.visible = new_val
