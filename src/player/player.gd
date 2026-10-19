@@ -60,19 +60,25 @@ func apply_knockback_from(
 	if member == null or member.get_parent() != self:
 		push_warning("Knockback target must be a rigid-body member of this player.")
 		return
-
-	var direction := get_current_global_position() - source_position
-	if direction.is_zero_approx():
-		direction = Vector2.UP
 	
 	# Defer so we don't touch bodies in the middle of a physics callback
-	_do_knockback.call_deferred(direction.normalized() * strength, velocity_factor)
+	_do_knockback.call_deferred(member, source_position, strength, velocity_factor)
 
-func _do_knockback(velocity: Vector2, velocity_factor: float = 0.1) -> void:
+func _do_knockback(member: RigidBody2D, source_position: Vector2, strength: float, velocity_factor: float = 0.1) -> void:
 	for child in get_children():
 		if child is RigidBody2D:
 			child.linear_velocity *= velocity_factor
-			child.apply_central_impulse(child.mass * velocity)
+			
+			var direction: Vector2 = member.global_position - source_position
+			
+			if direction.is_zero_approx():
+				direction = Vector2.UP
+			var velocity: Vector2 = direction.normalized() * strength
+			
+			if child == member:
+				child.apply_central_impulse(child.mass * velocity * 10)
+			else:
+				child.apply_central_impulse(child.mass * velocity)
 
 func _physics_process(_delta: float) -> void:
 	if Input.is_action_pressed("ui_left"):
