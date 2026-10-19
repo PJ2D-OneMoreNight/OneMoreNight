@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://src/items/spikes/spikes.tscn" id="6_sydkg"]
 [ext_resource type="PackedScene" uid="uid://cs0ug61rcaopl" path="res://src/items/silver_mace/silver_mace.tscn" id="7_cyrgj"]
 [ext_resource type="PackedScene" uid="uid://dn7wtamlc06ry" path="res://src/items/crucifix/crucifix.tscn" id="8_n0h7p"]
+[ext_resource type="PackedScene" uid="uid://d4dxk63mw6na7" path="res://src/items/holy_water_gun/holy_water_gun.tscn" id="9_43324"]
 
 [node name="Level" type="Node2D" unique_id=1792189795]
 script = ExtResource("1_rcnp0")
@@ -127,6 +128,13 @@ layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 4
 item_scene = ExtResource("8_n0h7p")
+map = NodePath("../../../../Map")
+
+[node name="ItemSpawner6" parent="HUD/PlacementHUD/GridContainer" unique_id=348260959 node_paths=PackedStringArray("map") instance=ExtResource("3_sydkg")]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+item_scene = ExtResource("9_43324")
 map = NodePath("../../../../Map")
 
 [node name="PlayerSpawner" parent="HUD/PlacementHUD/GridContainer" unique_id=679697405 node_paths=PackedStringArray("map") instance=ExtResource("3_sydkg")]
