@@ -3,9 +3,9 @@
 [ext_resource type="Script" uid="uid://qs1xv6cheu6f" path="res://src/map/level.gd" id="1_rcnp0"]
 [ext_resource type="PackedScene" uid="uid://ct6lp5xcmjuxv" path="res://src/items/item_spawner.tscn" id="3_sydkg"]
 [ext_resource type="PackedScene" uid="uid://1ixmseie3mhv" path="res://src/player/player.tscn" id="4_3mhmm"]
-[ext_resource type="PackedScene" uid="uid://b1ijt83j2dknk" path="res://src/items/garlic.tscn" id="4_pwpgi"]
+[ext_resource type="PackedScene" uid="uid://b1ijt83j2dknk" path="res://src/items/garlic/garlic.tscn" id="4_pwpgi"]
 [ext_resource type="PackedScene" uid="uid://r5q3ip7wom40" path="res://src/map/map.tscn" id="4_rcnp0"]
-[ext_resource type="PackedScene" path="res://src/items/spikes.tscn" id="6_sydkg"]
+[ext_resource type="PackedScene" path="res://src/items/spikes/spikes.tscn" id="6_sydkg"]
 
 [node name="Level" type="Node2D" unique_id=1792189795]
 script = ExtResource("1_rcnp0")
