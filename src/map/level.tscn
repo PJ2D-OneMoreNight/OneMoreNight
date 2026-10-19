@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://dipwg41xppc75" path="res://src/items/jumper/jumper.tscn" id="6_3mhmm"]
 [ext_resource type="PackedScene" path="res://src/items/spikes/spikes.tscn" id="6_sydkg"]
 [ext_resource type="PackedScene" uid="uid://cs0ug61rcaopl" path="res://src/items/silver_mace/silver_mace.tscn" id="7_cyrgj"]
+[ext_resource type="PackedScene" uid="uid://dn7wtamlc06ry" path="res://src/items/crucifix/crucifix.tscn" id="8_n0h7p"]
 
 [node name="Level" type="Node2D" unique_id=1792189795]
 script = ExtResource("1_rcnp0")
@@ -87,40 +88,48 @@ theme_override_constants/margin_left = 20
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 20
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HUD/PlacementHUD" unique_id=841620828]
+[node name="GridContainer" type="GridContainer" parent="HUD/PlacementHUD" unique_id=1925078325]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 4
+columns = 2
 
-[node name="ItemSpawner" parent="HUD/PlacementHUD/VBoxContainer" unique_id=176806194 node_paths=PackedStringArray("map") instance=ExtResource("3_sydkg")]
+[node name="ItemSpawner" parent="HUD/PlacementHUD/GridContainer" unique_id=176806194 node_paths=PackedStringArray("map") instance=ExtResource("3_sydkg")]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 4
 item_scene = ExtResource("4_pwpgi")
 map = NodePath("../../../../Map")
 
-[node name="ItemSpawner2" parent="HUD/PlacementHUD/VBoxContainer" unique_id=1754172275 node_paths=PackedStringArray("map") instance=ExtResource("3_sydkg")]
+[node name="ItemSpawner2" parent="HUD/PlacementHUD/GridContainer" unique_id=1754172275 node_paths=PackedStringArray("map") instance=ExtResource("3_sydkg")]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 4
 item_scene = ExtResource("6_sydkg")
 map = NodePath("../../../../Map")
 
-[node name="ItemSpawner3" parent="HUD/PlacementHUD/VBoxContainer" unique_id=1266072634 node_paths=PackedStringArray("map") instance=ExtResource("3_sydkg")]
+[node name="ItemSpawner3" parent="HUD/PlacementHUD/GridContainer" unique_id=1266072634 node_paths=PackedStringArray("map") instance=ExtResource("3_sydkg")]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 4
 item_scene = ExtResource("6_3mhmm")
 map = NodePath("../../../../Map")
 
-[node name="ItemSpawner4" parent="HUD/PlacementHUD/VBoxContainer" unique_id=300313531 node_paths=PackedStringArray("map") instance=ExtResource("3_sydkg")]
+[node name="ItemSpawner4" parent="HUD/PlacementHUD/GridContainer" unique_id=300313531 node_paths=PackedStringArray("map") instance=ExtResource("3_sydkg")]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 4
 item_scene = ExtResource("7_cyrgj")
 map = NodePath("../../../../Map")
 
-[node name="PlayerSpawner" parent="HUD/PlacementHUD/VBoxContainer" unique_id=679697405 node_paths=PackedStringArray("map") instance=ExtResource("3_sydkg")]
+[node name="ItemSpawner5" parent="HUD/PlacementHUD/GridContainer" unique_id=485747962 node_paths=PackedStringArray("map") instance=ExtResource("3_sydkg")]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+item_scene = ExtResource("8_n0h7p")
+map = NodePath("../../../../Map")
+
+[node name="PlayerSpawner" parent="HUD/PlacementHUD/GridContainer" unique_id=679697405 node_paths=PackedStringArray("map") instance=ExtResource("3_sydkg")]
 layout_mode = 2
 item_scene = ExtResource("4_3mhmm")
 map = NodePath("../../../../Map")
