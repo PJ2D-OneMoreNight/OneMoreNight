@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://cs0ug61rcaopl"]
+
+[ext_resource type="Script" uid="uid://b3u7td4sdx4sw" path="res://src/items/silver_mace/silver_mace.gd" id="1_pbu76"]
+[ext_resource type="Texture2D" uid="uid://clhqf3dac0tda" path="res://assets/items/silver_mace/silver_mace.png" id="2_qlb15"]
+
+[node name="SilverMace" type="Node2D" unique_id=619942136]
+script = ExtResource("1_pbu76")
+icon_texture = ExtResource("2_qlb15")
+allowed_surfaces = 8
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=715153857]
+position = Vector2(96, 96)
+scale = Vector2(0.095, 0.095)
+texture = ExtResource("2_qlb15")
+offset = Vector2(0, 444)

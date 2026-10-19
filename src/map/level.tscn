@@ -5,7 +5,9 @@
 [ext_resource type="PackedScene" uid="uid://1ixmseie3mhv" path="res://src/player/player.tscn" id="4_3mhmm"]
 [ext_resource type="PackedScene" uid="uid://b1ijt83j2dknk" path="res://src/items/garlic/garlic.tscn" id="4_pwpgi"]
 [ext_resource type="PackedScene" uid="uid://r5q3ip7wom40" path="res://src/map/map.tscn" id="4_rcnp0"]
+[ext_resource type="PackedScene" uid="uid://dipwg41xppc75" path="res://src/items/jumper/jumper.tscn" id="6_3mhmm"]
 [ext_resource type="PackedScene" path="res://src/items/spikes/spikes.tscn" id="6_sydkg"]
+[ext_resource type="PackedScene" uid="uid://cs0ug61rcaopl" path="res://src/items/silver_mace/silver_mace.tscn" id="7_cyrgj"]
 
 [node name="Level" type="Node2D" unique_id=1792189795]
 script = ExtResource("1_rcnp0")
@@ -102,6 +104,20 @@ layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 4
 item_scene = ExtResource("6_sydkg")
+map = NodePath("../../../../Map")
+
+[node name="ItemSpawner3" parent="HUD/PlacementHUD/VBoxContainer" unique_id=1266072634 node_paths=PackedStringArray("map") instance=ExtResource("3_sydkg")]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+item_scene = ExtResource("6_3mhmm")
+map = NodePath("../../../../Map")
+
+[node name="ItemSpawner4" parent="HUD/PlacementHUD/VBoxContainer" unique_id=300313531 node_paths=PackedStringArray("map") instance=ExtResource("3_sydkg")]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+item_scene = ExtResource("7_cyrgj")
 map = NodePath("../../../../Map")
 
 [node name="PlayerSpawner" parent="HUD/PlacementHUD/VBoxContainer" unique_id=679697405 node_paths=PackedStringArray("map") instance=ExtResource("3_sydkg")]
