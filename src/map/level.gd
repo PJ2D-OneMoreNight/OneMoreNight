@@ -5,11 +5,23 @@ const DRAG_THRESHOLD: float = 8.0
 
 @onready var map: Map = $Map
 @onready var hud: CanvasLayer = $HUD
+
 @onready var delete_button: Button = $HUD/PlacementHUD/VBoxContainer2/DeleteButton
 @onready var rotate_button: Button = $HUD/PlacementHUD/VBoxContainer2/RotateButton
 @onready var clear_grid_button: Button = $HUD/PlacementHUD/VBoxContainer2/ClearGridButton
 @onready var placement_hud: MarginContainer = $HUD/PlacementHUD
 @onready var running_hud: MarginContainer = $HUD/RunningHUD
+
+@onready var debug_ui: CanvasLayer = $DEBUG_UI
+@onready var debug_fps_counter: Label = $DEBUG_UI/MarginContainer/VBoxContainer/Fps_counter
+@onready var debug_physics_pause_button: Button = $DEBUG_UI/MarginContainer/VBoxContainer/PhysicsPauseButton
+@onready var debug_physics_speed_label: Label = $DEBUG_UI/MarginContainer/VBoxContainer/PhysicsSpeedLabel
+@onready var debug_physics_speed_slider: HSlider = $DEBUG_UI/MarginContainer/VBoxContainer/PhysicsSpeedSlider
+@onready var debug_player_body_info_label: Label = $DEBUG_UI/MarginContainer/VBoxContainer/PlayerBodyInfoLabel
+
+var debug_is_physics_paused: bool = false
+var debug_physics_speed: float = 1.0
+var debug_physics_step_accumulator: float = 0.0
 
 var dragging_item: Item = null
 var selected_item: Item = null
@@ -32,6 +44,12 @@ func _ready() -> void:
 	clear_grid_button.pressed.connect(_clear_placed_items)
 	_connect_item_spawners()
 	_update_action_buttons()
+	
+	debug_physics_pause_button.pressed.connect(_on_physics_pause_button_pressed)
+	debug_physics_speed_slider.value_changed.connect(_on_physics_speed_slider_value_changed)
+	_update_physics_pause_ui()
+	
+	DebugManager.debug_mode_toggled.connect(_on_debug_mode_toggled)
 
 func _connect_item_spawners() -> void:
 	for child in hud.find_children("*", "", true, false):
@@ -101,6 +119,11 @@ func _on_start_button_pressed() -> void:
 	start()
 
 func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("DEBUG_TOGGLE_PHYSICS"):
+		_on_physics_pause_button_pressed()
+		get_viewport().set_input_as_handled()
+		return
+
 	if has_started:
 		return
 
@@ -152,6 +175,48 @@ func _input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if dragging_item != null:
 		_update_drag_preview(get_global_mouse_position())
+	
+	if DebugManager.debug_mode:
+		debug_fps_counter.text = "FPS: %f\nPhysics Process: %f (%.2f %%)" % [
+			Performance.get_monitor(Performance.TIME_FPS),
+			Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS),
+			(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) / (1.0 / 60.0)) * 100
+		]
+		_update_debug_player_info()
+
+func _update_debug_player_info() -> void:
+	var player := _get_player()
+	if player == null:
+		debug_player_body_info_label.text = "Player: Not in level"
+		return
+
+	var lines: PackedStringArray = ["--- Body Parts ---"]
+	for child in player.get_children():
+		if child is RigidBody2D:
+			var vel: Vector2 = child.linear_velocity
+			var pos: Vector2 = child.global_position
+			lines.append("%s: pos(%.0f, %.0f) vel(%.1f, %.1f) spd: %.1f" % [
+				child.name,
+				pos.x,
+				pos.y,
+				vel.x,
+				vel.y,
+				vel.length()
+			])
+	debug_player_body_info_label.text = "\n".join(lines)
+
+func _get_player() -> Player:
+	if dragging_item is Player:
+		return dragging_item as Player
+	if selected_item is Player:
+		return selected_item as Player
+	for item in map.placed_items:
+		if item is Player:
+			return item as Player
+	for child in map.get_children():
+		if child is Player:
+			return child as Player
+	return null
 
 func _update_drag_preview(global_mouse_pos: Vector2) -> void:
 	if dragging_item == null:
@@ -319,5 +384,56 @@ func _update_action_buttons() -> void:
 	)
 	clear_grid_button.disabled = self.has_started
 
+func _physics_process(_delta: float) -> void:
+	if not DebugManager.debug_mode and not debug_is_physics_paused and debug_physics_speed >= 1.0:
+		PhysicsServer2D.set_active(true)
+		return
+
+	if debug_is_physics_paused or debug_physics_speed <= 0.0:
+		PhysicsServer2D.set_active(false)
+		return
+
+	if debug_physics_speed >= 1.0:
+		PhysicsServer2D.set_active(true)
+		debug_physics_step_accumulator = 0.0
+		return
+
+	debug_physics_step_accumulator += debug_physics_speed
+	if debug_physics_step_accumulator >= 1.0:
+		debug_physics_step_accumulator -= 1.0
+		PhysicsServer2D.set_active(true)
+	else:
+		PhysicsServer2D.set_active(false)
+
+func _exit_tree() -> void:
+	PhysicsServer2D.set_active(true)
+
+func _on_debug_mode_toggled(new_val: bool) -> void:
+	debug_ui.visible = new_val
+	if not new_val:
+		PhysicsServer2D.set_active(true)
+
+func _on_physics_pause_button_pressed() -> void:
+	if debug_is_physics_paused or debug_physics_speed == 0.0:
+		debug_is_physics_paused = false
+		if debug_physics_speed == 0.0:
+			debug_physics_speed = 1.0
+			debug_physics_speed_slider.value = 1.0
+	else:
+		debug_is_physics_paused = true
+	_update_physics_pause_ui()
+
+func _on_physics_speed_slider_value_changed(val: float) -> void:
+	debug_physics_speed = val
+	debug_physics_speed_label.text = "Physics Speed: %.2f" % val
+	if val > 0.0 and debug_is_physics_paused:
+		debug_is_physics_paused = false
+	_update_physics_pause_ui()
+
+func _update_physics_pause_ui() -> void:
+	if debug_is_physics_paused or debug_physics_speed == 0.0:
+		debug_physics_pause_button.text = "Resume Physics"
+	else:
+		debug_physics_pause_button.text = "Pause Physics"
 func _on_restart_button_pressed() -> void:
 	get_tree().reload_current_scene()

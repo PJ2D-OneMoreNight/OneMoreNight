@@ -7,6 +7,12 @@ class_name Player extends Item
 @onready var left_leg_lower: RigidBody2D = $LeftLegLower
 @onready var body_upper: RigidBody2D = $BodyUpper
 
+var is_active: bool = false
+var dragged_body: RigidBody2D = null
+var drag_offset: Vector2 = Vector2.ZERO
+var debug_velocity_overlay: Node2D = null
+const VELOCITY_ARROW_SCALE: float = 0.1
+
 func _init() -> void:
 	grid_shape = [
 		[1, 1, 1],
@@ -16,13 +22,29 @@ func _init() -> void:
 		[1, 1, 1],
 		[1, 1, 1],
 	]
-	Engine.time_scale = 0.1
+
+func _ready() -> void:
+	super._ready()
+	for child in get_children():
+		if child is RigidBody2D:
+			child.input_event.connect(_on_body_part_input_event.bind(child))
+	
+	debug_velocity_overlay = Node2D.new()
+	debug_velocity_overlay.name = "DebugVelocityOverlay"
+	debug_velocity_overlay.z_index = 100
+	debug_velocity_overlay.visible = DebugManager.debug_mode
+	debug_velocity_overlay.draw.connect(_on_debug_velocity_draw)
+	add_child(debug_velocity_overlay)
+	
+	DebugManager.debug_mode_toggled.connect(_on_debug_mode_toggled)
+	_on_debug_mode_toggled(DebugManager.debug_mode)
 
 # Infinite durability
 func lose_durability(_amount: int = 1) -> int:
 	return durability
 
 func _on_activate() -> void:
+	is_active = true
 	set_physics_process(true)
 	
 	for child in get_children():
@@ -30,6 +52,8 @@ func _on_activate() -> void:
 			child.freeze = false
 
 func _on_deactivate() -> void:
+	is_active = false
+	_release_dragged_body()
 	set_physics_process(false)
 	
 	for child in get_children():
@@ -78,7 +102,24 @@ func _do_knockback(member: RigidBody2D, velocity: Vector2, velocity_factor: floa
 			else:
 				child.apply_central_impulse(child.mass * velocity * child.gravity_scale * 0.1)
 
+func _input(event: InputEvent) -> void:
+	if dragged_body != null and event is InputEventMouseButton:
+		if event.is_action_released("select_item"):
+			_release_dragged_body()
+
+func _process(_delta: float) -> void:
+	if DebugManager.debug_mode and debug_velocity_overlay != null and debug_velocity_overlay.visible:
+		debug_velocity_overlay.queue_redraw()
+
 func _physics_process(_delta: float) -> void:
+	if not DebugManager.debug_mode:
+		return
+
+	if is_active and dragged_body != null and is_instance_valid(dragged_body):
+		var target_pos := get_global_mouse_position() + drag_offset
+		var to_target := target_pos - dragged_body.global_position
+		dragged_body.linear_velocity = to_target * 25.0
+
 	if Input.is_action_pressed("ui_left"):
 		left_arm_lower.apply_force((Vector2.UP + Vector2.LEFT) * 40000)
 	if Input.is_action_pressed("ui_right"):
@@ -89,13 +130,65 @@ func _physics_process(_delta: float) -> void:
 		
 	if Input.is_action_pressed("ui_down"):
 		left_leg_lower.apply_force(Vector2.UP * 40000)
-		
-	if Input.is_action_just_pressed("ui_accept"):
-		body_upper.apply_impulse(Vector2.UP * 40000)
-	
-	if Input.is_action_just_pressed("ui_cancel"):
-		if Engine.time_scale == 1:
-			Engine.time_scale = 0.1
-		else:
-			Engine.time_scale = 1
-		
+
+func _on_debug_mode_toggled(val: bool) -> void:
+	if debug_velocity_overlay != null:
+		debug_velocity_overlay.visible = val
+		if val:
+			debug_velocity_overlay.queue_redraw()
+
+	for child in get_children():
+		if child is RigidBody2D:
+			child.input_pickable = val
+	if not val:
+		_release_dragged_body()
+
+func _on_body_part_input_event(
+	_viewport: Node,
+	event: InputEvent,
+	_shape_idx: int,
+	body_part: RigidBody2D
+) -> void:
+	if not is_active or not DebugManager.debug_mode:
+		return
+	if event.is_action_pressed("select_item") and dragged_body == null:
+		dragged_body = body_part
+		drag_offset = body_part.global_position - get_global_mouse_position()
+
+func _release_dragged_body() -> void:
+	dragged_body = null
+	drag_offset = Vector2.ZERO
+
+func _on_debug_velocity_draw() -> void:
+	if not DebugManager.debug_mode or debug_velocity_overlay == null:
+		return
+
+	var arrow_color := Color(1.0, 0.25, 0.25, 0.95)
+	for child in get_children():
+		if child is RigidBody2D:
+			var vel: Vector2 = child.linear_velocity
+			if vel.length_squared() < 4.0:
+				continue
+			var start_pos := debug_velocity_overlay.to_local(child.global_position)
+			var end_pos := debug_velocity_overlay.to_local(child.global_position + vel * VELOCITY_ARROW_SCALE)
+			_draw_arrow(debug_velocity_overlay, start_pos, end_pos, arrow_color, 2.0)
+
+func _draw_arrow(canvas: CanvasItem, from: Vector2, to: Vector2, color: Color, width: float = 2.0) -> void:
+	var diff := to - from
+	var length := diff.length()
+	if length < 2.0:
+		return
+
+	canvas.draw_line(from, to, color, width)
+
+	var dir := diff / length
+	var head_length := clampf(length * 0.35, 4.0, 10.0)
+	var head_width := head_length * 0.6
+	var perp := Vector2(-dir.y, dir.x)
+
+	var head_base := to - dir * head_length
+	var left := head_base + perp * head_width
+	var right := head_base - perp * head_width
+
+	var points := PackedVector2Array([to, left, right])
+	canvas.draw_colored_polygon(points, color)
