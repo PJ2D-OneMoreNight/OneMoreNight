@@ -43,6 +43,15 @@ func is_point_inside(world_position: Vector2) -> bool:
 	var cell := world_to_cell(world_position)
 	return is_cell_playable(cell)
 
+func is_item_fully_outside_playable_area(origin: Vector2i, shape: Array) -> bool:
+	for row in range(shape.size()):
+		for column in range(shape[row].size()):
+			if shape[row][column] == 1 and is_cell_playable(
+				origin + Vector2i(column, row)
+			):
+				return false
+	return true
+
 ## Returns [code]true[/code] if [param item] can be placed on the map.
 ## [param origin], [param item_rotation] and [param shape] are overrides for item properties.
 func can_place_item(

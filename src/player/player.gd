@@ -60,19 +60,47 @@ func _on_deactivate() -> void:
 		if child is RigidBody2D:
 			child.freeze = true
 
+## Returns the current global position of the player, calculated as the mean point between all body parts
+func get_current_global_position() -> Vector2:
+	var pos: Vector2 = Vector2.ZERO
+	var n_parts: int = 0
+	
+	for child in get_children():
+		if child is RigidBody2D:
+			n_parts += 1
+			pos += child.global_position
+	
+	if n_parts != 0:
+		pos = pos / n_parts
+	
+	return pos
+
 func apply_knockback_from(
 	member: RigidBody2D,
 	source_position: Vector2,
-	strength: float
+	strength: float,
+	velocity_factor: float = 0.1
 ) -> void:
 	if member == null or member.get_parent() != self:
 		push_warning("Knockback target must be a rigid-body member of this player.")
 		return
-
-	var direction := member.global_position - source_position
+	
+	var direction: Vector2 = get_current_global_position() - source_position
 	if direction.is_zero_approx():
 		direction = Vector2.UP
-	member.apply_central_impulse(direction.normalized() * member.mass * strength)
+	var velocity: Vector2 = direction.normalized() * strength
+	
+	# Defer so we don't touch bodies in the middle of a physics callback
+	_do_knockback.call_deferred(member, velocity, velocity_factor)
+
+func _do_knockback(member: RigidBody2D, velocity: Vector2, velocity_factor: float = 0.1) -> void:
+	for child in get_children():
+		if child is RigidBody2D:
+			child.linear_velocity *= velocity_factor
+			if child == member:
+				child.apply_central_impulse(child.mass * velocity * child.gravity_scale)
+			else:
+				child.apply_central_impulse(child.mass * velocity * child.gravity_scale * 0.1)
 
 func _input(event: InputEvent) -> void:
 	if dragged_body != null and event is InputEventMouseButton:
@@ -93,15 +121,15 @@ func _physics_process(_delta: float) -> void:
 		dragged_body.linear_velocity = to_target * 25.0
 
 	if Input.is_action_pressed("ui_left"):
-		left_arm_lower.apply_force(Vector2.LEFT * 20000)
+		left_arm_lower.apply_force((Vector2.UP + Vector2.LEFT) * 40000)
 	if Input.is_action_pressed("ui_right"):
-		right_arm_lower.apply_force(Vector2.RIGHT * 20000)
+		right_arm_lower.apply_force((Vector2.UP + Vector2.RIGHT) * 40000)
 		
 	if Input.is_action_pressed("ui_up"):
-		head.apply_force(Vector2.UP * 20000)
+		head.apply_force(Vector2.UP * 40000)
 		
 	if Input.is_action_pressed("ui_down"):
-		left_leg_lower.apply_force(Vector2.UP * 20000)
+		left_leg_lower.apply_force(Vector2.UP * 40000)
 
 func _on_debug_mode_toggled(val: bool) -> void:
 	if debug_velocity_overlay != null:
