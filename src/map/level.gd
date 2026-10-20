@@ -2,6 +2,7 @@ class_name Level extends Node2D
 
 ## Threshold (in pixels) of the movement needed to trigger a drag for an existing item.
 const DRAG_THRESHOLD: float = 8.0
+const DAMAGE_TARGET: float = 1000.0
 
 @onready var map: Map = $Map
 @onready var hud: CanvasLayer = $HUD
@@ -11,7 +12,8 @@ const DRAG_THRESHOLD: float = 8.0
 @onready var clear_grid_button: Button = $HUD/PlacementHUD/VBoxContainer2/ClearGridButton
 @onready var placement_hud: MarginContainer = $HUD/PlacementHUD
 @onready var running_hud: MarginContainer = $HUD/RunningHUD
-@onready var damage_label: Label = $HUD/RunningHUD/Damage_label
+@onready var damage_label: Label = $HUD/RunningHUD/HudOverlay/VBoxContainer/Damage_label
+@onready var damage_progress_bar: ProgressBar = $HUD/RunningHUD/HudOverlay/VBoxContainer/DamageProgressContainer/DamageProgressBar
 
 @onready var debug_ui: CanvasLayer = $DEBUG_UI
 @onready var debug_fps_counter: Label = $DEBUG_UI/MarginContainer/VBoxContainer/Fps_counter
@@ -106,7 +108,7 @@ func start() -> void:
 	_deselect_item()
 	placement_hud.hide()
 	running_hud.show()
-	damage_label.text = "damage: 0"
+	_on_player_took_damage(0.0)
 	for item in map.placed_items:
 		item.activate()
 	equipped_scene = null
@@ -123,7 +125,8 @@ func _on_start_button_pressed() -> void:
 	start()
 
 func _on_player_took_damage(damage: float) -> void:
-	damage_label.text = "damage: %.1f" % damage
+	damage_label.text = "damage: %.1f / %.0f" % [damage, DAMAGE_TARGET]
+	damage_progress_bar.value = clampf(damage, 0.0, DAMAGE_TARGET)
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("DEBUG_TOGGLE_PHYSICS"):
