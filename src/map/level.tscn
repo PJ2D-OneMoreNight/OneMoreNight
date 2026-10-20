@@ -145,6 +145,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 20
 
@@ -153,6 +154,12 @@ layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
 text = "Restart"
+
+[node name="Damage_label" type="Label" parent="HUD/RunningHUD" unique_id=1616428747]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+text = "damage: 0"
 
 [connection signal="pressed" from="HUD/PlacementHUD/VBoxContainer2/StartButton" to="." method="_on_start_button_pressed"]
 [connection signal="pressed" from="HUD/RunningHUD/RestartButton" to="." method="_on_restart_button_pressed"]

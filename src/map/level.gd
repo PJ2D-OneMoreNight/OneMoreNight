@@ -11,6 +11,7 @@ const DRAG_THRESHOLD: float = 8.0
 @onready var clear_grid_button: Button = $HUD/PlacementHUD/VBoxContainer2/ClearGridButton
 @onready var placement_hud: MarginContainer = $HUD/PlacementHUD
 @onready var running_hud: MarginContainer = $HUD/RunningHUD
+@onready var damage_label: Label = $HUD/RunningHUD/Damage_label
 
 @onready var debug_ui: CanvasLayer = $DEBUG_UI
 @onready var debug_fps_counter: Label = $DEBUG_UI/MarginContainer/VBoxContainer/Fps_counter
@@ -60,6 +61,8 @@ func _on_item_spawner_spawned(item: Item, scene: PackedScene, spawner: ItemSpawn
 	if has_started:
 		item.queue_free()
 		return
+	if item is Player:
+		item.took_damage.connect(_on_player_took_damage)
 	if equipped_spawner == spawner and dragging_item != null and not is_dragging_placed_item:
 		item.queue_free()
 		_cancel_equipped_item()
@@ -103,6 +106,7 @@ func start() -> void:
 	_deselect_item()
 	placement_hud.hide()
 	running_hud.show()
+	damage_label.text = "damage: 0"
 	for item in map.placed_items:
 		item.activate()
 	equipped_scene = null
@@ -117,6 +121,9 @@ func start() -> void:
 
 func _on_start_button_pressed() -> void:
 	start()
+
+func _on_player_took_damage(damage: float) -> void:
+	damage_label.text = "damage: %.1f" % damage
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("DEBUG_TOGGLE_PHYSICS"):

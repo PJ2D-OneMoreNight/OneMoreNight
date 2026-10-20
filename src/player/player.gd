@@ -11,7 +11,13 @@ var is_active: bool = false
 var dragged_body: RigidBody2D = null
 var drag_offset: Vector2 = Vector2.ZERO
 var debug_velocity_overlay: Node2D = null
+var damage_taken: float = 0
+var total_damage_taken: float = 0
+
 const VELOCITY_ARROW_SCALE: float = 0.1
+const CRIT_MULTIPLIER: float = 0.5
+
+signal took_damage(damage_take: int)
 
 func _init() -> void:
 	grid_shape = [
@@ -60,6 +66,18 @@ func _on_deactivate() -> void:
 		if child is RigidBody2D:
 			child.freeze = true
 
+## damage taken
+func take_damage(_damage: float, _place: RigidBody2D ) -> void:
+	if _place == head:
+		damage_taken += _damage*CRIT_MULTIPLIER 
+	damage_taken += _damage
+	took_damage.emit(damage_taken)
+	
+## reset damage
+func reset_damage_to_next_level() -> void:
+	total_damage_taken += damage_taken
+	damage_taken = 0
+	
 ## Returns the current global position of the player, calculated as the mean point between all body parts
 func get_current_global_position() -> Vector2:
 	var pos: Vector2 = Vector2.ZERO
