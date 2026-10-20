@@ -7,9 +7,12 @@
 script = ExtResource("1_pbu76")
 icon_texture = ExtResource("2_qlb15")
 allowed_surfaces = 8
+can_rotate = false
+metadata/_edit_horizontal_guides_ = [160.0]
+metadata/_edit_vertical_guides_ = [160.0]
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=715153857]
-position = Vector2(96, 96)
+position = Vector2(80, 81)
 scale = Vector2(0.095, 0.095)
 texture = ExtResource("2_qlb15")
 offset = Vector2(0, 444)
