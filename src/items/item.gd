@@ -69,7 +69,17 @@ func _fit_placement_outline_to_grid(cell_size: float = CELL_SIZE) -> void:
 	outline_sprite.position = grid_pixel_size * 0.5
 	outline_sprite.scale = grid_pixel_size / texture_size
 	
-	outline_sprite.material.set_shader_parameter("rect_size", outline_sprite.scale)
+	var h := grid_shape.size()
+	var w: int = grid_shape[0].size()
+
+	var img := Image.create(w, h, false, Image.FORMAT_R8)
+	for y in h:
+		for x in w:
+			img.set_pixel(x, y, Color(float(grid_shape[y][x]), 0.0, 0.0))
+
+	outline_sprite.material.set_shader_parameter("grid_data", ImageTexture.create_from_image(img))
+	outline_sprite.material.set_shader_parameter("grid_size", Vector2i(w, h))
+	outline_sprite.material.set_shader_parameter("cell_size", CELL_SIZE)
 
 func rotate_shape(amount: int = 90, cell_size: float = CELL_SIZE) -> void:
 	set_orientation(rotated + amount, cell_size)
