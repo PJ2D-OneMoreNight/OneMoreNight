@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://d4dxk63mw6na7"]
+
+[ext_resource type="Script" uid="uid://fgwimw4bba5t" path="res://src/items/holy_water_gun/holy_water_gun.gd" id="1_g70fd"]
+[ext_resource type="Texture2D" uid="uid://bjwklqh2ok4s2" path="res://assets/items/sketches/holywater_gun.png" id="2_4liao"]
+
+[node name="HolyWaterGun" type="Node2D" unique_id=1980352776]
+script = ExtResource("1_g70fd")
+icon_texture = ExtResource("2_4liao")
+allowed_surfaces = 7
+metadata/_edit_horizontal_guides_ = [0.0, 128.0]
+metadata/_edit_vertical_guides_ = [96.0]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1881723788]
+position = Vector2(51, 128)
+rotation = 4.712389
+scale = Vector2(0.208, 0.208)
+texture = ExtResource("2_4liao")
+offset = Vector2(367, 0)
