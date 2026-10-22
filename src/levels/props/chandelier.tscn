@@ -30,7 +30,7 @@ position = Vector2(0, 3)
 node_a = NodePath("../StaticBody2D")
 node_b = NodePath("../RigidBody2D")
 
-[node name="RigidBody2D" type="RigidBody2D" parent="." unique_id=283999379]
+[node name="RigidBody2D" type="RigidBody2D" parent="." unique_id=283999379 groups=["chandelier"]]
 position = Vector2(0, 122)
 mass = 1000.0
 

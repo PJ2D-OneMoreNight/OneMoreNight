@@ -86,8 +86,33 @@ func _apply_damage(_damage: float, _place: RigidBody2D, damage_limit: float) -> 
 	var damage_to_apply: float = _damage
 	if _place == head:
 		damage_to_apply *= 1.0 + CRIT_MULTIPLIER
-	damage_taken += clampf(damage_to_apply, 0.0, damage_limit)
+	var applied_damage: float = clampf(damage_to_apply, 0.0, damage_limit)
+	damage_taken += applied_damage
+	_show_damage_label(_place, applied_damage)
 	took_damage.emit(damage_taken)
+
+func _show_damage_label(body_part: RigidBody2D, damage: float) -> void:
+	var label := Label.new()
+	label.text = "-%.1f" % damage
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_color_override("font_color", Color(1.0, 0.25, 0.2))
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 4)
+	label.add_theme_font_size_override("font_size", 18)
+	label.size = Vector2(64.0, 24.0)
+	label.pivot_offset = label.size * 0.5
+	label.scale = Vector2(0.5, 0.5)
+	add_child(label)
+	label.global_position = body_part.global_position + Vector2(-32.0, -36.0)
+
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(label, "position:y", label.position.y - 28.0, 0.8)
+	tween.tween_property(label, "scale", Vector2.ONE, 0.2)
+	tween.tween_property(label, "modulate", Color.TRANSPARENT, 0.8)
+	tween.set_parallel(false)
+	tween.tween_callback(label.queue_free)
 	
 ## reset damage
 func reset_damage_to_next_level() -> void:
@@ -195,7 +220,13 @@ func _on_body_part_input_event(
 		drag_offset = body_part.global_position - get_global_mouse_position()
 
 func _on_body_part_body_entered(body: Node, body_part: RigidBody2D) -> void:
-	if not is_active or not (body is TileMapLayer):
+	if not is_active:
+		return
+	var hit_wall := body is TileMapLayer
+	var hit_chandelier := false
+	if body is RigidBody2D:
+		hit_chandelier = body.is_in_group("chandelier")
+	if not hit_wall and not hit_chandelier:
 		return
 
 	var previous_velocity: Vector2 = _last_body_velocities.get(body_part, body_part.linear_velocity)
