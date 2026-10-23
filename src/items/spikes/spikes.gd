@@ -32,70 +32,49 @@ func _init() -> void:
 
 func _ready() -> void:
 	super._ready()
-	if timer != null:
-		timer.one_shot = true
-		timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
-	_set_visual_state(&"retracted")
+	timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
+	trigger_area.monitoring = false
+	sprite.play(&"retracted")
 
 func _physics_process(delta: float) -> void:
-	if _state == State.DISABLED:
+	if _state != State.EXTENDED:
 		return
 
-	_clean_parts()
+	_drain_timer += delta
+	if _drain_timer >= DRAIN_INTERVAL:
+		_drain_timer -= DRAIN_INTERVAL
+		lose_durability(DRAIN_AMOUNT)
+		if _state != State.EXTENDED:
+			return
 
-	match _state:
-		State.READY:
-			if not _overlapping_parts.is_empty():
-				_trigger_spikes()
-
-		State.EXTENDED:
-			_drain_timer += delta
-
-			if _drain_timer >= DRAIN_INTERVAL:
-				_drain_timer -= DRAIN_INTERVAL
-				lose_durability(DRAIN_AMOUNT)
-				if durability <= 0:
-					return
-
-			for part in _stuck_parts:
-				if is_instance_valid(part):
-					part.linear_velocity = Vector2.ZERO
-					part.angular_velocity = 0.0
-
-		State.COOLDOWN:
-			if _overlapping_parts.is_empty():
-				if timer != null:
-					timer.stop()
-				_state = State.READY
+	for part in _stuck_parts:
+		if is_instance_valid(part):
+			part.linear_velocity = Vector2.ZERO
+			part.angular_velocity = 0.0
 
 func _on_activate() -> void:
 	_state = State.READY
 	_drain_timer = 0.0
-	if timer != null:
-		timer.stop()
-	_set_visual_state(&"retracted")
-
-	if trigger_area != null:
-		for body in trigger_area.get_overlapping_bodies():
-			_on_trigger_area_body_entered(body)
+	timer.stop()
+	sprite.play(&"retracted")
+	trigger_area.set_deferred("monitoring", true)
 
 func _on_deactivate() -> void:
 	_release_stuck_parts()
 	_overlapping_parts.clear()
 	_drain_timer = 0.0
-	if timer != null:
-		timer.stop()
+	timer.stop()
 	_state = State.DISABLED
-	_set_visual_state(&"retracted")
+	sprite.play(&"retracted")
+	trigger_area.set_deferred("monitoring", false)
 
 func _trigger_spikes() -> void:
 	if _state == State.DISABLED:
 		return
 	_state = State.EXTENDED
 	_drain_timer = 0.0
-	if timer != null:
-		timer.start(EXTEND_DURATION)
-	_set_visual_state(&"extend")
+	timer.start(EXTEND_DURATION)
+	sprite.play(&"extend")
 	_slow_player()
 
 	for part in _overlapping_parts:
@@ -103,32 +82,23 @@ func _trigger_spikes() -> void:
 
 func _retract_spikes() -> void:
 	_release_stuck_parts()
-
-	if _state == State.DISABLED:
-		if timer != null:
-			timer.stop()
-		_set_visual_state(&"retracted")
-		return
-
-	_set_visual_state(&"retract")
+	sprite.play(&"retract")
 	_clean_parts()
 	if _overlapping_parts.is_empty():
 		_state = State.READY
-		if timer != null:
-			timer.stop()
+		timer.stop()
 	else:
 		_state = State.COOLDOWN
-		if timer != null:
-			timer.start(REARM_COOLDOWN)
+		timer.start(REARM_COOLDOWN)
 
 func _on_broken() -> void:
 	_release_stuck_parts()
 	_state = State.DISABLED
 	_overlapping_parts.clear()
-	if timer != null:
-		timer.stop()
-	_set_visual_state(&"retracted")
+	timer.stop()
+	sprite.play(&"retracted")
 	modulate = Color(0.6, 0.6, 0.6, 0.8)
+	trigger_area.set_deferred("monitoring", false)
 
 func _on_trigger_area_body_entered(body: Node2D) -> void:
 	var player := _get_player_from_body(body)
@@ -145,15 +115,16 @@ func _on_trigger_area_body_entered(body: Node2D) -> void:
 	if _state == State.READY:
 		_trigger_spikes()
 	elif _state == State.EXTENDED:
-		_slow_player()
+		player.multiply_velocity(VELOCITY_DAMP_FACTOR)
 		_stick_part(member)
 
 func _on_trigger_area_body_exited(body: Node2D) -> void:
-	if body is RigidBody2D:
-		_overlapping_parts.erase(body)
-		if _stuck_parts.has(body):
-			body.set_deferred("freeze", false)
-			_stuck_parts.erase(body)
+	var member := body as RigidBody2D
+	if member != null:
+		_overlapping_parts.erase(member)
+		if _stuck_parts.has(member):
+			member.set_deferred("freeze", false)
+			_stuck_parts.erase(member)
 
 	if _state == State.DISABLED:
 		return
@@ -161,8 +132,7 @@ func _on_trigger_area_body_exited(body: Node2D) -> void:
 	if _state == State.COOLDOWN:
 		_clean_parts()
 		if _overlapping_parts.is_empty():
-			if timer != null:
-				timer.stop()
+			timer.stop()
 			_state = State.READY
 
 func _on_timer_timeout() -> void:
@@ -189,18 +159,14 @@ func _release_stuck_parts() -> void:
 
 func _slow_player() -> void:
 	var player := _get_player()
-	if player == null:
-		return
-
-	player.multiply_velocity(VELOCITY_DAMP_FACTOR)
+	if player != null:
+		player.multiply_velocity(VELOCITY_DAMP_FACTOR)
 
 func _get_player_from_body(body: Node) -> Player:
-	var cur: Node = body
-	while cur != null:
-		if cur is Player:
-			return cur as Player
-		cur = cur.get_parent()
-	return null
+	var current: Node = body
+	while current != null and not (current is Player):
+		current = current.get_parent()
+	return current as Player
 
 func _get_player() -> Player:
 	for body in _overlapping_parts:
@@ -211,28 +177,11 @@ func _get_player() -> Player:
 	return null
 
 func _clean_parts() -> void:
-	var i := _overlapping_parts.size() - 1
-	while i >= 0:
-		var part := _overlapping_parts[i]
-		if not is_instance_valid(part) or not part.is_inside_tree():
-			_overlapping_parts.remove_at(i)
-		i -= 1
-
-	var j := _stuck_parts.size() - 1
-	while j >= 0:
-		var part := _stuck_parts[j]
-		if not is_instance_valid(part) or not part.is_inside_tree():
-			_stuck_parts.remove_at(j)
-		j -= 1
-
-func _set_visual_state(anim_name: StringName) -> void:
-	if sprite != null and sprite.sprite_frames != null and sprite.sprite_frames.has_animation(anim_name):
-		sprite.play(anim_name)
+	_overlapping_parts = _overlapping_parts.filter(func(p: RigidBody2D) -> bool: return is_instance_valid(p) and p.is_inside_tree())
+	_stuck_parts = _stuck_parts.filter(func(p: RigidBody2D) -> bool: return is_instance_valid(p) and p.is_inside_tree())
 
 func _on_sprite_animation_finished() -> void:
-	if sprite == null:
-		return
 	if sprite.animation == &"extend":
-		_set_visual_state(&"extended")
+		sprite.play(&"extended")
 	elif sprite.animation == &"retract":
-		_set_visual_state(&"retracted")
+		sprite.play(&"retracted")
