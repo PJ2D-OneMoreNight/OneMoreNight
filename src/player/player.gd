@@ -225,7 +225,7 @@ func _on_body_part_body_entered(body: Node, body_part: RigidBody2D) -> void:
 	var hit_wall := body is TileMapLayer
 	var hit_chandelier := false
 	if body is RigidBody2D:
-		hit_chandelier = body.is_in_group("chandelier")
+		hit_chandelier = body.get_parent() is Chandelier
 	if not hit_wall and not hit_chandelier:
 		return
 

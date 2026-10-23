@@ -60,6 +60,9 @@ func can_place_item(
 	item_rotation: int = item.rotated,
 	shape: Array = item.grid_shape,
 ) -> bool:
+	if not item.can_be_placed:
+		return false
+
 	var allows_background := (
 		(item.allowed_surfaces & Item.PlacementSurface.BACKGROUND) != 0
 	)
