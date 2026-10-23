@@ -75,6 +75,12 @@ func get_current_global_position() -> Vector2:
 	
 	return pos
 
+func multiply_velocity(factor: float) -> void:
+	for child in get_children():
+		if child is RigidBody2D:
+			child.linear_velocity *= factor
+			child.angular_velocity *= factor
+
 func apply_knockback_from(
 	member: RigidBody2D,
 	source_position: Vector2,
