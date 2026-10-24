@@ -12,8 +12,8 @@ const DAMAGE_TARGET: float = 1000.0
 @onready var clear_grid_button: Button = $HUD/PlacementHUD/VBoxContainer2/ClearGridButton
 @onready var placement_hud: MarginContainer = $HUD/PlacementHUD
 @onready var running_hud: MarginContainer = $HUD/RunningHUD
-@onready var damage_label: Label = $HUD/RunningHUD/HudOverlay/VBoxContainer/Damage_label
-@onready var damage_progress_bar: ProgressBar = $HUD/RunningHUD/HudOverlay/VBoxContainer/DamageProgressContainer/DamageProgressBar
+@onready var damage_label: Label = $HUD/RunningHUD/VBoxContainer/Damage_label
+@onready var damage_progress_bar: ProgressBar = $HUD/RunningHUD/VBoxContainer/DamageProgressContainer/DamageProgressBar
 
 @onready var debug_ui: CanvasLayer = $DEBUG_UI
 @onready var debug_fps_counter: Label = $DEBUG_UI/MarginContainer/VBoxContainer/Fps_counter
@@ -42,6 +42,10 @@ var drag_original_cell := Vector2i.ZERO
 var drag_original_rotation := 0
 
 func _ready() -> void:
+	running_hud.hide()
+	placement_hud.show()
+	_on_debug_mode_toggled(DebugManager.debug_mode)
+	
 	delete_button.pressed.connect(_delete_selected_item)
 	rotate_button.pressed.connect(_rotate_action)
 	clear_grid_button.pressed.connect(_clear_placed_items)
