@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://r5q3ip7wom40" path="res://src/map/map.tscn" id="2_mhwal"]
 [ext_resource type="PackedScene" uid="uid://ct6lp5xcmjuxv" path="res://src/items/item_spawner.tscn" id="3_rgvsn"]
 [ext_resource type="PackedScene" uid="uid://b1ijt83j2dknk" path="res://src/items/garlic/garlic.tscn" id="4_ayr0s"]
-[ext_resource type="PackedScene" path="res://src/items/spikes/spikes.tscn" id="5_nrsx4"]
+[ext_resource type="PackedScene" uid="uid://b0ssx4erca13o" path="res://src/items/spikes/spikes.tscn" id="5_nrsx4"]
 [ext_resource type="PackedScene" uid="uid://dipwg41xppc75" path="res://src/items/jumper/jumper.tscn" id="6_e8qqr"]
 [ext_resource type="PackedScene" uid="uid://cs0ug61rcaopl" path="res://src/items/silver_mace/silver_mace.tscn" id="7_nu0k4"]
 [ext_resource type="PackedScene" uid="uid://dn7wtamlc06ry" path="res://src/items/crucifix/crucifix.tscn" id="8_yli4d"]

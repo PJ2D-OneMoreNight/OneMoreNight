@@ -89,7 +89,7 @@ func start_dragging(item: Item) -> void:
 		map.release_item(item)
 
 	dragging_item.z_index = 10
-	dragging_item.modulate = Color(1.0, 1.0, 1.0, 0.85)
+	dragging_item.set_currently_placeable(true)
 	is_pointer_down = true
 	drag_gesture_started = false
 	pointer_press_position = get_viewport().get_mouse_position()
@@ -224,7 +224,7 @@ func _update_drag_preview(global_mouse_pos: Vector2) -> void:
 
 	drag_preview_mouse_position = global_mouse_pos
 	var map_local_mouse := map.to_local(global_mouse_pos)
-	var shape_size := Vector2(dragging_item.grid_shape[0].size(), dragging_item.grid_shape.size())
+	var shape_size := dragging_item.get_grid_shape_size()
 	var item_top_left := map_local_mouse - shape_size * map.CELL_SIZE * 0.5
 	var target_origin := item_top_left / map.CELL_SIZE
 	var target_cell := Vector2i(roundi(target_origin.x), roundi(target_origin.y))
@@ -234,14 +234,14 @@ func _update_drag_preview(global_mouse_pos: Vector2) -> void:
 	if placement.is_empty():
 		dragging_item.grid_position = target_cell
 		dragging_item.position = Vector2(target_cell) * map.CELL_SIZE
-		dragging_item.modulate = Color(1.0, 0.15, 0.15, 0.85)
+		dragging_item.set_currently_placeable(false)
 		return
 
 	var target_rotation: int = placement["rotation"]
 	dragging_item.set_orientation(target_rotation, map.CELL_SIZE)
 	dragging_item.grid_position = placement["cell"]
 	dragging_item.position = Vector2(dragging_item.grid_position) * map.CELL_SIZE
-	dragging_item.modulate = Color(1.0, 1.0, 1.0, 0.85)
+	dragging_item.set_currently_placeable(true)
 
 func _finish_drag(global_mouse_pos: Vector2) -> void:
 	if dragging_item == null:
@@ -250,7 +250,7 @@ func _finish_drag(global_mouse_pos: Vector2) -> void:
 	var dragged_item := dragging_item
 	var was_placed_item := is_dragging_placed_item
 	var map_local_mouse := map.to_local(global_mouse_pos)
-	var shape_size := Vector2(dragging_item.grid_shape[0].size(), dragging_item.grid_shape.size())
+	var shape_size := dragging_item.get_grid_shape_size()
 	var item_top_left := map_local_mouse - shape_size * map.CELL_SIZE * 0.5
 	var target_origin := item_top_left / map.CELL_SIZE
 	var placement: Dictionary = map.find_placement_at(dragging_item, target_origin)
