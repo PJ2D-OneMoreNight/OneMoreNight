@@ -11,7 +11,18 @@ var is_active: bool = false
 var dragged_body: RigidBody2D = null
 var drag_offset: Vector2 = Vector2.ZERO
 var debug_velocity_overlay: Node2D = null
+var damage_taken: float = 0
+var total_damage_taken: float = 0
+
 const VELOCITY_ARROW_SCALE: float = 0.1
+const CRIT_MULTIPLIER: float = 0.5
+const MAX_REPORTED_CONTACTS: int = 8
+const MAX_WALL_COLLISION_DAMAGE: float = 50.0
+const IMPACT_DAMAGE_SCALE: float = 0.005
+
+var _last_body_velocities: Dictionary[RigidBody2D, Vector2] = {}
+
+signal took_damage(damage_take: float)
 
 func _init() -> void:
 	grid_shape = [
@@ -27,7 +38,12 @@ func _ready() -> void:
 	super._ready()
 	for child in get_children():
 		if child is RigidBody2D:
-			child.input_event.connect(_on_body_part_input_event.bind(child))
+			var body_part := child as RigidBody2D
+			body_part.input_event.connect(_on_body_part_input_event.bind(body_part))
+			body_part.contact_monitor = true
+			body_part.max_contacts_reported = MAX_REPORTED_CONTACTS
+			body_part.body_entered.connect(Callable(self, "_on_body_part_body_entered").bind(body_part))
+			_last_body_velocities[body_part] = body_part.linear_velocity
 	
 	debug_velocity_overlay = Node2D.new()
 	debug_velocity_overlay.name = "DebugVelocityOverlay"
@@ -49,7 +65,9 @@ func _on_activate() -> void:
 	
 	for child in get_children():
 		if child is RigidBody2D:
-			child.freeze = false
+			var body_part := child as RigidBody2D
+			_last_body_velocities[body_part] = body_part.linear_velocity
+			body_part.freeze = false
 
 func _on_deactivate() -> void:
 	is_active = false
@@ -60,6 +78,47 @@ func _on_deactivate() -> void:
 		if child is RigidBody2D:
 			child.freeze = true
 
+## damage taken
+func take_damage(_damage: float, _place: RigidBody2D ) -> void:
+	_apply_damage(_damage, _place, INF)
+
+func _apply_damage(_damage: float, _place: RigidBody2D, damage_limit: float) -> void:
+	var damage_to_apply: float = _damage
+	if _place == head:
+		damage_to_apply *= 1.0 + CRIT_MULTIPLIER
+	var applied_damage: float = clampf(damage_to_apply, 0.0, damage_limit)
+	damage_taken += applied_damage
+	_show_damage_label(_place, applied_damage)
+	took_damage.emit(damage_taken)
+
+func _show_damage_label(body_part: RigidBody2D, damage: float) -> void:
+	var label := Label.new()
+	label.text = "-%.1f" % damage
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_color_override("font_color", Color(1.0, 0.25, 0.2))
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 4)
+	label.add_theme_font_size_override("font_size", 18)
+	label.size = Vector2(64.0, 24.0)
+	label.pivot_offset = label.size * 0.5
+	label.scale = Vector2(0.5, 0.5)
+	add_child(label)
+	label.global_position = body_part.global_position + Vector2(-32.0, -36.0)
+
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(label, "position:y", label.position.y - 28.0, 0.8)
+	tween.tween_property(label, "scale", Vector2.ONE, 0.2)
+	tween.tween_property(label, "modulate", Color.TRANSPARENT, 0.8)
+	tween.set_parallel(false)
+	tween.tween_callback(label.queue_free)
+	
+## reset damage
+func reset_damage_to_next_level() -> void:
+	total_damage_taken += damage_taken
+	damage_taken = 0
+	
 ## Returns the current global position of the player, calculated as the mean point between all body parts
 func get_current_global_position() -> Vector2:
 	var pos: Vector2 = Vector2.ZERO
@@ -118,6 +177,11 @@ func _process(_delta: float) -> void:
 		debug_velocity_overlay.queue_redraw()
 
 func _physics_process(_delta: float) -> void:
+	for child in get_children():
+		if child is RigidBody2D:
+			var body_part := child as RigidBody2D
+			_last_body_velocities[body_part] = body_part.linear_velocity
+
 	if not DebugManager.debug_mode:
 		return
 
@@ -160,6 +224,23 @@ func _on_body_part_input_event(
 	if event.is_action_pressed("select_item") and dragged_body == null:
 		dragged_body = body_part
 		drag_offset = body_part.global_position - get_global_mouse_position()
+
+func _on_body_part_body_entered(body: Node, body_part: RigidBody2D) -> void:
+	if not is_active:
+		return
+	var hit_wall := body is TileMapLayer
+	var hit_chandelier := false
+	if body is RigidBody2D:
+		hit_chandelier = body.get_parent() is Chandelier
+	if not hit_wall and not hit_chandelier:
+		return
+
+	var previous_velocity: Vector2 = _last_body_velocities.get(body_part, body_part.linear_velocity)
+	var impact_damage: float = body_part.mass * (previous_velocity - body_part.linear_velocity).length() * IMPACT_DAMAGE_SCALE
+	if impact_damage <= 0.0:
+		return
+
+	_apply_damage(impact_damage, body_part, MAX_WALL_COLLISION_DAMAGE)
 
 func _release_dragged_body() -> void:
 	dragged_body = null
