@@ -114,7 +114,8 @@ func start() -> void:
 	running_hud.show()
 	_on_player_took_damage(0.0)
 	for item in map.placed_items:
-		item.activate()
+		if is_instance_valid(item):
+			item.activate()
 	equipped_scene = null
 	_set_equipped_spawner(null)
 	if dragging_item != null and is_instance_valid(dragging_item):
@@ -146,7 +147,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("select_item"):
 		var global_mouse := get_global_mouse_position()
-		if dragging_item != null and not is_pointer_down:
+		if is_instance_valid(dragging_item) and not is_pointer_down:
 			var clicked_item := map.get_item_at(global_mouse)
 			if clicked_item != null:
 				_cancel_equipped_item()
@@ -154,7 +155,7 @@ func _input(event: InputEvent) -> void:
 			else:
 				_finish_drag(global_mouse)
 			get_viewport().set_input_as_handled()
-		elif dragging_item == null and map.is_point_inside(global_mouse):
+		elif not is_instance_valid(dragging_item) and map.is_point_inside(global_mouse):
 			var clicked_placed_item := map.get_item_at(global_mouse)
 			if clicked_placed_item != null:
 				start_dragging(clicked_placed_item)
@@ -164,7 +165,7 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_released("select_item"):
 		if is_pointer_down:
 			var global_mouse := get_global_mouse_position()
-			if dragging_item != null:
+			if is_instance_valid(dragging_item):
 				if drag_gesture_started:
 					_finish_drag(global_mouse)
 				elif is_dragging_placed_item:
@@ -176,10 +177,10 @@ func _input(event: InputEvent) -> void:
 			is_pointer_down = false
 			drag_gesture_started = false
 	elif event.is_action_pressed("cancel_drag"):
-		if dragging_item != null:
+		if is_instance_valid(dragging_item):
 			_cancel_equipped_item()
 			get_viewport().set_input_as_handled()
-		elif selected_item != null:
+		elif is_instance_valid(selected_item):
 			_deselect_item()
 			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and is_pointer_down:
@@ -187,7 +188,7 @@ func _input(event: InputEvent) -> void:
 			drag_gesture_started = true
 
 func _process(_delta: float) -> void:
-	if dragging_item != null:
+	if is_instance_valid(dragging_item):
 		_update_drag_preview(get_global_mouse_position())
 	
 	if DebugManager.debug_mode:
@@ -200,13 +201,13 @@ func _process(_delta: float) -> void:
 
 func _update_debug_player_info() -> void:
 	var player := _get_player()
-	if player == null:
+	if not is_instance_valid(player):
 		debug_player_body_info_label.text = "Player: Not in level"
 		return
 
 	var lines: PackedStringArray = ["--- Body Parts ---"]
 	for child in player.get_children():
-		if child is RigidBody2D:
+		if is_instance_valid(child) and child is RigidBody2D:
 			var vel: Vector2 = child.linear_velocity
 			var pos: Vector2 = child.global_position
 			lines.append("%s: pos(%.0f, %.0f) vel(%.1f, %.1f) spd: %.1f" % [
@@ -220,15 +221,15 @@ func _update_debug_player_info() -> void:
 	debug_player_body_info_label.text = "\n".join(lines)
 
 func _get_player() -> Player:
-	if dragging_item is Player:
+	if is_instance_valid(dragging_item) and dragging_item is Player:
 		return dragging_item as Player
-	if selected_item is Player:
+	if is_instance_valid(selected_item) and selected_item is Player:
 		return selected_item as Player
 	for item in map.placed_items:
-		if item is Player:
+		if is_instance_valid(item) and item is Player:
 			return item as Player
 	for child in map.get_children():
-		if child is Player:
+		if is_instance_valid(child) and child is Player:
 			return child as Player
 	return null
 
@@ -301,11 +302,11 @@ func _select_item_at_mouse(global_mouse_pos: Vector2) -> void:
 	_select_item(item)
 
 func _select_item(item: Item) -> void:
-	if selected_item != null and is_instance_valid(selected_item):
+	if is_instance_valid(selected_item):
 		selected_item.modulate = Color.WHITE
 
-	selected_item = item
-	if selected_item != null and is_instance_valid(selected_item):
+	selected_item = item if is_instance_valid(item) else null
+	if is_instance_valid(selected_item):
 		selected_item.modulate = Color(1.0, 0.8, 0.45)
 
 	_update_action_buttons()
@@ -353,7 +354,7 @@ func _set_equipped_spawner(spawner: ItemSpawner) -> void:
 		equipped_spawner.self_modulate = Color(1.0, 0.8, 0.45)
 
 func _delete_selected_item() -> void:
-	if has_started or selected_item == null:
+	if has_started or not is_instance_valid(selected_item):
 		return
 	map.remove_item(selected_item)
 	selected_item = null
@@ -369,19 +370,19 @@ func _clear_placed_items() -> void:
 func _rotate_action() -> void:
 	if has_started:
 		return
-	if dragging_item != null and dragging_item.can_rotate:
+	if is_instance_valid(dragging_item) and dragging_item.can_rotate:
 		_rotate_dragging_item()
-	elif selected_item != null and selected_item.can_rotate:
+	elif is_instance_valid(selected_item) and selected_item.can_rotate:
 		_rotate_selected_item()
 
 func _rotate_dragging_item() -> void:
-	if dragging_item == null or not dragging_item.can_rotate:
+	if not is_instance_valid(dragging_item) or not dragging_item.can_rotate:
 		return
 	dragging_item.rotate_shape(90, map.CELL_SIZE)
 	_update_drag_preview(drag_preview_mouse_position)
 
 func _rotate_selected_item() -> void:
-	if selected_item == null or not selected_item.can_rotate:
+	if not is_instance_valid(selected_item) or not selected_item.can_rotate:
 		return
 	var next_rot := map.find_next_valid_rotation(selected_item)
 	if next_rot != selected_item.rotated:
@@ -390,11 +391,12 @@ func _rotate_selected_item() -> void:
 		map.occupy_item(selected_item)
 
 func _update_action_buttons() -> void:
-	var has_selection := selected_item != null
+	var has_selection := is_instance_valid(selected_item)
+	var has_dragging := is_instance_valid(dragging_item)
 	delete_button.disabled = self.has_started or not has_selection
 	rotate_button.disabled = self.has_started or (
-		(dragging_item == null or not dragging_item.can_rotate)
-		and (selected_item == null or not selected_item.can_rotate)
+		(not has_dragging or not dragging_item.can_rotate)
+		and (not has_selection or not selected_item.can_rotate)
 	)
 	clear_grid_button.disabled = self.has_started
 

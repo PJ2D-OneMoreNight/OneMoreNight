@@ -34,7 +34,7 @@ func _on_body_entered(body: Node2D) -> void:
 		return
 
 	var current: Node = body
-	while current != null and not (current is Player):
+	while is_instance_valid(current) and not (current is Player):
 		current = current.get_parent()
 
 	var player := current as Player

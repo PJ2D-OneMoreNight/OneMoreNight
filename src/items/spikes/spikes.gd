@@ -164,7 +164,7 @@ func _slow_player() -> void:
 
 func _get_player_from_body(body: Node) -> Player:
 	var current: Node = body
-	while current != null and not (current is Player):
+	while is_instance_valid(current) and not (current is Player):
 		current = current.get_parent()
 	return current as Player
 
