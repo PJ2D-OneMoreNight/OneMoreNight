@@ -1,11 +1,9 @@
 class_name Chandelier extends Item
 
-func _init() -> void:
-	can_be_placed = false
-	grid_shape = []
+@onready var rigid_body_2d: RigidBody2D = $RigidBody2D
 
 func _on_activate() -> void:
-	pass
+	rigid_body_2d.freeze = false
 
 func _on_deactivate() -> void:
-	pass
+	rigid_body_2d.freeze = true

@@ -33,10 +33,14 @@ var grid_position: Vector2i = Vector2i.ZERO
 
 var outline_sprite: Sprite2D
 
+
 func _ready() -> void:
 	if can_be_placed:
 		_create_placement_outline()
 		_fit_placement_outline_to_grid(CELL_SIZE)
+	else:
+		add_to_group("props")
+		deactivate()
 
 func set_grid_shape(shape: Array) -> bool:
 	if not can_be_placed:

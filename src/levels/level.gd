@@ -113,9 +113,16 @@ func start() -> void:
 	placement_hud.hide()
 	running_hud.show()
 	_on_player_took_damage(0.0)
+	
+	# Activate all items
 	for item in map.placed_items:
 		if is_instance_valid(item):
 			item.activate()
+	
+	# Activate all props
+	for prop in get_tree().get_nodes_in_group("props"):
+		prop.activate()
+	
 	equipped_scene = null
 	_set_equipped_spawner(null)
 	if dragging_item != null and is_instance_valid(dragging_item):

@@ -226,7 +226,7 @@ size_flags_horizontal = 8
 size_flags_vertical = 8
 text = "Restart"
 
-[node name="Node2D" parent="." unique_id=1110795909 instance=ExtResource("12_55yga")]
+[node name="Chandelier" parent="." unique_id=1110795909 instance=ExtResource("12_55yga")]
 position = Vector2(512, 42)
 
 [connection signal="pressed" from="HUD/PlacementHUD/VBoxContainer2/StartButton" to="." method="_on_start_button_pressed"]
