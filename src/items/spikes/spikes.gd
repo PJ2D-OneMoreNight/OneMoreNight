@@ -13,6 +13,8 @@ const REARM_COOLDOWN: float = 3.0
 const VELOCITY_DAMP_FACTOR: float = 0.15
 const DRAIN_INTERVAL: float = 0.1
 const DRAIN_AMOUNT: int = 1
+const FREEZE_DURATION: float = 0.2
+const SLOW_SPEED: float = 25.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var trigger_area: Area2D = $TriggerArea
@@ -21,6 +23,7 @@ const DRAIN_AMOUNT: int = 1
 var _state: State = State.READY
 var _overlapping_parts: Array[RigidBody2D] = []
 var _stuck_parts: Array[RigidBody2D] = []
+var _frozen_parts: Dictionary = {}
 
 var _drain_timer: float = 0.0
 
@@ -48,9 +51,21 @@ func _physics_process(delta: float) -> void:
 			return
 
 	for part in _stuck_parts:
-		if is_instance_valid(part):
-			part.linear_velocity = Vector2.ZERO
-			part.angular_velocity = 0.0
+		if not is_instance_valid(part):
+			continue
+
+		if _frozen_parts.has(part):
+			var time_left: float = _frozen_parts[part] - delta
+			if time_left <= 0.0:
+				_frozen_parts.erase(part)
+				part.set_deferred("freeze", false)
+			else:
+				_frozen_parts[part] = time_left
+				part.linear_velocity = Vector2.ZERO
+				part.angular_velocity = 0.0
+		else:
+			part.linear_velocity = part.linear_velocity.limit_length(SLOW_SPEED)
+			part.angular_velocity = clampf(part.angular_velocity, -1.0, 1.0)
 
 func _on_activate() -> void:
 	_state = State.READY
@@ -122,6 +137,7 @@ func _on_trigger_area_body_exited(body: Node2D) -> void:
 	var member := body as RigidBody2D
 	if member != null:
 		_overlapping_parts.erase(member)
+		_frozen_parts.erase(member)
 		if _stuck_parts.has(member):
 			member.set_deferred("freeze", false)
 			_stuck_parts.erase(member)
@@ -148,6 +164,7 @@ func _stick_part(member: RigidBody2D) -> void:
 	member.linear_velocity = Vector2.ZERO
 	member.angular_velocity = 0.0
 	member.set_deferred("freeze", true)
+	_frozen_parts[member] = FREEZE_DURATION
 	if not _stuck_parts.has(member):
 		_stuck_parts.append(member)
 
@@ -156,6 +173,7 @@ func _release_stuck_parts() -> void:
 		if is_instance_valid(part):
 			part.set_deferred("freeze", false)
 	_stuck_parts.clear()
+	_frozen_parts.clear()
 
 func _slow_player() -> void:
 	var player := _get_player()
@@ -179,6 +197,9 @@ func _get_player() -> Player:
 func _clean_parts() -> void:
 	_overlapping_parts = _overlapping_parts.filter(func(p: RigidBody2D) -> bool: return is_instance_valid(p) and p.is_inside_tree())
 	_stuck_parts = _stuck_parts.filter(func(p: RigidBody2D) -> bool: return is_instance_valid(p) and p.is_inside_tree())
+	for part in _frozen_parts.keys():
+		if not is_instance_valid(part) or not part.is_inside_tree():
+			_frozen_parts.erase(part)
 
 func _on_sprite_animation_finished() -> void:
 	if sprite.animation == &"extend":
