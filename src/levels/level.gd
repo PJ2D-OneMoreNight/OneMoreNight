@@ -141,7 +141,7 @@ func _on_player_took_damage(damage: float) -> void:
 	damage_progress_bar.value = clampf(damage, 0.0, DAMAGE_TARGET)
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("DEBUG_TOGGLE_PHYSICS"):
+	if event.is_action_pressed("DEBUG_TOGGLE_PHYSICS") and DebugManager.debug_mode:
 		_on_physics_pause_button_pressed()
 		get_viewport().set_input_as_handled()
 		return
