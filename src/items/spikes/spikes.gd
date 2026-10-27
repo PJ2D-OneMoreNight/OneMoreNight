@@ -3,11 +3,13 @@ extends Item
 
 enum State {
 	READY,
+	TRIGGERING,
 	EXTENDED,
 	COOLDOWN,
 	DISABLED,
 }
 
+const TRIGGER_DELAY: float = 0.1
 const EXTEND_DURATION: float = 3.0
 const REARM_COOLDOWN: float = 3.0
 const VELOCITY_DAMP_FACTOR: float = 0.15
@@ -15,8 +17,8 @@ const DRAIN_INTERVAL: float = 0.1
 const DRAIN_AMOUNT: int = 1
 const FREEZE_DURATION: float = 0.2
 const SLOW_SPEED: float = 25.0
-const INITIAL_IMPALE_DAMAGE: float = 30.0
-const TICK_DAMAGE: float = 5.0
+const INITIAL_IMPALE_DAMAGE: float = 10.0
+const TICK_DAMAGE: float = 2.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var trigger_area: Area2D = $TriggerArea
@@ -130,6 +132,7 @@ func _on_trigger_area_body_entered(body: Node2D) -> void:
 	if player == null or member == null:
 		return
 
+	var was_empty := _overlapping_parts.is_empty()
 	if not _overlapping_parts.has(member):
 		_overlapping_parts.append(member)
 
@@ -137,7 +140,11 @@ func _on_trigger_area_body_entered(body: Node2D) -> void:
 		return
 
 	if _state == State.READY:
-		_trigger_spikes()
+		if was_empty:
+			_state = State.TRIGGERING
+			timer.start(TRIGGER_DELAY)
+		else:
+			_trigger_spikes()
 	elif _state == State.EXTENDED:
 		player.multiply_velocity(VELOCITY_DAMP_FACTOR)
 		_stick_part(member)
@@ -154,7 +161,7 @@ func _on_trigger_area_body_exited(body: Node2D) -> void:
 	if _state == State.DISABLED:
 		return
 
-	if _state == State.COOLDOWN:
+	if _state == State.TRIGGERING or _state == State.COOLDOWN:
 		_clean_parts()
 		if _overlapping_parts.is_empty():
 			timer.stop()
@@ -162,6 +169,8 @@ func _on_trigger_area_body_exited(body: Node2D) -> void:
 
 func _on_timer_timeout() -> void:
 	match _state:
+		State.TRIGGERING:
+			_trigger_spikes()
 		State.EXTENDED:
 			_retract_spikes()
 		State.COOLDOWN:
