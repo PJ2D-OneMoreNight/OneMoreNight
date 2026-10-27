@@ -15,10 +15,13 @@ const DRAIN_INTERVAL: float = 0.1
 const DRAIN_AMOUNT: int = 1
 const FREEZE_DURATION: float = 0.2
 const SLOW_SPEED: float = 25.0
+const INITIAL_IMPALE_DAMAGE: float = 30.0
+const TICK_DAMAGE: float = 5.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var trigger_area: Area2D = $TriggerArea
 @onready var timer: Timer = $Timer
+@onready var damage_timer: Timer = $DamageTimer
 
 var _state: State = State.READY
 var _overlapping_parts: Array[RigidBody2D] = []
@@ -36,6 +39,7 @@ func _init() -> void:
 func _ready() -> void:
 	super._ready()
 	timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
+	damage_timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
 	trigger_area.monitoring = false
 	sprite.play(&"retracted")
 
@@ -71,6 +75,7 @@ func _on_activate() -> void:
 	_state = State.READY
 	_drain_timer = 0.0
 	timer.stop()
+	damage_timer.stop()
 	sprite.play(&"retracted")
 	trigger_area.set_deferred("monitoring", true)
 
@@ -79,6 +84,7 @@ func _on_deactivate() -> void:
 	_overlapping_parts.clear()
 	_drain_timer = 0.0
 	timer.stop()
+	damage_timer.stop()
 	_state = State.DISABLED
 	sprite.play(&"retracted")
 	trigger_area.set_deferred("monitoring", false)
@@ -89,6 +95,7 @@ func _trigger_spikes() -> void:
 	_state = State.EXTENDED
 	_drain_timer = 0.0
 	timer.start(EXTEND_DURATION)
+	damage_timer.start()
 	sprite.play(&"extend")
 	_slow_player()
 
@@ -96,6 +103,7 @@ func _trigger_spikes() -> void:
 		_stick_part(part)
 
 func _retract_spikes() -> void:
+	damage_timer.stop()
 	_release_stuck_parts()
 	sprite.play(&"retract")
 	_clean_parts()
@@ -107,6 +115,7 @@ func _retract_spikes() -> void:
 		timer.start(REARM_COOLDOWN)
 
 func _on_broken() -> void:
+	damage_timer.stop()
 	_release_stuck_parts()
 	_state = State.DISABLED
 	_overlapping_parts.clear()
@@ -158,6 +167,15 @@ func _on_timer_timeout() -> void:
 		State.COOLDOWN:
 			_trigger_spikes()
 
+func _on_damage_timer_timeout() -> void:
+	var player := _get_player()
+	if player == null:
+		return
+
+	for part in _stuck_parts:
+		if is_instance_valid(part):
+			player.take_damage(TICK_DAMAGE, part)
+
 func _stick_part(member: RigidBody2D) -> void:
 	if not is_instance_valid(member):
 		return
@@ -167,6 +185,9 @@ func _stick_part(member: RigidBody2D) -> void:
 	_frozen_parts[member] = FREEZE_DURATION
 	if not _stuck_parts.has(member):
 		_stuck_parts.append(member)
+		var player := _get_player_from_body(member)
+		if player != null:
+			player.take_damage(INITIAL_IMPALE_DAMAGE, member)
 
 func _release_stuck_parts() -> void:
 	for part in _stuck_parts:

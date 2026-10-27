@@ -94,8 +94,12 @@ shape = SubResource("RectangleShape2D_trigger")
 [node name="Timer" type="Timer" parent="." unique_id=495602157]
 one_shot = true
 
+[node name="DamageTimer" type="Timer" parent="." unique_id=149817293]
+wait_time = 0.5
+
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_sprite_animation_finished"]
 [connection signal="body_entered" from="TriggerArea" to="." method="_on_trigger_area_body_entered"]
 [connection signal="body_exited" from="TriggerArea" to="." method="_on_trigger_area_body_exited"]
 [connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
+[connection signal="timeout" from="DamageTimer" to="." method="_on_damage_timer_timeout"]
