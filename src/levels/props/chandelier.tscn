@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dewaynkyl2y2j"]
 
 [ext_resource type="Texture2D" uid="uid://b7qeu82rr3cet" path="res://assets/level/props/chandelier.png" id="1_sqm3h"]
-[ext_resource type="Script" path="res://src/levels/props/chandelier.gd" id="2_chandelier"]
+[ext_resource type="Script" uid="uid://dgbhu48uc45y4" path="res://src/levels/props/chandelier.gd" id="2_chandelier"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nlwiv"]
 size = Vector2(400, 5)
@@ -19,8 +19,10 @@ fill_from = Vector2(0.5, 0.5)
 radius = 71.505005
 height = 185.0
 
-[node name="Chandelier" type="Node2D" unique_id=1110795909]
+[node name="Chandelier" type="Node2D" unique_id=1110795909 groups=["props"]]
 script = ExtResource("2_chandelier")
+grid_shape = []
+can_be_placed = false
 
 [node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=214221272]
 

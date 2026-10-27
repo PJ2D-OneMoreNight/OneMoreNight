@@ -61,6 +61,7 @@ func lose_durability(_amount: int = 1) -> int:
 
 func _on_activate() -> void:
 	is_active = true
+	z_index = 100
 	set_physics_process(true)
 	
 	for child in get_children():
@@ -133,6 +134,12 @@ func get_current_global_position() -> Vector2:
 		pos = pos / n_parts
 	
 	return pos
+
+func multiply_velocity(factor: float) -> void:
+	for child in get_children():
+		if child is RigidBody2D:
+			child.linear_velocity *= factor
+			child.angular_velocity *= factor
 
 func apply_knockback_from(
 	member: RigidBody2D,

@@ -82,7 +82,7 @@ func can_place_item(
 				return false
 			
 			var occupying_item: Item = occupancy.get(cell, null)
-			if occupying_item != null and item != occupying_item: # This assumes the item itself should not be counted
+			if is_instance_valid(occupying_item) and item != occupying_item: # This assumes the item itself should not be counted
 				return false
 
 	return allows_background or _has_valid_surface_contact(
@@ -232,7 +232,15 @@ func place_item(item: Item, cell: Vector2i, target_rotation: int) -> bool:
 	occupy_item(item)
 	if not placed_items.has(item):
 		placed_items.append(item)
+	var cb := _on_placed_item_tree_exiting.bind(item)
+	if not item.tree_exiting.is_connected(cb):
+		item.tree_exiting.connect(cb, CONNECT_ONE_SHOT)
 	return true
+
+func _on_placed_item_tree_exiting(item: Item) -> void:
+	if not is_inside_tree() or is_queued_for_deletion():
+		return
+	unregister_item(item)
 
 func occupy_item(item: Item) -> void:
 	for row in range(item.grid_shape.size()):
@@ -242,6 +250,11 @@ func occupy_item(item: Item) -> void:
 				occupancy[cell] = item
 
 func release_item(item: Item) -> void:
+	if not is_instance_valid(item):
+		for cell in occupancy.keys():
+			if not is_instance_valid(occupancy[cell]):
+				occupancy.erase(cell)
+		return
 	for row in range(item.grid_shape.size()):
 		for col in range(item.grid_shape[row].size()):
 			if item.grid_shape[row][col] == 1:
@@ -250,27 +263,38 @@ func release_item(item: Item) -> void:
 					occupancy.erase(cell)
 
 func unregister_item(item: Item) -> void:
-	if item == null:
+	if not is_instance_valid(item):
+		placed_items = placed_items.filter(func(it): return is_instance_valid(it))
 		return
+	var cb := _on_placed_item_tree_exiting.bind(item)
+	if item.tree_exiting.is_connected(cb):
+		item.tree_exiting.disconnect(cb)
 	release_item(item)
 	placed_items.erase(item)
 
 func remove_item(item: Item) -> void:
-	if item == null:
+	if not is_instance_valid(item):
 		return
 	unregister_item(item)
 	item.queue_free()
 
 func clear_placed_items() -> void:
-	for item in placed_items:
-		if is_instance_valid(item):
-			item.queue_free()
+	var items := placed_items.duplicate()
 	placed_items.clear()
 	occupancy.clear()
+	for item in items:
+		if is_instance_valid(item):
+			var cb := _on_placed_item_tree_exiting.bind(item)
+			if item.tree_exiting.is_connected(cb):
+				item.tree_exiting.disconnect(cb)
+			item.queue_free()
 
 func get_item_at(world_position: Vector2) -> Item:
 	var cell := world_to_cell(world_position)
 	return get_item_at_cell(cell)
 
 func get_item_at_cell(cell: Vector2i) -> Item:
-	return occupancy.get(cell, null)
+	var item: Item = occupancy.get(cell, null)
+	if is_instance_valid(item):
+		return item
+	return null

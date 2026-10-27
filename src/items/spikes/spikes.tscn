@@ -1,11 +1,105 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b0ssx4erca13o"]
 
-[ext_resource type="Texture2D" uid="uid://b0fjqvl2uimei" path="res://icon.svg" id="1"]
-[ext_resource type="Script" uid="uid://df2v133yexd88" path="res://src/items/spikes/spikes.gd" id="2"]
+[ext_resource type="Script" uid="uid://df2v133yexd88" path="res://src/items/spikes/spikes.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bk4jpqi515ch2" path="res://assets/items/wooden_stake/frame0000.png" id="2_frame0"]
+[ext_resource type="Texture2D" uid="uid://koaahqyrr4jr" path="res://assets/items/wooden_stake/wooden_stake.png" id="2_y040u"]
+[ext_resource type="Texture2D" uid="uid://cqmqv5ot8yucx" path="res://assets/items/wooden_stake/frame0001.png" id="3_frame1"]
+[ext_resource type="Texture2D" uid="uid://cquogprlgl6v3" path="res://assets/items/wooden_stake/frame0002.png" id="4_frame2"]
+[ext_resource type="Texture2D" uid="uid://bgibe6lgb2wk4" path="res://assets/items/wooden_stake/frame0003.png" id="5_frame3"]
+[ext_resource type="Texture2D" uid="uid://rp6so3i7l4vo" path="res://assets/items/wooden_stake/frame0004.png" id="6_frame4"]
 
-[node name="Spikes" type="Node2D"]
-script = ExtResource("2")
+[sub_resource type="SpriteFrames" id="SpriteFrames_spikes"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_frame0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_frame1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_frame2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_frame3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_frame4")
+}],
+"loop": 0,
+"name": &"extend",
+"speed": 24.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_frame4")
+}],
+"loop": 0,
+"name": &"extended",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_frame4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_frame3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_frame2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_frame1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_frame0")
+}],
+"loop": 0,
+"name": &"retract",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_frame0")
+}],
+"loop": 0,
+"name": &"retracted",
+"speed": 5.0
+}]
 
-[node name="Icon" type="Sprite2D" parent="."]
-position = Vector2(64, 32)
-texture = ExtResource("1")
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_trigger"]
+size = Vector2(96, 40)
+
+[node name="Spikes" type="Node2D" unique_id=1456543978]
+script = ExtResource("1_script")
+icon_texture = ExtResource("2_y040u")
+allowed_surfaces = 6
+metadata/_edit_horizontal_guides_ = [64.0]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1011641592]
+position = Vector2(50, -3.9999995)
+scale = Vector2(0.1, 0.1)
+sprite_frames = SubResource("SpriteFrames_spikes")
+animation = &"retracted"
+frame_progress = 1.0
+
+[node name="TriggerArea" type="Area2D" parent="." unique_id=1939276343]
+position = Vector2(48, 14)
+collision_layer = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TriggerArea" unique_id=22240214]
+position = Vector2(0, 12)
+shape = SubResource("RectangleShape2D_trigger")
+
+[node name="Timer" type="Timer" parent="." unique_id=495602157]
+one_shot = true
+
+[node name="DamageTimer" type="Timer" parent="." unique_id=149817293]
+wait_time = 0.5
+
+[connection signal="broken" from="." to="." method="_on_broken"]
+[connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_sprite_animation_finished"]
+[connection signal="body_entered" from="TriggerArea" to="." method="_on_trigger_area_body_entered"]
+[connection signal="body_exited" from="TriggerArea" to="." method="_on_trigger_area_body_exited"]
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
+[connection signal="timeout" from="DamageTimer" to="." method="_on_damage_timer_timeout"]

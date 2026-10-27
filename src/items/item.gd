@@ -33,10 +33,14 @@ var grid_position: Vector2i = Vector2i.ZERO
 
 var outline_sprite: Sprite2D
 
+
 func _ready() -> void:
 	if can_be_placed:
 		_create_placement_outline()
 		_fit_placement_outline_to_grid(CELL_SIZE)
+	else:
+		add_to_group("props")
+		deactivate()
 
 func set_grid_shape(shape: Array) -> bool:
 	if not can_be_placed:
@@ -162,6 +166,17 @@ func is_valid_grid_shape(shape: Array) -> bool:
 				return false
 
 	return column_count > 0
+
+func get_grid_shape_size() -> Vector2:
+	return Vector2(grid_shape[0].size(), grid_shape.size())
+
+func set_currently_placeable(placeable: bool):
+	if placeable:
+		modulate = Color(1.0, 1.0, 1.0, 0.85)
+		outline_sprite.material.set_shader_parameter("line_color", Color(1.0, 1.0, 1.0))
+	else:
+		modulate = Color(1.0, 0.15, 0.15, 0.85)
+		outline_sprite.material.set_shader_parameter("line_color", Color(1.0, 0.15, 0.15))
 
 ## Enables this item for normal use.
 func activate() -> void:
