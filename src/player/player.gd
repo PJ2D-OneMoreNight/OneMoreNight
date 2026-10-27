@@ -61,6 +61,7 @@ func lose_durability(_amount: int = 1) -> int:
 
 func _on_activate() -> void:
 	is_active = true
+	z_index = 100
 	set_physics_process(true)
 	
 	for child in get_children():
