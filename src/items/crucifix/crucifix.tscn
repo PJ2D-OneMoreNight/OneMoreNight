@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://dn7wtamlc06ry"]
+
+[ext_resource type="Script" uid="uid://o3eerf8gb2xj" path="res://src/items/crucifix/crucifix.gd" id="1_0a16a"]
+[ext_resource type="Texture2D" uid="uid://ctuhbia5qq1op" path="res://assets/items/sketches/crucifix.png" id="2_byug4"]
+
+[sub_resource type="Gradient" id="Gradient_byug4"]
+offsets = PackedFloat32Array(1)
+colors = PackedColorArray(1, 1, 1, 0.64705884)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_byug4"]
+gradient = SubResource("Gradient_byug4")
+
+[node name="Crucifix" type="Node2D" unique_id=105349691]
+script = ExtResource("1_0a16a")
+icon_texture = ExtResource("2_byug4")
+can_rotate = false
+metadata/_edit_horizontal_guides_ = [160.0]
+metadata/_edit_vertical_guides_ = [160.0]
+
+[node name="background" type="Sprite2D" parent="." unique_id=1281251647]
+position = Vector2(46.615, 39.835)
+scale = Vector2(0.267, 77.65)
+texture = SubResource("GradientTexture1D_byug4")
+centered = false
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=449173926]
+position = Vector2(80.615, 78.825)
+scale = Vector2(0.105, 0.105)
+texture = ExtResource("2_byug4")
+offset = Vector2(37, 35)
