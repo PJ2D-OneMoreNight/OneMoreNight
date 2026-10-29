@@ -4,8 +4,6 @@ class_name Level extends Node2D
 const DRAG_THRESHOLD: float = 8.0
 const DAMAGE_TARGET: float = 1000.0
 
-@export var item_pool: Array[PackedScene] = []
-
 @onready var map: Map = $Map
 @onready var hud: CanvasLayer = $HUD
 @onready var inventory: Inventory = $HUD/PlacementHUD/InventoryOffset/InventoryControls/Inventory
@@ -52,7 +50,7 @@ func _ready() -> void:
 	delete_button.pressed.connect(_delete_selected_item)
 	rotate_button.pressed.connect(_rotate_action)
 	clear_grid_button.pressed.connect(_clear_placed_items)
-	inventory.populate(item_pool)
+	inventory.populate(ItemsManager.item_scenes)
 	_connect_item_spawners()
 	_update_action_buttons()
 	

@@ -12,6 +12,9 @@ func populate(item_pool: Array[PackedScene]) -> void:
 	if map == null:
 		push_error("Inventory: map is not assigned.")
 		return
+	if item_spawner_scene == null:
+		push_error("Inventory: item spawner scene is not assigned.")
+		return
 
 	var candidates: Array[PackedScene] = []
 	for item_scene in item_pool:
@@ -27,7 +30,6 @@ func populate(item_pool: Array[PackedScene]) -> void:
 
 	candidates.shuffle()
 	for item_scene in candidates.slice(0, ITEMS_PER_LEVEL):
-
 		var spawner := item_spawner_scene.instantiate() as ItemSpawner
 		if spawner == null:
 			push_error("Inventory: item spawner scene is not an ItemSpawner.")
