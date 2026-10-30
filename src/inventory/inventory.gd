@@ -1,7 +1,6 @@
 class_name Inventory
 extends GridContainer
 
-## make the limit of items less, this is just all the items, for testing purposes
 const ITEMS_PER_LEVEL: int = 7
 
 @export var map: Map
@@ -15,6 +14,9 @@ func populate(item_pool: Array[PackedScene]) -> void:
 	if item_spawner_scene == null:
 		push_error("Inventory: item spawner scene is not assigned.")
 		return
+	if item_pool.size() > ITEMS_PER_LEVEL:
+		push_error("Inventory: item list cannot contain more than %d scenes." % ITEMS_PER_LEVEL)
+		return
 
 	var candidates: Array[PackedScene] = []
 	for item_scene in item_pool:
@@ -24,12 +26,7 @@ func populate(item_pool: Array[PackedScene]) -> void:
 		if not candidates.has(item_scene):
 			candidates.append(item_scene)
 
-	if candidates.size() < ITEMS_PER_LEVEL:
-		push_error("Inventory: item pool must contain at least %d different scenes." % ITEMS_PER_LEVEL)
-		return
-
-	candidates.shuffle()
-	for item_scene in candidates.slice(0, ITEMS_PER_LEVEL):
+	for item_scene in candidates:
 		var spawner := item_spawner_scene.instantiate() as ItemSpawner
 		if spawner == null:
 			push_error("Inventory: item spawner scene is not an ItemSpawner.")
