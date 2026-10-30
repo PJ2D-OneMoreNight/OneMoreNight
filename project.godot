@@ -66,6 +66,7 @@ DEBUG_TOGGLE_PHYSICS={
 
 [physics]
 
+common/physics_ticks_per_second=90
 2d/physics_engine="Rapier2D"
 3d/physics_engine="Jolt Physics"
 2d/default_gravity=1960.0
