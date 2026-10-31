@@ -160,7 +160,9 @@ func _input(event: InputEvent) -> void:
 				_cancel_equipped_item()
 				start_dragging(clicked_item)
 			else:
-				_finish_drag(global_mouse)
+				is_pointer_down = true
+				drag_gesture_started = false
+				pointer_press_position = get_viewport().get_mouse_position()
 			get_viewport().set_input_as_handled()
 		elif not is_instance_valid(dragging_item) and map.is_point_inside(global_mouse):
 			var clicked_placed_item := map.get_item_at(global_mouse)
@@ -173,7 +175,7 @@ func _input(event: InputEvent) -> void:
 		if is_pointer_down:
 			var global_mouse := get_global_mouse_position()
 			if is_instance_valid(dragging_item):
-				if drag_gesture_started:
+				if drag_gesture_started or not is_dragging_placed_item:
 					_finish_drag(global_mouse)
 				elif is_dragging_placed_item:
 					map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
