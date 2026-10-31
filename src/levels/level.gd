@@ -10,6 +10,7 @@ const DAMAGE_TARGET: float = 1000.0
 @onready var delete_button: Button = $HUD/PlacementHUD/VBoxContainer2/DeleteButton
 @onready var rotate_button: Button = $HUD/PlacementHUD/VBoxContainer2/RotateButton
 @onready var clear_grid_button: Button = $HUD/PlacementHUD/VBoxContainer2/ClearGridButton
+@onready var start_button: Button = $HUD/PlacementHUD/VBoxContainer2/StartButton
 @onready var placement_hud: MarginContainer = $HUD/PlacementHUD
 @onready var running_hud: MarginContainer = $HUD/RunningHUD
 @onready var damage_label: Label = $HUD/RunningHUD/VBoxContainer/Damage_label
@@ -106,7 +107,7 @@ func start_dragging(item: Item) -> void:
 	_update_drag_preview(get_global_mouse_position())
 
 func start() -> void:
-	if has_started:
+	if has_started or not _has_player():
 		return
 	has_started = true
 	_deselect_item()
@@ -135,6 +136,12 @@ func start() -> void:
 
 func _on_start_button_pressed() -> void:
 	start()
+
+func _has_player() -> bool:
+	for item in map.placed_items:
+		if is_instance_valid(item) and item is Player:
+			return true
+	return false
 
 func _on_player_took_damage(damage: float) -> void:
 	damage_label.text = "damage: %.1f / %.0f" % [damage, DAMAGE_TARGET]
@@ -408,6 +415,7 @@ func _update_action_buttons() -> void:
 		and (not has_selection or not selected_item.can_rotate)
 	)
 	clear_grid_button.disabled = self.has_started
+	start_button.disabled = self.has_started or not _has_player()
 
 func _physics_process(_delta: float) -> void:
 	if not DebugManager.debug_mode and not debug_is_physics_paused and debug_physics_speed >= 1.0:
