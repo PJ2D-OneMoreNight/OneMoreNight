@@ -6,6 +6,7 @@ const DAMAGE_TARGET: float = 1000.0
 
 @onready var map: Map = $Map
 @onready var hud: CanvasLayer = $HUD
+@onready var inventory: Inventory = $HUD/PlacementHUD/InventoryOffset/InventoryControls/Inventory
 
 @onready var delete_button: Button = $HUD/PlacementHUD/VBoxContainer2/DeleteButton
 @onready var rotate_button: Button = $HUD/PlacementHUD/VBoxContainer2/RotateButton
@@ -49,6 +50,7 @@ func _ready() -> void:
 	delete_button.pressed.connect(_delete_selected_item)
 	rotate_button.pressed.connect(_rotate_action)
 	clear_grid_button.pressed.connect(_clear_placed_items)
+	inventory.populate(ItemsManager.item_scenes)
 	_connect_item_spawners()
 	_update_action_buttons()
 	
