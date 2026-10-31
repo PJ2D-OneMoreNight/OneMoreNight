@@ -6,7 +6,6 @@
 [ext_resource type="PackedScene" uid="uid://1ixmseie3mhv" path="res://src/player/player.tscn" id="11_u75ec"]
 [ext_resource type="PackedScene" uid="uid://dewaynkyl2y2j" path="res://src/levels/props/chandelier.tscn" id="12_55yga"]
 [ext_resource type="PackedScene" path="res://src/inventory/inventory.tscn" id="13_inventory"]
-[ext_resource type="PackedScene" path="res://src/menus/item_change_menu.tscn" id="14_item_change_menu"]
 
 [node name="Level" type="Node2D" unique_id=1792189795]
 script = ExtResource("1_du6bw")
@@ -68,10 +67,6 @@ text = "Rodar ou R"
 layout_mode = 2
 text = "Limpar grelha"
 
-[node name="ChangeItemsButton" type="Button" parent="HUD/PlacementHUD/VBoxContainer2"]
-layout_mode = 2
-text = "Trocar itens"
-
 [node name="StartButton" type="Button" parent="HUD/PlacementHUD/VBoxContainer2" unique_id=1332028120]
 custom_minimum_size = Vector2(200, 100)
 layout_mode = 2
@@ -120,14 +115,26 @@ max_value = 1000.0
 step = 1.0
 fill_mode = 3
 
-[node name="RestartButton" type="Button" parent="HUD/RunningHUD" unique_id=566708484]
-custom_minimum_size = Vector2(200, 100)
+[node name="Actions" type="VBoxContainer" parent="HUD/RunningHUD"]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
-text = "Restart"
+alignment = 2
+theme_override_constants/separation = 12
 
-[node name="ItemChangeMenu" parent="HUD" instance=ExtResource("14_item_change_menu")]
+[node name="NextLevelButton" type="Button" parent="HUD/RunningHUD/Actions"]
+custom_minimum_size = Vector2(200, 100)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+text = "Próximo nível"
+
+[node name="RestartButton" type="Button" parent="HUD/RunningHUD/Actions" unique_id=566708484]
+custom_minimum_size = Vector2(200, 100)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+text = "Restart"
 
 [node name="DEBUG_UI" type="CanvasLayer" parent="." unique_id=1964901375]
 
@@ -190,4 +197,4 @@ text = "Player Body Parts: N/A"
 position = Vector2(512, 42)
 
 [connection signal="pressed" from="HUD/PlacementHUD/VBoxContainer2/StartButton" to="." method="_on_start_button_pressed"]
-[connection signal="pressed" from="HUD/RunningHUD/RestartButton" to="." method="_on_restart_button_pressed"]
+[connection signal="pressed" from="HUD/RunningHUD/Actions/RestartButton" to="." method="_on_restart_button_pressed"]

@@ -7,16 +7,15 @@ const DAMAGE_TARGET: float = 1000.0
 @onready var map: Map = $Map
 @onready var hud: CanvasLayer = $HUD
 @onready var inventory: Inventory = $HUD/PlacementHUD/InventoryOffset/InventoryControls/Inventory
-@onready var item_change_menu: ItemChangeMenu = $HUD/ItemChangeMenu
 
 @onready var delete_button: Button = $HUD/PlacementHUD/VBoxContainer2/DeleteButton
 @onready var rotate_button: Button = $HUD/PlacementHUD/VBoxContainer2/RotateButton
 @onready var clear_grid_button: Button = $HUD/PlacementHUD/VBoxContainer2/ClearGridButton
-@onready var change_items_button: Button = $HUD/PlacementHUD/VBoxContainer2/ChangeItemsButton
 @onready var placement_hud: MarginContainer = $HUD/PlacementHUD
 @onready var running_hud: MarginContainer = $HUD/RunningHUD
 @onready var damage_label: Label = $HUD/RunningHUD/VBoxContainer/Damage_label
 @onready var damage_progress_bar: ProgressBar = $HUD/RunningHUD/VBoxContainer/DamageProgressContainer/DamageProgressBar
+@onready var next_level_button: Button = $HUD/RunningHUD/Actions/NextLevelButton
 
 @onready var debug_ui: CanvasLayer = $DEBUG_UI
 @onready var debug_fps_counter: Label = $DEBUG_UI/MarginContainer/VBoxContainer/Fps_counter
@@ -34,6 +33,7 @@ var selected_item: Item = null
 var equipped_scene: PackedScene = null
 var equipped_spawner: ItemSpawner = null
 var has_started := false
+var level_completed := false
 
 var is_pointer_down := false
 var drag_gesture_started := false
@@ -52,9 +52,8 @@ func _ready() -> void:
 	delete_button.pressed.connect(_delete_selected_item)
 	rotate_button.pressed.connect(_rotate_action)
 	clear_grid_button.pressed.connect(_clear_placed_items)
-	change_items_button.pressed.connect(_open_item_change_menu)
-	item_change_menu.closed.connect(_on_item_change_menu_closed)
-	item_change_menu.item_replaced.connect(_on_inventory_item_replaced)
+	next_level_button.pressed.connect(_on_next_level_button_pressed)
+	next_level_button.disabled = true
 	inventory.populate(ItemsManager.item_scenes)
 	_connect_item_spawners()
 	_update_action_buttons()
@@ -143,21 +142,18 @@ func start() -> void:
 func _on_start_button_pressed() -> void:
 	start()
 
-func _open_item_change_menu() -> void:
-	_cancel_equipped_item()
-	_deselect_item()
-	if item_change_menu.open_for_inventory(inventory, ItemsManager.item_change_scenes):
-		placement_hud.hide()
-
-func _on_item_change_menu_closed() -> void:
-	placement_hud.show()
-
-func _on_inventory_item_replaced(spawner: ItemSpawner) -> void:
-	spawner.item_spawned.connect(_on_item_spawner_spawned)
-
 func _on_player_took_damage(damage: float) -> void:
 	damage_label.text = "damage: %.1f / %.0f" % [damage, DAMAGE_TARGET]
 	damage_progress_bar.value = clampf(damage, 0.0, DAMAGE_TARGET)
+	level_completed = damage >= DAMAGE_TARGET
+	next_level_button.disabled = not level_completed
+
+func _on_next_level_button_pressed() -> void:
+	if not level_completed:
+		return
+	var error := get_tree().change_scene_to_file("res://src/menus/item_change_menu.tscn")
+	if error != OK:
+		push_error("Level: could not open item selection (error %d)." % error)
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("DEBUG_TOGGLE_PHYSICS") and DebugManager.debug_mode:
@@ -166,8 +162,6 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if has_started:
-		return
-	if item_change_menu.visible:
 		return
 
 	if event.is_action_pressed("rotate_item"):
