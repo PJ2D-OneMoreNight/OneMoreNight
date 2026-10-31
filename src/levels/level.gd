@@ -199,10 +199,10 @@ func _process(_delta: float) -> void:
 		_update_drag_preview(get_global_mouse_position())
 	
 	if DebugManager.debug_mode:
-		debug_fps_counter.text = "FPS: %f\nPhysics Process: %f (%.2f %%)" % [
+		debug_fps_counter.text = "FPS: %f\nPhysics Process: %f ms (%.2f %%)" % [
 			Performance.get_monitor(Performance.TIME_FPS),
-			Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS),
-			(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) / (1.0 / 60.0)) * 100
+			Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000,
+			(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) / (1.0 / Engine.physics_ticks_per_second)) * 100
 		]
 		_update_debug_player_info()
 

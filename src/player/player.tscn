@@ -47,7 +47,6 @@ height = 37.404633
 script = ExtResource("1_4anbu")
 durability = -1
 icon_texture = ExtResource("2_mf2ua")
-can_rotate = false
 metadata/_edit_vertical_guides_ = [48.0]
 
 [node name="LeftArmUpper" type="RigidBody2D" parent="." unique_id=1000600690]
@@ -120,6 +119,7 @@ gravity_scale = 2.0
 angular_damp = 8.0
 script = ExtResource("3_jiejy")
 body_skin = 5.0
+additional_solver_iterations = 10
 metadata/_custom_type_script = "uid://unwhnooi7g2c"
 metadata/_edit_group_ = true
 
@@ -161,6 +161,7 @@ gravity_scale = 2.0
 angular_damp = 8.0
 script = ExtResource("3_jiejy")
 body_skin = 5.0
+additional_solver_iterations = 10
 metadata/_custom_type_script = "uid://unwhnooi7g2c"
 metadata/_edit_group_ = true
 
@@ -246,6 +247,7 @@ collision_mask = 6
 mass = 2.0
 angular_damp = 8.0
 script = ExtResource("3_jiejy")
+body_skin = 5.0
 metadata/_custom_type_script = "uid://unwhnooi7g2c"
 metadata/_edit_group_ = true
 
@@ -268,6 +270,7 @@ collision_mask = 6
 mass = 2.0
 angular_damp = 8.0
 script = ExtResource("3_jiejy")
+body_skin = 5.0
 metadata/_custom_type_script = "uid://unwhnooi7g2c"
 metadata/_edit_group_ = true
 
@@ -290,6 +293,8 @@ position = Vector2(47.905003, 33.174995)
 position = Vector2(0, 8)
 node_a = NodePath("../../Head")
 node_b = NodePath("../../BodyUpper")
+bias = 0.9
+softness = 0.05
 angular_limit_enabled = true
 angular_limit_lower = -0.34906584
 angular_limit_upper = 0.34906584
@@ -371,6 +376,8 @@ metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
 position = Vector2(-9, 96)
 node_a = NodePath("../../LeftLegUpper")
 node_b = NodePath("../../LeftLegLower")
+bias = 0.7
+softness = 0.1
 angular_limit_enabled = true
 angular_limit_lower = -0.43633232
 angular_limit_upper = 0.2617994
@@ -383,6 +390,8 @@ metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
 position = Vector2(9, 96)
 node_a = NodePath("../../RightLegUpper")
 node_b = NodePath("../../RightLegLower")
+bias = 0.7
+softness = 0.1
 angular_limit_enabled = true
 angular_limit_lower = -0.2617994
 angular_limit_upper = 0.43633232
