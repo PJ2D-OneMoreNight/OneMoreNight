@@ -47,6 +47,7 @@ height = 37.404633
 script = ExtResource("1_4anbu")
 durability = -1
 icon_texture = ExtResource("2_mf2ua")
+can_rotate = false
 metadata/_edit_vertical_guides_ = [48.0]
 
 [node name="LeftArmUpper" type="RigidBody2D" parent="." unique_id=1000600690]

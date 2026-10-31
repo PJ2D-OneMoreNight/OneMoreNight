@@ -79,7 +79,7 @@ func _on_item_spawner_spawned(item: Item, scene: PackedScene, spawner: ItemSpawn
 	equipped_scene = scene if spawner.can_place_multiple else null
 	_set_equipped_spawner(spawner)
 	start_dragging(item)
-	# A spawner click selects an item; it does not start a map drag gesture.
+	# A spawner click selects an item. It does not start a map drag gesture.
 	is_pointer_down = false
 
 func start_dragging(item: Item) -> void:
@@ -101,7 +101,7 @@ func start_dragging(item: Item) -> void:
 		map.release_item(item)
 
 	dragging_item.z_index = 10
-	dragging_item.set_currently_placeable(true)
+	dragging_item.set_placement_state(Item.PlacementState.PLACEABLE)
 	is_pointer_down = true
 	drag_gesture_started = false
 	pointer_press_position = get_viewport().get_mouse_position()
@@ -267,14 +267,14 @@ func _update_drag_preview(global_mouse_pos: Vector2) -> void:
 	if placement.is_empty():
 		dragging_item.grid_position = target_cell
 		dragging_item.position = Vector2(target_cell) * map.CELL_SIZE
-		dragging_item.set_currently_placeable(false)
+		dragging_item.set_placement_state(Item.PlacementState.UNPLACEABLE)
 		return
 
 	var target_rotation: int = placement["rotation"]
 	dragging_item.set_orientation(target_rotation, map.CELL_SIZE)
 	dragging_item.grid_position = placement["cell"]
 	dragging_item.position = Vector2(dragging_item.grid_position) * map.CELL_SIZE
-	dragging_item.set_currently_placeable(true)
+	dragging_item.set_placement_state(Item.PlacementState.PLACEABLE)
 
 func _finish_drag(global_mouse_pos: Vector2) -> void:
 	if dragging_item == null:
@@ -297,6 +297,7 @@ func _finish_drag(global_mouse_pos: Vector2) -> void:
 			_clear_drag_state()
 		elif was_placed_item:
 			map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
+			dragging_item.set_placement_state(Item.PlacementState.PLACEABLE)
 			_clear_drag_state()
 		elif equipped_scene != null and map.is_point_inside(global_mouse_pos):
 			_update_drag_preview(global_mouse_pos)
@@ -321,11 +322,11 @@ func _select_item_at_mouse(global_mouse_pos: Vector2) -> void:
 
 func _select_item(item: Item) -> void:
 	if is_instance_valid(selected_item):
-		selected_item.modulate = Color.WHITE
+		selected_item.set_placement_state(Item.PlacementState.PLACEABLE)
 
 	selected_item = item if is_instance_valid(item) else null
 	if is_instance_valid(selected_item):
-		selected_item.modulate = Color(1.0, 0.8, 0.45)
+		selected_item.set_placement_state(Item.PlacementState.SELECTED)
 
 	_update_action_buttons()
 
