@@ -26,8 +26,8 @@ const TICK_DAMAGE: float = 2.0
 @onready var damage_timer: Timer = $DamageTimer
 
 var _state: State = State.READY
-var _overlapping_parts: Array[RigidBody2D] = []
-var _stuck_parts: Array[RigidBody2D] = []
+var _overlapping_parts: Array[PlayerPart] = []
+var _stuck_parts: Array[PlayerPart] = []
 var _frozen_parts: Dictionary = {}
 
 var _drain_timer: float = 0.0
@@ -127,14 +127,17 @@ func _on_broken() -> void:
 	trigger_area.set_deferred("monitoring", false)
 
 func _on_trigger_area_body_entered(body: Node2D) -> void:
-	var player := _get_player_from_body(body)
-	var member := body as RigidBody2D
-	if player == null or member == null:
+	if body is not PlayerPart:
 		return
+	
+	var part = body as PlayerPart
+	if !part.player:
+		return
+	var player: Player = part.player
 
 	var was_empty := _overlapping_parts.is_empty()
-	if not _overlapping_parts.has(member):
-		_overlapping_parts.append(member)
+	if not _overlapping_parts.has(part):
+		_overlapping_parts.append(part)
 
 	if _state == State.DISABLED:
 		return
@@ -147,7 +150,7 @@ func _on_trigger_area_body_entered(body: Node2D) -> void:
 			_trigger_spikes()
 	elif _state == State.EXTENDED:
 		player.multiply_velocity(VELOCITY_DAMP_FACTOR)
-		_stick_part(member)
+		_stick_part(part)
 
 func _on_trigger_area_body_exited(body: Node2D) -> void:
 	var member := body as RigidBody2D
@@ -177,15 +180,12 @@ func _on_timer_timeout() -> void:
 			_trigger_spikes()
 
 func _on_damage_timer_timeout() -> void:
-	var player := _get_player()
-	if player == null:
-		return
-
 	for part in _stuck_parts:
-		if is_instance_valid(part):
+		if is_instance_valid(part) and is_instance_valid(part.player):
+			var player: Player = part.player
 			player.take_damage(TICK_DAMAGE, part)
 
-func _stick_part(member: RigidBody2D) -> void:
+func _stick_part(member: PlayerPart) -> void:
 	if not is_instance_valid(member):
 		return
 	member.linear_velocity = Vector2.ZERO
@@ -194,7 +194,8 @@ func _stick_part(member: RigidBody2D) -> void:
 	_frozen_parts[member] = FREEZE_DURATION
 	if not _stuck_parts.has(member):
 		_stuck_parts.append(member)
-		var player := _get_player_from_body(member)
+		
+		var player := member.player
 		if player != null:
 			player.take_damage(INITIAL_IMPALE_DAMAGE, member)
 
@@ -206,23 +207,14 @@ func _release_stuck_parts() -> void:
 	_frozen_parts.clear()
 
 func _slow_player() -> void:
-	var player := _get_player()
-	if player != null:
-		player.multiply_velocity(VELOCITY_DAMP_FACTOR)
-
-func _get_player_from_body(body: Node) -> Player:
-	var current: Node = body
-	while is_instance_valid(current) and not (current is Player):
-		current = current.get_parent()
-	return current as Player
-
-func _get_player() -> Player:
-	for body in _overlapping_parts:
-		if is_instance_valid(body):
-			var player := _get_player_from_body(body)
-			if player != null:
-				return player
-	return null
+	var slowed_players: Array[Player] = []
+	for part in _overlapping_parts:
+		if not is_instance_valid(part) or not is_instance_valid(part.player):
+			continue
+		var player: Player = part.player
+		if not slowed_players.has(player):
+			slowed_players.append(player)
+			player.multiply_velocity(VELOCITY_DAMP_FACTOR)
 
 func _clean_parts() -> void:
 	_overlapping_parts = _overlapping_parts.filter(func(p: RigidBody2D) -> bool: return is_instance_valid(p) and p.is_inside_tree())
