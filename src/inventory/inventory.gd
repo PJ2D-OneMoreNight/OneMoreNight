@@ -35,3 +35,35 @@ func populate(item_pool: Array[PackedScene]) -> void:
 		spawner.item_scene = item_scene
 		spawner.map = map
 		add_child(spawner)
+
+func get_item_spawners() -> Array[ItemSpawner]:
+	var spawners: Array[ItemSpawner] = []
+	for child in get_children():
+		if child is ItemSpawner:
+			spawners.append(child)
+	return spawners
+
+func replace_item(old_spawner: ItemSpawner, replacement_scene: PackedScene) -> ItemSpawner:
+	if old_spawner == null or old_spawner.get_parent() != self:
+		push_error("Inventory: item to replace is not part of this inventory.")
+		return null
+	if replacement_scene == null:
+		push_error("Inventory: replacement item scene is empty.")
+		return null
+	if item_spawner_scene == null:
+		push_error("Inventory: item spawner scene is not assigned.")
+		return null
+
+	var new_spawner := item_spawner_scene.instantiate() as ItemSpawner
+	if new_spawner == null:
+		push_error("Inventory: item spawner scene is not an ItemSpawner.")
+		return null
+
+	new_spawner.item_scene = replacement_scene
+	new_spawner.map = map
+	var old_index := old_spawner.get_index()
+	remove_child(old_spawner)
+	old_spawner.queue_free()
+	add_child(new_spawner)
+	move_child(new_spawner, old_index)
+	return new_spawner
