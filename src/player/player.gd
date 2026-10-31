@@ -141,29 +141,40 @@ func multiply_velocity(factor: float) -> void:
 			child.linear_velocity *= factor
 			child.angular_velocity *= factor
 
-func apply_knockback_from(
-	member: RigidBody2D,
-	source_position: Vector2,
+func apply_knockback_direction(
+	member: PlayerPart,
+	direction: Vector2,
 	strength: float,
-	velocity_factor: float = 0.1
+	velocity_factor: float = 0.1,
+	uniform: bool = false
 ) -> void:
-	if member == null or member.get_parent() != self:
-		push_warning("Knockback target must be a rigid-body member of this player.")
+	if uniform and (member == null or member.player != self):
+		push_warning("Non-uniform knockback requires a target that must be a part of this player.")
 		return
 	
-	var direction: Vector2 = get_current_global_position() - source_position
-	if direction.is_zero_approx():
-		direction = Vector2.UP
 	var velocity: Vector2 = direction.normalized() * strength
 	
 	# Defer so we don't touch bodies in the middle of a physics callback
-	_do_knockback.call_deferred(member, velocity, velocity_factor)
+	_do_knockback.call_deferred(member, velocity, velocity_factor, uniform)
 
-func _do_knockback(member: RigidBody2D, velocity: Vector2, velocity_factor: float = 0.1) -> void:
+func apply_knockback_from(
+	member: PlayerPart,
+	source_position: Vector2,
+	strength: float,
+	velocity_factor: float = 0.1,
+	uniform: bool = false # Whether or not to apply the knockback equally to all parts
+) -> void:
+	var direction: Vector2 = get_current_global_position() - source_position
+	if direction.is_zero_approx():
+		direction = Vector2.UP
+	
+	apply_knockback_direction(member, direction.normalized(), strength, velocity_factor, uniform)
+
+func _do_knockback(member: PlayerPart, velocity: Vector2, velocity_factor: float = 0.1, uniform: bool = false) -> void:
 	for child in get_children():
 		if child is RigidBody2D:
 			child.linear_velocity *= velocity_factor
-			if child == member:
+			if child == member or uniform:
 				child.apply_central_impulse(child.mass * velocity * child.gravity_scale)
 			else:
 				child.apply_central_impulse(child.mass * velocity * child.gravity_scale * 0.1)
