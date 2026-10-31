@@ -79,6 +79,8 @@ func _on_item_spawner_spawned(item: Item, scene: PackedScene, spawner: ItemSpawn
 	equipped_scene = scene if spawner.can_place_multiple else null
 	_set_equipped_spawner(spawner)
 	start_dragging(item)
+	# A spawner click selects an item; it does not start a map drag gesture.
+	is_pointer_down = false
 
 func start_dragging(item: Item) -> void:
 	if has_started:
