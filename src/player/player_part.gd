@@ -1,4 +1,4 @@
-class_name PlayerPart extends RigidBody2D
+class_name PlayerPart extends RapierRigidBody2D
 
 @export var player: Player
 
