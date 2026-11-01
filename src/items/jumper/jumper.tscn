@@ -15,9 +15,10 @@ can_rotate = false
 metadata/_edit_horizontal_guides_ = [96.0]
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=597387693]
-position = Vector2(80, 56)
+position = Vector2(80, 90)
 scale = Vector2(0.2, 0.2)
 texture = ExtResource("2_e87jj")
+offset = Vector2(0, -160)
 
 [node name="TriggerArea" type="Area2D" parent="." unique_id=333124394]
 collision_layer = 4

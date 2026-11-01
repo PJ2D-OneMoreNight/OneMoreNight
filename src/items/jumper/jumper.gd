@@ -2,6 +2,7 @@ class_name Jumper extends Item
 
 @onready var cooldown_timer: Timer = $CooldownTimer
 @onready var trigger_area: Area2D = $TriggerArea
+@onready var sprite: Sprite2D = $Sprite2D
 
 const JUMP_FORCE: float = 1000
 var armed: bool = false
@@ -37,11 +38,13 @@ func _on_trigger_area_body_entered(body: Node2D) -> void:
 	
 	armed = false
 	cooldown_timer.start()
-
+	
+	var tween: Tween = create_tween()
+	tween.tween_property(sprite, "scale", Vector2(0.25, 0.15), 0.1).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(sprite, "scale", Vector2(0.2, 0.2), 0.15).set_trans(Tween.TRANS_LINEAR).set_ease(Tween.EASE_IN_OUT)
 
 func _on_cooldown_timer_timeout() -> void:
 	armed = true
-
 
 func _on_broken() -> void:
 	armed = false
