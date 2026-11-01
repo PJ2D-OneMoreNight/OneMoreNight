@@ -33,7 +33,11 @@ func _on_trigger_area_body_entered(body: Node2D) -> void:
 	if !part.player:
 		return
 	
-	part.player.apply_knockback_direction(body, Vector2.UP, JUMP_FORCE, 0, true)
+	var player: Player = part.player
+	var direction_side = Vector2(player.get_current_global_position().x - sprite.global_position.x, 0) * 0.003
+	var direction = Vector2.UP + direction_side
+	direction = direction.normalized()
+	player.apply_knockback_direction(body, direction, JUMP_FORCE, 0, true)
 	lose_durability()
 	
 	armed = false
