@@ -11,6 +11,7 @@ const DAMAGE_TARGET: float = 1000.0
 @onready var delete_button: Button = $HUD/PlacementHUD/VBoxContainer2/DeleteButton
 @onready var rotate_button: Button = $HUD/PlacementHUD/VBoxContainer2/RotateButton
 @onready var clear_grid_button: Button = $HUD/PlacementHUD/VBoxContainer2/ClearGridButton
+@onready var start_button: Button = $HUD/PlacementHUD/VBoxContainer2/StartButton
 @onready var placement_hud: MarginContainer = $HUD/PlacementHUD
 @onready var running_hud: MarginContainer = $HUD/RunningHUD
 @onready var damage_label: Label = $HUD/RunningHUD/VBoxContainer/Damage_label
@@ -84,6 +85,8 @@ func _on_item_spawner_spawned(item: Item, scene: PackedScene, spawner: ItemSpawn
 	equipped_scene = scene if spawner.can_place_multiple else null
 	_set_equipped_spawner(spawner)
 	start_dragging(item)
+	# A spawner click selects an item. It does not start a map drag gesture.
+	is_pointer_down = false
 
 func start_dragging(item: Item) -> void:
 	if has_started:
@@ -104,7 +107,7 @@ func start_dragging(item: Item) -> void:
 		map.release_item(item)
 
 	dragging_item.z_index = 10
-	dragging_item.set_currently_placeable(true)
+	dragging_item.set_placement_state(Item.PlacementState.PLACEABLE)
 	is_pointer_down = true
 	drag_gesture_started = false
 	pointer_press_position = get_viewport().get_mouse_position()
@@ -112,7 +115,7 @@ func start_dragging(item: Item) -> void:
 	_update_drag_preview(get_global_mouse_position())
 
 func start() -> void:
-	if has_started:
+	if has_started or not _has_player():
 		return
 	has_started = true
 	_deselect_item()
@@ -141,6 +144,12 @@ func start() -> void:
 
 func _on_start_button_pressed() -> void:
 	start()
+
+func _has_player() -> bool:
+	for item in map.placed_items:
+		if is_instance_valid(item) and item is Player:
+			return true
+	return false
 
 func _on_player_took_damage(damage: float) -> void:
 	damage_label.text = "damage: %.1f / %.0f" % [damage, DAMAGE_TARGET]
@@ -175,7 +184,9 @@ func _input(event: InputEvent) -> void:
 				_cancel_equipped_item()
 				start_dragging(clicked_item)
 			else:
-				_finish_drag(global_mouse)
+				is_pointer_down = true
+				drag_gesture_started = false
+				pointer_press_position = get_viewport().get_mouse_position()
 			get_viewport().set_input_as_handled()
 		elif not is_instance_valid(dragging_item) and map.is_point_inside(global_mouse):
 			var clicked_placed_item := map.get_item_at(global_mouse)
@@ -188,7 +199,7 @@ func _input(event: InputEvent) -> void:
 		if is_pointer_down:
 			var global_mouse := get_global_mouse_position()
 			if is_instance_valid(dragging_item):
-				if drag_gesture_started:
+				if drag_gesture_started or not is_dragging_placed_item:
 					_finish_drag(global_mouse)
 				elif is_dragging_placed_item:
 					map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
@@ -214,10 +225,10 @@ func _process(_delta: float) -> void:
 		_update_drag_preview(get_global_mouse_position())
 	
 	if DebugManager.debug_mode:
-		debug_fps_counter.text = "FPS: %f\nPhysics Process: %f (%.2f %%)" % [
+		debug_fps_counter.text = "FPS: %f\nPhysics Process: %f ms (%.2f %%)" % [
 			Performance.get_monitor(Performance.TIME_FPS),
-			Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS),
-			(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) / (1.0 / 60.0)) * 100
+			Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000,
+			(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) / (1.0 / Engine.physics_ticks_per_second)) * 100
 		]
 		_update_debug_player_info()
 
@@ -229,11 +240,12 @@ func _update_debug_player_info() -> void:
 
 	var lines: PackedStringArray = ["--- Body Parts ---"]
 	for child in player.get_children():
-		if is_instance_valid(child) and child is RigidBody2D:
-			var vel: Vector2 = child.linear_velocity
-			var pos: Vector2 = child.global_position
+		if is_instance_valid(child) and child is PlayerPart:
+			var part := child as PlayerPart
+			var vel: Vector2 = part.linear_velocity
+			var pos: Vector2 = part.global_position
 			lines.append("%s: pos(%.0f, %.0f) vel(%.1f, %.1f) spd: %.1f" % [
-				child.name,
+				part.name,
 				pos.x,
 				pos.y,
 				vel.x,
@@ -271,14 +283,14 @@ func _update_drag_preview(global_mouse_pos: Vector2) -> void:
 	if placement.is_empty():
 		dragging_item.grid_position = target_cell
 		dragging_item.position = Vector2(target_cell) * map.CELL_SIZE
-		dragging_item.set_currently_placeable(false)
+		dragging_item.set_placement_state(Item.PlacementState.UNPLACEABLE)
 		return
 
 	var target_rotation: int = placement["rotation"]
 	dragging_item.set_orientation(target_rotation, map.CELL_SIZE)
 	dragging_item.grid_position = placement["cell"]
 	dragging_item.position = Vector2(dragging_item.grid_position) * map.CELL_SIZE
-	dragging_item.set_currently_placeable(true)
+	dragging_item.set_placement_state(Item.PlacementState.PLACEABLE)
 
 func _finish_drag(global_mouse_pos: Vector2) -> void:
 	if dragging_item == null:
@@ -301,6 +313,7 @@ func _finish_drag(global_mouse_pos: Vector2) -> void:
 			_clear_drag_state()
 		elif was_placed_item:
 			map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
+			dragging_item.set_placement_state(Item.PlacementState.PLACEABLE)
 			_clear_drag_state()
 		elif equipped_scene != null and map.is_point_inside(global_mouse_pos):
 			_update_drag_preview(global_mouse_pos)
@@ -325,11 +338,11 @@ func _select_item_at_mouse(global_mouse_pos: Vector2) -> void:
 
 func _select_item(item: Item) -> void:
 	if is_instance_valid(selected_item):
-		selected_item.modulate = Color.WHITE
+		selected_item.set_placement_state(Item.PlacementState.PLACEABLE)
 
 	selected_item = item if is_instance_valid(item) else null
 	if is_instance_valid(selected_item):
-		selected_item.modulate = Color(1.0, 0.8, 0.45)
+		selected_item.set_placement_state(Item.PlacementState.SELECTED)
 
 	_update_action_buttons()
 
@@ -421,6 +434,7 @@ func _update_action_buttons() -> void:
 		and (not has_selection or not selected_item.can_rotate)
 	)
 	clear_grid_button.disabled = self.has_started
+	start_button.disabled = self.has_started or not _has_player()
 
 func _physics_process(_delta: float) -> void:
 	if not DebugManager.debug_mode and not debug_is_physics_paused and debug_physics_speed >= 1.0:
