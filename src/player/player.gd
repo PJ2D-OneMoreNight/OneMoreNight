@@ -89,6 +89,7 @@ func _apply_damage(_damage: float, _place: RigidBody2D, damage_limit: float) -> 
 		damage_to_apply *= 1.0 + CRIT_MULTIPLIER
 	var applied_damage: float = clampf(damage_to_apply, 0.0, damage_limit)
 	damage_taken += applied_damage
+	DamageManager.add_damage(applied_damage)
 	_show_damage_label(_place, applied_damage)
 	took_damage.emit(damage_taken)
 

@@ -17,6 +17,7 @@ const DAMAGE_TARGET: float = 1000.0
 @onready var damage_label: Label = $HUD/RunningHUD/VBoxContainer/Damage_label
 @onready var damage_progress_bar: ProgressBar = $HUD/RunningHUD/VBoxContainer/DamageProgressContainer/DamageProgressBar
 @onready var next_level_button: Button = $HUD/RunningHUD/Actions/NextLevelButton
+@onready var score_label: Label = $HUD/ScoreLabel
 
 @onready var debug_ui: CanvasLayer = $DEBUG_UI
 @onready var debug_fps_counter: Label = $DEBUG_UI/MarginContainer/VBoxContainer/Fps_counter
@@ -48,6 +49,7 @@ var drag_original_rotation := 0
 func _ready() -> void:
 	running_hud.hide()
 	placement_hud.show()
+	_update_score_label()
 	_on_debug_mode_toggled(DebugManager.debug_mode)
 	
 	delete_button.pressed.connect(_delete_selected_item)
@@ -154,8 +156,12 @@ func _has_player() -> bool:
 func _on_player_took_damage(damage: float) -> void:
 	damage_label.text = "damage: %.1f / %.0f" % [damage, DAMAGE_TARGET]
 	damage_progress_bar.value = clampf(damage, 0.0, DAMAGE_TARGET)
+	_update_score_label()
 	level_completed = damage >= DAMAGE_TARGET
 	next_level_button.disabled = not level_completed
+
+func _update_score_label() -> void:
+	score_label.text = "Score: %.1f" % DamageManager.score
 
 func _on_next_level_button_pressed() -> void:
 	if not level_completed:
@@ -488,4 +494,5 @@ func _update_physics_pause_ui() -> void:
 	else:
 		debug_physics_pause_button.text = "Pause Physics"
 func _on_restart_button_pressed() -> void:
+	DamageManager.finish_game()
 	get_tree().reload_current_scene()
