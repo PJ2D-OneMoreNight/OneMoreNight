@@ -32,7 +32,7 @@ var allowed_surfaces: int = ALL_PLACEMENT_SURFACES
 var grid_position: Vector2i = Vector2i.ZERO
 
 var outline_sprite: Sprite2D
-
+var active: bool = false
 
 func _ready() -> void:
 	if can_be_placed:
@@ -180,12 +180,14 @@ func set_currently_placeable(placeable: bool):
 
 ## Enables this item for normal use.
 func activate() -> void:
+	active = true
 	if outline_sprite != null:
 		outline_sprite.hide()
 	_on_activate()
 
 ## Disables the normal use of this item.
 func deactivate() -> void:
+	active = false
 	if outline_sprite != null:
 		outline_sprite.show()
 	_on_deactivate()
