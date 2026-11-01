@@ -227,11 +227,12 @@ func _update_debug_player_info() -> void:
 
 	var lines: PackedStringArray = ["--- Body Parts ---"]
 	for child in player.get_children():
-		if is_instance_valid(child) and child is RigidBody2D:
-			var vel: Vector2 = child.linear_velocity
-			var pos: Vector2 = child.global_position
+		if is_instance_valid(child) and child is PlayerPart:
+			var part := child as PlayerPart
+			var vel: Vector2 = part.linear_velocity
+			var pos: Vector2 = part.global_position
 			lines.append("%s: pos(%.0f, %.0f) vel(%.1f, %.1f) spd: %.1f" % [
-				child.name,
+				part.name,
 				pos.x,
 				pos.y,
 				vel.x,
