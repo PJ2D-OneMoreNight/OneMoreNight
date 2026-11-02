@@ -82,9 +82,28 @@ func _position_durability_bar() -> void:
 		return
 
 	var pos: Vector2 = get_grid_shape_size() * CELL_SIZE
-	pos.x *= 0.5
-	pos.y *= 0.7
+	match rotated:
+		90:
+			pos.x *= 0.3
+			pos.y *= 0.5
+		270:
+			pos.x *= 0.7
+			pos.y *= 0.5
+		180:
+			pos.x *= 0.5
+			pos.y *= 0.3
+		_:
+			pos.x *= 0.5
+			pos.y *= 0.7
+	
+	durability_bar.rotation_degrees = rotated
+	if rotated == 180:
+		durability_bar.rotation_degrees = 0
+	if rotated == 90:
+		durability_bar.rotation_degrees = 270
+	
 	durability_bar.position = pos
+	
 
 func _create_placement_outline():
 	outline_sprite = Sprite2D.new()
@@ -99,6 +118,7 @@ func _create_placement_outline():
 
 func _update_durability_bar(show_bar: bool = true):
 	var durability_percentage: float = (float(durability)/float(max_durability)) * 100
+	
 	durability_bar.update_durability(durability_percentage)
 	if show_bar:
 		durability_bar.keep_visible = durability_percentage == 0
@@ -171,6 +191,7 @@ func set_orientation(target_rotation: int, cell_size: float = CELL_SIZE) -> void
 		grid_shape = _rotate_shape_clockwise(grid_shape)
 		rotate_visual_clockwise(previous_shape, cell_size)
 	rotated = normalized_rotation
+	_position_durability_bar()
 
 func _rotate_shape_clockwise(shape: Array) -> Array:
 	var rotated_shape: Array = []
