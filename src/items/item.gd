@@ -10,6 +10,12 @@ enum PlacementSurface {
 	BACKGROUND = 8,
 }
 
+enum PlacementState {
+	PLACEABLE,
+	UNPLACEABLE,
+	SELECTED,
+}
+
 signal durability_changed(current_durability: int)
 signal broken
 
@@ -28,15 +34,23 @@ const ALL_PLACEMENT_SURFACES: int = 15
 @export_flags("Ceiling", "Walls", "Floor", "Background")
 var allowed_surfaces: int = ALL_PLACEMENT_SURFACES
 @export var can_rotate: bool = true
+@export var can_be_placed: bool = true
 var grid_position: Vector2i = Vector2i.ZERO
 
 var outline_sprite: Sprite2D
 
+
 func _ready() -> void:
-	_create_placement_outline()
-	_fit_placement_outline_to_grid(CELL_SIZE)
+	if can_be_placed:
+		_create_placement_outline()
+		_fit_placement_outline_to_grid(CELL_SIZE)
+	else:
+		add_to_group("props")
+		deactivate()
 
 func set_grid_shape(shape: Array) -> bool:
+	if not can_be_placed:
+		return false
 	if not is_valid_grid_shape(shape):
 		push_error("The grid shape must be a matrix of 0s and 1s.")
 		return false
@@ -58,7 +72,7 @@ func _create_placement_outline():
 
 ## Sets up the outline sprite to fit the item's grid dimensions.
 func _fit_placement_outline_to_grid(cell_size: float = CELL_SIZE) -> void:
-	if grid_shape.is_empty():
+	if not can_be_placed or grid_shape.is_empty() or outline_sprite == null:
 		return
 
 	var grid_pixel_size := Vector2(grid_shape[0].size(), grid_shape.size()) * cell_size
@@ -69,7 +83,17 @@ func _fit_placement_outline_to_grid(cell_size: float = CELL_SIZE) -> void:
 	outline_sprite.position = grid_pixel_size * 0.5
 	outline_sprite.scale = grid_pixel_size / texture_size
 	
-	outline_sprite.material.set_shader_parameter("rect_size", outline_sprite.scale)
+	var h := grid_shape.size()
+	var w: int = grid_shape[0].size()
+
+	var img := Image.create(w, h, false, Image.FORMAT_R8)
+	for y in h:
+		for x in w:
+			img.set_pixel(x, y, Color(float(grid_shape[y][x]), 0.0, 0.0))
+
+	outline_sprite.material.set_shader_parameter("grid_data", ImageTexture.create_from_image(img))
+	outline_sprite.material.set_shader_parameter("grid_size", Vector2i(w, h))
+	outline_sprite.material.set_shader_parameter("cell_size", CELL_SIZE)
 
 func rotate_shape(amount: int = 90, cell_size: float = CELL_SIZE) -> void:
 	set_orientation(rotated + amount, cell_size)
@@ -91,6 +115,8 @@ func get_rotated_grid_shape() -> Array:
 	return get_grid_shape_for_rotation(rotated + 90)
 
 func get_grid_shape_for_rotation(target_rotation: int) -> Array:
+	if grid_shape.is_empty():
+		return []
 	var result: Array = grid_shape.duplicate(true)
 	var rotation_steps: int = int(posmod(target_rotation - rotated, 360) / 90.0)
 	for _step in range(rotation_steps):
@@ -98,7 +124,7 @@ func get_grid_shape_for_rotation(target_rotation: int) -> Array:
 	return result
 
 func set_orientation(target_rotation: int, cell_size: float = CELL_SIZE) -> void:
-	if !can_rotate:
+	if not can_be_placed or not can_rotate:
 		return
 	
 	var normalized_rotation: int = posmod(target_rotation, 360)
@@ -147,14 +173,31 @@ func is_valid_grid_shape(shape: Array) -> bool:
 
 	return column_count > 0
 
+func get_grid_shape_size() -> Vector2:
+	return Vector2(grid_shape[0].size(), grid_shape.size())
+
+func set_placement_state(state: PlacementState):
+	match state:
+		PlacementState.PLACEABLE:
+			modulate = Color(1.0, 1.0, 1.0, 0.85)
+			outline_sprite.material.set_shader_parameter("line_color", Color(1.0, 1.0, 1.0))
+		PlacementState.UNPLACEABLE:
+			modulate = Color(1.0, 0.15, 0.15, 0.85)
+			outline_sprite.material.set_shader_parameter("line_color", Color(1.0, 0.15, 0.15))
+		PlacementState.SELECTED:
+			modulate = Color(1.0, 0.8, 0.45, 1.0)
+			outline_sprite.material.set_shader_parameter("line_color", Color(1.0, 0.8, 0.45))
+
 ## Enables this item for normal use.
 func activate() -> void:
-	outline_sprite.hide()
+	if outline_sprite != null:
+		outline_sprite.hide()
 	_on_activate()
 
 ## Disables the normal use of this item.
 func deactivate() -> void:
-	outline_sprite.show()
+	if outline_sprite != null:
+		outline_sprite.show()
 	_on_deactivate()
 
 ## Called when [method Item.activate] is called.

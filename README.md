@@ -12,3 +12,9 @@ Instalar [rapier 2d](https://store.godotengine.org/asset/appsinacup/rapier-physi
 1. Criar pasta exports e as pastas `exports/windows` e `exports/linux` dependendo da exportação necessária
 2. Abrir project -> export
 3. Selecionar o preset de exportação e carregar no export project.
+
+### Desenvolvimento:
+`ctrl+shift+G` liga e desliga o modo de debug com algumas funcionalidades úteis.
+
+- `P` pausa e resume a física
+- As setas e o espaço permitem controlar a ragdoll
