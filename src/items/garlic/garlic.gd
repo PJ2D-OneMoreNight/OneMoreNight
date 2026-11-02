@@ -32,21 +32,21 @@ func _on_deactivate() -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if _triggered:
 		return
-
-	var current: Node = body
-	while is_instance_valid(current) and not (current is Player):
-		current = current.get_parent()
-
-	var player := current as Player
-	var member := body as RigidBody2D
-	if player == null or member == null:
+	
+	if body is not PlayerPart:
 		return
+	
+	var part = body as PlayerPart
+	if not is_instance_valid(part.player):
+		return
+	
+	var player: Player = part.player
 
 	_triggered = true
 	trigger_area.set_deferred("monitoring", false)
-	player.apply_knockback_from(member, trigger_area.global_position, KNOCKBACK_SPEED)
+	player.apply_knockback_from(part, trigger_area.global_position, KNOCKBACK_SPEED)
 	lose_durability(1)
-	player.take_damage(DAMAGE,member)
+	player.take_damage(DAMAGE, part)
 
 func _on_broken() -> void:
 	icon.show()
