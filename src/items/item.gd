@@ -43,7 +43,7 @@ var allowed_surfaces: int = ALL_PLACEMENT_SURFACES
 @export var can_be_placed: bool = true
 
 var grid_position: Vector2i = Vector2i.ZERO
-var durability_bar: ProgressBar
+var durability_bar: DurabilityBar
 var outline_sprite: Sprite2D
 var active: bool = false
 
@@ -65,15 +65,26 @@ func set_grid_shape(shape: Array) -> bool:
 		return false
 
 	grid_shape = shape.duplicate(true)
+	_position_durability_bar()
 	_fit_placement_outline_to_grid(CELL_SIZE)
 	return true
 
 func _create_durability_bar():
 	durability_bar = DURABILITY_BAR_SCENE.instantiate()
+	_position_durability_bar()
 	durability_bar.hide()
 	add_child(durability_bar)
 	
 	_update_durability_bar(false)
+
+func _position_durability_bar() -> void:
+	if durability_bar == null or grid_shape.is_empty():
+		return
+
+	var pos: Vector2 = get_grid_shape_size() * CELL_SIZE
+	pos.x *= 0.5
+	pos.y *= 0.7
+	durability_bar.position = pos
 
 func _create_placement_outline():
 	outline_sprite = Sprite2D.new()
@@ -88,15 +99,10 @@ func _create_placement_outline():
 
 func _update_durability_bar(show_bar: bool = true):
 	var durability_percentage: float = (float(durability)/float(max_durability)) * 100
-	print(durability, " ", max_durability, " ", durability_percentage)
-
+	durability_bar.update_durability(durability_percentage)
 	if show_bar:
-		var tween: Tween = create_tween()
-		tween.tween_callback(durability_bar.show)
-		tween.tween_property(durability_bar, "value", durability_percentage, 0.5).set_trans(Tween.TRANS_QUAD)
-		tween.tween_callback(durability_bar.hide).set_delay(0.2)
-	else:
-		durability_bar.value = durability_percentage
+		durability_bar.keep_visible = durability_percentage == 0
+		durability_bar.show()
 
 ## Sets up the outline sprite to fit the item's grid dimensions.
 func _fit_placement_outline_to_grid(cell_size: float = CELL_SIZE) -> void:
