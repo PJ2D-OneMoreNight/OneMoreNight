@@ -47,6 +47,7 @@ var drag_original_cell := Vector2i.ZERO
 var drag_original_rotation := 0
 
 func _ready() -> void:
+	DamageManager.start_level()
 	running_hud.hide()
 	placement_hud.show()
 	_update_score_label()
@@ -494,5 +495,5 @@ func _update_physics_pause_ui() -> void:
 	else:
 		debug_physics_pause_button.text = "Pause Physics"
 func _on_restart_button_pressed() -> void:
-	DamageManager.finish_game()
+	DamageManager.reset_current_level()
 	get_tree().reload_current_scene()

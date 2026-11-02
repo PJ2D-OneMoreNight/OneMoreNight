@@ -4,6 +4,8 @@ const HIGHSCORES_PATH: String = "user://highscores.cfg"
 
 var score: float = 0.0
 var highscores: Array[float] = []
+var _level_start_score: float = 0.0
+var _level_start_highscores: Array[float] = []
 
 
 func _ready() -> void:
@@ -17,6 +19,16 @@ func add_damage(damage: float) -> void:
 	if damage <= 0.0:
 		return
 	score += damage
+
+
+func start_level() -> void:
+	_level_start_score = score
+	_level_start_highscores = highscores.duplicate()
+
+
+func reset_current_level() -> void:
+	score = _level_start_score
+	highscores = _level_start_highscores.duplicate()
 
 
 func finish_game() -> void:
