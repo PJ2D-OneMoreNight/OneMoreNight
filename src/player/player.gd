@@ -56,7 +56,7 @@ func _ready() -> void:
 	_on_debug_mode_toggled(DebugManager.debug_mode)
 
 # Infinite durability
-func lose_durability(_amount: int = 1) -> int:
+func lose_durability(_amount: int = 1, _show_bar: bool = false) -> int:
 	return durability
 
 func _on_activate() -> void:

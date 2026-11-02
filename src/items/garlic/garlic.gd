@@ -14,7 +14,6 @@ func _init() -> void:
 		[1, 1],
 		[1, 1],
 	]
-	durability = 1
 	icon_texture = preload("res://assets/items/garlic_bomb/garlic_bomb.png")
 
 func _ready() -> void:
@@ -45,7 +44,7 @@ func _on_body_entered(body: Node2D) -> void:
 	_triggered = true
 	trigger_area.set_deferred("monitoring", false)
 	player.apply_knockback_from(part, trigger_area.global_position, KNOCKBACK_SPEED)
-	lose_durability(1)
+	lose_durability(1, false)
 	player.take_damage(DAMAGE, part)
 
 func _on_broken() -> void:

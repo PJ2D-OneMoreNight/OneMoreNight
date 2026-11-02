@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://db3ovuqj45li2"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nlwiv"]
+bg_color = Color(0.8820171, 0.052029856, 0.20258984, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_adxkb"]
+bg_color = Color(0.26244184, 0.83396184, 0, 1)
+
+[node name="DurabilityBar" type="ProgressBar" unique_id=409665837]
+offset_right = 70.0
+offset_bottom = 9.0
+theme_override_styles/background = SubResource("StyleBoxFlat_nlwiv")
+theme_override_styles/fill = SubResource("StyleBoxFlat_adxkb")
+value = 100.0
+show_percentage = false
