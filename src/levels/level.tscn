@@ -16,11 +16,10 @@ hide_on_start = false
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1803200212]
 
-[node name="ScoreLabel" type="Label" parent="HUD"]
-anchors_preset = 0
-offset_left = 20.0
-offset_top = 20.0
-offset_right = 220.0
+[node name="ScoreLabel" type="Label" parent="HUD" unique_id=1187389715]
+offset_left = 3.0
+offset_top = 1.0
+offset_right = 218.0
 offset_bottom = 56.0
 theme_override_font_sizes/font_size = 24
 text = "Score: 0.0"
@@ -36,17 +35,17 @@ theme_override_constants/margin_left = 20
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 20
 
-[node name="InventoryOffset" type="MarginContainer" parent="HUD/PlacementHUD"]
+[node name="InventoryOffset" type="MarginContainer" parent="HUD/PlacementHUD" unique_id=810160329]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
 theme_override_constants/margin_top = 8
 
-[node name="InventoryControls" type="VBoxContainer" parent="HUD/PlacementHUD/InventoryOffset"]
+[node name="InventoryControls" type="VBoxContainer" parent="HUD/PlacementHUD/InventoryOffset" unique_id=1950712959]
 layout_mode = 2
 size_flags_horizontal = 8
 
-[node name="Inventory" parent="HUD/PlacementHUD/InventoryOffset/InventoryControls" node_paths=PackedStringArray("map") instance=ExtResource("13_inventory")]
+[node name="Inventory" parent="HUD/PlacementHUD/InventoryOffset/InventoryControls" unique_id=862564505 node_paths=PackedStringArray("map") instance=ExtResource("13_inventory")]
 layout_mode = 2
 map = NodePath("../../../../../Map")
 
@@ -124,14 +123,14 @@ max_value = 1000.0
 step = 1.0
 fill_mode = 3
 
-[node name="Actions" type="VBoxContainer" parent="HUD/RunningHUD"]
+[node name="Actions" type="VBoxContainer" parent="HUD/RunningHUD" unique_id=1382075036]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
-alignment = 2
 theme_override_constants/separation = 12
+alignment = 2
 
-[node name="NextLevelButton" type="Button" parent="HUD/RunningHUD/Actions"]
+[node name="NextLevelButton" type="Button" parent="HUD/RunningHUD/Actions" unique_id=827962205]
 custom_minimum_size = Vector2(200, 100)
 layout_mode = 2
 size_flags_horizontal = 8

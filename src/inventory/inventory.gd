@@ -1,7 +1,7 @@
 class_name Inventory
 extends GridContainer
 
-const ITEMS_PER_LEVEL: int = 7
+const ITEMS_PER_INVENTORY: int = 5
 
 @export var map: Map
 @export var item_spawner_scene: PackedScene
@@ -14,8 +14,8 @@ func populate(item_pool: Array[PackedScene]) -> void:
 	if item_spawner_scene == null:
 		push_error("Inventory: item spawner scene is not assigned.")
 		return
-	if item_pool.size() > ITEMS_PER_LEVEL:
-		push_error("Inventory: item list cannot contain more than %d scenes." % ITEMS_PER_LEVEL)
+	if item_pool.size() > ITEMS_PER_INVENTORY:
+		push_error("Inventory: item list cannot contain more than %d scenes." % ITEMS_PER_INVENTORY)
 		return
 
 	var candidates: Array[PackedScene] = []
