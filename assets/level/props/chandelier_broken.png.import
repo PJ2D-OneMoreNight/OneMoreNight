@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://crnyxwbr2w6qb"
-path="res://.godot/imported/entrance.png-26f8402d17ffa4ee7467b9bc0ff11e7e.ctex"
+uid="uid://byvl8pndnvxuw"
+path="res://.godot/imported/chandelier_broken.png-6416909bb7964e38dcd18ac6d6034201.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/first-room/entrance.png"
-dest_files=["res://.godot/imported/entrance.png-26f8402d17ffa4ee7467b9bc0ff11e7e.ctex"]
+source_file="res://assets/level/props/chandelier_broken.png"
+dest_files=["res://.godot/imported/chandelier_broken.png-6416909bb7964e38dcd18ac6d6034201.ctex"]
 
 [params]
 
