@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dipwg41xppc75"]
 
 [ext_resource type="Script" uid="uid://b8pniuofy875c" path="res://src/items/jumper/jumper.gd" id="1_cbhfw"]
-[ext_resource type="Texture2D" uid="uid://bku21e5lpmufa" path="res://assets/items/sketches/jumper.png" id="2_e87jj"]
+[ext_resource type="Texture2D" uid="uid://qww5dcm4ym7a" path="res://assets/items/jumper/jumper.png" id="3_m8y2n"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nlwiv"]
 size = Vector2(142, 64)
@@ -9,7 +9,7 @@ size = Vector2(142, 64)
 [node name="Jumper" type="Node2D" unique_id=1027708780]
 script = ExtResource("1_cbhfw")
 max_durability = 10
-icon_texture = ExtResource("2_e87jj")
+icon_texture = ExtResource("3_m8y2n")
 allowed_surfaces = 4
 can_rotate = false
 metadata/_edit_horizontal_guides_ = [96.0]
@@ -17,8 +17,8 @@ metadata/_edit_horizontal_guides_ = [96.0]
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=597387693]
 position = Vector2(80, 90)
 scale = Vector2(0.2, 0.2)
-texture = ExtResource("2_e87jj")
-offset = Vector2(0, -160)
+texture = ExtResource("3_m8y2n")
+offset = Vector2(-18.36, -160)
 
 [node name="TriggerArea" type="Area2D" parent="." unique_id=333124394]
 collision_layer = 4
