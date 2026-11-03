@@ -84,6 +84,11 @@ custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
 text = "Sandbox"
 
+[node name="QuitButton" type="Button" parent="CenterContent/Actions"]
+custom_minimum_size = Vector2(260, 64)
+layout_mode = 2
+text = "Quit"
+
 [node name="HighscoresOverlay" parent="." unique_id=981208988 instance=ExtResource("2_highscores")]
 layout_mode = 1
 

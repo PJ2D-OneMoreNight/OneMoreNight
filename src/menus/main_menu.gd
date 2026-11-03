@@ -13,6 +13,7 @@ const MAX_LEADERBOARD_ENTRIES: int = 5
 @onready var highscores_score_list: VBoxContainer = $HighscoresOverlay/Panel/Margin/VBox/ScoreList
 @onready var start_button: Button = $CenterContent/Actions/StartButton
 @onready var sandbox_button: Button = $CenterContent/Actions/SandboxButton
+@onready var quit_button: Button = $CenterContent/Actions/QuitButton
 
 
 func _ready() -> void:
@@ -23,6 +24,7 @@ func _ready() -> void:
 	settings_close_button.pressed.connect(settings_overlay.hide)
 	start_button.pressed.connect(_open_level)
 	sandbox_button.pressed.connect(_open_sandbox)
+	quit_button.pressed.connect(_quit_game)
 
 
 func _populate_highscores() -> void:
@@ -62,6 +64,10 @@ func _open_sandbox() -> void:
 	LevelManager.start_new_run()
 	DamageManager.start_new_run()
 	_change_scene(SANDBOX_SCENE_PATH)
+
+
+func _quit_game() -> void:
+	get_tree().quit()
 
 
 func _change_scene(scene_path: String) -> void:

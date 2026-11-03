@@ -4,6 +4,7 @@ class_name LevelMenu extends Node2D
 const DRAG_THRESHOLD: float = 8.0
 const ITEM_CHANGE_SCENE_PATH: String = "res://src/menus/item_change_menu.tscn"
 const WIN_SCENE_PATH: String = "res://src/menus/win_menu.tscn"
+const LOSE_SCENE_PATH: String = "res://src/menus/lose_menu.tscn"
 
 @export var sandbox_mode: bool = false
 
@@ -22,6 +23,7 @@ var damage_target: float
 @onready var damage_label: Label = $HUD/RunningHUD/VBoxContainer/Damage_label
 @onready var damage_progress_bar: ProgressBar = $HUD/RunningHUD/VBoxContainer/DamageProgressContainer/DamageProgressBar
 @onready var next_level_button: Button = $HUD/RunningHUD/Actions/NextLevelButton
+@onready var restart_button: Button = $HUD/RunningHUD/Actions/RestartButton
 @onready var score_label: Label = $HUD/ScoreLabel
 
 @onready var debug_ui: CanvasLayer = $DEBUG_UI
@@ -71,6 +73,8 @@ func _ready() -> void:
 	damage_progress_bar.max_value = damage_target
 	if LevelManager.is_last_level():
 		next_level_button.text = "Terminar"
+	if not sandbox_mode and LevelManager.restarts_used_this_level >= LevelManager.MAX_RESTARTS_PER_LEVEL:
+		restart_button.text = "Desistir"
 	DamageManager.start_level()
 	running_hud.hide()
 	placement_hud.show()
@@ -531,5 +535,15 @@ func _update_physics_pause_ui() -> void:
 	else:
 		debug_physics_pause_button.text = "Pause Physics"
 func _on_restart_button_pressed() -> void:
+	if not sandbox_mode and not LevelManager.consume_level_restart():
+		var lose_error := get_tree().change_scene_to_file(LOSE_SCENE_PATH)
+		if lose_error != OK:
+			push_error("LevelMenu: could not open the lose screen (error %d)." % lose_error)
+		return
+
+	if not sandbox_mode and LevelManager.restarts_used_this_level >= LevelManager.MAX_RESTARTS_PER_LEVEL:
+		restart_button.text = "Desistir"
 	DamageManager.reset_current_level()
-	get_tree().reload_current_scene()
+	var restart_error := get_tree().reload_current_scene()
+	if restart_error != OK:
+		push_error("LevelMenu: could not restart the current level (error %d)." % restart_error)
