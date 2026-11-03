@@ -30,6 +30,7 @@ var damage_target: float
 @onready var debug_physics_speed_label: Label = $DEBUG_UI/MarginContainer/VBoxContainer/PhysicsSpeedLabel
 @onready var debug_physics_speed_slider: HSlider = $DEBUG_UI/MarginContainer/VBoxContainer/PhysicsSpeedSlider
 @onready var debug_player_body_info_label: Label = $DEBUG_UI/MarginContainer/VBoxContainer/PlayerBodyInfoLabel
+@onready var level_container: Node2D = $Level
 
 var debug_is_physics_paused: bool = false
 var debug_physics_speed: float = 1.0
@@ -59,7 +60,7 @@ func _ready() -> void:
 	if level_instance == null:
 		push_error("LevelMenu: current level scene root is not a Node2D.")
 		return
-	$Level.add_child(level_instance)
+	level_container.add_child(level_instance)
 	map = level_instance.get_node_or_null("Map") as Map
 	if map == null:
 		push_error("LevelMenu: current level scene does not contain a Map.")

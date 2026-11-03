@@ -3,11 +3,12 @@ extends Node2D
 const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu.tscn"
 
 @onready var level_menu: LevelMenu = $LevelMenu
+@onready var back_button: Button = $HUD/BackButton
 
 
 func _ready() -> void:
 	level_menu.score_label.hide()
-	$HUD/BackButton.pressed.connect(_return_to_main_menu)
+	back_button.pressed.connect(_return_to_main_menu)
 
 
 func _return_to_main_menu() -> void:
