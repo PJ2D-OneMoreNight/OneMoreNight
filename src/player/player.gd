@@ -17,6 +17,7 @@ var total_damage_taken: float = 0
 const VELOCITY_ARROW_SCALE: float = 0.1
 const CRIT_MULTIPLIER: float = 0.5
 const MAX_REPORTED_CONTACTS: int = 8
+const MIN_WALL_COLLISION_DAMAGE: float = 5.0
 const MAX_WALL_COLLISION_DAMAGE: float = 50.0
 const IMPACT_DAMAGE_SCALE: float = 0.005
 
@@ -89,6 +90,7 @@ func _apply_damage(_damage: float, _place: RigidBody2D, damage_limit: float) -> 
 		damage_to_apply *= 1.0 + CRIT_MULTIPLIER
 	var applied_damage: float = clampf(damage_to_apply, 0.0, damage_limit)
 	damage_taken += applied_damage
+	DamageManager.add_damage(applied_damage)
 	_show_damage_label(_place, applied_damage)
 	took_damage.emit(damage_taken)
 
@@ -249,7 +251,7 @@ func _on_body_part_body_entered(body: Node, body_part: RigidBody2D) -> void:
 
 	var previous_velocity: Vector2 = _last_body_velocities.get(body_part, body_part.linear_velocity)
 	var impact_damage: float = body_part.mass * (previous_velocity - body_part.linear_velocity).length() * IMPACT_DAMAGE_SCALE
-	if impact_damage <= 0.0:
+	if impact_damage < MIN_WALL_COLLISION_DAMAGE:
 		return
 
 	_apply_damage(impact_damage, body_part, MAX_WALL_COLLISION_DAMAGE)
