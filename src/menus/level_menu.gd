@@ -1,10 +1,10 @@
-class_name Level extends Node2D
+class_name LevelMenu extends Node2D
 
 ## Threshold (in pixels) of the movement needed to trigger a drag for an existing item.
 const DRAG_THRESHOLD: float = 8.0
 const DAMAGE_TARGET: float = 1000.0
 
-@onready var map: Map = $Map
+@onready var map: Map = $Level/Map
 @onready var hud: CanvasLayer = $HUD
 @onready var inventory: Inventory = $HUD/PlacementHUD/InventoryOffset/InventoryControls/Inventory
 
@@ -58,6 +58,7 @@ func _ready() -> void:
 	clear_grid_button.pressed.connect(_clear_placed_items)
 	next_level_button.pressed.connect(_on_next_level_button_pressed)
 	next_level_button.disabled = true
+	inventory.map = map
 	inventory.populate(ItemsManager.item_scenes)
 	_connect_item_spawners()
 	_update_action_buttons()
@@ -71,6 +72,7 @@ func _ready() -> void:
 func _connect_item_spawners() -> void:
 	for child in hud.find_children("*", "", true, false):
 		if child is ItemSpawner:
+			child.map = map
 			child.item_spawned.connect(_on_item_spawner_spawned)
 
 func _on_item_spawner_spawned(item: Item, scene: PackedScene, spawner: ItemSpawner) -> void:

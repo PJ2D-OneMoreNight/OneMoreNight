@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="PJ2D"
-run/main_scene="uid://cah1tmomddkqb"
+run/main_scene="res://src/menus/level_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 

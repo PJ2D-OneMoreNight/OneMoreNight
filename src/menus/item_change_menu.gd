@@ -2,7 +2,7 @@ class_name ItemChangeMenu
 extends Control
 
 const CHOICES_PER_ROUND: int = 2
-const LEVEL_SCENE_PATH: String = "res://src/levels/level.tscn"
+const LEVEL_SCENE_PATH: String = "res://src/menus/level_menu.tscn"
 
 @onready var instruction_label: Label = $CenterContainer/Panel/Margin/VBox/Instruction
 @onready var item_grid: GridContainer = $CenterContainer/Panel/Margin/VBox/ItemGrid
