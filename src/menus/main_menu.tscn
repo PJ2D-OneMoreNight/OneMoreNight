@@ -1,0 +1,91 @@
+[gd_scene format=3 uid="uid://bpdi71vsuhv18"]
+
+[ext_resource type="Script" uid="uid://cha3qfds2e806" path="res://src/menus/main_menu.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/ui/highscores_overlay.tscn" id="2_highscores"]
+[ext_resource type="PackedScene" path="res://src/ui/settings_overlay.tscn" id="3_settings"]
+
+[node name="MainMenu" type="Control" unique_id=37088895]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="." unique_id=2079246842]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.035, 0.035, 0.05, 1)
+
+[node name="GameTitle" type="Label" parent="." unique_id=1154943151]
+layout_mode = 0
+offset_left = 390.0
+offset_top = 199.0
+offset_right = 890.0
+offset_bottom = 271.0
+theme_override_font_sizes/font_size = 52
+text = "ONE MORE NIGHT"
+horizontal_alignment = 1
+
+[node name="HighscoresButton" type="Button" parent="." unique_id=1314392212]
+layout_mode = 1
+offset_left = 36.0
+offset_top = 24.0
+offset_right = 196.0
+offset_bottom = 72.0
+text = "Leaderboard"
+
+[node name="SettingsButton" type="Button" parent="." unique_id=606243941]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -196.0
+offset_top = 24.0
+offset_right = -36.0
+offset_bottom = 72.0
+grow_horizontal = 0
+text = "Definições"
+
+[node name="CenterContent" type="VBoxContainer" parent="." unique_id=170529329]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -290.0
+offset_right = 250.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 36
+alignment = 1
+
+[node name="Actions" type="VBoxContainer" parent="CenterContent" unique_id=244411886]
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="StartButton" type="Button" parent="CenterContent/Actions" unique_id=1535867554]
+custom_minimum_size = Vector2(260, 64)
+layout_mode = 2
+text = "Start"
+
+[node name="SandboxButton" type="Button" parent="CenterContent/Actions" unique_id=2101725351]
+custom_minimum_size = Vector2(260, 64)
+layout_mode = 2
+text = "Sandbox"
+
+[node name="HighscoresOverlay" parent="." unique_id=981208988 instance=ExtResource("2_highscores")]
+layout_mode = 1
+
+[node name="SettingsOverlay" parent="." unique_id=1820970403 instance=ExtResource("3_settings")]
+layout_mode = 1

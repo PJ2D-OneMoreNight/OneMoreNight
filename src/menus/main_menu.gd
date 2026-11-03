@@ -1,0 +1,66 @@
+extends Control
+
+const LEVEL_SCENE_PATH: String = "res://src/menus/level_menu.tscn"
+const SANDBOX_SCENE_PATH: String = "res://src/menus/sandbox.tscn"
+const MAX_LEADERBOARD_ENTRIES: int = 5
+
+@onready var highscores_overlay: Control = $HighscoresOverlay
+@onready var settings_overlay: Control = $SettingsOverlay
+
+
+func _ready() -> void:
+	_populate_highscores()
+	$HighscoresButton.pressed.connect(_open_highscores)
+	$SettingsButton.pressed.connect(_open_settings)
+	highscores_overlay.get_node("Panel/Margin/VBox/Header/CloseButton").pressed.connect(
+		highscores_overlay.hide
+	)
+	settings_overlay.get_node("Panel/Margin/VBox/Header/CloseButton").pressed.connect(
+		settings_overlay.hide
+	)
+	$CenterContent/Actions/StartButton.pressed.connect(_open_level)
+	$CenterContent/Actions/SandboxButton.pressed.connect(_open_sandbox)
+
+
+func _populate_highscores() -> void:
+	var scores: Array[float] = DamageManager.highscores.duplicate()
+	scores.sort_custom(func(a: float, b: float) -> bool: return a > b)
+	var score_list: VBoxContainer = highscores_overlay.get_node(
+		"Panel/Margin/VBox/ScoreList"
+	)
+
+	if scores.is_empty():
+		_add_highscore_entry(score_list, "Ainda sem pontuações")
+		return
+
+	for index in range(mini(scores.size(), MAX_LEADERBOARD_ENTRIES)):
+		_add_highscore_entry(score_list, "%d.  %.1f" % [index + 1, scores[index]])
+
+
+func _add_highscore_entry(score_list: VBoxContainer, entry_text: String) -> void:
+	var entry := Label.new()
+	entry.text = entry_text
+	entry.add_theme_font_size_override("font_size", 20)
+	score_list.add_child(entry)
+
+
+func _open_highscores() -> void:
+	highscores_overlay.show()
+
+
+func _open_settings() -> void:
+	settings_overlay.show()
+
+
+func _open_level() -> void:
+	_change_scene(LEVEL_SCENE_PATH)
+
+
+func _open_sandbox() -> void:
+	_change_scene(SANDBOX_SCENE_PATH)
+
+
+func _change_scene(scene_path: String) -> void:
+	var error := get_tree().change_scene_to_file(scene_path)
+	if error != OK:
+		push_error("MainMenu: could not open %s (error %d)." % [scene_path, error])
