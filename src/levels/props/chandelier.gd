@@ -1,9 +1,13 @@
 class_name Chandelier extends Item
 
-@onready var rigid_body_2d: RigidBody2D = $RigidBody2D
+
+@onready var pole: RigidBody2D = $Pole
+@onready var lights: RigidBody2D = $Lights
 
 func _on_activate() -> void:
-	rigid_body_2d.freeze = false
+	lights.freeze = false
+	pole.freeze = false
 
 func _on_deactivate() -> void:
-	rigid_body_2d.freeze = true
+	lights.freeze = true
+	pole.freeze = true
