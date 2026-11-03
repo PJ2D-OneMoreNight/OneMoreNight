@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/menus/level_menu.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://src/levels/level.tscn" id="2_level"]
 [ext_resource type="PackedScene" path="res://src/ui/score_display.tscn" id="3_score"]
 [ext_resource type="PackedScene" path="res://src/ui/placement_hud.tscn" id="4_placement"]
 [ext_resource type="PackedScene" path="res://src/ui/running_sidebar.tscn" id="5_running"]
@@ -10,7 +9,7 @@
 [node name="LevelMenu" type="Node2D"]
 script = ExtResource("1_script")
 
-[node name="Level" parent="." instance=ExtResource("2_level")]
+[node name="Level" type="Node2D" parent="."]
 
 [node name="HUD" type="CanvasLayer" parent="."]
 

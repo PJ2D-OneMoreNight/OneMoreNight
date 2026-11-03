@@ -53,10 +53,14 @@ func _open_settings() -> void:
 
 
 func _open_level() -> void:
+	LevelManager.start_new_run()
+	DamageManager.start_new_run()
 	_change_scene(LEVEL_SCENE_PATH)
 
 
 func _open_sandbox() -> void:
+	LevelManager.start_new_run()
+	DamageManager.start_new_run()
 	_change_scene(SANDBOX_SCENE_PATH)
 
 
