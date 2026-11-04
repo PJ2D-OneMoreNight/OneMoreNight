@@ -126,6 +126,9 @@ func start() -> void:
 	running_hud.show()
 	_on_player_took_damage(0.0)
 	
+	if map.hide_on_start:
+		map.hide_outline()
+	
 	# Activate all items
 	for item in map.placed_items:
 		if is_instance_valid(item):

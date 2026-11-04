@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://dgbhu48uc45y4" path="res://src/levels/props/chandelier.gd" id="2_chandelier"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nlwiv"]
-size = Vector2(400, 5)
+size = Vector2(5, 5)
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_udmia"]
 radius = 71.505005
@@ -34,11 +34,6 @@ position = Vector2(0, 3)
 node_a = NodePath("../StaticBody2D")
 node_b = NodePath("../Pole")
 
-[node name="PinJoint2D2" type="PinJoint2D" parent="." unique_id=328833034]
-position = Vector2(0, 85)
-node_a = NodePath("../Pole")
-node_b = NodePath("../Lights")
-
 [node name="Pole" type="RigidBody2D" parent="." unique_id=1783617260]
 position = Vector2(2, 119)
 mass = 1000.0
@@ -56,6 +51,11 @@ visible = false
 position = Vector2(0.5, 52.495)
 rotation = 1.5707964
 shape = SubResource("CapsuleShape2D_udmia")
+
+[node name="PinJoint2D2" type="PinJoint2D" parent="." unique_id=328833034]
+position = Vector2(0, 85)
+node_a = NodePath("../Pole")
+node_b = NodePath("../Lights")
 
 [node name="Lights" type="RigidBody2D" parent="." unique_id=283999379]
 position = Vector2(1, 98)

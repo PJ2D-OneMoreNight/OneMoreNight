@@ -6,19 +6,29 @@ const CELL_SIZE: float = 32.0
 var occupancy: Dictionary[Vector2i, Item] = {} ## Maps map coordinates with items (for simpler collision)
 var placed_items: Array[Item] = [] ## All the items currently placed
 
-@export var hide_on_start: bool = true ## Debugging: Disable this to show the body at runtime
+@export var hide_on_start: bool = true ## Hides the grid when the level starts
+@export var show_atlas: bool = false ## Debugging: Disable this to show the body at runtime
 
 func _ready() -> void:
-	if hide_on_start:
+	if show_atlas:
+		show_body()
+	else:
 		hide_body()
+
+func hide_outline():
+	var c: Color = material.get_shader_parameter("line_color")
+	c.a = 0
+	material.set_shader_parameter("line_color", c)
 
 ## Hides ONLY the map body
 func hide_body():
-	self_modulate.a = 0
+	material.set_shader_parameter("show_tile_art", false)
+	#self_modulate.a = 0
 
 ## Shows ONLY the map body
 func show_body():
-	self_modulate.a = 1 
+	material.set_shader_parameter("show_tile_art", true)
+	#self_modulate.a = 1
 
 func get_tile_at(cell: Vector2i) -> MapTile:
 	return MapTile.get_tile(get_cell_atlas_coords(cell))
