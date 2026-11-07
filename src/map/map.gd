@@ -8,17 +8,22 @@ var placed_items: Array[Item] = [] ## All the items currently placed
 
 @export var hide_on_start: bool = true ## Hides the grid when the level starts
 @export var show_atlas: bool = false ## Debugging: Disable this to show the body at runtime
+@export var outline_color: Color = Color(0.79417425, 0.6080301, 0.50956357, 0.65800005)
 
 func _ready() -> void:
+	show_outline()
 	if show_atlas:
 		show_body()
 	else:
 		hide_body()
 
 func hide_outline():
-	var c: Color = material.get_shader_parameter("line_color")
+	var c: Color = outline_color
 	c.a = 0
 	material.set_shader_parameter("line_color", c)
+
+func show_outline():
+	material.set_shader_parameter("line_color", outline_color)
 
 ## Hides ONLY the map body
 func hide_body():
