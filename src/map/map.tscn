@@ -8,11 +8,13 @@
 shader = ExtResource("1_1a5qu")
 shader_parameter/tile_size = 32.0
 shader_parameter/atlas_margin = 1.05
-shader_parameter/atlas_separation = 2.085
+shader_parameter/atlas_separation = 1.9449999999999998
 shader_parameter/inset = -0.345
 shader_parameter/line_width = 1.0
 shader_parameter/line_color = Color(0.79417425, 0.6080301, 0.50956357, 0.65800005)
 shader_parameter/fill_color = Color(0, 0, 0, 0)
+shader_parameter/bad_line_color = Color(1, 0, 0, 0.6)
+shader_parameter/bad_fill_color = Color(1, 0, 0, 0.6)
 shader_parameter/show_tile_art = true
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_5f2sf"]
@@ -43,6 +45,27 @@ texture_region_size = Vector2i(32, 32)
 2:2/0 = 0
 2:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(16, -16, -1, -16, -1, 16, 16, 16)
 2:2/0/physics_layer_0/polygon_1/points = PackedVector2Array(-16, 8, -1, 8, -1, 16, -16, 16)
+3:0/0 = 0
+3:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, 16, 1, 16, 1, -16, -16, -16)
+3:0/0/physics_layer_0/polygon_1/points = PackedVector2Array(16, -8, 1, -8, 1, -16, 16, -16)
+3:1/0 = 0
+3:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, 16, 1, 16, 1, -16, -16, -16)
+3:2/0 = 0
+3:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 1, -16, 1, 16, -16, 16)
+3:2/0/physics_layer_0/polygon_1/points = PackedVector2Array(16, 8, 1, 8, 1, 16, 16, 16)
+4:2/0 = 0
+4:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, 16, 16, 16, 16, 8, -16, 8)
+4:1/0 = 0
+4:0/0 = 0
+4:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, -8, -16, -8)
+5:1/0 = 0
+5:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(16, 16, -1, 16, -1, -16, 16, -16)
+5:2/0 = 0
+5:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(16, -16, -1, -16, -1, 16, 16, 16)
+5:2/0/physics_layer_0/polygon_1/points = PackedVector2Array(-16, 8, -1, 8, -1, 16, -16, 16)
+5:0/0 = 0
+5:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(16, 16, -1, 16, -1, -16, 16, -16)
+5:0/0/physics_layer_0/polygon_1/points = PackedVector2Array(-16, -8, -1, -8, -1, -16, -16, -16)
 
 [sub_resource type="TileSet" id="TileSet_nlwiv"]
 tile_size = Vector2i(32, 32)
