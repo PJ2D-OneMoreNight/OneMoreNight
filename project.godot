@@ -65,6 +65,7 @@ DEBUG_TOGGLE_PHYSICS={
 2d_physics/layer_1="player"
 2d_physics/layer_2="map"
 2d_physics/layer_3="item"
+2d_physics/layer_4="prop"
 
 [physics]
 

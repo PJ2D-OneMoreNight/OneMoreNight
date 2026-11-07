@@ -21,6 +21,7 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 
 [node name="Chandelier" type="Node2D" unique_id=1110795909 groups=["props"]]
+z_index = 20
 script = ExtResource("2_chandelier")
 grid_shape = []
 durability = 20
@@ -38,7 +39,9 @@ node_b = NodePath("../Pole")
 
 [node name="Pole" type="RigidBody2D" parent="." unique_id=436793127 node_paths=PackedStringArray("item")]
 position = Vector2(0, 43)
-mass = 1000.0
+collision_layer = 0
+collision_mask = 0
+mass = 100.0
 script = ExtResource("2_xwrn5")
 item = NodePath("..")
 metadata/_custom_type_script = "uid://l2t8jpvmj8jw"
@@ -61,7 +64,9 @@ node_b = NodePath("../Lights")
 
 [node name="Lights" type="RigidBody2D" parent="." unique_id=564059202 node_paths=PackedStringArray("item")]
 position = Vector2(1, 98)
-mass = 1000.0
+collision_layer = 8
+collision_mask = 7
+mass = 200.0
 script = ExtResource("2_xwrn5")
 item = NodePath("..")
 metadata/_custom_type_script = "uid://l2t8jpvmj8jw"
