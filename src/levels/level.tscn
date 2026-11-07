@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://ct6lp5xcmjuxv" path="res://src/items/item_spawner.tscn" id="3_rgvsn"]
 [ext_resource type="Texture2D" uid="uid://cnr1s4ivoqod0" path="res://assets/level/props/door.png" id="4_2tyx5"]
 [ext_resource type="PackedScene" uid="uid://1ixmseie3mhv" path="res://src/player/player.tscn" id="11_u75ec"]
-[ext_resource type="PackedScene" uid="uid://dewaynkyl2y2j" path="res://src/levels/props/chandelier.tscn" id="12_55yga"]
+[ext_resource type="PackedScene" uid="uid://dewaynkyl2y2j" path="res://src/levels/props/chandelier/chandelier.tscn" id="12_55yga"]
 [ext_resource type="PackedScene" path="res://src/inventory/inventory.tscn" id="13_inventory"]
 
 [node name="Level" type="Node2D" unique_id=1792189795]
@@ -31,7 +31,7 @@ texture = ExtResource("4_2tyx5")
 centered = false
 
 [node name="Chandelier" parent="Map/Elements" unique_id=1110795909 instance=ExtResource("12_55yga")]
-position = Vector2(512, 42)
+position = Vector2(512, 31.5)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1803200212]
 
