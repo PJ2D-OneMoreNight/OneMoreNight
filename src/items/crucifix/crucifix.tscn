@@ -35,6 +35,7 @@ offset = Vector2(37, 35)
 [node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=1807861342]
 collision_layer = 0
 collision_mask = 0
+input_pickable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1807861343]
 position = Vector2(81, 78.5)
