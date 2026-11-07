@@ -5,7 +5,6 @@ class_name Crucifix extends Item
 const MIN_COLLISION_DAMAGE: float = 5.0
 const MAX_COLLISION_DAMAGE: float = 100.0
 const IMPACT_DAMAGE_SCALE: float = 0.005
-const HEAD_CRIT_MULTIPLIER: float = 1.5
 
 var _collision_active: bool = false
 var _last_body_velocities: Dictionary[PlayerPart, Vector2] = {}
@@ -68,7 +67,4 @@ func _on_player_part_body_entered(body: Node, body_part: PlayerPart) -> void:
 	if impact_damage < MIN_COLLISION_DAMAGE:
 		return
 
-	var damage_limit: float = MAX_COLLISION_DAMAGE
-	if body_part == body_part.player.head:
-		damage_limit /= HEAD_CRIT_MULTIPLIER
-	body_part.player.take_damage(minf(impact_damage, damage_limit), body_part)
+	body_part.player.take_damage(minf(impact_damage, MAX_COLLISION_DAMAGE), body_part)
