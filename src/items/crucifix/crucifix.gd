@@ -1,10 +1,12 @@
 class_name Crucifix extends Item
 
 @onready var collision_body: StaticBody2D = $StaticBody2D
+@onready var collision_shape: CollisionShape2D = $StaticBody2D/CollisionShape2D
 
 const MIN_COLLISION_DAMAGE: float = 5.0
 const MAX_COLLISION_DAMAGE: float = 100.0
 const IMPACT_DAMAGE_SCALE: float = 0.005
+const OUTWARD_IMPULSE_SPEED: float = 35.0
 
 var _collision_active: bool = false
 var _last_body_velocities: Dictionary[PlayerPart, Vector2] = {}
@@ -56,6 +58,13 @@ func _on_player_part_body_entered(body: Node, body_part: PlayerPart) -> void:
 	if not is_instance_valid(body_part.player):
 		return
 
+	var outward_direction := body_part.global_position - collision_shape.global_position
+	if outward_direction.is_zero_approx():
+		outward_direction = Vector2.UP
+	else:
+		outward_direction = outward_direction.normalized()
+	_apply_outward_impulse.call_deferred(body_part, outward_direction)
+
 	var previous_velocity: Vector2 = _last_body_velocities.get(
 		body_part, body_part.linear_velocity
 	)
@@ -68,3 +77,8 @@ func _on_player_part_body_entered(body: Node, body_part: PlayerPart) -> void:
 		return
 
 	body_part.player.take_damage(minf(impact_damage, MAX_COLLISION_DAMAGE), body_part)
+
+func _apply_outward_impulse(body_part: PlayerPart, direction: Vector2) -> void:
+	if not _collision_active or not is_instance_valid(body_part):
+		return
+	body_part.apply_central_impulse(direction * body_part.mass * OUTWARD_IMPULSE_SPEED)
