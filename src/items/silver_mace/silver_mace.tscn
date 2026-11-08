@@ -3,21 +3,23 @@
 [ext_resource type="Script" uid="uid://b3u7td4sdx4sw" path="res://src/items/silver_mace/silver_mace.gd" id="1_pbu76"]
 [ext_resource type="Texture2D" uid="uid://clhqf3dac0tda" path="res://assets/items/silver_mace/silver_mace.png" id="2_qlb15"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_cb5bf"]
-size = Vector2(40, 54)
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_qlb15"]
+radius = 22.0
+height = 60.0
 
 [node name="SilverMace" type="Node2D" unique_id=619942136]
 script = ExtResource("1_pbu76")
+max_durability = 1000
 icon_texture = ExtResource("2_qlb15")
 allowed_surfaces = 8
 can_rotate = false
 metadata/_edit_horizontal_guides_ = [160.0]
 metadata/_edit_vertical_guides_ = [160.0]
 
-[node name="AttackArea" type="CharacterBody2D" parent="." unique_id=1151939239]
+[node name="AttackArea" type="AnimatableBody2D" parent="." unique_id=1208716692]
 position = Vector2(80, 80)
 collision_layer = 4
-motion_mode = 1
+sync_to_physics = false
 
 [node name="Sprite2D" type="Sprite2D" parent="AttackArea" unique_id=715153857]
 position = Vector2(0, 1)
@@ -27,4 +29,6 @@ offset = Vector2(0, 444)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea" unique_id=115524806]
 position = Vector2(0, 56)
-shape = SubResource("RectangleShape2D_cb5bf")
+shape = SubResource("CapsuleShape2D_qlb15")
+
+[connection signal="broken" from="." to="." method="_on_broken"]
