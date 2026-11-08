@@ -10,6 +10,7 @@ const LOSE_SCENE_PATH: String = "res://src/menus/lose_menu.tscn"
 
 var map: Map
 var damage_target: float
+var pre_run_item_placements: Array[Dictionary] = []
 
 @onready var hud: CanvasLayer = $HUD
 @onready var inventory: Inventory = $HUD/PlacementHUD/InventoryOffset/InventoryControls/Inventory
@@ -55,18 +56,7 @@ var drag_original_cell := Vector2i.ZERO
 var drag_original_rotation := 0
 
 func _ready() -> void:
-	var level_scene := LevelManager.get_current_scene()
-	if level_scene == null:
-		return
-	var level_instance := level_scene.instantiate() as Node2D
-	if level_instance == null:
-		push_error("LevelMenu: current level scene root is not a Node2D.")
-		return
-	level_container.add_child(level_instance)
-	map = level_instance.get_node_or_null("Map") as Map
-	if map == null:
-		push_error("LevelMenu: current level scene does not contain a Map.")
-		level_instance.queue_free()
+	if not _load_level_instance():
 		return
 
 	damage_target = DamageManager.get_threshold_for_level(LevelManager.current_level_number)
@@ -99,11 +89,30 @@ func _ready() -> void:
 	
 	DebugManager.debug_mode_toggled.connect(_on_debug_mode_toggled)
 
+func _load_level_instance() -> bool:
+	var level_scene := LevelManager.get_current_scene()
+	if level_scene == null:
+		return false
+	var instance := level_scene.instantiate() as Node2D
+	if instance == null:
+		push_error("LevelMenu: current level scene root is not a Node2D.")
+		return false
+	level_container.add_child(instance)
+	map = instance.get_node_or_null("Map") as Map
+	if map == null:
+		push_error("LevelMenu: current level scene does not contain a Map.")
+		instance.queue_free()
+		return false
+	return true
+
 func _connect_item_spawners() -> void:
 	for child in hud.find_children("*", "", true, false):
 		if child is ItemSpawner:
-			child.map = map
-			child.item_spawned.connect(_on_item_spawner_spawned)
+			var spawner := child as ItemSpawner
+			spawner.map = map
+			var callback := Callable(self, "_on_item_spawner_spawned")
+			if not spawner.item_spawned.is_connected(callback):
+				spawner.item_spawned.connect(callback)
 
 func _on_item_spawner_spawned(item: Item, scene: PackedScene, spawner: ItemSpawner) -> void:
 	if has_started:
@@ -152,6 +161,8 @@ func start_dragging(item: Item) -> void:
 func start() -> void:
 	if has_started or not _has_player():
 		return
+	if not _capture_pre_run_item_placements():
+		return
 	has_started = true
 	_deselect_item()
 	placement_hud.hide()
@@ -188,6 +199,26 @@ func _has_player() -> bool:
 		if is_instance_valid(item) and item is Player:
 			return true
 	return false
+
+func _capture_pre_run_item_placements() -> bool:
+	var placements: Array[Dictionary] = []
+	for item in map.placed_items:
+		if not is_instance_valid(item):
+			continue
+		if item.scene_file_path.is_empty():
+			push_error("LevelMenu: item '%s' has no source scene to restore." % item.name)
+			return false
+		var item_scene := ResourceLoader.load(item.scene_file_path) as PackedScene
+		if item_scene == null:
+			push_error("LevelMenu: could not find the scene for item '%s'." % item.name)
+			return false
+		placements.append({
+			"scene": item_scene,
+			"cell": item.grid_position,
+			"rotation": item.rotated,
+		})
+	pre_run_item_placements = placements
+	return true
 
 func _on_player_took_damage(damage: float) -> void:
 	damage_label.text = "damage: %.1f / %.0f" % [damage, damage_target]
@@ -547,6 +578,48 @@ func _on_restart_button_pressed() -> void:
 	if not sandbox_mode and LevelManager.restarts_used_this_level >= LevelManager.MAX_RESTARTS_PER_LEVEL:
 		restart_button.text = "Desistir"
 	DamageManager.reset_current_level()
-	var restart_error := get_tree().reload_current_scene()
-	if restart_error != OK:
-		push_error("LevelMenu: could not restart the current level (error %d)." % restart_error)
+	_restore_pre_run_placement()
+
+func _restore_pre_run_placement() -> void:
+	if pre_run_item_placements.is_empty():
+		push_error("LevelMenu: no pre-run item placements are available to restore.")
+		return
+
+	for item in map.placed_items.duplicate():
+		if not is_instance_valid(item):
+			continue
+		item.deactivate()
+		map.unregister_item(item)
+		if item.get_parent() == map:
+			map.remove_child(item)
+		item.queue_free()
+
+	for placement in pre_run_item_placements:
+		var item_scene: PackedScene = placement["scene"]
+		var cell: Vector2i = placement["cell"]
+		var rotation: int = placement["rotation"]
+		var item := item_scene.instantiate() as Item
+		if item == null:
+			push_error("LevelMenu: a saved item scene did not instantiate an Item.")
+			continue
+		map.add_child(item)
+		item.deactivate()
+		if item is Player:
+			item.took_damage.connect(_on_player_took_damage)
+		if not map.place_item(item, cell, rotation):
+			push_error("LevelMenu: could not restore item '%s' to its saved placement." % item.name)
+			item.queue_free()
+
+	has_started = false
+	level_completed = false
+	dragging_item = null
+	selected_item = null
+	equipped_scene = null
+	_set_equipped_spawner(null)
+	_clear_drag_state()
+	if map.hide_on_start:
+		map.show_outline()
+	_on_player_took_damage(0.0)
+	running_hud.hide()
+	placement_hud.show()
+	_update_action_buttons()
