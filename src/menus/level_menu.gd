@@ -5,6 +5,9 @@ const DRAG_THRESHOLD: float = 8.0
 const ITEM_CHANGE_SCENE_PATH: String = "res://src/menus/item_change_menu.tscn"
 const WIN_SCENE_PATH: String = "res://src/menus/win_menu.tscn"
 const LOSE_SCENE_PATH: String = "res://src/menus/lose_menu.tscn"
+const PLAYER_IDLE_TIMEOUT: float = 5.0
+const PLAYER_IDLE_LINEAR_SPEED: float = 15.0
+const PLAYER_IDLE_ANGULAR_SPEED: float = 0.5
 
 @export var sandbox_mode: bool = false
 
@@ -45,6 +48,8 @@ var equipped_scene: PackedScene = null
 var equipped_spawner: ItemSpawner = null
 var has_started := false
 var level_completed := false
+var player_idle_time: float = 0.0
+var idle_timeout_in_progress: bool = false
 
 var is_pointer_down := false
 var drag_gesture_started := false
@@ -164,6 +169,8 @@ func start() -> void:
 	if not _capture_pre_run_item_placements():
 		return
 	has_started = true
+	player_idle_time = 0.0
+	idle_timeout_in_progress = false
 	_deselect_item()
 	placement_hud.hide()
 	running_hud.show()
@@ -221,6 +228,8 @@ func _capture_pre_run_item_placements() -> bool:
 	return true
 
 func _on_player_took_damage(damage: float) -> void:
+	if has_started:
+		player_idle_time = 0.0
 	damage_label.text = "damage: %.1f / %.0f" % [damage, damage_target]
 	damage_progress_bar.value = clampf(damage, 0.0, damage_target)
 	_update_score_label()
@@ -312,6 +321,63 @@ func _process(_delta: float) -> void:
 			(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) / (1.0 / Engine.physics_ticks_per_second)) * 100
 		]
 		_update_debug_player_info()
+	_update_player_idle_timer(_delta)
+
+func _update_player_idle_timer(delta: float) -> void:
+	if (
+		not has_started
+		or idle_timeout_in_progress
+		or debug_is_physics_paused
+		or debug_physics_speed <= 0.0
+	):
+		return
+
+	var player := _get_running_player()
+	if not is_instance_valid(player) or not _is_player_stationary(player):
+		player_idle_time = 0.0
+		return
+
+	player_idle_time += delta
+	if player_idle_time >= PLAYER_IDLE_TIMEOUT:
+		_handle_player_idle_timeout()
+
+func _get_running_player() -> Player:
+	if map == null:
+		return null
+	for item in map.placed_items:
+		if item is Player and is_instance_valid(item) and item.is_active:
+			return item as Player
+	return null
+
+func _is_player_stationary(player: Player) -> bool:
+	var found_body_part := false
+	for child in player.get_children():
+		if child is RigidBody2D:
+			found_body_part = true
+			var body_part := child as RigidBody2D
+			if (
+				body_part.linear_velocity.length_squared()
+					> PLAYER_IDLE_LINEAR_SPEED * PLAYER_IDLE_LINEAR_SPEED
+				or absf(body_part.angular_velocity) > PLAYER_IDLE_ANGULAR_SPEED
+			):
+				return false
+	return found_body_part
+
+func _handle_player_idle_timeout() -> void:
+	idle_timeout_in_progress = true
+	_stop_run_physics()
+	if level_completed and not sandbox_mode:
+		_on_next_level_button_pressed()
+	else:
+		_on_restart_button_pressed()
+
+func _stop_run_physics() -> void:
+	for item in map.placed_items:
+		if is_instance_valid(item):
+			item.deactivate()
+	for prop in get_tree().get_nodes_in_group("props"):
+		if prop is Item:
+			(prop as Item).deactivate()
 
 func _update_debug_player_info() -> void:
 	var player := _get_player()
