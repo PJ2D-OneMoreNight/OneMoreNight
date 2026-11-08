@@ -3,6 +3,10 @@
 [ext_resource type="Script" uid="uid://b3u7td4sdx4sw" path="res://src/items/silver_mace/silver_mace.gd" id="1_pbu76"]
 [ext_resource type="Texture2D" uid="uid://clhqf3dac0tda" path="res://assets/items/silver_mace/silver_mace.png" id="2_qlb15"]
 
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_cb5bf"]
+radius = 48.160225
+height = 206.0
+
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_qlb15"]
 radius = 22.0
 height = 60.0
@@ -20,6 +24,19 @@ metadata/_edit_vertical_guides_ = [160.0]
 position = Vector2(80, 80)
 collision_layer = 4
 sync_to_physics = false
+
+[node name="Area2D" type="Area2D" parent="AttackArea" unique_id=856267503]
+position = Vector2(0, 1)
+collision_layer = 4
+gravity_space_override = 1
+gravity_point = true
+gravity = 9800.0
+metadata/_edit_group_ = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea/Area2D" unique_id=2111774636]
+position = Vector2(0, 57.9)
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_cb5bf")
 
 [node name="Sprite2D" type="Sprite2D" parent="AttackArea" unique_id=715153857]
 position = Vector2(0, 1)
