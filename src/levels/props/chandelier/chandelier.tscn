@@ -24,7 +24,7 @@ fill_from = Vector2(0.5, 0.5)
 z_index = 20
 script = ExtResource("2_chandelier")
 grid_shape = []
-durability = 20
+durability = 3
 can_be_placed = false
 
 [node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=214221272]
@@ -132,4 +132,9 @@ texture = ExtResource("1_sqm3h")
 region_enabled = true
 region_rect = Rect2(0, 434, 800, 566)
 
+[node name="CooldownTimer" type="Timer" parent="." unique_id=1265673553]
+wait_time = 0.5
+one_shot = true
+
 [connection signal="broken" from="." to="." method="_on_broken"]
+[connection signal="timeout" from="CooldownTimer" to="." method="_on_cooldown_timer_timeout"]
