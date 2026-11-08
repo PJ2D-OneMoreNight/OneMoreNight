@@ -4,8 +4,12 @@
 [ext_resource type="Texture2D" uid="uid://clhqf3dac0tda" path="res://assets/items/silver_mace/silver_mace.png" id="2_qlb15"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_cb5bf"]
-radius = 48.160225
-height = 206.0
+radius = 38.100006
+height = 138.06999
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_cvyd6"]
+radius = 26.0
+height = 66.0
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_qlb15"]
 radius = 22.0
@@ -20,32 +24,51 @@ can_rotate = false
 metadata/_edit_horizontal_guides_ = [160.0]
 metadata/_edit_vertical_guides_ = [160.0]
 
-[node name="AttackArea" type="AnimatableBody2D" parent="." unique_id=1208716692]
+[node name="DamageBody" type="AnimatableBody2D" parent="." unique_id=1208716692]
 position = Vector2(80, 80)
 collision_layer = 4
 sync_to_physics = false
 
-[node name="Area2D" type="Area2D" parent="AttackArea" unique_id=856267503]
-position = Vector2(0, 1)
+[node name="GravityArea" type="Area2D" parent="DamageBody" unique_id=856267503]
+position = Vector2(0, 53.25)
+collision_layer = 4
+gravity_space_override = 3
+gravity_point = true
+gravity_point_center = Vector2(0, 0)
+gravity_direction = Vector2(0, 0)
+gravity = 9800.0
+metadata/_edit_group_ = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DamageBody/GravityArea" unique_id=2111774636]
+position = Vector2(-37.605, 0)
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_cb5bf")
+
+[node name="DamageArea" type="Area2D" parent="DamageBody" unique_id=2061660644]
+position = Vector2(0, 57)
 collision_layer = 4
 gravity_space_override = 1
 gravity_point = true
 gravity = 9800.0
 metadata/_edit_group_ = true
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea/Area2D" unique_id=2111774636]
-position = Vector2(0, 57.9)
-rotation = 1.5707964
-shape = SubResource("CapsuleShape2D_cb5bf")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DamageBody/DamageArea" unique_id=550203961]
+shape = SubResource("CapsuleShape2D_cvyd6")
 
-[node name="Sprite2D" type="Sprite2D" parent="AttackArea" unique_id=715153857]
+[node name="Sprite2D" type="Sprite2D" parent="DamageBody" unique_id=715153857]
 position = Vector2(0, 1)
 scale = Vector2(0.095, 0.095)
 texture = ExtResource("2_qlb15")
 offset = Vector2(0, 444)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea" unique_id=115524806]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DamageBody" unique_id=115524806]
 position = Vector2(0, 56)
 shape = SubResource("CapsuleShape2D_qlb15")
 
+[node name="CooldownTimer" type="Timer" parent="." unique_id=1967065479]
+wait_time = 0.5
+one_shot = true
+
 [connection signal="broken" from="." to="." method="_on_broken"]
+[connection signal="body_entered" from="DamageBody/DamageArea" to="." method="_on_damage_area_body_entered"]
+[connection signal="timeout" from="CooldownTimer" to="." method="_on_cooldown_timer_timeout"]
