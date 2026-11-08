@@ -2,7 +2,7 @@ class_name ItemChangeMenu
 extends Control
 
 const CHOICES_PER_ROUND: int = 2
-const LEVEL_SCENE_PATH: String = "res://src/levels/level.tscn"
+const LEVEL_SCENE_PATH: String = "res://src/menus/level_menu.tscn"
 
 @onready var instruction_label: Label = $CenterContainer/Panel/Margin/VBox/Instruction
 @onready var item_grid: GridContainer = $CenterContainer/Panel/Margin/VBox/ItemGrid
@@ -78,9 +78,16 @@ func _add_to_open_slot() -> void:
 
 
 func _return_to_level() -> void:
+	if not LevelManager.can_advance_to_next_level():
+		push_error("ItemChangeMenu: there is no next level to load.")
+		return
+
 	var error := get_tree().change_scene_to_file(LEVEL_SCENE_PATH)
 	if error != OK:
 		push_error("ItemChangeMenu: could not return to the level (error %d)." % error)
+		return
+	if not LevelManager.advance_to_next_level():
+		push_error("ItemChangeMenu: could not advance to the next level.")
 
 
 func _create_open_slot_button() -> Button:

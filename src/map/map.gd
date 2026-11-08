@@ -19,6 +19,7 @@ func _ready() -> void:
 		hide_body()
 
 func hide_outline():
+	print("DAOSIDHSAODHSADOI")
 	var c: Color = outline_color
 	c.a = 0
 	material.set_shader_parameter("line_color", c)
