@@ -653,8 +653,10 @@ func _restore_pre_run_placement() -> void:
 		return
 
 	for prop in get_tree().get_nodes_in_group("props"):
-		if prop is Item:
-			(prop as Item).deactivate()
+		if prop is Node2D:
+			_restart_prop_scene(prop as Node2D)
+		else:
+			push_error("LevelMenu: prop in the 'props' group is not a Node2D.")
 
 	for item in map.placed_items.duplicate():
 		if not is_instance_valid(item):
@@ -694,3 +696,29 @@ func _restore_pre_run_placement() -> void:
 	running_hud.hide()
 	placement_hud.show()
 	_update_action_buttons()
+
+func _restart_prop_scene(prop: Node2D) -> void:
+	var parent := prop.get_parent()
+	if parent == null:
+		push_error("LevelMenu: prop '%s' has no parent to restart under." % prop.name)
+		return
+	if prop.scene_file_path.is_empty():
+		push_error("LevelMenu: prop '%s' has no source scene to restart from." % prop.name)
+		return
+
+	var prop_scene := ResourceLoader.load(prop.scene_file_path) as PackedScene
+	if prop_scene == null:
+		push_error("LevelMenu: could not load the scene for prop '%s'." % prop.name)
+		return
+	var replacement := prop_scene.instantiate() as Node2D
+	if replacement == null:
+		push_error("LevelMenu: scene for prop '%s' did not instantiate a Node2D." % prop.name)
+		return
+
+	var sibling_index := prop.get_index()
+	replacement.name = prop.name
+	replacement.transform = prop.transform
+	parent.remove_child(prop)
+	prop.queue_free()
+	parent.add_child(replacement)
+	parent.move_child(replacement, sibling_index)
