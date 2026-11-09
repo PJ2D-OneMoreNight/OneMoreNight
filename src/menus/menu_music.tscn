@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="AudioStream" path="res://assets/music/first_theme.mp3" id="1_theme"]
+
+[node name="MenuMusic" type="AudioStreamPlayer"]
+stream = ExtResource("1_theme")
+bus = &"music"

@@ -11,9 +11,15 @@ config_version=5
 [application]
 
 config/name="PJ2D"
-run/main_scene="res://src/menus/main_menu.tscn"
+run/main_scene="res://src/menus/team_intro.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/show_image=false
 config/icon="res://icon.svg"
+
+[audio]
+
+buses/default_bus_layout="uid://cc40p0ryd43cb"
 
 [autoload]
 
@@ -21,6 +27,7 @@ DebugManager="*uid://8kdhis6c5xcp"
 ItemsManager="*res://src/singleton/items_manager.gd"
 LevelManager="*res://src/singleton/level_manager.gd"
 DamageManager="*res://src/singleton/damage_manager.gd"
+MenuMusic="*res://src/menus/menu_music.tscn"
 
 [display]
 

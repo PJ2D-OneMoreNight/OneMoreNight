@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/menus/team_intro.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/team/team_logo.png" id="2_logo"]
+[ext_resource type="AudioStream" path="res://assets/music/team_intro.mp3" id="3_audio"]
+
+[node name="TeamIntro" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.035, 0.035, 0.05, 1)
+
+[node name="TeamLogo" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="IntroAudio" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_audio")
+bus = &"music"
