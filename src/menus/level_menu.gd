@@ -340,7 +340,7 @@ func _update_player_idle_timer(delta: float) -> void:
 
 	player_idle_time += delta
 	time_label.visible = player_idle_time > 0.3
-	time_label.text = "%d" % ceil(player_idle_time)
+	time_label.text = "%d" % ceil(PLAYER_IDLE_TIMEOUT - player_idle_time)
 	if player_idle_time >= PLAYER_IDLE_TIMEOUT:
 		_handle_player_idle_timeout()
 
