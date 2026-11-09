@@ -1,6 +1,7 @@
 class_name Player extends Item
 
 const HIT_BLOOD_PARTICLES = preload("res://src/player/hit_blood_particles.tscn")
+const BLOOD_SPATTER = preload("res://src/player/blood_spatter.tscn")
 
 @onready var body_lower: RigidBody2D = $BodyLower
 @onready var left_arm_lower: RigidBody2D = $LeftArmLower
@@ -95,7 +96,13 @@ func _apply_damage(_damage: float, _place: RigidBody2D, damage_limit: float) -> 
 	DamageManager.add_damage(applied_damage)
 	_show_damage_label(_place, applied_damage)
 	_spawn_hit_blood_particle(_place)
+	_spawn_blood_spatter(_place)
 	took_damage.emit(damage_taken)
+
+func _spawn_blood_spatter(body_part: RigidBody2D) -> void:
+	var spatter: Sprite2D = BLOOD_SPATTER.instantiate()
+	add_child(spatter)
+	spatter.position = body_part.position
 
 func _spawn_hit_blood_particle(body_part: RigidBody2D) -> void:
 	var particle: GPUParticles2D = HIT_BLOOD_PARTICLES.instantiate()
