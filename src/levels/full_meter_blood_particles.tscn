@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://ctho11ijuf3dc"]
+
+[ext_resource type="Texture2D" uid="uid://dw08vpoerpf8b" path="res://assets/particles/blood_drop.png" id="1_47oej"]
+[ext_resource type="Material" uid="uid://c3c2w4i0kqk13" path="res://resources/particles/blood_particles.tres" id="2_bw3h6"]
+
+[node name="FullMeterBloodParticles" type="GPUParticles2D" unique_id=232879167]
+amount = 18
+texture = ExtResource("1_47oej")
+lifetime = 0.65
+explosiveness = 0.05
+randomness = 0.29
+process_material = ExtResource("2_bw3h6")

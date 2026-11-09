@@ -23,11 +23,11 @@ var _initial_lights_joint_node_b: NodePath
 var _initial_durability: int
 
 func _ready() -> void:
+	_initial_durability = max_durability
 	_initial_pole_transform = pole.transform
 	_initial_lights_transform = lights.transform
 	_initial_lights_joint_node_a = lights_joint.node_a
 	_initial_lights_joint_node_b = lights_joint.node_b
-	_initial_durability = durability
 	super._ready()
 
 func _on_activate() -> void:
@@ -42,9 +42,11 @@ func _on_deactivate() -> void:
 	lights.freeze = true
 	pole.freeze = true
 	can_take_hit = true
-	if durability != _initial_durability:
-		durability = _initial_durability
-		durability_changed.emit(durability)
+	
+	#if durability != _initial_durability:
+	#durability = _initial_durability
+	#durability_changed.emit(durability)
+	
 	pole.transform = _initial_pole_transform
 	lights.transform = _initial_lights_transform
 	pole.linear_velocity = Vector2.ZERO
@@ -53,8 +55,8 @@ func _on_deactivate() -> void:
 	lights.angular_velocity = 0.0
 	pole.sleeping = true
 	lights.sleeping = true
-	lights_joint.node_a = _initial_lights_joint_node_a
-	lights_joint.node_b = _initial_lights_joint_node_b
+	#lights_joint.node_a = _initial_lights_joint_node_a
+	#lights_joint.node_b = _initial_lights_joint_node_b
 	lights_sprite.texture = CHANDELIER_SPRITE
 	lights_collision.shape = CHANDELIER_LIGHTS_COLLISION_NORMAL
 
