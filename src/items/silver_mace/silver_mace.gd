@@ -27,9 +27,10 @@ func _on_activate() -> void:
 	damage_body.rotation = 0
 	lost_durability = 0
 	can_do_damage = true
-	attack_area_collision.set_deferred("disabled", false)
 	damage_body.sync_to_physics = true
+	attack_area_collision.set_deferred("disabled", false)
 	gravity_area.set_deferred("monitoring", true)
+	gravity_area.gravity_space_override = Area2D.SPACE_OVERRIDE_REPLACE
 
 func _on_deactivate() -> void:
 	damage_body.rotation = 0
@@ -38,13 +39,16 @@ func _on_deactivate() -> void:
 	#damage_body.sync_to_physics = false
 	attack_area_collision.set_deferred("disabled", true)
 	gravity_area.set_deferred("monitoring", false)
+	gravity_area.gravity_space_override = Area2D.SPACE_OVERRIDE_REPLACE
 
 func _on_broken() -> void:
 	#damage_body.sync_to_physics = false
 	can_do_damage = false
 	attack_area_collision.set_deferred("disabled", true)
 	gravity_area.set_deferred("monitoring", false)
+	gravity_area.gravity_space_override = Area2D.SPACE_OVERRIDE_DISABLED
 	
+	damage_body.rotation_degrees = int(damage_body.rotation_degrees) % 360
 	var tween: Tween = create_tween()
 	tween.tween_property(damage_body, "rotation_degrees", 0, 1).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 

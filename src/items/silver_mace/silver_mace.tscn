@@ -47,7 +47,6 @@ shape = SubResource("CapsuleShape2D_cb5bf")
 [node name="DamageArea" type="Area2D" parent="DamageBody" unique_id=2061660644]
 position = Vector2(0, 57)
 collision_layer = 4
-gravity_space_override = 1
 gravity_point = true
 gravity = 9800.0
 metadata/_edit_group_ = true
