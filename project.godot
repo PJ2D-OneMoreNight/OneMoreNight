@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="PJ2D"
-run/main_scene="uid://cah1tmomddkqb"
+run/main_scene="res://src/menus/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 DebugManager="*uid://8kdhis6c5xcp"
 ItemsManager="*res://src/singleton/items_manager.gd"
+LevelManager="*res://src/singleton/level_manager.gd"
 DamageManager="*res://src/singleton/damage_manager.gd"
 
 [display]
@@ -65,6 +66,7 @@ DEBUG_TOGGLE_PHYSICS={
 2d_physics/layer_1="player"
 2d_physics/layer_2="map"
 2d_physics/layer_3="item"
+2d_physics/layer_4="prop"
 
 [physics]
 

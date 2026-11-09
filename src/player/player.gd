@@ -243,16 +243,19 @@ func _on_body_part_body_entered(body: Node, body_part: RigidBody2D) -> void:
 	if not is_active:
 		return
 	var hit_wall := body is TileMapLayer
-	var hit_chandelier := false
-	if body is RigidBody2D:
-		hit_chandelier = body.get_parent() is Chandelier
-	if not hit_wall and not hit_chandelier:
+	var hit_prop := false
+	if body is ItemPart:
+		hit_prop = body.item.is_in_group("props")
+	if not hit_wall and not hit_prop:
 		return
 
 	var previous_velocity: Vector2 = _last_body_velocities.get(body_part, body_part.linear_velocity)
 	var impact_damage: float = body_part.mass * (previous_velocity - body_part.linear_velocity).length() * IMPACT_DAMAGE_SCALE
 	if impact_damage < MIN_WALL_COLLISION_DAMAGE:
 		return
+	
+	if hit_prop:
+		body.item.lose_durability()
 
 	_apply_damage(impact_damage, body_part, MAX_WALL_COLLISION_DAMAGE)
 

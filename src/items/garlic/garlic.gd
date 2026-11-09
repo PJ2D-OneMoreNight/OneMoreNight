@@ -32,20 +32,27 @@ func _on_body_entered(body: Node2D) -> void:
 	if _triggered:
 		return
 	
-	if body is not PlayerPart:
+	if body is not ItemPart:
 		return
 	
-	var part = body as PlayerPart
-	if not is_instance_valid(part.player):
+	var part = body as ItemPart
+	if !part.item:
 		return
-	
-	var player: Player = part.player
 
+	if part is PlayerPart:
+		var player: Player = part.player
+		trigger_area.set_deferred("monitoring", false)
+		player.apply_knockback_from(part, trigger_area.global_position, KNOCKBACK_SPEED)
+		player.take_damage(DAMAGE, part)
+	else:
+		var direction: Vector2 = (part.global_position - trigger_area.global_position).normalized()
+		if direction.is_zero_approx():
+			direction = Vector2.UP
+		part.linear_velocity *= 0.1
+		part.apply_central_impulse(part.mass * direction * KNOCKBACK_SPEED * part.gravity_scale * 0.2)
+	
 	_triggered = true
-	trigger_area.set_deferred("monitoring", false)
-	player.apply_knockback_from(part, trigger_area.global_position, KNOCKBACK_SPEED)
-	lose_durability(1, false)
-	player.take_damage(DAMAGE, part)
+	lose_durability(1)
 
 func _on_broken() -> void:
 	icon.show()

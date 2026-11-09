@@ -1,10 +1,19 @@
-class_name Level extends Node2D
+class_name LevelMenu extends Node2D
 
 ## Threshold (in pixels) of the movement needed to trigger a drag for an existing item.
 const DRAG_THRESHOLD: float = 8.0
-const DAMAGE_TARGET: float = 1000.0
+const ITEM_CHANGE_SCENE_PATH: String = "res://src/menus/item_change_menu.tscn"
+const WIN_SCENE_PATH: String = "res://src/menus/win_menu.tscn"
+const LOSE_SCENE_PATH: String = "res://src/menus/lose_menu.tscn"
+const PLAYER_IDLE_TIMEOUT: float = 5.0
+const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
 
-@onready var map: Map = $Map
+@export var sandbox_mode: bool = false
+
+var map: Map
+var damage_target: float
+var pre_run_item_placements: Array[Dictionary] = []
+
 @onready var hud: CanvasLayer = $HUD
 @onready var inventory: Inventory = $HUD/PlacementHUD/InventoryOffset/InventoryControls/Inventory
 
@@ -14,9 +23,11 @@ const DAMAGE_TARGET: float = 1000.0
 @onready var start_button: Button = $HUD/PlacementHUD/VBoxContainer2/StartButton
 @onready var placement_hud: MarginContainer = $HUD/PlacementHUD
 @onready var running_hud: MarginContainer = $HUD/RunningHUD
-@onready var damage_label: Label = $HUD/RunningHUD/VBoxContainer/Damage_label
-@onready var damage_progress_bar: ProgressBar = $HUD/RunningHUD/VBoxContainer/DamageProgressContainer/DamageProgressBar
-@onready var next_level_button: Button = $HUD/RunningHUD/Actions/NextLevelButton
+@onready var damage_label: Label = $HUD/RunningHUD/HBoxContainer/VBoxContainer/VBoxContainer/Damage_label
+@onready var damage_progress_bar: ProgressBar = $HUD/RunningHUD/HBoxContainer/VBoxContainer/VBoxContainer/DamageProgressContainer/DamageProgressBar
+@onready var next_level_button: Button = $HUD/RunningHUD/HBoxContainer/VBoxContainer/Actions/NextLevelButton
+@onready var restart_button: Button = $HUD/RunningHUD/HBoxContainer/VBoxContainer/Actions/RestartButton
+@onready var time_label: Label = $HUD/RunningHUD/HBoxContainer/TimeLabel
 @onready var score_label: Label = $HUD/ScoreLabel
 
 @onready var debug_ui: CanvasLayer = $DEBUG_UI
@@ -25,6 +36,7 @@ const DAMAGE_TARGET: float = 1000.0
 @onready var debug_physics_speed_label: Label = $DEBUG_UI/MarginContainer/VBoxContainer/PhysicsSpeedLabel
 @onready var debug_physics_speed_slider: HSlider = $DEBUG_UI/MarginContainer/VBoxContainer/PhysicsSpeedSlider
 @onready var debug_player_body_info_label: Label = $DEBUG_UI/MarginContainer/VBoxContainer/PlayerBodyInfoLabel
+@onready var level_container: Node2D = $Level
 
 var debug_is_physics_paused: bool = false
 var debug_physics_speed: float = 1.0
@@ -36,6 +48,8 @@ var equipped_scene: PackedScene = null
 var equipped_spawner: ItemSpawner = null
 var has_started := false
 var level_completed := false
+var player_idle_time: float = 0.0
+var idle_timeout_in_progress: bool = false
 
 var is_pointer_down := false
 var drag_gesture_started := false
@@ -47,6 +61,15 @@ var drag_original_cell := Vector2i.ZERO
 var drag_original_rotation := 0
 
 func _ready() -> void:
+	if not _load_level_instance():
+		return
+
+	damage_target = DamageManager.get_threshold_for_level(LevelManager.current_level_number)
+	damage_progress_bar.max_value = damage_target
+	if LevelManager.is_last_level():
+		next_level_button.text = "Terminar"
+	if not sandbox_mode and LevelManager.restarts_used_this_level >= LevelManager.MAX_RESTARTS_PER_LEVEL:
+		restart_button.text = "Desistir"
 	DamageManager.start_level()
 	running_hud.hide()
 	placement_hud.show()
@@ -58,6 +81,9 @@ func _ready() -> void:
 	clear_grid_button.pressed.connect(_clear_placed_items)
 	next_level_button.pressed.connect(_on_next_level_button_pressed)
 	next_level_button.disabled = true
+	if sandbox_mode:
+		next_level_button.hide()
+	inventory.map = map
 	inventory.populate(ItemsManager.item_scenes)
 	_connect_item_spawners()
 	_update_action_buttons()
@@ -68,10 +94,30 @@ func _ready() -> void:
 	
 	DebugManager.debug_mode_toggled.connect(_on_debug_mode_toggled)
 
+func _load_level_instance() -> bool:
+	var level_scene := LevelManager.get_current_scene()
+	if level_scene == null:
+		return false
+	var instance := level_scene.instantiate() as Node2D
+	if instance == null:
+		push_error("LevelMenu: current level scene root is not a Node2D.")
+		return false
+	level_container.add_child(instance)
+	map = instance.get_node_or_null("Map") as Map
+	if map == null:
+		push_error("LevelMenu: current level scene does not contain a Map.")
+		instance.queue_free()
+		return false
+	return true
+
 func _connect_item_spawners() -> void:
 	for child in hud.find_children("*", "", true, false):
 		if child is ItemSpawner:
-			child.item_spawned.connect(_on_item_spawner_spawned)
+			var spawner := child as ItemSpawner
+			spawner.map = map
+			var callback := Callable(self, "_on_item_spawner_spawned")
+			if not spawner.item_spawned.is_connected(callback):
+				spawner.item_spawned.connect(callback)
 
 func _on_item_spawner_spawned(item: Item, scene: PackedScene, spawner: ItemSpawner) -> void:
 	if has_started:
@@ -120,11 +166,18 @@ func start_dragging(item: Item) -> void:
 func start() -> void:
 	if has_started or not _has_player():
 		return
+	if not _capture_pre_run_item_placements():
+		return
 	has_started = true
+	player_idle_time = 0.0
+	idle_timeout_in_progress = false
 	_deselect_item()
 	placement_hud.hide()
 	running_hud.show()
 	_on_player_took_damage(0.0)
+	
+	if map.hide_on_start:
+		map.hide_outline()
 	
 	# Activate all items
 	for item in map.placed_items:
@@ -154,22 +207,52 @@ func _has_player() -> bool:
 			return true
 	return false
 
+func _capture_pre_run_item_placements() -> bool:
+	var placements: Array[Dictionary] = []
+	for item in map.placed_items:
+		if not is_instance_valid(item):
+			continue
+		if item.scene_file_path.is_empty():
+			push_error("LevelMenu: item '%s' has no source scene to restore." % item.name)
+			return false
+		var item_scene := ResourceLoader.load(item.scene_file_path) as PackedScene
+		if item_scene == null:
+			push_error("LevelMenu: could not find the scene for item '%s'." % item.name)
+			return false
+		placements.append({
+			"scene": item_scene,
+			"cell": item.grid_position,
+			"rotation": item.rotated,
+		})
+	pre_run_item_placements = placements
+	return true
+
 func _on_player_took_damage(damage: float) -> void:
-	damage_label.text = "damage: %.1f / %.0f" % [damage, DAMAGE_TARGET]
-	damage_progress_bar.value = clampf(damage, 0.0, DAMAGE_TARGET)
+	if has_started:
+		player_idle_time = 0.0
+	damage_label.text = "damage: %.1f / %.0f" % [damage, damage_target]
+	damage_progress_bar.value = clampf(damage, 0.0, damage_target)
 	_update_score_label()
-	level_completed = damage >= DAMAGE_TARGET
+	level_completed = damage >= damage_target
 	next_level_button.disabled = not level_completed
 
 func _update_score_label() -> void:
 	score_label.text = "Score: %.1f" % DamageManager.score
 
 func _on_next_level_button_pressed() -> void:
-	if not level_completed:
+	if not level_completed or sandbox_mode:
 		return
-	var error := get_tree().change_scene_to_file("res://src/menus/item_change_menu.tscn")
+	if LevelManager.is_last_level():
+		var win_error := get_tree().change_scene_to_file(WIN_SCENE_PATH)
+		if win_error != OK:
+			push_error("LevelMenu: could not open the win screen (error %d)." % win_error)
+			return
+		DamageManager.finish_game()
+		return
+
+	var error := get_tree().change_scene_to_file(ITEM_CHANGE_SCENE_PATH)
 	if error != OK:
-		push_error("Level: could not open item selection (error %d)." % error)
+		push_error("LevelMenu: could not open item selection (error %d)." % error)
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("DEBUG_TOGGLE_PHYSICS") and DebugManager.debug_mode:
@@ -238,6 +321,64 @@ func _process(_delta: float) -> void:
 			(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) / (1.0 / Engine.physics_ticks_per_second)) * 100
 		]
 		_update_debug_player_info()
+	_update_player_idle_timer(_delta)
+
+func _update_player_idle_timer(delta: float) -> void:
+	if (
+		not has_started
+		or idle_timeout_in_progress
+		or debug_is_physics_paused
+		or debug_physics_speed <= 0.0
+	):
+		return
+
+	var player := _get_running_player()
+	if not is_instance_valid(player) or not _is_player_stationary(player):
+		player_idle_time = 0.0
+		return
+
+	player_idle_time += delta
+	time_label.visible = player_idle_time > 0.3
+	time_label.text = "%d" % ceil(PLAYER_IDLE_TIMEOUT - player_idle_time)
+	if player_idle_time >= PLAYER_IDLE_TIMEOUT:
+		_handle_player_idle_timeout()
+
+func _get_running_player() -> Player:
+	if map == null:
+		return null
+	for item in map.placed_items:
+		if item is Player and is_instance_valid(item) and item.is_active:
+			return item as Player
+	return null
+
+func _is_player_stationary(player: Player) -> bool:
+	var found_body_part := false
+	for child in player.get_children():
+		if child is RigidBody2D:
+			found_body_part = true
+			var body_part := child as RigidBody2D
+			if (
+				absf(body_part.linear_velocity.x) >= PLAYER_IDLE_LINEAR_SPEED
+				or absf(body_part.linear_velocity.y) >= PLAYER_IDLE_LINEAR_SPEED
+			):
+				return false
+	return found_body_part
+
+func _handle_player_idle_timeout() -> void:
+	idle_timeout_in_progress = true
+	_stop_run_physics()
+	if level_completed and not sandbox_mode:
+		_on_next_level_button_pressed()
+	else:
+		_on_restart_button_pressed()
+
+func _stop_run_physics() -> void:
+	for item in map.placed_items:
+		if is_instance_valid(item):
+			item.deactivate()
+	for prop in get_tree().get_nodes_in_group("props"):
+		if prop is Item:
+			(prop as Item).deactivate()
 
 func _update_debug_player_info() -> void:
 	var player := _get_player()
@@ -495,5 +636,61 @@ func _update_physics_pause_ui() -> void:
 	else:
 		debug_physics_pause_button.text = "Pause Physics"
 func _on_restart_button_pressed() -> void:
+	if not sandbox_mode and not LevelManager.consume_level_restart():
+		var lose_error := get_tree().change_scene_to_file(LOSE_SCENE_PATH)
+		if lose_error != OK:
+			push_error("LevelMenu: could not open the lose screen (error %d)." % lose_error)
+		return
+
+	if not sandbox_mode and LevelManager.restarts_used_this_level >= LevelManager.MAX_RESTARTS_PER_LEVEL:
+		restart_button.text = "Desistir"
 	DamageManager.reset_current_level()
-	get_tree().reload_current_scene()
+	_restore_pre_run_placement()
+
+func _restore_pre_run_placement() -> void:
+	if pre_run_item_placements.is_empty():
+		push_error("LevelMenu: no pre-run item placements are available to restore.")
+		return
+
+	for prop in get_tree().get_nodes_in_group("props"):
+		if prop is Item:
+			(prop as Item).deactivate()
+
+	for item in map.placed_items.duplicate():
+		if not is_instance_valid(item):
+			continue
+		item.deactivate()
+		map.unregister_item(item)
+		if item.get_parent() == map:
+			map.remove_child(item)
+		item.queue_free()
+
+	for placement in pre_run_item_placements:
+		var item_scene: PackedScene = placement["scene"]
+		var item_cell: Vector2i = placement["cell"]
+		var item_rotation: int = placement["rotation"]
+		var item := item_scene.instantiate() as Item
+		if item == null:
+			push_error("LevelMenu: a saved item scene did not instantiate an Item.")
+			continue
+		map.add_child(item)
+		item.deactivate()
+		if item is Player:
+			item.took_damage.connect(_on_player_took_damage)
+		if not map.place_item(item, item_cell, item_rotation):
+			push_error("LevelMenu: could not restore item '%s' to its saved placement." % item.name)
+			item.queue_free()
+
+	has_started = false
+	level_completed = false
+	dragging_item = null
+	selected_item = null
+	equipped_scene = null
+	_set_equipped_spawner(null)
+	_clear_drag_state()
+	if map.hide_on_start:
+		map.show_outline()
+	_on_player_took_damage(0.0)
+	running_hud.hide()
+	placement_hud.show()
+	_update_action_buttons()
