@@ -14,7 +14,6 @@ func _init() -> void:
 		[1, 1],
 		[1, 1],
 	]
-	durability = 1
 	icon_texture = preload("res://assets/items/garlic_bomb/garlic_bomb.png")
 
 func _ready() -> void:
@@ -53,7 +52,7 @@ func _on_body_entered(body: Node2D) -> void:
 		part.apply_central_impulse(part.mass * direction * KNOCKBACK_SPEED * part.gravity_scale * 0.2)
 	
 	_triggered = true
-	lose_durability(1)
+	lose_durability(1, false)
 
 func _on_broken() -> void:
 	icon.show()

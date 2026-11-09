@@ -18,6 +18,7 @@ const GLASS_PARTICLES = preload("res://src/levels/props/chandelier/glass_particl
 var can_take_hit: bool = false
 
 func _on_activate() -> void:
+	lights.collision_mask = 3
 	lights.freeze = false
 	pole.freeze = false
 	can_take_hit = true
@@ -25,16 +26,18 @@ func _on_activate() -> void:
 	lights_collision.shape = CHANDELIER_LIGHTS_COLLISION_NORMAL
 
 func _on_deactivate() -> void:
+	lights.collision_mask = 3
+	cooldown_timer.stop()
 	lights.freeze = true
 	pole.freeze = true
 	can_take_hit = true
 	lights_sprite.texture = CHANDELIER_SPRITE
 	lights_collision.shape = CHANDELIER_LIGHTS_COLLISION_NORMAL
 
-func lose_durability(amount: int = 1) -> int:
+func lose_durability(amount: int = 1, _show_bar: bool = true) -> int:
 	if !can_take_hit:
 		return durability
-	var res = super.lose_durability(amount)
+	var res = super.lose_durability(amount, false)
 	can_take_hit = false
 	cooldown_timer.start()
 	return res
@@ -42,6 +45,7 @@ func lose_durability(amount: int = 1) -> int:
 func _on_broken() -> void:
 	lights_sprite.texture = CHANDELIER_BROKEN_SPRITE
 	lights_collision.shape = CHANDELIER_LIGHTS_COLLISION_BROKEN
+	lights.collision_mask = 7
 	lights_joint.node_a = ""
 	lights_joint.node_b = ""
 	lights.linear_velocity *= 0.1
