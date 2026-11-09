@@ -24,10 +24,11 @@ var pre_run_item_placements: Array[Dictionary] = []
 @onready var start_button: Button = $HUD/PlacementHUD/VBoxContainer2/StartButton
 @onready var placement_hud: MarginContainer = $HUD/PlacementHUD
 @onready var running_hud: MarginContainer = $HUD/RunningHUD
-@onready var damage_label: Label = $HUD/RunningHUD/VBoxContainer/Damage_label
-@onready var damage_progress_bar: ProgressBar = $HUD/RunningHUD/VBoxContainer/DamageProgressContainer/DamageProgressBar
-@onready var next_level_button: Button = $HUD/RunningHUD/Actions/NextLevelButton
-@onready var restart_button: Button = $HUD/RunningHUD/Actions/RestartButton
+@onready var damage_label: Label = $HUD/RunningHUD/HBoxContainer/VBoxContainer/VBoxContainer/Damage_label
+@onready var damage_progress_bar: ProgressBar = $HUD/RunningHUD/HBoxContainer/VBoxContainer/VBoxContainer/DamageProgressContainer/DamageProgressBar
+@onready var next_level_button: Button = $HUD/RunningHUD/HBoxContainer/VBoxContainer/Actions/NextLevelButton
+@onready var restart_button: Button = $HUD/RunningHUD/HBoxContainer/VBoxContainer/Actions/RestartButton
+@onready var time_label: Label = $HUD/RunningHUD/HBoxContainer/TimeLabel
 @onready var score_label: Label = $HUD/ScoreLabel
 
 @onready var debug_ui: CanvasLayer = $DEBUG_UI
@@ -338,6 +339,8 @@ func _update_player_idle_timer(delta: float) -> void:
 		return
 
 	player_idle_time += delta
+	time_label.visible = player_idle_time > 0.3
+	time_label.text = "%d" % ceil(player_idle_time)
 	if player_idle_time >= PLAYER_IDLE_TIMEOUT:
 		_handle_player_idle_timeout()
 
@@ -662,8 +665,8 @@ func _restore_pre_run_placement() -> void:
 
 	for placement in pre_run_item_placements:
 		var item_scene: PackedScene = placement["scene"]
-		var cell: Vector2i = placement["cell"]
-		var rotation: int = placement["rotation"]
+		var item_cell: Vector2i = placement["cell"]
+		var item_rotation: int = placement["rotation"]
 		var item := item_scene.instantiate() as Item
 		if item == null:
 			push_error("LevelMenu: a saved item scene did not instantiate an Item.")
@@ -672,7 +675,7 @@ func _restore_pre_run_placement() -> void:
 		item.deactivate()
 		if item is Player:
 			item.took_damage.connect(_on_player_took_damage)
-		if not map.place_item(item, cell, rotation):
+		if not map.place_item(item, item_cell, item_rotation):
 			push_error("LevelMenu: could not restore item '%s' to its saved placement." % item.name)
 			item.queue_free()
 
