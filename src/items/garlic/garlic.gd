@@ -52,7 +52,7 @@ func _on_body_entered(body: Node2D) -> void:
 		part.apply_central_impulse(part.mass * direction * KNOCKBACK_SPEED * part.gravity_scale * 0.2)
 	
 	_triggered = true
-	lose_durability(1)
+	lose_durability(1, false)
 
 func _on_broken() -> void:
 	icon.show()
