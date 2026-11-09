@@ -6,8 +6,7 @@ const ITEM_CHANGE_SCENE_PATH: String = "res://src/menus/item_change_menu.tscn"
 const WIN_SCENE_PATH: String = "res://src/menus/win_menu.tscn"
 const LOSE_SCENE_PATH: String = "res://src/menus/lose_menu.tscn"
 const PLAYER_IDLE_TIMEOUT: float = 5.0
-const PLAYER_IDLE_LINEAR_SPEED: float = 15.0
-const PLAYER_IDLE_ANGULAR_SPEED: float = 0.5
+const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
 
 @export var sandbox_mode: bool = false
 
@@ -359,9 +358,8 @@ func _is_player_stationary(player: Player) -> bool:
 			found_body_part = true
 			var body_part := child as RigidBody2D
 			if (
-				body_part.linear_velocity.length_squared()
-					> PLAYER_IDLE_LINEAR_SPEED * PLAYER_IDLE_LINEAR_SPEED
-				or absf(body_part.angular_velocity) > PLAYER_IDLE_ANGULAR_SPEED
+				absf(body_part.linear_velocity.x) >= PLAYER_IDLE_LINEAR_SPEED
+				or absf(body_part.linear_velocity.y) >= PLAYER_IDLE_LINEAR_SPEED
 			):
 				return false
 	return found_body_part
@@ -653,6 +651,10 @@ func _restore_pre_run_placement() -> void:
 	if pre_run_item_placements.is_empty():
 		push_error("LevelMenu: no pre-run item placements are available to restore.")
 		return
+
+	for prop in get_tree().get_nodes_in_group("props"):
+		if prop is Item:
+			(prop as Item).deactivate()
 
 	for item in map.placed_items.duplicate():
 		if not is_instance_valid(item):
