@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/inventory/inventory.gd" id="1_inventory"]
+[ext_resource type="PackedScene" uid="uid://ct6lp5xcmjuxv" path="res://src/items/item_spawner.tscn" id="2_item_spawner"]
+
+[node name="Inventory" type="GridContainer"]
+script = ExtResource("1_inventory")
+columns = 2
+item_spawner_scene = ExtResource("2_item_spawner")

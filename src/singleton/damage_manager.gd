@@ -1,0 +1,84 @@
+extends Node
+
+const HIGHSCORES_PATH: String = "user://highscores.cfg"
+const BASE_DAMAGE_THRESHOLD: float = 1000.0
+const DAMAGE_THRESHOLD_INCREMENT: float = 100.0
+
+var score: float = 0.0
+var highscores: Array[float] = []
+var _level_start_score: float = 0.0
+var _level_start_highscores: Array[float] = []
+
+
+func _ready() -> void:
+	_load_highscores()
+
+
+func add_damage(damage: float) -> void:
+	if not is_finite(damage):
+		push_error("DamageManager: damage must be a finite number.")
+		return
+	if damage <= 0.0:
+		return
+	score += damage
+
+
+func get_threshold_for_level(level_number: int) -> float:
+	if level_number < 1:
+		push_error("DamageManager: level number must be positive.")
+		return BASE_DAMAGE_THRESHOLD
+	return BASE_DAMAGE_THRESHOLD + (level_number - 1) * DAMAGE_THRESHOLD_INCREMENT
+
+
+func start_new_run() -> void:
+	score = 0.0
+	_level_start_score = 0.0
+	_level_start_highscores = highscores.duplicate()
+
+
+func start_level() -> void:
+	_level_start_score = score
+	_level_start_highscores = highscores.duplicate()
+
+
+func reset_current_level() -> void:
+	score = _level_start_score
+	highscores = _level_start_highscores.duplicate()
+
+
+func finish_game() -> void:
+	if score > 0.0:
+		highscores.append(score)
+		highscores.sort_custom(func(a: float, b: float) -> bool: return a > b)
+		_save_highscores()
+	score = 0.0
+
+
+func _load_highscores() -> void:
+	var config := ConfigFile.new()
+	var error := config.load(HIGHSCORES_PATH)
+	if error == ERR_FILE_NOT_FOUND:
+		return
+	if error != OK:
+		push_error("DamageManager: could not load highscores (error %d)." % error)
+		return
+
+	var saved_scores: Variant = config.get_value("scores", "highscores", [])
+	if not saved_scores is Array:
+		push_error("DamageManager: saved highscores are not a list.")
+		return
+
+	for saved_score in saved_scores:
+		if saved_score is int or saved_score is float:
+			var highscore := float(saved_score)
+			if highscore > 0.0 and is_finite(highscore):
+				highscores.append(highscore)
+	highscores.sort_custom(func(a: float, b: float) -> bool: return a > b)
+
+
+func _save_highscores() -> void:
+	var config := ConfigFile.new()
+	config.set_value("scores", "highscores", highscores)
+	var error := config.save(HIGHSCORES_PATH)
+	if error != OK:
+		push_error("DamageManager: could not save highscores (error %d)." % error)

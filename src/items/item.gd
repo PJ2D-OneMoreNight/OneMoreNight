@@ -10,6 +10,12 @@ enum PlacementSurface {
 	BACKGROUND = 8,
 }
 
+enum PlacementState {
+	PLACEABLE,
+	UNPLACEABLE,
+	SELECTED,
+}
+
 signal durability_changed(current_durability: int)
 signal broken
 
@@ -170,13 +176,17 @@ func is_valid_grid_shape(shape: Array) -> bool:
 func get_grid_shape_size() -> Vector2:
 	return Vector2(grid_shape[0].size(), grid_shape.size())
 
-func set_currently_placeable(placeable: bool):
-	if placeable:
-		modulate = Color(1.0, 1.0, 1.0, 0.85)
-		outline_sprite.material.set_shader_parameter("line_color", Color(1.0, 1.0, 1.0))
-	else:
-		modulate = Color(1.0, 0.15, 0.15, 0.85)
-		outline_sprite.material.set_shader_parameter("line_color", Color(1.0, 0.15, 0.15))
+func set_placement_state(state: PlacementState):
+	match state:
+		PlacementState.PLACEABLE:
+			modulate = Color(1.0, 1.0, 1.0, 0.85)
+			outline_sprite.material.set_shader_parameter("line_color", Color(1.0, 1.0, 1.0))
+		PlacementState.UNPLACEABLE:
+			modulate = Color(1.0, 0.15, 0.15, 0.85)
+			outline_sprite.material.set_shader_parameter("line_color", Color(1.0, 0.15, 0.15))
+		PlacementState.SELECTED:
+			modulate = Color(1.0, 0.8, 0.45, 1.0)
+			outline_sprite.material.set_shader_parameter("line_color", Color(1.0, 0.8, 0.45))
 
 ## Enables this item for normal use.
 func activate() -> void:

@@ -6,19 +6,42 @@ const CELL_SIZE: float = 32.0
 var occupancy: Dictionary[Vector2i, Item] = {} ## Maps map coordinates with items (for simpler collision)
 var placed_items: Array[Item] = [] ## All the items currently placed
 
-@export var hide_on_start: bool = true ## Debugging: Disable this to show the body at runtime
+@export var hide_on_start: bool = true ## Hides the grid when the level starts
+@export var show_atlas: bool = false ## Debugging: Disable this to show the body at runtime
+var outline_color: Color = Color(0.79417425, 0.6080301, 0.50956357, 0.65800005)
+var bad_outline_color: Color = Color("ff000099")
 
 func _ready() -> void:
-	if hide_on_start:
+	show_outline()
+	if show_atlas:
+		show_body()
+	else:
 		hide_body()
+
+func hide_outline():
+	var c: Color = outline_color
+	c.a = 0
+	material.set_shader_parameter("line_color", c)
+	
+	c = bad_outline_color
+	c.a = 0
+	material.set_shader_parameter("bad_line_color", c)
+	material.set_shader_parameter("bad_fill_color", c)
+
+func show_outline():
+	material.set_shader_parameter("line_color", outline_color)
+	material.set_shader_parameter("bad_line_color", bad_outline_color)
+	material.set_shader_parameter("bad_fill_color", bad_outline_color)
 
 ## Hides ONLY the map body
 func hide_body():
-	self_modulate.a = 0
+	material.set_shader_parameter("show_tile_art", false)
+	#self_modulate.a = 0
 
 ## Shows ONLY the map body
 func show_body():
-	self_modulate.a = 1 
+	material.set_shader_parameter("show_tile_art", true)
+	#self_modulate.a = 1
 
 func get_tile_at(cell: Vector2i) -> MapTile:
 	return MapTile.get_tile(get_cell_atlas_coords(cell))

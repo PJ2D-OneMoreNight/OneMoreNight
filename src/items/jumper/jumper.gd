@@ -1,5 +1,12 @@
 class_name Jumper extends Item
 
+@onready var cooldown_timer: Timer = $CooldownTimer
+@onready var trigger_area: Area2D = $TriggerArea
+@onready var sprite: Sprite2D = $Sprite2D
+
+const JUMP_FORCE: float = 1000
+var armed: bool = false
+
 func _init() -> void:
 	grid_shape = [
 		[1, 1, 1, 1, 1],
@@ -8,7 +15,48 @@ func _init() -> void:
 	]
 
 func _on_activate() -> void:
-	pass
+	armed = true
+	trigger_area.set_deferred("monitoring", true)
 
 func _on_deactivate() -> void:
-	pass
+	armed = false
+	trigger_area.set_deferred("monitoring", false)
+
+func _on_trigger_area_body_entered(body: Node2D) -> void:
+	if !armed:
+		return
+	
+	if body is not ItemPart:
+		return
+	
+	var part = body as ItemPart
+	if !part.item:
+		return
+	
+	if part is PlayerPart: # Player behavior
+		var player: Player = part.player
+		var direction_side = Vector2(player.get_current_global_position().x - sprite.global_position.x, 0) * 0.003
+		var direction = Vector2.UP + direction_side
+		direction = direction.normalized()
+		player.apply_knockback_direction(part, direction, JUMP_FORCE, 0, true)
+	else: # Prop behavior
+		var direction_side = Vector2(part.global_position.x - sprite.global_position.x, 0) * 0.003
+		var direction = Vector2.UP + direction_side
+		direction = direction.normalized()
+		part.linear_velocity *= 0
+		part.apply_central_impulse(part.mass * direction * JUMP_FORCE * part.gravity_scale)
+
+	lose_durability()
+	armed = false
+	cooldown_timer.start()
+	
+	var tween: Tween = create_tween()
+	tween.tween_property(sprite, "scale", Vector2(0.25, 0.15), 0.1).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(sprite, "scale", Vector2(0.2, 0.2), 0.15).set_trans(Tween.TRANS_LINEAR).set_ease(Tween.EASE_IN_OUT)
+
+func _on_cooldown_timer_timeout() -> void:
+	armed = true
+
+func _on_broken() -> void:
+	armed = false
+	trigger_area.set_deferred("monitoring", false)

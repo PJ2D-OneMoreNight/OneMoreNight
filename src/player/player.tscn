@@ -3,7 +3,9 @@
 [ext_resource type="Script" uid="uid://b0mavf5q7eskf" path="res://src/player/player.gd" id="1_4anbu"]
 [ext_resource type="Texture2D" uid="uid://d4l4ygngqgoth" path="res://assets/level/map_body.png" id="2_mf2ua"]
 [ext_resource type="Texture2D" uid="uid://tj45kskwpsiq" path="res://assets/player/PLACEHOLDER_player_body.png" id="2_rxibo"]
+[ext_resource type="Script" uid="uid://b88dp6pgkjny4" path="res://src/player/player_part.gd" id="3_5f2sf"]
 [ext_resource type="Texture2D" uid="uid://dt4wjqi0wpskd" path="res://assets/player/player_body.png" id="3_244u8"]
+[ext_resource type="Script" uid="uid://bv2bc4lt5v7hu" path="res://addons/godot-rapier2d/custom_nodes/rapier_pin_joint_2d.gd" id="4_5f2sf"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_jiejy"]
 radius = 4.2939034
@@ -48,12 +50,14 @@ icon_texture = ExtResource("2_mf2ua")
 can_rotate = false
 metadata/_edit_vertical_guides_ = [48.0]
 
-[node name="LeftArmUpper" type="RigidBody2D" parent="." unique_id=903534048]
+[node name="LeftArmUpper" type="RigidBody2D" parent="." unique_id=903534048 node_paths=PackedStringArray("player")]
 position = Vector2(29.905003, 55.674995)
 rotation = 0.2443461
-collision_mask = 7
+collision_mask = 6
 mass = 3.0
-continuous_cd = 1
+angular_damp = 8.0
+script = ExtResource("3_5f2sf")
+player = NodePath("..")
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="LeftArmUpper" unique_id=470873636]
@@ -67,12 +71,14 @@ region_rect = Rect2(1276.3962, 1049.0486, 520.8391, 579.10986)
 position = Vector2(0, -0.66402435)
 shape = SubResource("CapsuleShape2D_jiejy")
 
-[node name="RightArmUpper" type="RigidBody2D" parent="." unique_id=1308886214]
+[node name="RightArmUpper" type="RigidBody2D" parent="." unique_id=1308886214 node_paths=PackedStringArray("player")]
 position = Vector2(64.405, 54.474995)
 rotation = -0.2443461
-collision_mask = 7
+collision_mask = 6
 mass = 3.0
-continuous_cd = 1
+angular_damp = 8.0
+script = ExtResource("3_5f2sf")
+player = NodePath("..")
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="RightArmUpper" unique_id=310258758]
@@ -86,11 +92,13 @@ region_rect = Rect2(2588.901, 1024.6179, 473.6648, 564.3822)
 position = Vector2(0, -0.664)
 shape = SubResource("CapsuleShape2D_o822w")
 
-[node name="RightLegUpper" type="RigidBody2D" parent="." unique_id=1152254777]
+[node name="RightLegUpper" type="RigidBody2D" parent="." unique_id=1152254777 node_paths=PackedStringArray("player")]
 position = Vector2(56.905003, 119.174995)
-collision_mask = 7
+collision_mask = 6
 mass = 8.0
-continuous_cd = 1
+angular_damp = 8.0
+script = ExtResource("3_5f2sf")
+player = NodePath("..")
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="RightLegUpper" unique_id=1625056220]
@@ -104,12 +112,16 @@ region_rect = Rect2(2330.88, 2472.5364, 451.3114, 748.94775)
 position = Vector2(0, -2)
 shape = SubResource("CapsuleShape2D_lb0fl")
 
-[node name="RightLegLower" type="RigidBody2D" parent="." unique_id=1332678165]
+[node name="RightLegLower" type="RigidBody2D" parent="." unique_id=1332678165 node_paths=PackedStringArray("player")]
 position = Vector2(54.905003, 155.17499)
-collision_mask = 7
+collision_mask = 6
 mass = 6.0
 gravity_scale = 2.0
-continuous_cd = 1
+angular_damp = 8.0
+script = ExtResource("3_5f2sf")
+player = NodePath("..")
+body_skin = 5.0
+additional_solver_iterations = 10
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="RightLegLower" unique_id=1485545879]
@@ -122,11 +134,13 @@ region_rect = Rect2(2290.624, 3261.2766, 443.41748, 1397.5334)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RightLegLower" unique_id=1185683357]
 shape = SubResource("CapsuleShape2D_83sfp")
 
-[node name="LeftLegUpper" type="RigidBody2D" parent="." unique_id=873977508]
+[node name="LeftLegUpper" type="RigidBody2D" parent="." unique_id=873977508 node_paths=PackedStringArray("player")]
 position = Vector2(38.905003, 119.174995)
-collision_mask = 7
+collision_mask = 6
 mass = 8.0
-continuous_cd = 1
+angular_damp = 8.0
+script = ExtResource("3_5f2sf")
+player = NodePath("..")
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="LeftLegUpper" unique_id=130220637]
@@ -140,12 +154,16 @@ region_rect = Rect2(1654.9669, 2477.2666, 451.3114, 748.94775)
 position = Vector2(0, -2)
 shape = SubResource("CapsuleShape2D_lb0fl")
 
-[node name="LeftLegLower" type="RigidBody2D" parent="." unique_id=20656847]
+[node name="LeftLegLower" type="RigidBody2D" parent="." unique_id=20656847 node_paths=PackedStringArray("player")]
 position = Vector2(40.905003, 155.17499)
-collision_mask = 7
+collision_mask = 6
 mass = 6.0
 gravity_scale = 2.0
-continuous_cd = 1
+angular_damp = 8.0
+script = ExtResource("3_5f2sf")
+player = NodePath("..")
+body_skin = 5.0
+additional_solver_iterations = 10
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="LeftLegLower" unique_id=1471276538]
@@ -157,11 +175,13 @@ region_rect = Rect2(1679.226, 3220.925, 443.4176, 1426.4924)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="LeftLegLower" unique_id=438010390]
 shape = SubResource("CapsuleShape2D_83sfp")
 
-[node name="BodyLower" type="RigidBody2D" parent="." unique_id=993396609]
+[node name="BodyLower" type="RigidBody2D" parent="." unique_id=993396609 node_paths=PackedStringArray("player")]
 position = Vector2(48, 90)
-collision_mask = 7
+collision_mask = 6
 mass = 14.0
-continuous_cd = 1
+angular_damp = 8.0
+script = ExtResource("3_5f2sf")
+player = NodePath("..")
 metadata/_edit_group_ = true
 
 [node name="Polygon2D2" type="Polygon2D" parent="BodyLower" unique_id=1099472998]
@@ -175,11 +195,13 @@ uv = PackedVector2Array(1648.9722, 2459.1719, 1990.4315, 2490.6604, 2355.0193, 2
 rotation = 1.5707964
 shape = SubResource("CapsuleShape2D_j1fjd")
 
-[node name="Head" type="RigidBody2D" parent="." unique_id=2081622280]
+[node name="Head" type="RigidBody2D" parent="." unique_id=2081622280 node_paths=PackedStringArray("player")]
 position = Vector2(47.905003, 28.174995)
-collision_mask = 7
+collision_mask = 6
 mass = 6.0
-continuous_cd = 1
+angular_damp = 8.0
+script = ExtResource("3_5f2sf")
+player = NodePath("..")
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="Head" unique_id=89116848]
@@ -192,11 +214,13 @@ region_rect = Rect2(1704.7361, 85.18201, 979.3828, 804.1207)
 rotation = 1.5707964
 shape = SubResource("CapsuleShape2D_nlwiv")
 
-[node name="BodyUpper" type="RigidBody2D" parent="." unique_id=143791919]
+[node name="BodyUpper" type="RigidBody2D" parent="." unique_id=143791919 node_paths=PackedStringArray("player")]
 position = Vector2(47.905003, 60.174995)
-collision_mask = 7
+collision_mask = 6
 mass = 14.0
-continuous_cd = 1
+angular_damp = 8.0
+script = ExtResource("3_5f2sf")
+player = NodePath("..")
 metadata/_edit_group_ = true
 
 [node name="Polygon2D2" type="Polygon2D" parent="BodyUpper" unique_id=912849629]
@@ -217,13 +241,15 @@ uv = PackedVector2Array(2911.224, 638.15497, 3295.5698, 645.22876, 3309.7173, 86
 position = Vector2(0, 3)
 shape = SubResource("CapsuleShape2D_adxkb")
 
-[node name="LeftArmLower" type="RigidBody2D" parent="." unique_id=1500655867]
+[node name="LeftArmLower" type="RigidBody2D" parent="." unique_id=1500655867 node_paths=PackedStringArray("player")]
 position = Vector2(22.789003, 84.770996)
 rotation = 0.2443461
-collision_mask = 7
+collision_mask = 6
 mass = 2.0
-gravity_scale = 3.0
-continuous_cd = 1
+angular_damp = 8.0
+script = ExtResource("3_5f2sf")
+player = NodePath("..")
+body_skin = 5.0
 metadata/_edit_group_ = true
 
 [node name="Polygon2D" type="Polygon2D" parent="LeftArmLower" unique_id=2070528006]
@@ -238,13 +264,15 @@ uv = PackedVector2Array(1177.0725, 1529.2639, 1399.616, 1689.0388, 797.6073, 249
 position = Vector2(3.8146973e-06, -0.5866699)
 shape = SubResource("CapsuleShape2D_244u8")
 
-[node name="RightArmLower" type="RigidBody2D" parent="." unique_id=1508178065]
+[node name="RightArmLower" type="RigidBody2D" parent="." unique_id=1508178065 node_paths=PackedStringArray("player")]
 position = Vector2(71.618, 83.672)
 rotation = -0.2443461
-collision_mask = 7
+collision_mask = 6
 mass = 2.0
-gravity_scale = 3.0
-continuous_cd = 1
+angular_damp = 8.0
+script = ExtResource("3_5f2sf")
+player = NodePath("..")
+body_skin = 5.0
 metadata/_edit_group_ = true
 
 [node name="Polygon2D" type="Polygon2D" parent="RightArmLower" unique_id=286725435]
@@ -262,95 +290,116 @@ shape = SubResource("CapsuleShape2D_5f2sf")
 [node name="Joints" type="Node2D" parent="." unique_id=411137262]
 position = Vector2(47.905003, 33.174995)
 
-[node name="PinJoint2D" type="PinJoint2D" parent="Joints" unique_id=1841785013]
+[node name="PinJoint2D" type="PinJoint2D" parent="Joints" unique_id=1240636023]
 position = Vector2(0, 8)
 node_a = NodePath("../../Head")
 node_b = NodePath("../../BodyUpper")
+bias = 0.9
+softness = 0.05
 angular_limit_enabled = true
 angular_limit_lower = -0.34906584
 angular_limit_upper = 0.34906584
-motor_enabled = true
 motor_target_velocity = 0.87266463
+script = ExtResource("4_5f2sf")
+metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
 
-[node name="PinJoint2D2" type="PinJoint2D" parent="Joints" unique_id=1619877307]
+[node name="PinJoint2D2" type="PinJoint2D" parent="Joints" unique_id=1742453387]
 position = Vector2(0, 45)
 node_a = NodePath("../../BodyUpper")
 node_b = NodePath("../../BodyLower")
 angular_limit_enabled = true
 angular_limit_lower = -0.08726646
 angular_limit_upper = 0.08726646
+script = ExtResource("4_5f2sf")
+metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
 
-[node name="PinJoint2D3" type="PinJoint2D" parent="Joints" unique_id=1224946674]
+[node name="PinJoint2D3" type="PinJoint2D" parent="Joints" unique_id=993868658]
 position = Vector2(-16, 11)
 node_a = NodePath("../../BodyUpper")
 node_b = NodePath("../../LeftArmUpper")
 angular_limit_enabled = true
 angular_limit_lower = 0.5235988
 angular_limit_upper = 2.268928
-motor_enabled = true
 motor_target_velocity = 0.17453292
+script = ExtResource("4_5f2sf")
+metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
 
-[node name="PinJoint2D4" type="PinJoint2D" parent="Joints" unique_id=1378383957]
+[node name="PinJoint2D4" type="PinJoint2D" parent="Joints" unique_id=1982820837]
 position = Vector2(-21, 33)
 node_a = NodePath("../../LeftArmUpper")
 node_b = NodePath("../../LeftArmLower")
 angular_limit_enabled = true
 angular_limit_lower = -1.5707964
-motor_enabled = true
 motor_target_velocity = 0.08726646
+script = ExtResource("4_5f2sf")
+metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
 
-[node name="PinJoint2D5" type="PinJoint2D" parent="Joints" unique_id=545554303]
+[node name="PinJoint2D5" type="PinJoint2D" parent="Joints" unique_id=1336724265]
 position = Vector2(15, 10)
 node_a = NodePath("../../BodyUpper")
 node_b = NodePath("../../RightArmUpper")
 angular_limit_enabled = true
 angular_limit_lower = -2.268928
 angular_limit_upper = -0.5235988
-motor_enabled = true
 motor_target_velocity = 0.17453292
+script = ExtResource("4_5f2sf")
+metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
 
-[node name="PinJoint2D6" type="PinJoint2D" parent="Joints" unique_id=707001910]
+[node name="PinJoint2D6" type="PinJoint2D" parent="Joints" unique_id=217804173]
 position = Vector2(19, 33)
 node_a = NodePath("../../RightArmUpper")
 node_b = NodePath("../../RightArmLower")
 angular_limit_enabled = true
 angular_limit_upper = 1.5707964
-motor_enabled = true
 motor_target_velocity = 0.08726646
+script = ExtResource("4_5f2sf")
+metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
 
-[node name="PinJoint2D7" type="PinJoint2D" parent="Joints" unique_id=2001482215]
+[node name="PinJoint2D7" type="PinJoint2D" parent="Joints" unique_id=852239021]
 position = Vector2(-8, 69)
 node_a = NodePath("../../BodyLower")
 node_b = NodePath("../../LeftLegUpper")
 angular_limit_enabled = true
 angular_limit_upper = 0.5235988
+script = ExtResource("4_5f2sf")
+metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
 
-[node name="PinJoint2D8" type="PinJoint2D" parent="Joints" unique_id=1004393352]
+[node name="PinJoint2D8" type="PinJoint2D" parent="Joints" unique_id=386290959]
 position = Vector2(8, 69)
 node_a = NodePath("../../BodyLower")
 node_b = NodePath("../../RightLegUpper")
 angular_limit_enabled = true
 angular_limit_lower = -0.5235988
+script = ExtResource("4_5f2sf")
+metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
 
-[node name="PinJoint2D9" type="PinJoint2D" parent="Joints" unique_id=584821116]
+[node name="PinJoint2D9" type="PinJoint2D" parent="Joints" unique_id=612850821]
 position = Vector2(-9, 96)
 node_a = NodePath("../../LeftLegUpper")
 node_b = NodePath("../../LeftLegLower")
-bias = 0.6
-softness = 0.01
+bias = 0.7
+softness = 0.1
 angular_limit_enabled = true
 angular_limit_lower = -0.43633232
 angular_limit_upper = 0.2617994
+script = ExtResource("4_5f2sf")
+motor_position_enabled = true
+motor_position_damping = 33.14
+metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
 
-[node name="PinJoint2D10" type="PinJoint2D" parent="Joints" unique_id=1783148232]
+[node name="PinJoint2D10" type="PinJoint2D" parent="Joints" unique_id=1668504166]
 position = Vector2(9, 96)
 node_a = NodePath("../../RightLegUpper")
 node_b = NodePath("../../RightLegLower")
-bias = 0.6
-softness = 0.01
+bias = 0.7
+softness = 0.1
 angular_limit_enabled = true
 angular_limit_lower = -0.2617994
 angular_limit_upper = 0.43633232
+script = ExtResource("4_5f2sf")
+motor_position_enabled = true
+motor_position_damping = 33.14
+metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
 
 [node name="PLACEHOLDER_POSE" type="Sprite2D" parent="." unique_id=168757804]
 visible = false
