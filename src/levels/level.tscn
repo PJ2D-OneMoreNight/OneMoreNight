@@ -2,9 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://r5q3ip7wom40" path="res://src/map/map.tscn" id="2_mhwal"]
 [ext_resource type="Texture2D" uid="uid://c6168paytb30s" path="res://assets/level/first_room/entrance.png" id="3_dv8wo"]
-[ext_resource type="PackedScene" uid="uid://ct6lp5xcmjuxv" path="res://src/items/item_spawner.tscn" id="3_rgvsn"]
 [ext_resource type="Texture2D" uid="uid://cnr1s4ivoqod0" path="res://assets/level/props/door.png" id="4_2tyx5"]
-[ext_resource type="PackedScene" uid="uid://1ixmseie3mhv" path="res://src/player/player.tscn" id="11_u75ec"]
 [ext_resource type="PackedScene" uid="uid://dewaynkyl2y2j" path="res://src/levels/props/chandelier/chandelier.tscn" id="12_55yga"]
 [ext_resource type="PackedScene" path="res://src/inventory/inventory.tscn" id="13_inventory"]
 
@@ -65,13 +63,6 @@ size_flags_horizontal = 8
 [node name="Inventory" parent="HUD/PlacementHUD/InventoryOffset/InventoryControls" unique_id=862564505 node_paths=PackedStringArray("map") instance=ExtResource("13_inventory")]
 layout_mode = 2
 map = NodePath("../../../../../Map")
-
-[node name="PlayerSpawner" parent="HUD/PlacementHUD/InventoryOffset/InventoryControls" unique_id=679697405 node_paths=PackedStringArray("map") instance=ExtResource("3_rgvsn")]
-layout_mode = 2
-size_flags_horizontal = 4
-item_scene = ExtResource("11_u75ec")
-map = NodePath("../../../../../Map")
-can_place_multiple = false
 
 [node name="VBoxContainer2" type="VBoxContainer" parent="HUD/PlacementHUD" unique_id=891526481]
 layout_mode = 2

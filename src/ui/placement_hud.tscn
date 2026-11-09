@@ -1,8 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://src/inventory/inventory.tscn" id="1_inventory"]
-[ext_resource type="PackedScene" path="res://src/items/item_spawner.tscn" id="2_item_spawner"]
-[ext_resource type="PackedScene" path="res://src/player/player.tscn" id="3_player"]
 
 [node name="PlacementHUD" type="MarginContainer"]
 anchors_preset = 15
@@ -27,12 +25,6 @@ size_flags_horizontal = 8
 
 [node name="Inventory" parent="InventoryOffset/InventoryControls" instance=ExtResource("1_inventory")]
 layout_mode = 2
-
-[node name="PlayerSpawner" parent="InventoryOffset/InventoryControls" instance=ExtResource("2_item_spawner")]
-layout_mode = 2
-size_flags_horizontal = 4
-item_scene = ExtResource("3_player")
-can_place_multiple = false
 
 [node name="VBoxContainer2" type="VBoxContainer" parent="."]
 layout_mode = 2
