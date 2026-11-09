@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://src/ui/settings_overlay.gd" id="1_script"]
+
 [node name="SettingsOverlay" type="Control"]
 visible = false
 layout_mode = 3
@@ -8,6 +10,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_script")
 
 [node name="Backdrop" type="ColorRect" parent="."]
 layout_mode = 1
@@ -26,9 +29,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -230.0
-offset_top = -150.0
+offset_top = -170.0
 offset_right = 230.0
-offset_bottom = 150.0
+offset_bottom = 170.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -58,9 +61,56 @@ custom_minimum_size = Vector2(42, 42)
 layout_mode = 2
 text = "X"
 
-[node name="Placeholder" type="Label" parent="Panel/Margin/VBox"]
+[node name="AudioControls" type="VBoxContainer" parent="Panel/Margin/VBox"]
 layout_mode = 2
-size_flags_vertical = 3
-text = "Definições em breve."
-horizontal_alignment = 1
+theme_override_constants/separation = 20
+
+[node name="MusicRow" type="HBoxContainer" parent="Panel/Margin/VBox/AudioControls"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="MusicLabel" type="Label" parent="Panel/Margin/VBox/AudioControls/MusicRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "Música"
+vertical_alignment = 1
+
+[node name="MusicSlider" type="HSlider" parent="Panel/Margin/VBox/AudioControls/MusicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.0
+max_value = 100.0
+step = 1.0
+value = 100.0
+
+[node name="MusicValue" type="Label" parent="Panel/Margin/VBox/AudioControls/MusicRow"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="SfxRow" type="HBoxContainer" parent="Panel/Margin/VBox/AudioControls"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SfxLabel" type="Label" parent="Panel/Margin/VBox/AudioControls/SfxRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "Efeitos sonoros"
+vertical_alignment = 1
+
+[node name="SfxSlider" type="HSlider" parent="Panel/Margin/VBox/AudioControls/SfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.0
+max_value = 100.0
+step = 1.0
+value = 100.0
+
+[node name="SfxValue" type="Label" parent="Panel/Margin/VBox/AudioControls/SfxRow"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
 vertical_alignment = 1
