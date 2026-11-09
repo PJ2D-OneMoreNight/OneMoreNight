@@ -2,6 +2,7 @@
 
 const OUTLINE_SPRITE_TEXTURE: Texture2D = preload("res://assets/items/placeholder_item_border.png")
 const OUTLINE_SHADER: Shader = preload("res://resources/shaders/item_outline.gdshader")
+const DURABILITY_BAR_SCENE: PackedScene = preload("res://src/items/durability_bar.tscn")
 
 enum PlacementSurface {
 	CEILING = 1,
@@ -28,21 +29,29 @@ const ALL_PLACEMENT_SURFACES: int = 15
 @export var grid_shape: Array = [
 	[1]
 ]
+
 @export_range(0, 270, 90) var rotated: int = 0
-@export var durability: int = 100
+@export var max_durability: int = 100
+var durability: int = max_durability
+
 @export var icon_texture: Texture2D
+
 @export_flags("Ceiling", "Walls", "Floor", "Background")
 var allowed_surfaces: int = ALL_PLACEMENT_SURFACES
+
 @export var can_rotate: bool = true
 @export var can_be_placed: bool = true
+
 var grid_position: Vector2i = Vector2i.ZERO
-
+var durability_bar: DurabilityBar
 var outline_sprite: Sprite2D
-
+var active: bool = false
 
 func _ready() -> void:
+	durability = max_durability
 	if can_be_placed:
 		_create_placement_outline()
+		_create_durability_bar()
 		_fit_placement_outline_to_grid(CELL_SIZE)
 	else:
 		add_to_group("props")
@@ -56,8 +65,45 @@ func set_grid_shape(shape: Array) -> bool:
 		return false
 
 	grid_shape = shape.duplicate(true)
+	_position_durability_bar()
 	_fit_placement_outline_to_grid(CELL_SIZE)
 	return true
+
+func _create_durability_bar():
+	durability_bar = DURABILITY_BAR_SCENE.instantiate()
+	_position_durability_bar()
+	durability_bar.hide()
+	add_child(durability_bar)
+	
+	_update_durability_bar(false)
+
+func _position_durability_bar() -> void:
+	if durability_bar == null or grid_shape.is_empty():
+		return
+
+	var pos: Vector2 = get_grid_shape_size() * CELL_SIZE
+	match rotated:
+		90:
+			pos.x *= 0.3
+			pos.y *= 0.5
+		270:
+			pos.x *= 0.7
+			pos.y *= 0.5
+		180:
+			pos.x *= 0.5
+			pos.y *= 0.3
+		_:
+			pos.x *= 0.5
+			pos.y *= 0.7
+	
+	durability_bar.rotation_degrees = rotated
+	if rotated == 180:
+		durability_bar.rotation_degrees = 0
+	if rotated == 90:
+		durability_bar.rotation_degrees = 270
+	
+	durability_bar.position = pos
+	
 
 func _create_placement_outline():
 	outline_sprite = Sprite2D.new()
@@ -69,6 +115,14 @@ func _create_placement_outline():
 	outline_sprite.show_behind_parent = true
 	
 	add_child(outline_sprite)
+
+func _update_durability_bar(show_bar: bool = true):
+	var durability_percentage: float = (float(durability)/float(max_durability)) * 100
+	
+	durability_bar.update_durability(durability_percentage)
+	if show_bar:
+		durability_bar.keep_visible = durability_percentage == 0
+		durability_bar.show()
 
 ## Sets up the outline sprite to fit the item's grid dimensions.
 func _fit_placement_outline_to_grid(cell_size: float = CELL_SIZE) -> void:
@@ -98,7 +152,7 @@ func _fit_placement_outline_to_grid(cell_size: float = CELL_SIZE) -> void:
 func rotate_shape(amount: int = 90, cell_size: float = CELL_SIZE) -> void:
 	set_orientation(rotated + amount, cell_size)
 
-func lose_durability(amount: int = 1) -> int:
+func lose_durability(amount: int = 1, show_bar: bool = true) -> int:
 	if amount <= 0:
 		return durability
 
@@ -108,6 +162,9 @@ func lose_durability(amount: int = 1) -> int:
 		durability_changed.emit(durability)
 		if durability == 0:
 			broken.emit()
+	
+	if show_bar:
+		_update_durability_bar()
 
 	return durability
 
@@ -134,6 +191,7 @@ func set_orientation(target_rotation: int, cell_size: float = CELL_SIZE) -> void
 		grid_shape = _rotate_shape_clockwise(grid_shape)
 		rotate_visual_clockwise(previous_shape, cell_size)
 	rotated = normalized_rotation
+	_position_durability_bar()
 
 func _rotate_shape_clockwise(shape: Array) -> Array:
 	var rotated_shape: Array = []
@@ -190,12 +248,14 @@ func set_placement_state(state: PlacementState):
 
 ## Enables this item for normal use.
 func activate() -> void:
+	active = true
 	if outline_sprite != null:
 		outline_sprite.hide()
 	_on_activate()
 
 ## Disables the normal use of this item.
 func deactivate() -> void:
+	active = false
 	if outline_sprite != null:
 		outline_sprite.show()
 	_on_deactivate()

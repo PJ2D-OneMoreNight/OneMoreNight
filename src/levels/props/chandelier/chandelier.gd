@@ -66,10 +66,10 @@ func _on_deactivate() -> void:
 		if child is GPUParticles2D:
 			child.queue_free()
 
-func lose_durability(amount: int = 1) -> int:
+func lose_durability(amount: int = 1, _show_bar: bool = true) -> int:
 	if !can_take_hit:
 		return durability
-	var res = super.lose_durability(amount)
+	var res = super.lose_durability(amount, false)
 	can_take_hit = false
 	cooldown_timer.start()
 	return res
