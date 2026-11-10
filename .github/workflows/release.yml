@@ -1,9 +1,16 @@
 name: Create release
 
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
+    inputs:
+      release_name:
+        description: Release name shown on GitHub
+        required: true
+        type: string
+      release_tag:
+        description: Release tag, for example v1.0.0
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -69,10 +76,11 @@ jobs:
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_NAME: ${{ inputs.release_name }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
-          tag="v0.1.${GITHUB_RUN_NUMBER}"
-          gh release create "$tag" \
-            --title "One More Night $tag" \
+          gh release create "$RELEASE_TAG" \
+            --title "$RELEASE_NAME" \
             --target "$GITHUB_SHA" \
             --generate-notes \
             dist/OneMoreNight-windows-x86_64.zip \
