@@ -20,6 +20,3 @@ script = ExtResource("1_script")
 [node name="RunningHUD" parent="HUD" unique_id=1238089746 instance=ExtResource("5_running")]
 
 [node name="DEBUG_UI" parent="." unique_id=1160694127 instance=ExtResource("6_debug")]
-
-[connection signal="pressed" from="HUD/PlacementHUD/VBoxContainer2/StartButton" to="." method="_on_start_button_pressed"]
-[connection signal="pressed" from="HUD/RunningHUD/HBoxContainer/VBoxContainer/Actions/RestartButton" to="." method="_on_restart_button_pressed"]
