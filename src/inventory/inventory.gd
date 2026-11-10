@@ -1,5 +1,5 @@
 class_name Inventory
-extends GridContainer
+extends TextureRect
 
 const ITEMS_PER_INVENTORY: int = 5
 

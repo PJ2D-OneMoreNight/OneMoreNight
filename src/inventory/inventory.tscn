@@ -1,29 +1,18 @@
 [gd_scene format=3 uid="uid://couh6i13755wo"]
 
 [ext_resource type="Script" uid="uid://c83fwrvaoqdm6" path="res://src/inventory/inventory.gd" id="1_inventory"]
-[ext_resource type="PackedScene" uid="uid://ct6lp5xcmjuxv" path="res://src/items/item_spawner.tscn" id="2_item_spawner"]
 [ext_resource type="Texture2D" uid="uid://ee0d64cus3ww" path="res://assets/UI/shelf_menu.png" id="3_ubvnt"]
 [ext_resource type="Texture2D" uid="uid://bgkalwd8lg0xf" path="res://assets/items/garlic_bomb/frame0000.png" id="4_qjasg"]
 
-[node name="Inventory" type="AspectRatioContainer" unique_id=1902998488]
-anchors_preset = 4
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_top = -395.0
-offset_right = 412.0
-offset_bottom = 395.0
-grow_vertical = 2
-scale = Vector2(0.9, 0.9)
+[node name="Inventory" type="TextureRect" unique_id=169781874]
+custom_minimum_size = Vector2(412, 790)
 size_flags_horizontal = 4
 size_flags_vertical = 4
-script = ExtResource("1_inventory")
-item_spawner_scene = ExtResource("2_item_spawner")
-
-[node name="TextureRect" type="TextureRect" parent="." unique_id=169781874]
-layout_mode = 2
 texture = ExtResource("3_ubvnt")
+expand_mode = 1
+script = ExtResource("1_inventory")
 
-[node name="MarginContainer" type="MarginContainer" parent="TextureRect" unique_id=736686379]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=736686379]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -34,16 +23,16 @@ theme_override_constants/margin_left = 25
 theme_override_constants/margin_right = 50
 theme_override_constants/margin_bottom = 24
 
-[node name="VBoxContainer" type="VBoxContainer" parent="TextureRect/MarginContainer" unique_id=451692337]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=451692337]
 layout_mode = 2
 theme_override_constants/separation = 15
 alignment = 2
 
-[node name="Control" type="Control" parent="TextureRect/MarginContainer/VBoxContainer" unique_id=1169249660]
+[node name="Control" type="Control" parent="MarginContainer/VBoxContainer" unique_id=1169249660]
 custom_minimum_size = Vector2(0, 135)
 layout_mode = 2
 
-[node name="ColorRect" type="ColorRect" parent="TextureRect/MarginContainer/VBoxContainer/Control" unique_id=145233239]
+[node name="ColorRect" type="ColorRect" parent="MarginContainer/VBoxContainer/Control" unique_id=145233239]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -51,11 +40,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Control2" type="Control" parent="TextureRect/MarginContainer/VBoxContainer" unique_id=1671817681]
+[node name="Control2" type="Control" parent="MarginContainer/VBoxContainer" unique_id=1671817681]
 custom_minimum_size = Vector2(0, 135)
 layout_mode = 2
 
-[node name="ColorRect" type="ColorRect" parent="TextureRect/MarginContainer/VBoxContainer/Control2" unique_id=482371998]
+[node name="ColorRect" type="ColorRect" parent="MarginContainer/VBoxContainer/Control2" unique_id=482371998]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -63,11 +52,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Control3" type="Control" parent="TextureRect/MarginContainer/VBoxContainer" unique_id=1778090279]
+[node name="Control3" type="Control" parent="MarginContainer/VBoxContainer" unique_id=1778090279]
 custom_minimum_size = Vector2(0, 135)
 layout_mode = 2
 
-[node name="ColorRect" type="ColorRect" parent="TextureRect/MarginContainer/VBoxContainer/Control3" unique_id=384964651]
+[node name="ColorRect" type="ColorRect" parent="MarginContainer/VBoxContainer/Control3" unique_id=384964651]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -75,11 +64,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Control4" type="Control" parent="TextureRect/MarginContainer/VBoxContainer" unique_id=2029309736]
+[node name="Control4" type="Control" parent="MarginContainer/VBoxContainer" unique_id=2029309736]
 custom_minimum_size = Vector2(0, 135)
 layout_mode = 2
 
-[node name="ColorRect" type="ColorRect" parent="TextureRect/MarginContainer/VBoxContainer/Control4" unique_id=1330212752]
+[node name="ColorRect" type="ColorRect" parent="MarginContainer/VBoxContainer/Control4" unique_id=1330212752]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -87,11 +76,11 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Control5" type="Control" parent="TextureRect/MarginContainer/VBoxContainer" unique_id=1489649913]
+[node name="Control5" type="Control" parent="MarginContainer/VBoxContainer" unique_id=1489649913]
 custom_minimum_size = Vector2(0, 118)
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="TextureRect/MarginContainer/VBoxContainer/Control5" unique_id=1657894231]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/Control5" unique_id=1657894231]
 custom_minimum_size = Vector2(0, 125)
 layout_mode = 1
 anchors_preset = 14
@@ -106,7 +95,7 @@ size_flags_vertical = 8
 theme_override_constants/separation = 45
 alignment = 1
 
-[node name="StartButton" type="Button" parent="TextureRect/MarginContainer/VBoxContainer/Control5/HBoxContainer" unique_id=532877551]
+[node name="StartButton" type="Button" parent="MarginContainer/VBoxContainer/Control5/HBoxContainer" unique_id=532877551]
 custom_minimum_size = Vector2(120, 100)
 layout_mode = 2
 size_flags_horizontal = 8
@@ -117,7 +106,7 @@ text = "Start"
 icon = ExtResource("4_qjasg")
 expand_icon = true
 
-[node name="ClearGridButton" type="Button" parent="TextureRect/MarginContainer/VBoxContainer/Control5/HBoxContainer" unique_id=1969735807]
+[node name="ClearGridButton" type="Button" parent="MarginContainer/VBoxContainer/Control5/HBoxContainer" unique_id=1969735807]
 custom_minimum_size = Vector2(120, 100)
 layout_mode = 2
 size_flags_vertical = 8
