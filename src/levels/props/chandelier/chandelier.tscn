@@ -1,0 +1,140 @@
+[gd_scene format=3 uid="uid://dewaynkyl2y2j"]
+
+[ext_resource type="Texture2D" uid="uid://b7qeu82rr3cet" path="res://assets/level/props/chandelier.png" id="1_sqm3h"]
+[ext_resource type="Script" uid="uid://dgbhu48uc45y4" path="res://src/levels/props/chandelier/chandelier.gd" id="2_chandelier"]
+[ext_resource type="Script" uid="uid://l2t8jpvmj8jw" path="res://src/items/item_part.gd" id="2_xwrn5"]
+[ext_resource type="Shape2D" uid="uid://bov7akk2g3jbl" path="res://resources/collisions/chandelier_lights_normal.tres" id="4_q30si"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nlwiv"]
+size = Vector2(5, 5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_adxkb"]
+size = Vector2(1, 1)
+
+[sub_resource type="Gradient" id="Gradient_qcwyd"]
+offsets = PackedFloat32Array(0, 0.8451613)
+colors = PackedColorArray(0.19793725, 0.19793722, 0.19793722, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_5kbuw"]
+gradient = SubResource("Gradient_qcwyd")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+
+[node name="Chandelier" type="Node2D" unique_id=1110795909 groups=["props"]]
+z_index = 20
+script = ExtResource("2_chandelier")
+grid_shape = []
+max_durability = 3
+can_be_placed = false
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=214221272]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1634892874]
+shape = SubResource("RectangleShape2D_nlwiv")
+
+[node name="CeilingJoint" type="PinJoint2D" parent="." unique_id=250664875]
+position = Vector2(0, 3)
+node_a = NodePath("../StaticBody2D")
+node_b = NodePath("../Pole")
+
+[node name="Pole" type="RigidBody2D" parent="." unique_id=436793127 node_paths=PackedStringArray("item")]
+position = Vector2(0, 43)
+collision_layer = 0
+collision_mask = 0
+mass = 100.0
+script = ExtResource("2_xwrn5")
+item = NodePath("..")
+metadata/_custom_type_script = "uid://l2t8jpvmj8jw"
+metadata/_edit_group_ = true
+
+[node name="Sprite2D" type="Sprite2D" parent="Pole" unique_id=576427767]
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("1_sqm3h")
+region_enabled = true
+region_rect = Rect2(0, 0, 800, 350)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Pole" unique_id=829611277]
+position = Vector2(0, 40)
+shape = SubResource("RectangleShape2D_adxkb")
+
+[node name="LightsJoint" type="PinJoint2D" parent="." unique_id=328833034]
+position = Vector2(0, 85)
+node_a = NodePath("../Pole")
+node_b = NodePath("../Lights")
+
+[node name="Lights" type="RigidBody2D" parent="." unique_id=564059202 node_paths=PackedStringArray("item")]
+position = Vector2(1, 98)
+collision_layer = 8
+collision_mask = 3
+mass = 200.0
+script = ExtResource("2_xwrn5")
+item = NodePath("..")
+metadata/_custom_type_script = "uid://l2t8jpvmj8jw"
+metadata/_edit_group_ = true
+
+[node name="PointLight2D" type="PointLight2D" parent="Lights" unique_id=2100937599]
+position = Vector2(41, 6)
+energy = 0.2
+texture = SubResource("GradientTexture2D_5kbuw")
+texture_scale = 30.24
+
+[node name="PointLight2D2" type="PointLight2D" parent="Lights" unique_id=69639415]
+position = Vector2(-41, 6)
+energy = 0.2
+texture = SubResource("GradientTexture2D_5kbuw")
+texture_scale = 30.24
+
+[node name="PointLight2D3" type="PointLight2D" parent="Lights" unique_id=556551266]
+position = Vector2(70, 38)
+energy = 0.2
+texture = SubResource("GradientTexture2D_5kbuw")
+texture_scale = 30.24
+
+[node name="PointLight2D4" type="PointLight2D" parent="Lights" unique_id=1076302150]
+position = Vector2(-70, 38)
+energy = 0.2
+texture = SubResource("GradientTexture2D_5kbuw")
+texture_scale = 30.24
+
+[node name="PointLight2D5" type="PointLight2D" parent="Lights" unique_id=1679492808]
+position = Vector2(53, 35)
+energy = 0.2
+texture = SubResource("GradientTexture2D_5kbuw")
+texture_scale = 30.24
+
+[node name="PointLight2D6" type="PointLight2D" parent="Lights" unique_id=1625618388]
+position = Vector2(-53, 35)
+energy = 0.2
+texture = SubResource("GradientTexture2D_5kbuw")
+texture_scale = 30.24
+
+[node name="PointLight2D7" type="PointLight2D" parent="Lights" unique_id=884562373]
+position = Vector2(25, 40)
+energy = 0.2
+texture = SubResource("GradientTexture2D_5kbuw")
+texture_scale = 30.24
+
+[node name="PointLight2D8" type="PointLight2D" parent="Lights" unique_id=1211044378]
+position = Vector2(-25, 40)
+energy = 0.2
+texture = SubResource("GradientTexture2D_5kbuw")
+texture_scale = 30.24
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Lights" unique_id=444160422]
+position = Vector2(0, 52.5)
+rotation = 1.5707964
+shape = ExtResource("4_q30si")
+
+[node name="Sprite2D" type="Sprite2D" parent="Lights" unique_id=2050173537]
+position = Vector2(-1, 58)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("1_sqm3h")
+region_enabled = true
+region_rect = Rect2(0, 434, 800, 566)
+
+[node name="CooldownTimer" type="Timer" parent="." unique_id=1265673553]
+wait_time = 0.5
+one_shot = true
+
+[connection signal="broken" from="." to="." method="_on_broken"]
+[connection signal="timeout" from="CooldownTimer" to="." method="_on_cooldown_timer_timeout"]

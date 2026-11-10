@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://byfsbgmm0bx2f"]
+
+[ext_resource type="Script" uid="uid://qs1xv6cheu6f" path="res://src/menus/level_menu.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://src/ui/score_display.tscn" id="3_score"]
+[ext_resource type="PackedScene" path="res://src/ui/placement_hud.tscn" id="4_placement"]
+[ext_resource type="PackedScene" uid="uid://bf0wqfhixgijb" path="res://src/ui/running_sidebar.tscn" id="5_running"]
+[ext_resource type="PackedScene" path="res://src/ui/debug_overlay.tscn" id="6_debug"]
+
+[node name="LevelMenu" type="Node2D" unique_id=1706806518]
+script = ExtResource("1_script")
+
+[node name="Level" type="Node2D" parent="." unique_id=1747137227]
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1141306759]
+
+[node name="ScoreLabel" parent="HUD" unique_id=1476330658 instance=ExtResource("3_score")]
+
+[node name="PlacementHUD" parent="HUD" unique_id=250880886 instance=ExtResource("4_placement")]
+
+[node name="RunningHUD" parent="HUD" unique_id=1238089746 instance=ExtResource("5_running")]
+
+[node name="DEBUG_UI" parent="." unique_id=1160694127 instance=ExtResource("6_debug")]
+
+[connection signal="pressed" from="HUD/PlacementHUD/VBoxContainer2/StartButton" to="." method="_on_start_button_pressed"]
+[connection signal="pressed" from="HUD/RunningHUD/HBoxContainer/VBoxContainer/Actions/RestartButton" to="." method="_on_restart_button_pressed"]

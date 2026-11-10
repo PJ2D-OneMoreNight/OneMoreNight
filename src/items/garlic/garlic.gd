@@ -1,7 +1,7 @@
 class_name Garlic
 extends Item
 
-const KNOCKBACK_SPEED: float = 4500.0
+const KNOCKBACK_SPEED: float = 3000.0
 const DAMAGE: float = 100.0
 	
 @onready var trigger_area: Area2D = $TriggerArea
@@ -14,7 +14,6 @@ func _init() -> void:
 		[1, 1],
 		[1, 1],
 	]
-	durability = 1
 	icon_texture = preload("res://assets/items/garlic_bomb/garlic_bomb.png")
 
 func _ready() -> void:
@@ -32,21 +31,28 @@ func _on_deactivate() -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if _triggered:
 		return
-
-	var current: Node = body
-	while is_instance_valid(current) and not (current is Player):
-		current = current.get_parent()
-
-	var player := current as Player
-	var member := body as RigidBody2D
-	if player == null or member == null:
+	
+	if body is not ItemPart:
+		return
+	
+	var part = body as ItemPart
+	if !part.item:
 		return
 
+	if part is PlayerPart:
+		var player: Player = part.player
+		trigger_area.set_deferred("monitoring", false)
+		player.apply_knockback_from(part, trigger_area.global_position, KNOCKBACK_SPEED)
+		player.take_damage(DAMAGE, part)
+	else:
+		var direction: Vector2 = (part.global_position - trigger_area.global_position).normalized()
+		if direction.is_zero_approx():
+			direction = Vector2.UP
+		part.linear_velocity *= 0.1
+		part.apply_central_impulse(part.mass * direction * KNOCKBACK_SPEED * part.gravity_scale * 0.2)
+	
 	_triggered = true
-	trigger_area.set_deferred("monitoring", false)
-	player.apply_knockback_from(member, trigger_area.global_position, KNOCKBACK_SPEED)
-	lose_durability(1)
-	player.take_damage(DAMAGE,member)
+	lose_durability(1, false)
 
 func _on_broken() -> void:
 	icon.show()
