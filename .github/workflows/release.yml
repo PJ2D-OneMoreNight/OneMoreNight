@@ -37,6 +37,8 @@ jobs:
             --output "$RUNNER_TEMP/export_templates.tpz"
           unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
           chmod +x "$RUNNER_TEMP/godot/Godot_v4.7-stable_linux.x86_64"
+          ln -s "$RUNNER_TEMP/godot/Godot_v4.7-stable_linux.x86_64" "$RUNNER_TEMP/godot/godot"
+          "$RUNNER_TEMP/godot/godot" --version
           echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
           mkdir -p "$HOME/.local/share/godot/export_templates/4.7.stable"
           mkdir -p "$RUNNER_TEMP/export_templates"
