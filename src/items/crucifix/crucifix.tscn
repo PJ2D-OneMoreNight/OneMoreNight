@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dn7wtamlc06ry"]
 
 [ext_resource type="Script" uid="uid://o3eerf8gb2xj" path="res://src/items/crucifix/crucifix.gd" id="1_0a16a"]
-[ext_resource type="Texture2D" uid="uid://cd77jme3w4ixv" path="res://assets/items/crucifix/crucifix_barrier.png" id="3_hsatc"]
+[ext_resource type="Texture2D" uid="uid://bybaj112diacf" path="res://assets/items/crucifix/crucifix_barrier.png" id="3_hsatc"]
 [ext_resource type="Texture2D" uid="uid://dyhxvy0v8viqk" path="res://assets/items/crucifix/crucifix.png" id="4_pr8v4"]
 
 [sub_resource type="RectangleShape2D" id="CrucifixVerticalShape"]
