@@ -15,6 +15,7 @@ var textures = [
 func _ready() -> void:
 	texture = get_random_texture()
 	scale *= randf_range(0.1, 0.3)
+	self_modulate = self_modulate.darkened(randf_range(0.0, 0.3))
 	rotation = randf() * PI * 2
 
 func get_random_texture() -> Texture2D:
