@@ -1,4 +1,4 @@
-extends Sprite2D
+class_name BloodSpatter extends Sprite2D
 
 const BLOOD_SPATTER_1 = preload("res://assets/particles/blood_spatter_1.png")
 const BLOOD_SPATTER_2 = preload("res://assets/particles/blood_spatter_2.png")
@@ -13,10 +13,16 @@ var textures = [
 ]
 
 func _ready() -> void:
+	randomize_pattern()
+
+func randomize_pattern(small: bool = false):
 	texture = get_random_texture()
-	scale *= randf_range(0.1, 0.3)
 	self_modulate = self_modulate.darkened(randf_range(0.0, 0.3))
 	rotation = randf() * PI * 2
+	if small:
+		scale *= randf_range(0.02, 0.08)
+	else:
+		scale *= randf_range(0.1, 0.3)
 
 func get_random_texture() -> Texture2D:
 	return textures[randi_range(0, len(textures)-1)]

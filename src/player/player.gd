@@ -99,17 +99,17 @@ func _apply_damage(_damage: float, _place: RigidBody2D, damage_limit: float) -> 
 	_spawn_blood_spatter(_place)
 	took_damage.emit(damage_taken)
 
-func _spawn_blood_spatter(body_part: RigidBody2D) -> void:
-	var spatter: Sprite2D = BLOOD_SPATTER.instantiate()
+func _spawn_blood_spatter(body_part: RigidBody2D, small: bool = false) -> void:
+	var spatter: BloodSpatter = BloodManager.spawn_blood_spatter()
+	spatter.randomize_pattern(small)
 	add_child(spatter)
 	spatter.position = body_part.position
 
 func _spawn_hit_blood_particle(body_part: RigidBody2D) -> void:
-	var particle: GPUParticles2D = HIT_BLOOD_PARTICLES.instantiate()
-	particle.emitting = true
+	var particle: GPUParticles2D = BloodManager.spawn_hit_blood_particle()
 	add_child(particle)
 	particle.global_position = body_part.global_position
-	particle.finished.connect(particle.queue_free)
+	particle.restart()
 
 func _show_damage_label(body_part: RigidBody2D, damage: float) -> void:
 	var label := Label.new()
