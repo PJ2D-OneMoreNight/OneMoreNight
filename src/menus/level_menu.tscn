@@ -5,11 +5,15 @@
 [ext_resource type="PackedScene" path="res://src/ui/placement_hud.tscn" id="4_placement"]
 [ext_resource type="PackedScene" uid="uid://bf0wqfhixgijb" path="res://src/ui/running_sidebar.tscn" id="5_running"]
 [ext_resource type="PackedScene" path="res://src/ui/debug_overlay.tscn" id="6_debug"]
+[ext_resource type="Script" path="res://src/audio/item_audio_panner.gd" id="7_audio_panner"]
 
 [node name="LevelMenu" type="Node2D" unique_id=1706806518]
 script = ExtResource("1_script")
 
 [node name="Level" type="Node2D" parent="." unique_id=1747137227]
+
+[node name="ItemAudioPanner" type="Node" parent="."]
+script = ExtResource("7_audio_panner")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1141306759]
 

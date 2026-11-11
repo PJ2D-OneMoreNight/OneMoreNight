@@ -37,6 +37,7 @@ var pre_run_item_placements: Array[Dictionary] = []
 @onready var debug_physics_speed_slider: HSlider = $DEBUG_UI/MarginContainer/VBoxContainer/PhysicsSpeedSlider
 @onready var debug_player_body_info_label: Label = $DEBUG_UI/MarginContainer/VBoxContainer/PlayerBodyInfoLabel
 @onready var level_container: Node2D = $Level
+@onready var item_audio_panner: ItemAudioPanner = $ItemAudioPanner
 
 var debug_is_physics_paused: bool = false
 var debug_physics_speed: float = 1.0
@@ -63,6 +64,7 @@ var drag_original_rotation := 0
 func _ready() -> void:
 	if not _load_level_instance():
 		return
+	item_audio_panner.map = map
 
 	damage_target = DamageManager.get_threshold_for_level(LevelManager.current_level_number)
 	damage_progress_bar.max_value = damage_target
@@ -328,7 +330,7 @@ func _input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if is_instance_valid(dragging_item):
 		_update_drag_preview(get_global_mouse_position())
-	
+
 	if DebugManager.debug_mode:
 		debug_fps_counter.text = "FPS: %f\nPhysics Process: %f ms (%.2f %%)" % [
 			Performance.get_monitor(Performance.TIME_FPS),
