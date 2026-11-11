@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dgbhu48uc45y4" path="res://src/levels/props/chandelier/chandelier.gd" id="2_chandelier"]
 [ext_resource type="Script" uid="uid://l2t8jpvmj8jw" path="res://src/items/item_part.gd" id="2_xwrn5"]
 [ext_resource type="Shape2D" uid="uid://bov7akk2g3jbl" path="res://resources/collisions/chandelier_lights_normal.tres" id="4_q30si"]
+[ext_resource type="AudioStream" uid="uid://04kydaoie8bo" path="res://assets/sound_effects/glass_shatering.wav" id="5_glass"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nlwiv"]
 size = Vector2(5, 5)
@@ -135,6 +136,10 @@ region_rect = Rect2(0, 434, 800, 566)
 [node name="CooldownTimer" type="Timer" parent="." unique_id=1265673553]
 wait_time = 0.5
 one_shot = true
+
+[node name="GlassShatteringAudio" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("5_glass")
+bus = &"sfx"
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="timeout" from="CooldownTimer" to="." method="_on_cooldown_timer_timeout"]

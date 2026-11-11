@@ -24,6 +24,7 @@ const TICK_DAMAGE: float = 2.0
 @onready var trigger_area: Area2D = $TriggerArea
 @onready var timer: Timer = $Timer
 @onready var damage_timer: Timer = $DamageTimer
+@onready var stakes_audio: AudioStreamPlayer2D = $StakesAudio
 
 var _state: State = State.READY
 var _overlapping_parts: Array[PlayerPart] = []
@@ -99,6 +100,7 @@ func _trigger_spikes() -> void:
 	timer.start(EXTEND_DURATION)
 	damage_timer.start()
 	sprite.play(&"extend")
+	stakes_audio.play()
 	_slow_player()
 
 	for part in _overlapping_parts:
