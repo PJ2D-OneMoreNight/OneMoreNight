@@ -15,12 +15,10 @@ var damage_target: float
 var pre_run_item_placements: Array[Dictionary] = []
 
 @onready var hud: CanvasLayer = $HUD
-@onready var inventory: Inventory = $HUD/PlacementHUD/InventoryOffset/InventoryControls/Inventory
+@onready var inventory: Inventory = $HUD/PlacementHUD/VBoxContainer/Inventory
 
-@onready var delete_button: Button = $HUD/PlacementHUD/VBoxContainer2/DeleteButton
-@onready var rotate_button: Button = $HUD/PlacementHUD/VBoxContainer2/RotateButton
-@onready var clear_grid_button: Button = $HUD/PlacementHUD/VBoxContainer2/ClearGridButton
-@onready var start_button: Button = $HUD/PlacementHUD/VBoxContainer2/StartButton
+@onready var clear_grid_button: Button = $HUD/PlacementHUD/VBoxContainer/Inventory/MarginContainer/Shelves/BottomShelf/ClearGridButton
+@onready var start_button: Button = $HUD/PlacementHUD/VBoxContainer/Inventory/MarginContainer/Shelves/BottomShelf/StartButton
 @onready var placement_hud: MarginContainer = $HUD/PlacementHUD
 @onready var running_hud: MarginContainer = $HUD/RunningHUD
 @onready var damage_label: Label = $HUD/RunningHUD/HBoxContainer/VBoxContainer/VBoxContainer/Damage_label
@@ -78,8 +76,6 @@ func _ready() -> void:
 	_update_score_label()
 	_on_debug_mode_toggled(DebugManager.debug_mode)
 	
-	delete_button.pressed.connect(_delete_selected_item)
-	rotate_button.pressed.connect(_rotate_action)
 	clear_grid_button.pressed.connect(_clear_placed_items)
 	next_level_button.pressed.connect(_on_next_level_button_pressed)
 	next_level_button.disabled = true
@@ -590,13 +586,6 @@ func _rotate_selected_item() -> void:
 		map.occupy_item(selected_item)
 
 func _update_action_buttons() -> void:
-	var has_selection := is_instance_valid(selected_item)
-	var has_dragging := is_instance_valid(dragging_item)
-	delete_button.disabled = self.has_started or not has_selection or selected_item is Player
-	rotate_button.disabled = self.has_started or (
-		(not has_dragging or not dragging_item.can_rotate)
-		and (not has_selection or not selected_item.can_rotate)
-	)
 	clear_grid_button.disabled = self.has_started
 	start_button.disabled = self.has_started or not _has_player()
 

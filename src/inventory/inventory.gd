@@ -1,21 +1,25 @@
 class_name Inventory
 extends TextureRect
 
-const ITEMS_PER_INVENTORY: int = 5
+const ITEM_SPAWNER_SCENE = preload("res://src/items/item_spawner.tscn")
+const SHELF_SLOT_PATHS: Array[NodePath] = [
+	^"MarginContainer/Shelves/Shelf",
+	^"MarginContainer/Shelves/Shelf2",
+	^"MarginContainer/Shelves/Shelf3",
+	^"MarginContainer/Shelves/Shelf4",
+]
+const ITEMS_PER_INVENTORY: int = 4
 
 @export var map: Map
-@export var item_spawner_scene: PackedScene
 
 
 func populate(item_pool: Array[PackedScene]) -> void:
 	if map == null:
 		push_error("Inventory: map is not assigned.")
 		return
-	if item_spawner_scene == null:
-		push_error("Inventory: item spawner scene is not assigned.")
-		return
-	if item_pool.size() > ITEMS_PER_INVENTORY:
-		push_error("Inventory: item list cannot contain more than %d scenes." % ITEMS_PER_INVENTORY)
+	var shelf_slots := _get_shelf_slots()
+	if item_pool.size() > shelf_slots.size():
+		push_error("Inventory: item list cannot contain more than %d scenes." % shelf_slots.size())
 		return
 
 	var candidates: Array[PackedScene] = []
@@ -26,44 +30,56 @@ func populate(item_pool: Array[PackedScene]) -> void:
 		if not candidates.has(item_scene):
 			candidates.append(item_scene)
 
-	for item_scene in candidates:
-		var spawner := item_spawner_scene.instantiate() as ItemSpawner
+	for index in candidates.size():
+		var item_scene := candidates[index]
+		var spawner := ITEM_SPAWNER_SCENE.instantiate() as ItemSpawner
 		if spawner == null:
 			push_error("Inventory: item spawner scene is not an ItemSpawner.")
 			continue
 
 		spawner.item_scene = item_scene
 		spawner.map = map
-		add_child(spawner)
+		shelf_slots[index].add_child(spawner)
+		spawner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func get_item_spawners() -> Array[ItemSpawner]:
 	var spawners: Array[ItemSpawner] = []
-	for child in get_children():
-		if child is ItemSpawner:
-			spawners.append(child)
+	for shelf_slot in _get_shelf_slots():
+		for child in shelf_slot.get_children():
+			if child is ItemSpawner:
+				spawners.append(child)
 	return spawners
 
 func replace_item(old_spawner: ItemSpawner, replacement_scene: PackedScene) -> ItemSpawner:
-	if old_spawner == null or old_spawner.get_parent() != self:
+	if old_spawner == null or not _get_shelf_slots().has(old_spawner.get_parent()):
 		push_error("Inventory: item to replace is not part of this inventory.")
 		return null
 	if replacement_scene == null:
 		push_error("Inventory: replacement item scene is empty.")
 		return null
-	if item_spawner_scene == null:
-		push_error("Inventory: item spawner scene is not assigned.")
-		return null
 
-	var new_spawner := item_spawner_scene.instantiate() as ItemSpawner
+	var new_spawner := ITEM_SPAWNER_SCENE.instantiate() as ItemSpawner
 	if new_spawner == null:
 		push_error("Inventory: item spawner scene is not an ItemSpawner.")
 		return null
 
 	new_spawner.item_scene = replacement_scene
 	new_spawner.map = map
+	var shelf_slot := old_spawner.get_parent()
 	var old_index := old_spawner.get_index()
-	remove_child(old_spawner)
+	shelf_slot.remove_child(old_spawner)
 	old_spawner.queue_free()
-	add_child(new_spawner)
-	move_child(new_spawner, old_index)
+	shelf_slot.add_child(new_spawner)
+	shelf_slot.move_child(new_spawner, old_index)
+	new_spawner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return new_spawner
+
+func _get_shelf_slots() -> Array[Control]:
+	var shelf_slots: Array[Control] = []
+	for shelf_path in SHELF_SLOT_PATHS:
+		var shelf_slot := get_node_or_null(shelf_path) as Control
+		if shelf_slot == null:
+			push_error("Inventory: shelf slot is missing: %s" % shelf_path)
+			continue
+		shelf_slots.append(shelf_slot)
+	return shelf_slots

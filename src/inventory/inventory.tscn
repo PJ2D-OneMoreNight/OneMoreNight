@@ -19,85 +19,68 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 25
-theme_override_constants/margin_right = 50
-theme_override_constants/margin_bottom = 24
+mouse_filter = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=451692337]
+[node name="Shelves" type="Control" parent="MarginContainer" unique_id=451692337]
 layout_mode = 2
-theme_override_constants/separation = 15
-alignment = 2
+mouse_filter = 2
 
-[node name="Control" type="Control" parent="MarginContainer/VBoxContainer" unique_id=1169249660]
-custom_minimum_size = Vector2(0, 135)
-layout_mode = 2
-
-[node name="ColorRect" type="ColorRect" parent="MarginContainer/VBoxContainer/Control" unique_id=145233239]
+[node name="Shelf" type="Control" parent="MarginContainer/Shelves" unique_id=1169249660]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
+anchor_left = 0.067
+anchor_top = 0.062
+anchor_right = 0.8738
+anchor_bottom = 0.233
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Shelf2" type="Control" parent="MarginContainer/Shelves" unique_id=1671817681]
+layout_mode = 1
+anchor_left = 0.067
+anchor_top = 0.248
+anchor_right = 0.8738
+anchor_bottom = 0.421
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Shelf3" type="Control" parent="MarginContainer/Shelves" unique_id=1778090279]
+layout_mode = 1
+anchor_left = 0.067
+anchor_top = 0.438
+anchor_right = 0.8738
+anchor_bottom = 0.613
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Shelf4" type="Control" parent="MarginContainer/Shelves" unique_id=2029309736]
+layout_mode = 1
+anchor_left = 0.067
+anchor_top = 0.626
+anchor_right = 0.8738
+anchor_bottom = 0.802
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BottomShelf" type="Control" parent="MarginContainer/Shelves" unique_id=1489649913]
+layout_mode = 1
+anchor_left = 0.067
+anchor_top = 0.818
+anchor_right = 0.8738
+anchor_bottom = 0.971
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="StartButton" type="Button" parent="MarginContainer/Shelves/BottomShelf" unique_id=532877551]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.11
+anchor_top = 0.33
+anchor_right = 0.439
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Control2" type="Control" parent="MarginContainer/VBoxContainer" unique_id=1671817681]
-custom_minimum_size = Vector2(0, 135)
-layout_mode = 2
-
-[node name="ColorRect" type="ColorRect" parent="MarginContainer/VBoxContainer/Control2" unique_id=482371998]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Control3" type="Control" parent="MarginContainer/VBoxContainer" unique_id=1778090279]
-custom_minimum_size = Vector2(0, 135)
-layout_mode = 2
-
-[node name="ColorRect" type="ColorRect" parent="MarginContainer/VBoxContainer/Control3" unique_id=384964651]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Control4" type="Control" parent="MarginContainer/VBoxContainer" unique_id=2029309736]
-custom_minimum_size = Vector2(0, 135)
-layout_mode = 2
-
-[node name="ColorRect" type="ColorRect" parent="MarginContainer/VBoxContainer/Control4" unique_id=1330212752]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Control5" type="Control" parent="MarginContainer/VBoxContainer" unique_id=1489649913]
-custom_minimum_size = Vector2(0, 118)
-layout_mode = 2
-
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/Control5" unique_id=1657894231]
-custom_minimum_size = Vector2(0, 125)
-layout_mode = 1
-anchors_preset = 14
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_top = -50.0
-offset_bottom = 50.0
-grow_horizontal = 2
-grow_vertical = 2
-size_flags_vertical = 8
-theme_override_constants/separation = 45
-alignment = 1
-
-[node name="StartButton" type="Button" parent="MarginContainer/VBoxContainer/Control5/HBoxContainer" unique_id=532877551]
-custom_minimum_size = Vector2(120, 100)
-layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
 theme_override_constants/icon_max_width = 40
@@ -106,9 +89,13 @@ text = "Start"
 icon = ExtResource("4_qjasg")
 expand_icon = true
 
-[node name="ClearGridButton" type="Button" parent="MarginContainer/VBoxContainer/Control5/HBoxContainer" unique_id=1969735807]
-custom_minimum_size = Vector2(120, 100)
-layout_mode = 2
+[node name="ClearGridButton" type="Button" parent="MarginContainer/Shelves/BottomShelf" unique_id=1969735807]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.58
+anchor_top = 0.38
+anchor_right = 0.885
+anchor_bottom = 1.0
 size_flags_vertical = 8
 theme_override_constants/icon_max_width = 40
 text = "Clean grid"
