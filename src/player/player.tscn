@@ -149,6 +149,7 @@ player = NodePath("..")
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="LeftLegUpper" unique_id=130220637]
+clip_children = 2
 position = Vector2(0.5, -4.3199997)
 scale = Vector2(0.04, 0.04)
 texture = ExtResource("3_244u8")

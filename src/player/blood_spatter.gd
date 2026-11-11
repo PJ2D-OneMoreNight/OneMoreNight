@@ -12,13 +12,11 @@ var textures = [
 	BLOOD_SPATTER_4,
 ]
 
-func _ready() -> void:
-	randomize_pattern()
-
 func randomize_pattern(small: bool = false):
 	texture = get_random_texture()
 	self_modulate = self_modulate.darkened(randf_range(0.0, 0.3))
 	rotation = randf() * PI * 2
+	z_as_relative = small
 	if small:
 		scale *= randf_range(0.02, 0.08)
 	else:

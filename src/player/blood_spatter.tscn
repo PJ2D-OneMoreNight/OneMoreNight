@@ -4,6 +4,5 @@
 
 [node name="BloodSpatter" type="Sprite2D" unique_id=228370095]
 self_modulate = Color(1, 1, 1, 0.52156866)
-show_behind_parent = true
 z_as_relative = false
 script = ExtResource("1_1x8p4")

@@ -23,6 +23,7 @@ const MAX_REPORTED_CONTACTS: int = 8
 const MIN_WALL_COLLISION_DAMAGE: float = 5.0
 const MAX_WALL_COLLISION_DAMAGE: float = 50.0
 const IMPACT_DAMAGE_SCALE: float = 0.005
+const SPAWN_BODY_BLOOD_SPATTER_CHANCE: float = 0.3
 
 var _last_body_velocities: Dictionary[RigidBody2D, Vector2] = {}
 
@@ -87,7 +88,11 @@ func _on_deactivate() -> void:
 func take_damage(_damage: float, _place: RigidBody2D ) -> void:
 	_apply_damage(_damage, _place, INF)
 
-func _apply_damage(_damage: float, _place: RigidBody2D, damage_limit: float) -> void:
+func _apply_damage(_damage: float, _place: PlayerPart, damage_limit: float) -> void:
+	if _place.player != self:
+		push_warning("Player: trying to apply damage coming from part not belonging, ignoring...")
+		return
+	
 	var damage_to_apply: float = _damage
 	if _place == head:
 		damage_to_apply *= 1.0 + CRIT_MULTIPLIER
@@ -96,12 +101,14 @@ func _apply_damage(_damage: float, _place: RigidBody2D, damage_limit: float) -> 
 	DamageManager.add_damage(applied_damage)
 	_show_damage_label(_place, applied_damage)
 	_spawn_hit_blood_particle(_place)
+	if randf() < SPAWN_BODY_BLOOD_SPATTER_CHANCE:
+		_place.spawn_blood_spatter()
 	_spawn_blood_spatter(_place)
 	took_damage.emit(damage_taken)
 
-func _spawn_blood_spatter(body_part: RigidBody2D, small: bool = false) -> void:
+func _spawn_blood_spatter(body_part: RigidBody2D) -> void:
 	var spatter: BloodSpatter = BloodManager.spawn_blood_spatter()
-	spatter.randomize_pattern(small)
+	spatter.randomize_pattern(false)
 	add_child(spatter)
 	spatter.position = body_part.position
 
