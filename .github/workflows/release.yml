@@ -1,0 +1,89 @@
+name: Create release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_name:
+        description: Release name shown on GitHub
+        required: true
+        type: string
+      release_tag:
+        description: Release tag, for example v1.0.0
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Export and publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.7
+        run: |
+          curl --fail --location --retry 3 \
+            https://github.com/godotengine/godot/releases/download/4.7-stable/Godot_v4.7-stable_linux.x86_64.zip \
+            --output "$RUNNER_TEMP/godot.zip"
+          curl --fail --location --retry 3 \
+            https://github.com/godotengine/godot/releases/download/4.7-stable/Godot_v4.7-stable_export_templates.tpz \
+            --output "$RUNNER_TEMP/export_templates.tpz"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.7-stable_linux.x86_64"
+          ln -s "$RUNNER_TEMP/godot/Godot_v4.7-stable_linux.x86_64" "$RUNNER_TEMP/godot/godot"
+          "$RUNNER_TEMP/godot/godot" --version
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.7.stable"
+          mkdir -p "$RUNNER_TEMP/export_templates"
+          unzip -q "$RUNNER_TEMP/export_templates.tpz" -d "$RUNNER_TEMP/export_templates"
+          cp -a "$RUNNER_TEMP/export_templates/templates/." \
+            "$HOME/.local/share/godot/export_templates/4.7.stable/"
+
+      - name: Install Godot Rapier 2D
+        run: |
+          curl --fail --location --retry 3 \
+            https://github.com/appsinacup/godot-rapier-physics/releases/download/v0.35.2/godot-rapier-2d-single.zip \
+            --output "$RUNNER_TEMP/godot-rapier-2d.zip"
+          echo "73b46bfe2cfc40e3875f4f367478bbd2b1090f563eeef57f4fed3fc274aae1f0  $RUNNER_TEMP/godot-rapier-2d.zip" \
+            | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/godot-rapier-2d"
+          unzip -q "$RUNNER_TEMP/godot-rapier-2d.zip" -d "$RUNNER_TEMP/godot-rapier-2d"
+          extension="$(find "$RUNNER_TEMP/godot-rapier-2d" -type f -name '*.gdextension' -print -quit)"
+          if [ -z "$extension" ]; then
+            echo "::error::The Godot Rapier archive does not contain a GDExtension."
+            exit 1
+          fi
+          mkdir -p addons/godot-rapier2d
+          cp -a "$(dirname "$extension")/." addons/godot-rapier2d/
+
+      - name: Import project resources
+        run: godot --headless --editor --path . --import
+
+      - name: Export Windows and Linux builds
+        run: |
+          mkdir -p exports/windows exports/linux dist
+          godot --headless --path . --export-release "Windows Desktop" exports/windows/PJ2D.exe
+          godot --headless --path . --export-release "Linux" exports/linux/PJ2D.x86_64
+          chmod +x exports/linux/PJ2D.x86_64
+          (cd exports/windows && zip -qr ../../dist/OneMoreNight-windows-x86_64.zip .)
+          (cd exports/linux && zip -qr ../../dist/OneMoreNight-linux-x86_64.zip .)
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_NAME: ${{ inputs.release_name }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release create "$RELEASE_TAG" \
+            --title "$RELEASE_NAME" \
+            --target "$GITHUB_SHA" \
+            --generate-notes \
+            dist/OneMoreNight-windows-x86_64.zip \
+            dist/OneMoreNight-linux-x86_64.zip
