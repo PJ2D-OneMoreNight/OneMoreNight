@@ -78,6 +78,8 @@ func _ready() -> void:
 	
 	clear_grid_button.pressed.connect(_clear_placed_items)
 	next_level_button.pressed.connect(_on_next_level_button_pressed)
+	start_button.pressed.connect(_on_start_button_pressed)
+	restart_button.pressed.connect(_on_restart_button_pressed)
 	next_level_button.disabled = true
 	if sandbox_mode:
 		next_level_button.hide()

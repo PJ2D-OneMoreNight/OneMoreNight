@@ -23,4 +23,3 @@ metadata/_edit_horizontal_guides_ = [45.0, 720.0]
 visible = false
 
 [node name="DEBUG_UI" parent="." unique_id=1160694127 instance=ExtResource("6_debug")]
-visible = false
