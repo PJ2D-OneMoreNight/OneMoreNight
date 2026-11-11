@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://dcp1yo8sfikcp" path="res://src/ui/placement_hud.tscn" id="4_placement"]
 [ext_resource type="PackedScene" uid="uid://bf0wqfhixgijb" path="res://src/ui/running_sidebar.tscn" id="5_running"]
 [ext_resource type="PackedScene" path="res://src/ui/debug_overlay.tscn" id="6_debug"]
+[ext_resource type="PackedScene" uid="uid://cnl54no1aed1h" path="res://src/menus/settings_menu.tscn" id="6_sw5et"]
 
 [sub_resource type="Gradient" id="Gradient_0dno5"]
 colors = PackedColorArray(0.07058824, 0.011764706, 0.011764706, 1, 0.12941177, 0.003921569, 0.003921569, 1)
@@ -46,6 +47,9 @@ texture = SubResource("NoiseTexture2D_0dno5")
 [node name="PlacementHUD" parent="HUD" unique_id=250880886 instance=ExtResource("4_placement")]
 
 [node name="RunningHUD" parent="HUD" unique_id=1238089746 instance=ExtResource("5_running")]
+visible = false
+
+[node name="SettingsMenu" parent="HUD" unique_id=1360259386 instance=ExtResource("6_sw5et")]
 visible = false
 
 [node name="DEBUG_UI" parent="." unique_id=1160694127 instance=ExtResource("6_debug")]

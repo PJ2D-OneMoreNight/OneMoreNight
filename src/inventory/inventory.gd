@@ -1,6 +1,10 @@
 class_name Inventory
 extends TextureRect
 
+## These buttons here don't make sense being here, but the way that inventory.tscn is structured forces this
+@onready var start_button: Button = $MarginContainer/Shelves/BottomShelf/StartButton
+@onready var clear_grid_button: Button = $MarginContainer/Shelves/BottomShelf/ClearGridButton
+
 const ITEM_SPAWNER_SCENE = preload("res://src/items/item_spawner.tscn")
 const SHELF_SLOT_PATHS: Array[NodePath] = [
 	^"MarginContainer/Shelves/Shelf",
@@ -11,7 +15,6 @@ const SHELF_SLOT_PATHS: Array[NodePath] = [
 const ITEMS_PER_INVENTORY: int = 4
 
 @export var map: Map
-
 
 func populate(item_pool: Array[PackedScene]) -> void:
 	if map == null:

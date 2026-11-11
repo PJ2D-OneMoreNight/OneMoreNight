@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dcp1yo8sfikcp"]
 
 [ext_resource type="PackedScene" uid="uid://couh6i13755wo" path="res://src/inventory/inventory.tscn" id="1_inventory"]
+[ext_resource type="Script" uid="uid://d184nt3ft6k4j" path="res://src/ui/placement_hud.gd" id="1_mb8v4"]
 [ext_resource type="Texture2D" uid="uid://b0fjqvl2uimei" path="res://icon.svg" id="2_e5a8y"]
 
 [node name="PlacementHUD" type="MarginContainer" unique_id=1866980469]
@@ -11,6 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 20
+script = ExtResource("1_mb8v4")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1285406366]
 layout_mode = 2
@@ -38,3 +40,5 @@ custom_minimum_size = Vector2(290, 633.895)
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
+
+[connection signal="pressed" from="VBoxContainer/MarginContainer/SettingsButton" to="." method="_on_settings_button_pressed"]

@@ -1,5 +1,7 @@
 class_name LevelMenu extends Node2D
 
+const MAIN_MENU_SCENE = preload("res://src/menus/main_menu.tscn")
+
 ## Threshold (in pixels) of the movement needed to trigger a drag for an existing item.
 const DRAG_THRESHOLD: float = 8.0
 const ITEM_CHANGE_SCENE_PATH: String = "res://src/menus/item_change_menu.tscn"
@@ -14,12 +16,10 @@ var map: Map
 var damage_target: float
 var pre_run_item_placements: Array[Dictionary] = []
 
-@onready var hud: CanvasLayer = $HUD
-@onready var inventory: Inventory = $HUD/PlacementHUD/VBoxContainer/Inventory
+var inventory: Inventory
 
-@onready var clear_grid_button: Button = $HUD/PlacementHUD/VBoxContainer/Inventory/MarginContainer/Shelves/BottomShelf/ClearGridButton
-@onready var start_button: Button = $HUD/PlacementHUD/VBoxContainer/Inventory/MarginContainer/Shelves/BottomShelf/StartButton
-@onready var placement_hud: MarginContainer = $HUD/PlacementHUD
+@onready var settings_menu: SettingsMenu = $HUD/SettingsMenu
+@onready var placement_hud: PlacementHUD = $HUD/PlacementHUD
 @onready var running_hud: MarginContainer = $HUD/RunningHUD
 @onready var damage_label: Label = $HUD/RunningHUD/HBoxContainer/VBoxContainer/VBoxContainer/Damage_label
 @onready var damage_progress_bar: ProgressBar = $HUD/RunningHUD/HBoxContainer/VBoxContainer/VBoxContainer/DamageProgressContainer/DamageProgressBar
@@ -61,6 +61,8 @@ var drag_original_rotation := 0
 func _ready() -> void:
 	if not _load_level_instance():
 		return
+	
+	inventory = placement_hud.inventory
 
 	damage_target = DamageManager.get_threshold_for_level(LevelManager.current_level_number)
 	damage_progress_bar.max_value = damage_target
@@ -76,9 +78,14 @@ func _ready() -> void:
 	_update_score_label()
 	_on_debug_mode_toggled(DebugManager.debug_mode)
 	
-	clear_grid_button.pressed.connect(_clear_placed_items)
+	settings_menu.resumed.connect(close_settings)
+	settings_menu.gave_up.connect(back_to_main_menu)
+	
+	placement_hud.cleared_grid.connect(_clear_placed_items)
+	placement_hud.started.connect(_on_start)
+	placement_hud.opened_settings.connect(open_settings)
+	
 	next_level_button.pressed.connect(_on_next_level_button_pressed)
-	start_button.pressed.connect(_on_start_button_pressed)
 	restart_button.pressed.connect(_on_restart_button_pressed)
 	next_level_button.disabled = true
 	if sandbox_mode:
@@ -118,13 +125,11 @@ func _connect_player_damage_signals() -> void:
 				item.took_damage.connect(callback)
 
 func _connect_item_spawners() -> void:
-	for child in hud.find_children("*", "", true, false):
-		if child is ItemSpawner:
-			var spawner := child as ItemSpawner
-			spawner.map = map
-			var callback := Callable(self, "_on_item_spawner_spawned")
-			if not spawner.item_spawned.is_connected(callback):
-				spawner.item_spawned.connect(callback)
+	for spawner in inventory.get_item_spawners():
+		spawner.map = map
+		var callback := Callable(self, "_on_item_spawner_spawned")
+		if not spawner.item_spawned.is_connected(callback):
+			spawner.item_spawned.connect(callback)
 
 func _on_item_spawner_spawned(item: Item, scene: PackedScene, spawner: ItemSpawner) -> void:
 	if has_started:
@@ -209,7 +214,7 @@ func start() -> void:
 		dragging_item = null
 		is_dragging_placed_item = false
 
-func _on_start_button_pressed() -> void:
+func _on_start() -> void:
 	start()
 
 func _has_player() -> bool:
@@ -588,8 +593,8 @@ func _rotate_selected_item() -> void:
 		map.occupy_item(selected_item)
 
 func _update_action_buttons() -> void:
-	clear_grid_button.disabled = self.has_started
-	start_button.disabled = self.has_started or not _has_player()
+	placement_hud.clear_grid_button_disable(self.has_started)
+	placement_hud.start_button_disable(self.has_started or not _has_player())
 
 func _physics_process(_delta: float) -> void:
 	if not DebugManager.debug_mode and not debug_is_physics_paused and debug_physics_speed >= 1.0:
@@ -729,3 +734,15 @@ func _restart_prop_scene(prop: Node2D) -> void:
 	prop.queue_free()
 	parent.add_child(replacement)
 	parent.move_child(replacement, sibling_index)
+
+func open_settings():
+	get_tree().paused = true
+	settings_menu.show()
+
+func close_settings():
+	get_tree().paused = false
+	settings_menu.hide()
+
+func back_to_main_menu():
+	get_tree().paused = false
+	get_tree().change_scene_to_packed(MAIN_MENU_SCENE)
