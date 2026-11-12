@@ -35,6 +35,7 @@ var inventory: Inventory
 @onready var debug_player_body_info_label: Label = $DEBUG_UI/MarginContainer/VBoxContainer/PlayerBodyInfoLabel
 @onready var level_container: Node2D = $Level
 @onready var item_audio_panner: ItemAudioPanner = $ItemAudioPanner
+@onready var threshold_scream_audio: AudioStreamPlayer = $ThresholdScreamAudio
 
 var debug_is_physics_paused: bool = false
 var debug_physics_speed: float = 1.0
@@ -257,7 +258,10 @@ func _on_player_took_damage(damage: float) -> void:
 	damage_label.text = "damage: %.1f / %.0f" % [damage, damage_target]
 	damage_progress_bar.value = clampf(damage, 0.0, damage_target)
 	_update_score_label()
-	level_completed = damage >= damage_target
+	var reached_threshold := damage >= damage_target
+	if reached_threshold and not level_completed:
+		threshold_scream_audio.play()
+	level_completed = reached_threshold
 	next_level_button.disabled = not level_completed
 
 func _update_score_label() -> void:

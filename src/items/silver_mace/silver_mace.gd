@@ -6,6 +6,7 @@ class_name SilverMace extends Item
 @onready var damage_body: AnimatableBody2D = $DamageBody ## The body that rotates and makes collision with the player
 @onready var sprite: Sprite2D = $DamageBody/Sprite2D
 @onready var cooldown_timer: Timer = $CooldownTimer
+@onready var hit_audio: AudioStreamPlayer2D = $HitAudio
 
 const ROTATION_SPEED: float = 10
 const CONTINUOUS_DURABILITY_LOSS: float = 20
@@ -79,6 +80,7 @@ func _on_damage_area_body_entered(body: Node2D) -> void:
 	
 	var player: Player = part.player
 	
+	hit_audio.play()
 	player.take_damage(DAMAGE, part)
 	lose_durability(HIT_DURABILITY_LOSS)
 	can_do_damage = false

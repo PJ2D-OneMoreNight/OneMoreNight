@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://l2t8jpvmj8jw" path="res://src/items/item_part.gd" id="2_xwrn5"]
 [ext_resource type="Shape2D" uid="uid://bov7akk2g3jbl" path="res://resources/collisions/chandelier_lights_normal.tres" id="4_q30si"]
 [ext_resource type="AudioStream" uid="uid://04kydaoie8bo" path="res://assets/sound_effects/glass_shatering.wav" id="5_glass"]
+[ext_resource type="AudioStream" path="res://assets/sound_effects/metal_hit.wav" id="6_metal_hit"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nlwiv"]
 size = Vector2(5, 5)
@@ -44,6 +45,8 @@ position = Vector2(0, 43)
 collision_layer = 0
 collision_mask = 2
 mass = 100.0
+contact_monitor = true
+max_contacts_reported = 1
 script = ExtResource("2_xwrn5")
 item = NodePath("..")
 metadata/_custom_type_script = "uid://l2t8jpvmj8jw"
@@ -69,6 +72,8 @@ position = Vector2(1, 98)
 collision_layer = 8
 collision_mask = 3
 mass = 200.0
+contact_monitor = true
+max_contacts_reported = 1
 script = ExtResource("2_xwrn5")
 item = NodePath("..")
 metadata/_custom_type_script = "uid://l2t8jpvmj8jw"
@@ -143,5 +148,11 @@ stream = ExtResource("5_glass")
 bus = &"sfx"
 volume_db = -10.0
 
+[node name="MetalHitAudio" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("6_metal_hit")
+bus = &"sfx"
+
 [connection signal="broken" from="." to="." method="_on_broken"]
+[connection signal="body_entered" from="Pole" to="." method="_on_metal_body_entered"]
+[connection signal="body_entered" from="Lights" to="." method="_on_metal_body_entered"]
 [connection signal="timeout" from="CooldownTimer" to="." method="_on_cooldown_timer_timeout"]

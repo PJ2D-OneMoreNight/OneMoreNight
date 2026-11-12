@@ -3,6 +3,7 @@ class_name Jumper extends Item
 @onready var cooldown_timer: Timer = $CooldownTimer
 @onready var trigger_area: Area2D = $TriggerArea
 @onready var sprite: Sprite2D = $Sprite2D
+@onready var jumper_audio: AudioStreamPlayer2D = $JumperAudio
 
 const JUMP_FORCE: float = 1000
 var armed: bool = false
@@ -32,6 +33,8 @@ func _on_trigger_area_body_entered(body: Node2D) -> void:
 	var part = body as ItemPart
 	if !part.item:
 		return
+
+	jumper_audio.play()
 	
 	if part is PlayerPart: # Player behavior
 		var player: Player = part.player
