@@ -18,7 +18,7 @@ var pre_run_item_placements: Array[Dictionary] = []
 
 var inventory: Inventory
 
-@onready var options_menu: OptionsMenu = $HUD/OptionsMenu
+@onready var options_menu: OptionsMenu = $OptionsLayer/OptionsMenu
 @onready var placement_hud: PlacementHUD = $HUD/PlacementHUD
 @onready var running_hud: MarginContainer = $HUD/RunningHUD
 @onready var damage_label: Label = $HUD/RunningHUD/HBoxContainer/VBoxContainer/VBoxContainer/Damage_label
@@ -34,7 +34,7 @@ var inventory: Inventory
 @onready var debug_physics_speed_label: Label = $DEBUG_UI/MarginContainer/VBoxContainer/PhysicsSpeedLabel
 @onready var debug_physics_speed_slider: HSlider = $DEBUG_UI/MarginContainer/VBoxContainer/PhysicsSpeedSlider
 @onready var debug_player_body_info_label: Label = $DEBUG_UI/MarginContainer/VBoxContainer/PlayerBodyInfoLabel
-@onready var level_container: Node2D = $Level
+@onready var level_container: Node2D = $LevelLayer/Level
 
 var debug_is_physics_paused: bool = false
 var debug_physics_speed: float = 1.0
