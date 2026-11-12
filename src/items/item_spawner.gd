@@ -7,8 +7,13 @@ signal item_spawned(item: Item, scene: PackedScene, spawner: ItemSpawner)
 @export var can_place_multiple: bool = true
 
 var single_instance_item: Item
+var _outline_material: Material
 
 func _ready() -> void:
+	_outline_material = material
+	material = null
+	mouse_entered.connect(_on_mouse_entered)
+	mouse_exited.connect(_on_mouse_exited)
 	init_button_texture()
 
 ## Sets the texture of the button as the icon texture of the item
@@ -60,3 +65,9 @@ func _on_single_instance_item_exiting(item: Item) -> void:
 	if single_instance_item == item:
 		single_instance_item = null
 		disabled = false
+
+func _on_mouse_entered() -> void:
+	material = _outline_material
+
+func _on_mouse_exited() -> void:
+	material = null
