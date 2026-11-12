@@ -102,7 +102,7 @@ func _apply_damage(_damage: float, _place: PlayerPart, damage_limit: float) -> v
 	_show_damage_label(_place, applied_damage)
 	_spawn_hit_blood_particle(_place)
 	if randf() < SPAWN_BODY_BLOOD_SPATTER_CHANCE:
-		_place.spawn_blood_spatter()
+		_place.spawn_blood_spatter(randf() < 0.5)
 	_spawn_blood_spatter(_place)
 	took_damage.emit(damage_taken)
 

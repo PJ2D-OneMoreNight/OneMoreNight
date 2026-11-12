@@ -11,13 +11,13 @@ func _ready() -> void:
 		push_warning("PlayerPart: %s does not have a player!" % name)
 	super._ready()
 
-func spawn_blood_spatter() -> void:
+func spawn_blood_spatter(cut: bool = false) -> void:
 	var visual := _get_random_visual()
 	if visual == null:
 		return
 
 	var spatter: BloodSpatter = BloodManager.spawn_blood_spatter()
-	spatter.randomize_pattern(true)
+	spatter.randomize_pattern(true, cut)
 	visual.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	visual.add_child(spatter)
 	spatter.position = _get_random_visual_position(visual)
