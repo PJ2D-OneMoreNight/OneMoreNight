@@ -3,19 +3,23 @@
 [ext_resource type="Script" uid="uid://b7uhqu6fo2nwc" path="res://src/menus/options_menu.gd" id="1_cmhff"]
 [ext_resource type="PackedScene" uid="uid://bl81kmd4mf5h3" path="res://src/ui/settings_overlay.tscn" id="2_lgr3h"]
 
-[node name="OptionsMenu" type="CenterContainer" unique_id=201139017]
-process_mode = 3
+[node name="OptionsMenu" type="ColorRect" unique_id=1790215403]
+custom_minimum_size = Vector2(1280, 720)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
+color = Color(0.22, 0.22, 0.22, 0.3372549)
 script = ExtResource("1_cmhff")
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=1360259386]
 custom_minimum_size = Vector2(500, 300)
-layout_mode = 2
+layout_mode = 0
+offset_left = 390.0
+offset_top = 210.0
+offset_right = 890.0
+offset_bottom = 510.0
 size_flags_horizontal = 4
 size_flags_vertical = 4
 
@@ -52,8 +56,12 @@ layout_mode = 2
 text = "Give up"
 
 [node name="SettingsOverlay" parent="." unique_id=1464040589 instance=ExtResource("2_lgr3h")]
-visible = false
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
 
 [connection signal="pressed" from="PanelContainer/MarginContainer/VBoxContainer/VBoxContainer/ResumeButton" to="." method="_on_resume_button_pressed"]
 [connection signal="pressed" from="PanelContainer/MarginContainer/VBoxContainer/VBoxContainer/SettingsButton" to="." method="_on_settings_button_pressed"]
