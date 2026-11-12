@@ -246,6 +246,14 @@ func set_placement_state(state: PlacementState):
 			modulate = Color(1.0, 0.8, 0.45, 1.0)
 			outline_sprite.material.set_shader_parameter("line_color", Color(1.0, 0.8, 0.45))
 
+func hide_placement_outline() -> void:
+	if outline_sprite != null:
+		outline_sprite.hide()
+
+func show_placement_outline() -> void:
+	if outline_sprite != null:
+		outline_sprite.show()
+
 ## Enables this item for normal use.
 func activate() -> void:
 	active = true

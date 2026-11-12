@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cha3qfds2e806" path="res://src/menus/main_menu.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://src/ui/highscores_overlay.tscn" id="2_highscores"]
-[ext_resource type="PackedScene" path="res://src/ui/settings_overlay.tscn" id="3_settings"]
+[ext_resource type="PackedScene" uid="uid://bl81kmd4mf5h3" path="res://src/ui/settings_overlay.tscn" id="3_settings"]
 
 [node name="MainMenu" type="Control" unique_id=37088895]
 layout_mode = 3
@@ -84,7 +84,7 @@ custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
 text = "Sandbox"
 
-[node name="QuitButton" type="Button" parent="CenterContent/Actions"]
+[node name="QuitButton" type="Button" parent="CenterContent/Actions" unique_id=1384555305]
 custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
 text = "Quit"
@@ -93,4 +93,5 @@ text = "Quit"
 layout_mode = 1
 
 [node name="SettingsOverlay" parent="." unique_id=1820970403 instance=ExtResource("3_settings")]
+visible = false
 layout_mode = 1
