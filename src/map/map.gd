@@ -10,14 +10,18 @@ var placed_items: Array[Item] = [] ## All the items currently placed
 @export var show_atlas: bool = false ## Debugging: Disable this to show the body at runtime
 var outline_color: Color = Color(0.79417425, 0.6080301, 0.50956357, 0.65800005)
 var bad_outline_color: Color = Color("ff000099")
+var outline_visible: bool = false
 
 func _ready() -> void:
-	show_outline()
+	hide_outline()
 	if show_atlas:
 		show_body()
 	else:
 		hide_body()
 	_place_starting_player()
+	for child in get_children():
+		if child is Item:
+			child.hide_placement_outline()
 
 func _place_starting_player() -> void:
 	var starting_player: Player
@@ -66,6 +70,7 @@ func _find_starting_player_placement(player: Player) -> Dictionary:
 	return {"cell": best_cell, "rotation": player.rotated}
 
 func hide_outline():
+	outline_visible = false
 	var c: Color = outline_color
 	c.a = 0
 	material.set_shader_parameter("line_color", c)
@@ -76,6 +81,9 @@ func hide_outline():
 	material.set_shader_parameter("bad_fill_color", c)
 
 func show_outline():
+	if outline_visible:
+		return
+	outline_visible = true
 	material.set_shader_parameter("line_color", outline_color)
 	material.set_shader_parameter("bad_line_color", bad_outline_color)
 	material.set_shader_parameter("bad_fill_color", bad_outline_color)
