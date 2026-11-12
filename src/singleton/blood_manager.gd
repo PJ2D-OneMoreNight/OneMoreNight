@@ -4,28 +4,20 @@ const HIT_BLOOD_PARTICLES = preload("res://src/player/hit_blood_particles.tscn")
 const BLOOD_SPATTER = preload("res://src/player/blood_spatter.tscn")
 
 const SPATTER_PREWARM := 200
-const PARTICLE_PREWARM := 50
 
 var _spatter_pool: Array[Sprite2D] = []
-var _particle_pool: Array[GPUParticles2D] = []
 
 
 func _ready() -> void:
 	for i in SPATTER_PREWARM:
 		_spatter_pool.append(_create_spatter())
-	for i in PARTICLE_PREWARM:
-		_particle_pool.append(_create_particle())
 
 func _exit_tree() -> void:
 	# Pooled nodes are outside the tree, so they won't be freed automatically
 	for s in _spatter_pool:
 		if is_instance_valid(s):
 			s.free()
-	for p in _particle_pool:
-		if is_instance_valid(p):
-			p.free()
 	_spatter_pool.clear()
-	_particle_pool.clear()
 
 func spawn_blood_spatter() -> Sprite2D:
 	var spatter: Sprite2D
@@ -56,19 +48,14 @@ func _create_spatter() -> Sprite2D:
 
 
 func spawn_hit_blood_particle() -> GPUParticles2D:
-	var particle: GPUParticles2D
-	if _particle_pool.is_empty():
-		particle = _create_particle()
-	else:
-		particle = _particle_pool.pop_back()
-	return particle
+	return _create_particle()
 
 func release_hit_blood_particle(particle: GPUParticles2D) -> void:
-	if not is_instance_valid(particle) or particle in _particle_pool:
+	if not is_instance_valid(particle):
 		return
 	if particle.get_parent():
 		particle.get_parent().remove_child(particle)
-	_particle_pool.append(particle)
+	particle.queue_free()
 
 func _create_particle() -> GPUParticles2D:
 	var particle: GPUParticles2D = HIT_BLOOD_PARTICLES.instantiate()
