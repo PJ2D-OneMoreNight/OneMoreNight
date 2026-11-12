@@ -248,7 +248,6 @@ polygon = PackedVector2Array(2911.224, 638.15497, 3295.5698, 645.22876, 3309.717
 uv = PackedVector2Array(2911.224, 638.15497, 3295.5698, 645.22876, 3309.7173, 866.876, 2880.5708, 866.876)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BodyUpper" unique_id=2011195890]
-visible = false
 position = Vector2(0, 3)
 shape = SubResource("CapsuleShape2D_adxkb")
 
