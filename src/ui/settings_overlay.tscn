@@ -65,6 +65,31 @@ text = "X"
 layout_mode = 2
 theme_override_constants/separation = 20
 
+[node name="MasterRow" type="HBoxContainer" parent="Panel/Margin/VBox/AudioControls"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="MasterLabel" type="Label" parent="Panel/Margin/VBox/AudioControls/MasterRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "Volume geral"
+vertical_alignment = 1
+
+[node name="MasterSlider" type="HSlider" parent="Panel/Margin/VBox/AudioControls/MasterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.0
+max_value = 100.0
+step = 1.0
+value = 100.0
+
+[node name="MasterValue" type="Label" parent="Panel/Margin/VBox/AudioControls/MasterRow"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
 [node name="MusicRow" type="HBoxContainer" parent="Panel/Margin/VBox/AudioControls"]
 layout_mode = 2
 theme_override_constants/separation = 12
