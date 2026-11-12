@@ -101,6 +101,13 @@ func _ready() -> void:
 	
 	DebugManager.debug_mode_toggled.connect(_on_debug_mode_toggled)
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		if get_tree().paused:
+			close_settings()
+		else:
+			open_settings()
+
 func _load_level_instance() -> bool:
 	var level_scene := LevelManager.get_current_scene()
 	if level_scene == null:
@@ -327,6 +334,9 @@ func _input(event: InputEvent) -> void:
 			drag_gesture_started = true
 
 func _process(_delta: float) -> void:
+	if get_tree().paused:
+		return
+
 	_update_map_outline_visibility()
 
 	if is_instance_valid(dragging_item):
@@ -624,6 +634,10 @@ func _update_action_buttons() -> void:
 	placement_hud.start_button_disable(self.has_started or not _has_player())
 
 func _physics_process(_delta: float) -> void:
+	if get_tree().paused:
+		PhysicsServer2D.set_active(false)
+		return
+
 	if not DebugManager.debug_mode and not debug_is_physics_paused and debug_physics_speed >= 1.0:
 		PhysicsServer2D.set_active(true)
 		return

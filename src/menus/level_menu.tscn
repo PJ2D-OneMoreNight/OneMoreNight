@@ -21,11 +21,13 @@ color_ramp = SubResource("Gradient_0dno5")
 seamless = true
 
 [node name="LevelMenu" type="Node2D" unique_id=1706806518]
+process_mode = 3
 script = ExtResource("1_script")
 metadata/_edit_vertical_guides_ = [993.0, 1280.0]
 metadata/_edit_horizontal_guides_ = [45.0, 720.0]
 
 [node name="Background" type="Node2D" parent="." unique_id=1661499164]
+process_mode = 1
 script = ExtResource("2_20yv2")
 
 [node name="Sprite" type="Sprite2D" parent="Background" unique_id=334340785]
@@ -39,12 +41,16 @@ scale = Vector2(3.6, 2.6)
 texture = SubResource("NoiseTexture2D_0dno5")
 
 [node name="Level" type="Node2D" parent="." unique_id=1747137227]
+process_mode = 1
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1141306759]
+process_mode = 1
 
 [node name="ScoreLabel" parent="HUD" unique_id=1476330658 instance=ExtResource("3_score")]
+metadata/_edit_use_anchors_ = true
 
 [node name="PlacementHUD" parent="HUD" unique_id=250880886 instance=ExtResource("4_placement")]
+metadata/_edit_use_anchors_ = true
 
 [node name="RunningHUD" parent="HUD" unique_id=1238089746 instance=ExtResource("5_running")]
 visible = false
@@ -53,3 +59,4 @@ visible = false
 visible = false
 
 [node name="DEBUG_UI" parent="." unique_id=1160694127 instance=ExtResource("6_debug")]
+process_mode = 1
