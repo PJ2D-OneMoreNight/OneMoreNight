@@ -1,8 +1,9 @@
 [gd_scene format=3 uid="uid://cnl54no1aed1h"]
 
-[ext_resource type="Script" uid="uid://b7uhqu6fo2nwc" path="res://src/menus/settings_menu.gd" id="1_ybp5d"]
+[ext_resource type="Script" uid="uid://b7uhqu6fo2nwc" path="res://src/menus/options_menu.gd" id="1_cmhff"]
+[ext_resource type="PackedScene" uid="uid://bl81kmd4mf5h3" path="res://src/ui/settings_overlay.tscn" id="2_lgr3h"]
 
-[node name="SettingsMenu" type="CenterContainer" unique_id=201139017]
+[node name="OptionsMenu" type="CenterContainer" unique_id=201139017]
 process_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -10,7 +11,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("1_ybp5d")
+script = ExtResource("1_cmhff")
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=1360259386]
 custom_minimum_size = Vector2(500, 300)
@@ -42,9 +43,19 @@ theme_override_constants/separation = 34
 layout_mode = 2
 text = "Resume"
 
+[node name="SettingsButton" type="Button" parent="PanelContainer/MarginContainer/VBoxContainer/VBoxContainer" unique_id=1293024248]
+layout_mode = 2
+text = "Settings"
+
 [node name="GiveUpButton" type="Button" parent="PanelContainer/MarginContainer/VBoxContainer/VBoxContainer" unique_id=607078945]
 layout_mode = 2
 text = "Give up"
 
+[node name="SettingsOverlay" parent="." unique_id=1464040589 instance=ExtResource("2_lgr3h")]
+visible = false
+layout_mode = 2
+
 [connection signal="pressed" from="PanelContainer/MarginContainer/VBoxContainer/VBoxContainer/ResumeButton" to="." method="_on_resume_button_pressed"]
+[connection signal="pressed" from="PanelContainer/MarginContainer/VBoxContainer/VBoxContainer/SettingsButton" to="." method="_on_settings_button_pressed"]
 [connection signal="pressed" from="PanelContainer/MarginContainer/VBoxContainer/VBoxContainer/GiveUpButton" to="." method="_on_give_up_button_pressed"]
+[connection signal="closed" from="SettingsOverlay" to="." method="_on_settings_overlay_closed"]

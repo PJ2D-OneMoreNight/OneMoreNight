@@ -18,7 +18,7 @@ var pre_run_item_placements: Array[Dictionary] = []
 
 var inventory: Inventory
 
-@onready var settings_menu: SettingsMenu = $HUD/SettingsMenu
+@onready var options_menu: OptionsMenu = $HUD/OptionsMenu
 @onready var placement_hud: PlacementHUD = $HUD/PlacementHUD
 @onready var running_hud: MarginContainer = $HUD/RunningHUD
 @onready var damage_label: Label = $HUD/RunningHUD/HBoxContainer/VBoxContainer/VBoxContainer/Damage_label
@@ -78,12 +78,12 @@ func _ready() -> void:
 	_update_score_label()
 	_on_debug_mode_toggled(DebugManager.debug_mode)
 	
-	settings_menu.resumed.connect(close_settings)
-	settings_menu.gave_up.connect(back_to_main_menu)
+	options_menu.resumed.connect(close_options)
+	options_menu.gave_up.connect(back_to_main_menu)
 	
 	placement_hud.cleared_grid.connect(_clear_placed_items)
 	placement_hud.started.connect(_on_start)
-	placement_hud.opened_settings.connect(open_settings)
+	placement_hud.opened_options.connect(open_options)
 	
 	next_level_button.pressed.connect(_on_next_level_button_pressed)
 	restart_button.pressed.connect(_on_restart_button_pressed)
@@ -104,9 +104,9 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		if get_tree().paused:
-			close_settings()
+			close_options()
 		else:
-			open_settings()
+			open_options()
 
 func _load_level_instance() -> bool:
 	var level_scene := LevelManager.get_current_scene()
@@ -776,13 +776,14 @@ func _restart_prop_scene(prop: Node2D) -> void:
 	parent.add_child(replacement)
 	parent.move_child(replacement, sibling_index)
 
-func open_settings():
+func open_options():
 	get_tree().paused = true
-	settings_menu.show()
+	options_menu.open()
 
-func close_settings():
-	get_tree().paused = false
-	settings_menu.hide()
+func close_options():
+	if options_menu.menu_level == 0:
+		get_tree().paused = false
+	options_menu.close()
 
 func back_to_main_menu():
 	get_tree().paused = false

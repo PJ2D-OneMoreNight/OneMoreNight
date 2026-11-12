@@ -2,7 +2,7 @@ class_name PlacementHUD extends MarginContainer
 
 @onready var inventory: Inventory = $VBoxContainer/Inventory
 
-signal opened_settings
+signal opened_options
 signal started
 signal cleared_grid
 
@@ -20,4 +20,4 @@ func start_button_disable(disable: bool) -> void:
 	inventory.start_button.disabled = disable
 
 func _on_settings_button_pressed() -> void:
-	opened_settings.emit()
+	opened_options.emit()
