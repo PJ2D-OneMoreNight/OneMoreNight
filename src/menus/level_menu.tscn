@@ -46,6 +46,9 @@ texture = SubResource("NoiseTexture2D_0dno5")
 [node name="Level" type="Node2D" parent="." unique_id=1747137227]
 process_mode = 1
 
+[node name="ItemAudioPanner" type="Node" parent="."]
+script = ExtResource("7_audio_panner")
+
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1141306759]
 process_mode = 1
 

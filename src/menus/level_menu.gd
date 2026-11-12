@@ -1,12 +1,11 @@
 class_name LevelMenu extends Node2D
 
-const MAIN_MENU_SCENE = preload("res://src/menus/main_menu.tscn")
-
 ## Threshold (in pixels) of the movement needed to trigger a drag for an existing item.
 const DRAG_THRESHOLD: float = 8.0
 const ITEM_CHANGE_SCENE_PATH: String = "res://src/menus/item_change_menu.tscn"
 const WIN_SCENE_PATH: String = "res://src/menus/win_menu.tscn"
 const LOSE_SCENE_PATH: String = "res://src/menus/lose_menu.tscn"
+const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu.tscn"
 const PLAYER_IDLE_TIMEOUT: float = 5.0
 const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
 
@@ -789,4 +788,6 @@ func close_options():
 
 func back_to_main_menu():
 	get_tree().paused = false
-	get_tree().change_scene_to_packed(MAIN_MENU_SCENE)
+	var error := get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
+	if error != OK:
+		push_error("LevelMenu: could not open the main menu (error %d)." % error)
