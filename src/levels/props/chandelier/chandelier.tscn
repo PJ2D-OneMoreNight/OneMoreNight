@@ -10,7 +10,7 @@
 size = Vector2(5, 5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_adxkb"]
-size = Vector2(1, 1)
+size = Vector2(20, 38.0475)
 
 [sub_resource type="Gradient" id="Gradient_qcwyd"]
 offsets = PackedFloat32Array(0, 0.8451613)
@@ -22,6 +22,7 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 
 [node name="Chandelier" type="Node2D" unique_id=1110795909 groups=["props"]]
+modulate = Color(0.8, 0.8, 0.8, 1)
 z_index = 20
 script = ExtResource("2_chandelier")
 grid_shape = []
@@ -41,7 +42,7 @@ node_b = NodePath("../Pole")
 [node name="Pole" type="RigidBody2D" parent="." unique_id=436793127 node_paths=PackedStringArray("item")]
 position = Vector2(0, 43)
 collision_layer = 0
-collision_mask = 0
+collision_mask = 2
 mass = 100.0
 script = ExtResource("2_xwrn5")
 item = NodePath("..")
@@ -55,7 +56,7 @@ region_enabled = true
 region_rect = Rect2(0, 0, 800, 350)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pole" unique_id=829611277]
-position = Vector2(0, 40)
+position = Vector2(0, 29.02375)
 shape = SubResource("RectangleShape2D_adxkb")
 
 [node name="LightsJoint" type="PinJoint2D" parent="." unique_id=328833034]

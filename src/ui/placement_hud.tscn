@@ -1,8 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dcp1yo8sfikcp"]
 
-[ext_resource type="PackedScene" path="res://src/inventory/inventory.tscn" id="1_inventory"]
+[ext_resource type="PackedScene" uid="uid://couh6i13755wo" path="res://src/inventory/inventory.tscn" id="1_inventory"]
+[ext_resource type="Script" uid="uid://d184nt3ft6k4j" path="res://src/ui/placement_hud.gd" id="1_mb8v4"]
+[ext_resource type="Texture2D" uid="uid://b0fjqvl2uimei" path="res://icon.svg" id="2_e5a8y"]
 
-[node name="PlacementHUD" type="MarginContainer"]
+[node name="PlacementHUD" type="MarginContainer" unique_id=1866980469]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -10,45 +12,34 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 20
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 20
+script = ExtResource("1_mb8v4")
 
-[node name="InventoryOffset" type="MarginContainer" parent="."]
-layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 0
-theme_override_constants/margin_top = 8
-
-[node name="InventoryControls" type="VBoxContainer" parent="InventoryOffset"]
-layout_mode = 2
-size_flags_horizontal = 8
-
-[node name="Inventory" parent="InventoryOffset/InventoryControls" instance=ExtResource("1_inventory")]
-layout_mode = 2
-
-[node name="VBoxContainer2" type="VBoxContainer" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1285406366]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
+mouse_filter = 2
+theme_override_constants/separation = -22
+alignment = 2
 
-[node name="DeleteButton" type="Button" parent="VBoxContainer2"]
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer" unique_id=866475316]
 layout_mode = 2
-disabled = true
-text = "Eliminar"
+theme_override_constants/margin_top = -3
+theme_override_constants/margin_right = 38
 
-[node name="RotateButton" type="Button" parent="VBoxContainer2"]
+[node name="SettingsButton" type="Button" parent="VBoxContainer/MarginContainer" unique_id=2110809034]
+z_index = 1
 layout_mode = 2
-disabled = true
-text = "Rodar ou R"
+size_flags_horizontal = 8
+size_flags_vertical = 4
+theme_override_constants/icon_max_width = 66
+icon = ExtResource("2_e5a8y")
 
-[node name="ClearGridButton" type="Button" parent="VBoxContainer2"]
-layout_mode = 2
-text = "Limpar grelha"
-
-[node name="StartButton" type="Button" parent="VBoxContainer2"]
-custom_minimum_size = Vector2(200, 100)
+[node name="Inventory" parent="VBoxContainer" unique_id=1902998488 instance=ExtResource("1_inventory")]
+custom_minimum_size = Vector2(290, 633.895)
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
-theme_override_font_sizes/font_size = 28
-text = "Start"
+mouse_filter = 2
+
+[connection signal="pressed" from="VBoxContainer/MarginContainer/SettingsButton" to="." method="_on_settings_button_pressed"]

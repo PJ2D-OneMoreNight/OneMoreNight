@@ -5,11 +5,10 @@ const SANDBOX_SCENE_PATH: String = "res://src/menus/sandbox.tscn"
 const MAX_LEADERBOARD_ENTRIES: int = 5
 
 @onready var highscores_overlay: Control = $HighscoresOverlay
-@onready var settings_overlay: Control = $SettingsOverlay
+@onready var settings_overlay: SettingsOverlay = $SettingsOverlay
 @onready var highscores_button: Button = $HighscoresButton
 @onready var settings_button: Button = $SettingsButton
 @onready var highscores_close_button: Button = $HighscoresOverlay/Panel/Margin/VBox/Header/CloseButton
-@onready var settings_close_button: Button = $SettingsOverlay/Panel/Margin/VBox/Header/CloseButton
 @onready var highscores_score_list: VBoxContainer = $HighscoresOverlay/Panel/Margin/VBox/ScoreList
 @onready var start_button: Button = $CenterContent/Actions/StartButton
 @onready var sandbox_button: Button = $CenterContent/Actions/SandboxButton
@@ -21,10 +20,11 @@ func _ready() -> void:
 	highscores_button.pressed.connect(_open_highscores)
 	settings_button.pressed.connect(_open_settings)
 	highscores_close_button.pressed.connect(highscores_overlay.hide)
-	settings_close_button.pressed.connect(settings_overlay.hide)
 	start_button.pressed.connect(_open_level)
 	sandbox_button.pressed.connect(_open_sandbox)
 	quit_button.pressed.connect(_quit_game)
+	
+	settings_overlay.closed.connect(settings_overlay.hide)
 
 
 func _populate_highscores() -> void:

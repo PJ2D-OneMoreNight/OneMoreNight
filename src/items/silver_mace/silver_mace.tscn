@@ -31,7 +31,7 @@ sync_to_physics = false
 
 [node name="GravityArea" type="Area2D" parent="DamageBody" unique_id=856267503]
 position = Vector2(0, 53.25)
-collision_layer = 4
+collision_layer = 0
 gravity_space_override = 3
 gravity_point = true
 gravity_point_center = Vector2(0, 0)
@@ -46,7 +46,7 @@ shape = SubResource("CapsuleShape2D_cb5bf")
 
 [node name="DamageArea" type="Area2D" parent="DamageBody" unique_id=2061660644]
 position = Vector2(0, 57)
-collision_layer = 4
+collision_layer = 0
 gravity_point = true
 gravity = 9800.0
 metadata/_edit_group_ = true

@@ -1,4 +1,6 @@
-extends Control
+class_name SettingsOverlay extends Control
+
+signal closed
 
 @onready var music_slider: HSlider = $Panel/Margin/VBox/AudioControls/MusicRow/MusicSlider
 @onready var music_value: Label = $Panel/Margin/VBox/AudioControls/MusicRow/MusicValue
@@ -55,3 +57,6 @@ func _set_bus_volume(bus_index: int, setting: StringName, value: float, value_la
 
 func _update_volume_label(value_label: Label, value: float) -> void:
 	value_label.text = "%d%%" % roundi(value)
+
+func _on_close_button_pressed() -> void:
+	closed.emit()

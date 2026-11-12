@@ -1,9 +1,106 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://couh6i13755wo"]
 
-[ext_resource type="Script" path="res://src/inventory/inventory.gd" id="1_inventory"]
-[ext_resource type="PackedScene" uid="uid://ct6lp5xcmjuxv" path="res://src/items/item_spawner.tscn" id="2_item_spawner"]
+[ext_resource type="Script" uid="uid://c83fwrvaoqdm6" path="res://src/inventory/inventory.gd" id="1_inventory"]
+[ext_resource type="Texture2D" uid="uid://ee0d64cus3ww" path="res://assets/UI/shelf_menu.png" id="3_ubvnt"]
+[ext_resource type="Texture2D" uid="uid://bgkalwd8lg0xf" path="res://assets/items/garlic_bomb/frame0000.png" id="4_qjasg"]
 
-[node name="Inventory" type="GridContainer"]
+[node name="Inventory" type="TextureRect" unique_id=169781874]
+custom_minimum_size = Vector2(412, 790)
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("3_ubvnt")
+expand_mode = 1
 script = ExtResource("1_inventory")
-columns = 2
-item_spawner_scene = ExtResource("2_item_spawner")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=736686379]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Shelves" type="Control" parent="MarginContainer" unique_id=451692337]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Shelf" type="Control" parent="MarginContainer/Shelves" unique_id=1169249660]
+layout_mode = 1
+anchor_left = 0.067
+anchor_top = 0.062
+anchor_right = 0.8738
+anchor_bottom = 0.233
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Shelf2" type="Control" parent="MarginContainer/Shelves" unique_id=1671817681]
+layout_mode = 1
+anchor_left = 0.067
+anchor_top = 0.248
+anchor_right = 0.8738
+anchor_bottom = 0.421
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Shelf3" type="Control" parent="MarginContainer/Shelves" unique_id=1778090279]
+layout_mode = 1
+anchor_left = 0.067
+anchor_top = 0.438
+anchor_right = 0.8738
+anchor_bottom = 0.613
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Shelf4" type="Control" parent="MarginContainer/Shelves" unique_id=2029309736]
+layout_mode = 1
+anchor_left = 0.067
+anchor_top = 0.626
+anchor_right = 0.8738
+anchor_bottom = 0.802
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BottomShelf" type="Control" parent="MarginContainer/Shelves" unique_id=1489649913]
+layout_mode = 1
+anchor_left = 0.067
+anchor_top = 0.818
+anchor_right = 0.8738
+anchor_bottom = 0.971
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="StartButton" type="Button" parent="MarginContainer/Shelves/BottomShelf" unique_id=532877551]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.11
+anchor_top = 0.33
+anchor_right = 0.47651997
+anchor_bottom = 1.0
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_constants/icon_max_width = 40
+theme_override_font_sizes/font_size = 21
+text = "Start"
+icon = ExtResource("4_qjasg")
+expand_icon = true
+metadata/_edit_use_anchors_ = true
+
+[node name="ClearGridButton" type="Button" parent="MarginContainer/Shelves/BottomShelf" unique_id=1969735807]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.58
+anchor_top = 0.38
+anchor_right = 0.94884026
+anchor_bottom = 1.0
+size_flags_vertical = 8
+theme_override_constants/icon_max_width = 31
+text = "Clean grid"
+icon = ExtResource("4_qjasg")
+autowrap_mode = 2
+expand_icon = true
+metadata/_edit_use_anchors_ = true

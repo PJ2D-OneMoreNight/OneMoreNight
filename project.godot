@@ -29,6 +29,8 @@ LevelManager="*res://src/singleton/level_manager.gd"
 DamageManager="*res://src/singleton/damage_manager.gd"
 AudioSettings="*res://src/singleton/audio_settings.gd"
 MenuMusic="*res://src/menus/menu_music.tscn"
+BloodManager="*uid://ufuysrufnipp"
+
 
 [display]
 
