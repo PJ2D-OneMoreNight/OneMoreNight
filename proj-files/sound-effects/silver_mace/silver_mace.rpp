@@ -1,4 +1,4 @@
-<REAPER_PROJECT 0.1 "7.09/win64" 1794522409
+<REAPER_PROJECT 0.1 "7.09/win64" 1794522519
   <NOTES 0 2
   >
   RIPPLE 0
@@ -30,9 +30,8 @@
   >
   <APPLYFX_CFG
   >
-  RENDER_FILE ""
-  RENDER_PATTERN ""
-  RENDER_FMT 0 2 0
+  RENDER_FILE "C:\Users\Gonçalo Floro\Desktop\projeto2d\OneMoreNight\assets\sound_effects\silver_mace.wav"
+  RENDER_FMT 0 2 44100
   RENDER_1X 0
   RENDER_RANGE 2 0 7 18 1000
   RENDER_RESAMPLE 3 0 1
