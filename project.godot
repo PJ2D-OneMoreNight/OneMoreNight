@@ -21,6 +21,7 @@ DebugManager="*uid://8kdhis6c5xcp"
 ItemsManager="*res://src/singleton/items_manager.gd"
 LevelManager="*res://src/singleton/level_manager.gd"
 DamageManager="*res://src/singleton/damage_manager.gd"
+BloodManager="*uid://ufuysrufnipp"
 
 [display]
 

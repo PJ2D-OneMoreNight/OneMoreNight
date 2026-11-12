@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://d26x8ai7ye0te"]
+
+[ext_resource type="Script" uid="uid://c7d5i71c2lsgf" path="res://src/player/blood_spatter.gd" id="1_1x8p4"]
+
+[node name="BloodSpatter" type="Sprite2D" unique_id=228370095]
+self_modulate = Color(1, 1, 1, 0.52156866)
+z_as_relative = false
+script = ExtResource("1_1x8p4")
