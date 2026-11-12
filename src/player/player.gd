@@ -117,7 +117,6 @@ func _spawn_hit_blood_particle(body_part: RigidBody2D) -> void:
 	add_child(particle)
 	particle.global_position = body_part.global_position
 	particle.emitting = true
-	particle.restart()
 
 func _show_damage_label(body_part: RigidBody2D, damage: float) -> void:
 	var label := Label.new()
