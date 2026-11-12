@@ -5,3 +5,4 @@
 [node name="MenuMusic" type="AudioStreamPlayer"]
 stream = ExtResource("1_theme")
 bus = &"music"
+volume_db = -20.0

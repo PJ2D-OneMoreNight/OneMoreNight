@@ -140,6 +140,7 @@ one_shot = true
 [node name="GlassShatteringAudio" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("5_glass")
 bus = &"sfx"
+volume_db = -10.0
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="timeout" from="CooldownTimer" to="." method="_on_cooldown_timer_timeout"]
