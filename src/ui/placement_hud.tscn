@@ -40,5 +40,6 @@ custom_minimum_size = Vector2(290, 633.895)
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
+mouse_filter = 2
 
 [connection signal="pressed" from="VBoxContainer/MarginContainer/SettingsButton" to="." method="_on_settings_button_pressed"]
