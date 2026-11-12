@@ -327,6 +327,8 @@ func _input(event: InputEvent) -> void:
 			drag_gesture_started = true
 
 func _process(_delta: float) -> void:
+	_update_map_outline_visibility()
+
 	if is_instance_valid(dragging_item):
 		_update_drag_preview(get_global_mouse_position())
 	
@@ -338,6 +340,31 @@ func _process(_delta: float) -> void:
 		]
 		_update_debug_player_info()
 	_update_player_idle_timer(_delta)
+
+func _update_map_outline_visibility() -> void:
+	if has_started or map == null:
+		map.hide_outline()
+		_set_item_grid_visibility(false)
+		return
+
+	var should_show := (
+		is_instance_valid(selected_item)
+		or is_instance_valid(dragging_item)
+	)
+	if should_show:
+		map.show_outline()
+	else:
+		map.hide_outline()
+	_set_item_grid_visibility(should_show)
+
+func _set_item_grid_visibility(show_grids: bool) -> void:
+	for child in map.get_children():
+		if not child is Item:
+			continue
+		if show_grids:
+			child.show_placement_outline()
+		else:
+			child.hide_placement_outline()
 
 func _update_player_idle_timer(delta: float) -> void:
 	if (
@@ -703,7 +730,7 @@ func _restore_pre_run_placement() -> void:
 	_set_equipped_spawner(null)
 	_clear_drag_state()
 	if map.hide_on_start:
-		map.show_outline()
+		map.hide_outline()
 	_on_player_took_damage(0.0)
 	running_hud.hide()
 	placement_hud.show()
