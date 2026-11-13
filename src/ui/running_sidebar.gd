@@ -6,6 +6,7 @@ class_name RunningHUD extends MarginContainer
 @onready var next_level_button: Button = $VBoxContainer/ActionsRow/NextLevelButton
 @onready var restart_button: Button = $VBoxContainer/ActionsRow/RestartButton
 @onready var time_label: Label = $TimeLabel
+@onready var full_meter_particles: Node2D = $FullMeterParticles
 
 signal opened_options
 signal next_level_pressed
@@ -24,6 +25,9 @@ func set_damage(damage: float, target: float) -> void:
 	damage_label.text = "Score\n%.0f/%.0f" % [damage, target]
 	damage_progress_bar.max_value = target
 	damage_progress_bar.value = clampf(damage, 0.0, target)
+	
+	if damage >= target:
+		full_meter_particles.show()
 
 func set_next_level_disabled(disabled: bool) -> void:
 	next_level_button.disabled = disabled
