@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/menus/team_intro.gd" id="1_script"]
+[ext_resource type="Script" path="res://src/menus/cutscenes/team_intro.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/team/team_logo.png" id="2_logo"]
 [ext_resource type="AudioStream" path="res://assets/music/team_intro.mp3" id="3_audio"]
 
