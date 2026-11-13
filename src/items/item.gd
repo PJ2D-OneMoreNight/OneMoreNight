@@ -3,6 +3,7 @@
 const GRID_SPRITE_TEXTURE: Texture2D = preload("res://assets/items/placeholder_item_border.png")
 const GRID_SHADER: Shader = preload("res://resources/shaders/item_grid.gdshader")
 const DURABILITY_BAR_SCENE: PackedScene = preload("res://src/items/durability_bar.tscn")
+const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 
 enum PlacementSurface {
 	CEILING = 1,

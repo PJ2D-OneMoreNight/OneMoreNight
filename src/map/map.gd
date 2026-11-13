@@ -24,7 +24,7 @@ func _ready() -> void:
 			child.hide_placement_outline()
 
 func _place_starting_player() -> void:
-	var starting_player: Player
+	var starting_player: Player = null
 	for child in get_children():
 		if child is Player:
 			if starting_player != null:
@@ -52,7 +52,11 @@ func _find_starting_player_placement(player: Player) -> Dictionary:
 	if last_origin.x < used_rect.position.x or last_origin.y < used_rect.position.y:
 		return {}
 
-	var ideal_origin := used_rect.position + (used_rect.size - player_size) / 2
+	var centering_offset := used_rect.size - player_size
+	var ideal_origin := used_rect.position + Vector2i(
+		floori(float(centering_offset.x) / 2.0),
+		floori(float(centering_offset.y) / 2.0)
+	)
 	var best_cell := Vector2i.ZERO
 	var best_distance := INF
 	for y in range(used_rect.position.y, last_origin.y + 1):

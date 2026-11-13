@@ -1,0 +1,1 @@
+For sound effects we are using .wav, and for music we are using .mp3

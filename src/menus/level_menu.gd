@@ -1,14 +1,14 @@
 class_name LevelMenu extends Node2D
 
-const MAIN_MENU_SCENE = preload("res://src/menus/main_menu.tscn")
-
 ## Threshold (in pixels) of the movement needed to trigger a drag for an existing item.
 const DRAG_THRESHOLD: float = 8.0
 const ITEM_CHANGE_SCENE_PATH: String = "res://src/menus/item_change_menu.tscn"
 const WIN_SCENE_PATH: String = "res://src/menus/win_menu.tscn"
 const LOSE_SCENE_PATH: String = "res://src/menus/lose_menu.tscn"
+const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu.tscn"
 const PLAYER_IDLE_TIMEOUT: float = 5.0
 const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
+const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 
 @export var sandbox_mode: bool = false
 
@@ -30,6 +30,8 @@ var inventory: Inventory
 @onready var debug_physics_speed_slider: HSlider = $DEBUG_UI/MarginContainer/VBoxContainer/PhysicsSpeedSlider
 @onready var debug_player_body_info_label: Label = $DEBUG_UI/MarginContainer/VBoxContainer/PlayerBodyInfoLabel
 @onready var level_container: Node2D = $LevelLayer/Level
+@onready var item_audio_panner: ItemAudioPanner = $ItemAudioPanner
+@onready var threshold_scream_audio: AudioStreamPlayer = $ThresholdScreamAudio
 
 var debug_is_physics_paused: bool = false
 var debug_physics_speed: float = 1.0
@@ -56,7 +58,8 @@ var drag_original_rotation := 0
 func _ready() -> void:
 	if not _load_level_instance():
 		return
-	
+	item_audio_panner.map = map
+
 	inventory = placement_hud.inventory
 
 	damage_target = DamageManager.get_threshold_for_level(LevelManager.current_level_number)
@@ -251,7 +254,10 @@ func _on_player_took_damage(damage: float) -> void:
 		player_idle_time = 0.0
 	running_hud.set_damage(damage, damage_target)
 	_update_score_label()
-	level_completed = damage >= damage_target
+	var reached_threshold := damage >= damage_target
+	if reached_threshold and not level_completed:
+		SFX_PITCH.play_sfx(threshold_scream_audio)
+	level_completed = reached_threshold
 	running_hud.set_next_level_disabled(not level_completed)
 
 func _update_score_label() -> void:
@@ -339,7 +345,7 @@ func _process(_delta: float) -> void:
 
 	if is_instance_valid(dragging_item):
 		_update_drag_preview(get_global_mouse_position())
-	
+
 	if DebugManager.debug_mode:
 		debug_fps_counter.text = "FPS: %f\nPhysics Process: %f ms (%.2f %%)" % [
 			Performance.get_monitor(Performance.TIME_FPS),
@@ -504,9 +510,9 @@ func _finish_drag(global_mouse_pos: Vector2) -> void:
 	var placement: Dictionary = map.find_placement_at(dragging_item, target_origin)
 
 	if placement.is_empty():
-		var target_cell := Vector2i(roundi(target_origin.x), roundi(target_origin.y))
+		var invalid_target_cell := Vector2i(roundi(target_origin.x), roundi(target_origin.y))
 		if was_placed_item and not (dragged_item is Player) and map.is_item_fully_outside_playable_area(
-			target_cell, dragged_item.grid_shape
+			invalid_target_cell, dragged_item.grid_shape
 		):
 			map.remove_item(dragged_item)
 			_clear_drag_state()
@@ -785,4 +791,6 @@ func close_options():
 
 func back_to_main_menu():
 	get_tree().paused = false
-	get_tree().change_scene_to_packed(MAIN_MENU_SCENE)
+	var error := get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
+	if error != OK:
+		push_error("LevelMenu: could not open the main menu (error %d)." % error)

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b3u7td4sdx4sw" path="res://src/items/silver_mace/silver_mace.gd" id="1_pbu76"]
 [ext_resource type="Texture2D" uid="uid://clhqf3dac0tda" path="res://assets/items/silver_mace/silver_mace.png" id="2_qlb15"]
+[ext_resource type="AudioStream" path="res://assets/sound_effects/silver_mace.wav" id="3_silver_mace"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_cb5bf"]
 radius = 38.100006
@@ -67,6 +68,11 @@ shape = SubResource("CapsuleShape2D_qlb15")
 [node name="CooldownTimer" type="Timer" parent="." unique_id=1967065479]
 wait_time = 0.5
 one_shot = true
+
+[node name="HitAudio" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_silver_mace")
+bus = &"sfx"
+volume_db = -15.0
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="body_entered" from="DamageBody/DamageArea" to="." method="_on_damage_area_body_entered"]
