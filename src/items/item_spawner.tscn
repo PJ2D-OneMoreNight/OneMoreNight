@@ -1,8 +1,20 @@
 [gd_scene format=3 uid="uid://ct6lp5xcmjuxv"]
 
 [ext_resource type="Script" uid="uid://bg47peosdstve" path="res://src/items/item_spawner.gd" id="1_2rjqw"]
+[ext_resource type="Shader" uid="uid://bpa0iqbhul53s" path="res://resources/shaders/item_outline.gdshader" id="1_6luvp"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2rjqw"]
+shader = ExtResource("1_6luvp")
+shader_parameter/line_color = Color(0.85, 0.79956675, 0.09350002, 1)
+shader_parameter/glowSize = 31.9350015169125
+shader_parameter/glowDensity = 3
+shader_parameter/glowRadialCoverage = 4
+shader_parameter/glowAngle = 1.57
+shader_parameter/glowSharpness = 1.0
+shader_parameter/alphaThreshold = 0.2
 
 [node name="ItemSpawner" type="TextureButton" unique_id=1754172275]
+material = SubResource("ShaderMaterial_2rjqw")
 script = ExtResource("1_2rjqw")
 
 [connection signal="button_down" from="." to="." method="_on_button_down"]

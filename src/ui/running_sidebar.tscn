@@ -1,5 +1,11 @@
 [gd_scene format=3 uid="uid://bf0wqfhixgijb"]
 
+[ext_resource type="Script" uid="uid://g4y677hgmsx8" path="res://src/ui/running_sidebar.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://b0fjqvl2uimei" path="res://icon.svg" id="2_cxrjj"]
+[ext_resource type="Texture2D" uid="uid://vfqv2tdv2wxf" path="res://assets/items/garlic_bomb/garlic_bomb.png" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://bgkalwd8lg0xf" path="res://assets/items/garlic_bomb/frame0000.png" id="3_pmnn5"]
+[ext_resource type="PackedScene" uid="uid://ctho11ijuf3dc" path="res://src/levels/full_meter_blood_particles.tscn" id="5_560m1"]
+
 [node name="RunningHUD" type="MarginContainer" unique_id=1427601281]
 anchors_preset = 15
 anchor_right = 1.0
@@ -7,73 +13,115 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 20
+theme_override_constants/margin_bottom = 10
+script = ExtResource("1_script")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=711041516]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=2088077999]
 layout_mode = 2
-theme_override_constants/separation = 432
+size_flags_horizontal = 8
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="TopBar" type="HBoxContainer" parent="VBoxContainer" unique_id=55894210]
+layout_mode = 2
+size_flags_horizontal = 8
 alignment = 2
 
-[node name="TimeLabel" type="Label" parent="HBoxContainer" unique_id=467043503]
-visible = false
+[node name="SettingsButton" type="Button" parent="VBoxContainer/TopBar" unique_id=443461310]
+custom_minimum_size = Vector2(52, 52)
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 120
-text = "5"
+size_flags_horizontal = 8
+theme_override_constants/icon_max_width = 66
+icon = ExtResource("2_cxrjj")
+
+[node name="ContentMargin" type="MarginContainer" parent="VBoxContainer" unique_id=1437909860]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_right = 30
+
+[node name="ContentVBox" type="VBoxContainer" parent="VBoxContainer/ContentMargin" unique_id=1901654854]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="ScoreSection" type="PanelContainer" parent="VBoxContainer/ContentMargin/ContentVBox" unique_id=926457282]
+custom_minimum_size = Vector2(220, 60)
+layout_mode = 2
+size_flags_horizontal = 8
+
+[node name="DamageLabel" type="Label" parent="VBoxContainer/ContentMargin/ContentVBox/ScoreSection" unique_id=37399956]
+layout_mode = 2
+text = "Score
+0/1000"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer" unique_id=1020508568]
-layout_mode = 2
-theme_override_constants/separation = 49
-
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/VBoxContainer" unique_id=966088739]
-layout_mode = 2
-
-[node name="Damage_label" type="Label" parent="HBoxContainer/VBoxContainer/VBoxContainer" unique_id=597546664]
+[node name="ProgressSection" type="Control" parent="VBoxContainer/ContentMargin/ContentVBox" unique_id=103780587]
+custom_minimum_size = Vector2(220, 300)
 layout_mode = 2
 size_flags_horizontal = 8
-size_flags_vertical = 0
-text = "damage: 0 / 1000"
-horizontal_alignment = 2
+size_flags_vertical = 3
 
-[node name="DamageProgressContainer" type="Control" parent="HBoxContainer/VBoxContainer/VBoxContainer" unique_id=1624381739]
-custom_minimum_size = Vector2(232, 400)
-layout_mode = 2
-
-[node name="DamageProgressBar" type="ProgressBar" parent="HBoxContainer/VBoxContainer/VBoxContainer/DamageProgressContainer" unique_id=837724053]
-custom_minimum_size = Vector2(200, 0)
+[node name="DamageProgressBar" type="ProgressBar" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection" unique_id=1199017932]
 layout_mode = 1
-anchors_preset = 11
-anchor_left = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -4.0
-grow_horizontal = 0
+grow_horizontal = 2
 grow_vertical = 2
 max_value = 1000.0
 step = 1.0
 fill_mode = 3
 
-[node name="Actions" type="VBoxContainer" parent="HBoxContainer/VBoxContainer" unique_id=1529127546]
+[node name="ActionsRow" type="HBoxContainer" parent="VBoxContainer" unique_id=1992016984]
 layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_constants/separation = 12
-alignment = 2
+size_flags_horizontal = 4
+offset_transform_enabled = true
+theme_override_constants/separation = 8
 
-[node name="NextLevelButton" type="Button" parent="HBoxContainer/VBoxContainer/Actions" unique_id=1443019647]
-custom_minimum_size = Vector2(200, 100)
+[node name="NextLevelButton" type="Button" parent="VBoxContainer/ActionsRow" unique_id=1305239416]
+custom_minimum_size = Vector2(120, 60)
 layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 0
-text = "Próximo nível"
+size_flags_horizontal = 3
+theme_override_constants/icon_max_width = 24
+text = "Skip"
+icon = ExtResource("3_pmnn5")
 
-[node name="RestartButton" type="Button" parent="HBoxContainer/VBoxContainer/Actions" unique_id=184581357]
-custom_minimum_size = Vector2(200, 100)
+[node name="RestartButton" type="Button" parent="VBoxContainer/ActionsRow" unique_id=1011144171]
+custom_minimum_size = Vector2(120, 60)
 layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 0
+size_flags_horizontal = 3
+theme_override_constants/icon_max_width = 24
 text = "Restart"
+icon = ExtResource("2_icon")
+
+[node name="TimeLabel" type="Label" parent="." unique_id=1785504250]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 120
+text = "5"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FullMeterParticles" type="Node2D" parent="." unique_id=1937302247]
+visible = false
+
+[node name="FullMeterBloodParticles" parent="FullMeterParticles" unique_id=232879167 instance=ExtResource("5_560m1")]
+position = Vector2(1119, 197)
+
+[node name="FullMeterBloodParticles2" parent="FullMeterParticles" unique_id=1179940223 instance=ExtResource("5_560m1")]
+position = Vector2(1033, 280)
+
+[node name="FullMeterBloodParticles3" parent="FullMeterParticles" unique_id=1057198493 instance=ExtResource("5_560m1")]
+position = Vector2(1205, 281)
+
+[connection signal="pressed" from="VBoxContainer/TopBar/SettingsButton" to="." method="_on_settings_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/ActionsRow/NextLevelButton" to="." method="_on_next_level_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/ActionsRow/RestartButton" to="." method="_on_restart_button_pressed"]

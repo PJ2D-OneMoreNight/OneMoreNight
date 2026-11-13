@@ -18,14 +18,9 @@ var pre_run_item_placements: Array[Dictionary] = []
 
 var inventory: Inventory
 
-@onready var options_menu: OptionsMenu = $HUD/OptionsMenu
-@onready var placement_hud: PlacementHUD = $HUD/PlacementHUD
-@onready var running_hud: MarginContainer = $HUD/RunningHUD
-@onready var damage_label: Label = $HUD/RunningHUD/HBoxContainer/VBoxContainer/VBoxContainer/Damage_label
-@onready var damage_progress_bar: ProgressBar = $HUD/RunningHUD/HBoxContainer/VBoxContainer/VBoxContainer/DamageProgressContainer/DamageProgressBar
-@onready var next_level_button: Button = $HUD/RunningHUD/HBoxContainer/VBoxContainer/Actions/NextLevelButton
-@onready var restart_button: Button = $HUD/RunningHUD/HBoxContainer/VBoxContainer/Actions/RestartButton
-@onready var time_label: Label = $HUD/RunningHUD/HBoxContainer/TimeLabel
+@onready var options_menu: OptionsMenu = $OptionsLayer/OptionsMenu
+@onready var placement_hud: PlacementHUD = $PlacementHUD
+@onready var running_hud: RunningHUD = $RunningHUD
 @onready var score_label: Label = $HUD/ScoreLabel
 
 @onready var debug_ui: CanvasLayer = $DEBUG_UI
@@ -68,11 +63,11 @@ func _ready() -> void:
 	inventory = placement_hud.inventory
 
 	damage_target = DamageManager.get_threshold_for_level(LevelManager.current_level_number)
-	damage_progress_bar.max_value = damage_target
+	running_hud.damage_progress_bar.max_value = damage_target
 	if LevelManager.is_last_level():
-		next_level_button.text = "Terminar"
+		running_hud.set_next_level_text("Terminar")
 	if not sandbox_mode and LevelManager.restarts_used_this_level >= LevelManager.MAX_RESTARTS_PER_LEVEL:
-		restart_button.text = "Desistir"
+		running_hud.set_restart_text("Desistir")
 	DamageManager.start_level()
 	_connect_player_damage_signals()
 	_on_player_took_damage(0.0)
@@ -88,11 +83,12 @@ func _ready() -> void:
 	placement_hud.started.connect(_on_start)
 	placement_hud.opened_options.connect(open_options)
 	
-	next_level_button.pressed.connect(_on_next_level_button_pressed)
-	restart_button.pressed.connect(_on_restart_button_pressed)
-	next_level_button.disabled = true
+	running_hud.next_level_pressed.connect(_on_next_level_button_pressed)
+	running_hud.restart_pressed.connect(_on_restart_button_pressed)
+	running_hud.opened_options.connect(open_options)
+	running_hud.set_next_level_disabled(true)
 	if sandbox_mode:
-		next_level_button.hide()
+		running_hud.next_level_button.hide()
 	inventory.map = map
 	inventory.populate(ItemsManager.item_scenes)
 	_connect_item_spawners()
@@ -256,14 +252,13 @@ func _capture_pre_run_item_placements() -> bool:
 func _on_player_took_damage(damage: float) -> void:
 	if has_started:
 		player_idle_time = 0.0
-	damage_label.text = "damage: %.1f / %.0f" % [damage, damage_target]
-	damage_progress_bar.value = clampf(damage, 0.0, damage_target)
+	running_hud.set_damage(damage, damage_target)
 	_update_score_label()
 	var reached_threshold := damage >= damage_target
 	if reached_threshold and not level_completed:
 		SFX_PITCH.play_sfx(threshold_scream_audio)
 	level_completed = reached_threshold
-	next_level_button.disabled = not level_completed
+	running_hud.set_next_level_disabled(not level_completed)
 
 func _update_score_label() -> void:
 	score_label.text = "Score: %.1f" % DamageManager.score
@@ -287,6 +282,9 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("DEBUG_TOGGLE_PHYSICS") and DebugManager.debug_mode:
 		_on_physics_pause_button_pressed()
 		get_viewport().set_input_as_handled()
+		return
+
+	if get_tree().paused:
 		return
 
 	if has_started:
@@ -397,8 +395,8 @@ func _update_player_idle_timer(delta: float) -> void:
 		return
 
 	player_idle_time += delta
-	time_label.visible = player_idle_time > 0.3
-	time_label.text = "%d" % ceil(PLAYER_IDLE_TIMEOUT - player_idle_time)
+	running_hud.time_label.visible = player_idle_time > 0.3
+	running_hud.time_label.text = "%d" % ceil(PLAYER_IDLE_TIMEOUT - player_idle_time)
 	if player_idle_time >= PLAYER_IDLE_TIMEOUT:
 		_handle_player_idle_timeout()
 
@@ -702,7 +700,7 @@ func _on_restart_button_pressed() -> void:
 		return
 
 	if not sandbox_mode and LevelManager.restarts_used_this_level >= LevelManager.MAX_RESTARTS_PER_LEVEL:
-		restart_button.text = "Desistir"
+		running_hud.set_restart_text("Desistir")
 	DamageManager.reset_current_level()
 	_restore_pre_run_placement()
 

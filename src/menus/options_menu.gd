@@ -1,4 +1,4 @@
-class_name OptionsMenu extends CenterContainer
+class_name OptionsMenu extends ColorRect
 
 @onready var settings_overlay: Control = $SettingsOverlay
 
