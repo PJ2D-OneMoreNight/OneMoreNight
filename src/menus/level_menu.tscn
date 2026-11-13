@@ -53,10 +53,10 @@ process_mode = 1
 metadata/_edit_use_anchors_ = true
 
 [node name="PlacementHUD" parent="HUD" unique_id=250880886 instance=ExtResource("4_placement")]
+visible = false
 metadata/_edit_use_anchors_ = true
 
 [node name="RunningHUD" parent="HUD" unique_id=1238089746 instance=ExtResource("5_running")]
-visible = false
 
 [node name="OptionsLayer" type="CanvasLayer" parent="." unique_id=2094413607]
 layer = 4

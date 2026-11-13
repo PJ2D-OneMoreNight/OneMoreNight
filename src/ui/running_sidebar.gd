@@ -1,8 +1,8 @@
 class_name RunningHUD extends MarginContainer
 
 @onready var settings_button: Button = $VBoxContainer/TopBar/SettingsButton
-@onready var damage_label: Label = $VBoxContainer/ScoreSection/DamageLabel
-@onready var damage_progress_bar: ProgressBar = $VBoxContainer/ProgressSection/DamageProgressBar
+@onready var damage_label: Label = $VBoxContainer/ContentMargin/ContentVBox/ScoreSection/DamageLabel
+@onready var damage_progress_bar: ProgressBar = $VBoxContainer/ContentMargin/ContentVBox/ProgressSection/DamageProgressBar
 @onready var next_level_button: Button = $VBoxContainer/ActionsRow/NextLevelButton
 @onready var restart_button: Button = $VBoxContainer/ActionsRow/RestartButton
 @onready var time_label: Label = $TimeLabel
@@ -10,11 +10,6 @@ class_name RunningHUD extends MarginContainer
 signal opened_options
 signal next_level_pressed
 signal restart_pressed
-
-func _ready() -> void:
-	settings_button.pressed.connect(_on_settings_button_pressed)
-	next_level_button.pressed.connect(_on_next_level_button_pressed)
-	restart_button.pressed.connect(_on_restart_button_pressed)
 
 func _on_settings_button_pressed() -> void:
 	opened_options.emit()
