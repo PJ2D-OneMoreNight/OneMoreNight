@@ -31,7 +31,6 @@ AudioSettings="*res://src/singleton/audio_settings.gd"
 MenuMusic="*res://src/menus/menu_music.tscn"
 BloodManager="*uid://ufuysrufnipp"
 
-
 [display]
 
 window/size/viewport_width=1280
