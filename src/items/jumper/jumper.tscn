@@ -35,6 +35,7 @@ one_shot = true
 [node name="JumperAudio" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("4_jumper")
 bus = &"sfx"
+volume_db = -15.0
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="body_entered" from="TriggerArea" to="." method="_on_trigger_area_body_entered"]

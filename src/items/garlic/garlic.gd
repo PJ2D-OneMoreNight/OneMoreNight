@@ -65,9 +65,7 @@ func _on_broken() -> void:
 	tween.tween_property(explosion, "scale", Vector2(0.25, 0.25), 0.2)
 	tween.tween_property(explosion, "modulate", Color.TRANSPARENT, 0.2)
 	tween.set_parallel(false)
-	tween.tween_callback(_free_after_explosion_audio)
+	tween.tween_callback(_free_after_explosion)
 
-func _free_after_explosion_audio() -> void:
-	if explosion_audio.playing:
-		await explosion_audio.finished
+func _free_after_explosion() -> void:
 	queue_free()

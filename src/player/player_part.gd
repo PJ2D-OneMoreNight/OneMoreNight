@@ -59,8 +59,8 @@ func _get_random_visual_position(visual: CanvasItem) -> Vector2:
 	if sprite.texture == null:
 		return Vector2.ZERO
 	var size := sprite.region_rect.size if sprite.region_enabled else sprite.texture.get_size()
-	var position := Vector2(
+	var sample_position := Vector2(
 		randf_range(-size.x * 0.5, size.x * 0.5),
 		randf_range(-size.y * 0.5, size.y * 0.5)
 	)
-	return position + sprite.offset
+	return sample_position + sprite.offset

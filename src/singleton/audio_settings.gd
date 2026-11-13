@@ -4,6 +4,7 @@ const SETTINGS_PATH: String = "user://audio_settings.cfg"
 const SETTINGS_SECTION: String = "audio"
 const MIN_VOLUME_DB: float = -80.0
 const MAX_VOLUME_PERCENT: float = 100.0
+const DEFAULT_MASTER_VOLUME_PERCENT: float = 80.0
 const BUS_NAMES: Dictionary = {
 	&"master": &"Master",
 	&"music": &"music",
@@ -53,6 +54,7 @@ func set_volume(setting: StringName, value: float) -> void:
 func _load_settings() -> void:
 	var error := _config.load(SETTINGS_PATH)
 	if error == ERR_FILE_NOT_FOUND:
+		set_volume(&"master", DEFAULT_MASTER_VOLUME_PERCENT)
 		return
 	if error != OK:
 		push_error("AudioSettings: could not load audio settings (error %d)." % error)

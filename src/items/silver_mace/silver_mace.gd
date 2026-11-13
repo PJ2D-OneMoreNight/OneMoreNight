@@ -45,6 +45,7 @@ func _on_deactivate() -> void:
 func _on_broken() -> void:
 	#damage_body.sync_to_physics = false
 	can_do_damage = false
+	damage_area.set_deferred("monitoring", false)
 	attack_area_collision.set_deferred("disabled", true)
 	gravity_area.set_deferred("monitoring", false)
 	gravity_area.gravity_space_override = Area2D.SPACE_OVERRIDE_DISABLED
@@ -87,4 +88,4 @@ func _on_damage_area_body_entered(body: Node2D) -> void:
 	cooldown_timer.start()
 
 func _on_cooldown_timer_timeout() -> void:
-	can_do_damage = true
+	can_do_damage = active and durability > 0

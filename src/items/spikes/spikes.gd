@@ -155,7 +155,7 @@ func _on_trigger_area_body_entered(body: Node2D) -> void:
 		_stick_part(part)
 
 func _on_trigger_area_body_exited(body: Node2D) -> void:
-	var member := body as RigidBody2D
+	var member := body as PlayerPart
 	if member != null:
 		_overlapping_parts.erase(member)
 		_frozen_parts.erase(member)

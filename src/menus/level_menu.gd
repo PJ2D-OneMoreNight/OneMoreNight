@@ -511,9 +511,9 @@ func _finish_drag(global_mouse_pos: Vector2) -> void:
 	var placement: Dictionary = map.find_placement_at(dragging_item, target_origin)
 
 	if placement.is_empty():
-		var target_cell := Vector2i(roundi(target_origin.x), roundi(target_origin.y))
+		var invalid_target_cell := Vector2i(roundi(target_origin.x), roundi(target_origin.y))
 		if was_placed_item and not (dragged_item is Player) and map.is_item_fully_outside_playable_area(
-			target_cell, dragged_item.grid_shape
+			invalid_target_cell, dragged_item.grid_shape
 		):
 			map.remove_item(dragged_item)
 			_clear_drag_state()
