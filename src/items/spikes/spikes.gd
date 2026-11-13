@@ -100,7 +100,7 @@ func _trigger_spikes() -> void:
 	timer.start(EXTEND_DURATION)
 	damage_timer.start()
 	sprite.play(&"extend")
-	stakes_audio.play()
+	SFX_PITCH.play_sfx_2d(stakes_audio)
 	_slow_player()
 
 	for part in _overlapping_parts:

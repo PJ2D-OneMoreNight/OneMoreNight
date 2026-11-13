@@ -45,7 +45,7 @@ func lose_durability(amount: int = 1, _show_bar: bool = true) -> int:
 	return res
 
 func _on_broken() -> void:
-	glass_shattering_audio.play()
+	SFX_PITCH.play_sfx_2d(glass_shattering_audio)
 	lights_sprite.texture = CHANDELIER_BROKEN_SPRITE
 	lights_collision.shape = CHANDELIER_LIGHTS_COLLISION_BROKEN
 	lights.collision_mask = 7
@@ -70,4 +70,4 @@ func _on_cooldown_timer_timeout() -> void:
 
 func _on_metal_body_entered(_body: Node) -> void:
 	if active and not metal_hit_audio.playing:
-		metal_hit_audio.play()
+		SFX_PITCH.play_sfx_2d(metal_hit_audio)

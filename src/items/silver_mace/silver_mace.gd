@@ -81,7 +81,7 @@ func _on_damage_area_body_entered(body: Node2D) -> void:
 	
 	var player: Player = part.player
 	
-	hit_audio.play()
+	SFX_PITCH.play_sfx_2d(hit_audio)
 	player.take_damage(DAMAGE, part)
 	lose_durability(HIT_DURABILITY_LOSS)
 	can_do_damage = false

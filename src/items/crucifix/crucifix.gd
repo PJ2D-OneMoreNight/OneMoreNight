@@ -85,7 +85,6 @@ func _on_prop_part_body_entered(body: Node, part: ItemPart) -> void:
 	if not is_instance_valid(part.item) or not part.item.is_in_group("props"):
 		return
 
-	crucifix_audio.play()
 	part.item.lose_durability()
 	_animate_background_on_hit()
 	lose_durability()
@@ -98,7 +97,7 @@ func _on_trigger_area_body_entered(body: Node2D) -> void:
 	if not is_instance_valid(part.player):
 		return
 
-	crucifix_audio.play()
+	SFX_PITCH.play_sfx_2d(crucifix_audio)
 	var outward_direction := part.global_position - collision_shape.global_position
 	if outward_direction.is_zero_approx():
 		outward_direction = Vector2.UP

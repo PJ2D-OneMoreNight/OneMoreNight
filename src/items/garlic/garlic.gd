@@ -56,7 +56,7 @@ func _on_body_entered(body: Node2D) -> void:
 	lose_durability(1, false)
 
 func _on_broken() -> void:
-	explosion_audio.play()
+	SFX_PITCH.play_sfx_2d(explosion_audio)
 	icon.show()
 	icon.play(&"explode")
 	

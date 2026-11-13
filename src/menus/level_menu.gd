@@ -8,6 +8,7 @@ const LOSE_SCENE_PATH: String = "res://src/menus/lose_menu.tscn"
 const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu.tscn"
 const PLAYER_IDLE_TIMEOUT: float = 5.0
 const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
+const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 
 @export var sandbox_mode: bool = false
 
@@ -260,7 +261,7 @@ func _on_player_took_damage(damage: float) -> void:
 	_update_score_label()
 	var reached_threshold := damage >= damage_target
 	if reached_threshold and not level_completed:
-		threshold_scream_audio.play()
+		SFX_PITCH.play_sfx(threshold_scream_audio)
 	level_completed = reached_threshold
 	next_level_button.disabled = not level_completed
 

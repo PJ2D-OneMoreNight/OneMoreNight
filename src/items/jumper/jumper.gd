@@ -34,7 +34,7 @@ func _on_trigger_area_body_entered(body: Node2D) -> void:
 	if !part.item:
 		return
 
-	jumper_audio.play()
+	SFX_PITCH.play_sfx_2d(jumper_audio)
 	
 	if part is PlayerPart: # Player behavior
 		var player: Player = part.player
