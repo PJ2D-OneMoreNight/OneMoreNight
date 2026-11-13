@@ -6,6 +6,9 @@
 [ext_resource type="PackedScene" uid="uid://dcp1yo8sfikcp" path="res://src/ui/placement_hud.tscn" id="4_placement"]
 [ext_resource type="PackedScene" uid="uid://bf0wqfhixgijb" path="res://src/ui/running_sidebar.tscn" id="5_running"]
 [ext_resource type="PackedScene" path="res://src/ui/debug_overlay.tscn" id="6_debug"]
+[ext_resource type="Script" path="res://src/audio/item_audio_panner.gd" id="7_audio_panner"]
+[ext_resource type="AudioStream" path="res://assets/sound_effects/scream.wav" id="8_scream"]
+
 [ext_resource type="PackedScene" uid="uid://cnl54no1aed1h" path="res://src/menus/options_menu.tscn" id="6_sw5et"]
 
 [sub_resource type="Gradient" id="Gradient_0dno5"]
@@ -43,6 +46,14 @@ texture = SubResource("NoiseTexture2D_0dno5")
 
 [node name="Level" type="Node2D" parent="." unique_id=1747137227]
 process_mode = 1
+
+[node name="ItemAudioPanner" type="Node" parent="."]
+script = ExtResource("7_audio_panner")
+
+[node name="ThresholdScreamAudio" type="AudioStreamPlayer" parent="."]
+process_mode = 1
+stream = ExtResource("8_scream")
+bus = &"sfx"
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1141306759]
 process_mode = 1

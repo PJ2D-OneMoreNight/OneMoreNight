@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://cquogprlgl6v3" path="res://assets/items/wooden_stake/frame0002.png" id="4_frame2"]
 [ext_resource type="Texture2D" uid="uid://bgibe6lgb2wk4" path="res://assets/items/wooden_stake/frame0003.png" id="5_frame3"]
 [ext_resource type="Texture2D" uid="uid://rp6so3i7l4vo" path="res://assets/items/wooden_stake/frame0004.png" id="6_frame4"]
+[ext_resource type="AudioStream" uid="uid://cqshyeu10t3hk" path="res://assets/sound_effects/stakes.wav" id="7_stakes"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_spikes"]
 animations = [{
@@ -96,6 +97,11 @@ one_shot = true
 
 [node name="DamageTimer" type="Timer" parent="." unique_id=149817293]
 wait_time = 0.5
+
+[node name="StakesAudio" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("7_stakes")
+bus = &"sfx"
+volume_db = -5.0
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_sprite_animation_finished"]

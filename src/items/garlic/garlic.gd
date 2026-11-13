@@ -7,6 +7,7 @@ const DAMAGE: float = 100.0
 @onready var trigger_area: Area2D = $TriggerArea
 @onready var icon: AnimatedSprite2D = $Icon
 @onready var explosion: Sprite2D = $Explosion
+@onready var explosion_audio: AudioStreamPlayer2D = $ExplosionAudio
 var _triggered := false
 
 func _init() -> void:
@@ -55,6 +56,7 @@ func _on_body_entered(body: Node2D) -> void:
 	lose_durability(1, false)
 
 func _on_broken() -> void:
+	SFX_PITCH.play_sfx_2d(explosion_audio)
 	icon.show()
 	icon.play(&"explode")
 	
@@ -63,4 +65,7 @@ func _on_broken() -> void:
 	tween.tween_property(explosion, "scale", Vector2(0.25, 0.25), 0.2)
 	tween.tween_property(explosion, "modulate", Color.TRANSPARENT, 0.2)
 	tween.set_parallel(false)
-	tween.tween_callback(queue_free)
+	tween.tween_callback(_free_after_explosion)
+
+func _free_after_explosion() -> void:
+	queue_free()
