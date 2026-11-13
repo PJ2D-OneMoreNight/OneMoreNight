@@ -19,8 +19,8 @@ var pre_run_item_placements: Array[Dictionary] = []
 var inventory: Inventory
 
 @onready var options_menu: OptionsMenu = $OptionsLayer/OptionsMenu
-@onready var placement_hud: PlacementHUD = $HUD/PlacementHUD
-@onready var running_hud: RunningHUD = $HUD/RunningHUD
+@onready var placement_hud: PlacementHUD = $PlacementHUD
+@onready var running_hud: RunningHUD = $RunningHUD
 @onready var score_label: Label = $HUD/ScoreLabel
 
 @onready var debug_ui: CanvasLayer = $DEBUG_UI
@@ -29,7 +29,7 @@ var inventory: Inventory
 @onready var debug_physics_speed_label: Label = $DEBUG_UI/MarginContainer/VBoxContainer/PhysicsSpeedLabel
 @onready var debug_physics_speed_slider: HSlider = $DEBUG_UI/MarginContainer/VBoxContainer/PhysicsSpeedSlider
 @onready var debug_player_body_info_label: Label = $DEBUG_UI/MarginContainer/VBoxContainer/PlayerBodyInfoLabel
-@onready var level_container: Node2D = $LevelLayer/Level
+@onready var level_container: Node2D = $Level
 @onready var item_audio_panner: ItemAudioPanner = $ItemAudioPanner
 @onready var threshold_scream_audio: AudioStreamPlayer = $ThresholdScreamAudio
 
