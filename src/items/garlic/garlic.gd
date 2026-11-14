@@ -2,8 +2,8 @@ class_name Garlic
 extends Item
 
 const KNOCKBACK_SPEED: float = 3000.0
-const DAMAGE: float = 100.0
-	
+const DAMAGE: float = 30.0
+
 @onready var trigger_area: Area2D = $TriggerArea
 @onready var icon: AnimatedSprite2D = $Icon
 @onready var explosion: Sprite2D = $Explosion

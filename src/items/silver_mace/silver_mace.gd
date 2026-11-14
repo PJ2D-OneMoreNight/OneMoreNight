@@ -10,7 +10,7 @@ class_name SilverMace extends Item
 
 const ROTATION_SPEED: float = 10
 const CONTINUOUS_DURABILITY_LOSS: float = 20
-const DAMAGE: float = 100
+const DAMAGE: float = 40
 const HIT_DURABILITY_LOSS: int = 100
 var lost_durability: float = 0
 var can_do_damage: float = false

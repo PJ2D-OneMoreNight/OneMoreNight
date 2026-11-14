@@ -17,7 +17,7 @@ const DRAIN_INTERVAL: float = 0.1
 const DRAIN_AMOUNT: int = 1
 const FREEZE_DURATION: float = 0.2
 const SLOW_SPEED: float = 25.0
-const INITIAL_IMPALE_DAMAGE: float = 10.0
+const INITIAL_IMPALE_DAMAGE: float = 5.0
 const TICK_DAMAGE: float = 2.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D

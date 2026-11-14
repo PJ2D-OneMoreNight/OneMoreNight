@@ -2,7 +2,6 @@ extends Node
 
 const HIGHSCORES_PATH: String = "user://highscores.cfg"
 const BASE_DAMAGE_THRESHOLD: float = 1000.0
-const DAMAGE_THRESHOLD_INCREMENT: float = 100.0
 
 var score: float = 0.0
 var highscores: Array[float] = []
@@ -27,7 +26,7 @@ func get_threshold_for_level(level_number: int) -> float:
 	if level_number < 1:
 		push_error("DamageManager: level number must be positive.")
 		return BASE_DAMAGE_THRESHOLD
-	return BASE_DAMAGE_THRESHOLD + (level_number - 1) * DAMAGE_THRESHOLD_INCREMENT
+	return 250*(level_number*level_number) - 250*level_number + BASE_DAMAGE_THRESHOLD
 
 
 func start_new_run() -> void:
