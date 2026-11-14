@@ -42,11 +42,13 @@ var allowed_surfaces: int = ALL_PLACEMENT_SURFACES
 
 @export var can_rotate: bool = true
 @export var can_be_placed: bool = true
+@export_multiline var description: String = "This is an item, it does something."
 
 var grid_position: Vector2i = Vector2i.ZERO
 var durability_bar: DurabilityBar
 var grid_sprite: Sprite2D
 var active: bool = false
+
 
 func _ready() -> void:
 	durability = max_durability

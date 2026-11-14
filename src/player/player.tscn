@@ -48,6 +48,7 @@ script = ExtResource("1_4anbu")
 max_durability = -1
 icon_texture = ExtResource("2_mf2ua")
 can_rotate = false
+description = "Eadgyth, the player character. If you see this, you might just be cheating."
 metadata/_edit_vertical_guides_ = [48.0]
 
 [node name="LeftArmUpper" type="RigidBody2D" parent="." unique_id=903534048 node_paths=PackedStringArray("player")]
