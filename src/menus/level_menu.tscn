@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://src/ui/score_display.tscn" id="3_score"]
 [ext_resource type="PackedScene" uid="uid://dcp1yo8sfikcp" path="res://src/ui/placement_hud.tscn" id="4_placement"]
 [ext_resource type="PackedScene" uid="uid://bf0wqfhixgijb" path="res://src/ui/running_sidebar.tscn" id="5_running"]
-[ext_resource type="PackedScene" path="res://src/ui/debug_overlay.tscn" id="6_debug"]
+[ext_resource type="PackedScene" uid="uid://dml22gcn3yc66" path="res://src/ui/debug_overlay.tscn" id="6_debug"]
 [ext_resource type="PackedScene" uid="uid://cnl54no1aed1h" path="res://src/menus/options_menu.tscn" id="6_sw5et"]
 [ext_resource type="Script" uid="uid://cuh5rd1ebio5n" path="res://src/audio/item_audio_panner.gd" id="7_audio_panner"]
 [ext_resource type="AudioStream" uid="uid://bwgd7muolcyoh" path="res://assets/sound_effects/scream.wav" id="8_scream"]
