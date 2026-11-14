@@ -22,6 +22,7 @@ var inventory: Inventory
 @onready var placement_hud: PlacementHUD = $PlacementHUD
 @onready var running_hud: RunningHUD = $RunningHUD
 @onready var score_label: Label = $HUD/ScoreLabel
+@onready var item_multiplier_label: Label = $HUD/ItemMultiplierLabel
 
 @onready var debug_ui: CanvasLayer = $DEBUG_UI
 @onready var debug_fps_counter: Label = $DEBUG_UI/MarginContainer/VBoxContainer/Fps_counter
@@ -74,6 +75,7 @@ func _ready() -> void:
 	running_hud.hide()
 	placement_hud.show()
 	_update_score_label()
+	_update_item_multipliers()
 	_on_debug_mode_toggled(DebugManager.debug_mode)
 	
 	options_menu.resumed.connect(close_options)
@@ -156,6 +158,7 @@ func _on_item_spawner_spawned(item: Item, scene: PackedScene, spawner: ItemSpawn
 	equipped_scene = scene if spawner.can_place_multiple else null
 	_set_equipped_spawner(spawner)
 	start_dragging(item)
+	_update_item_multipliers()
 	# A spawner click selects an item. It does not start a map drag gesture.
 	is_pointer_down = false
 
@@ -190,6 +193,7 @@ func start() -> void:
 		return
 	if not _capture_pre_run_item_placements():
 		return
+	_update_item_multipliers()
 	has_started = true
 	player_idle_time = 0.0
 	idle_timeout_in_progress = false
@@ -228,6 +232,33 @@ func _has_player() -> bool:
 		if is_instance_valid(item) and item is Player:
 			return true
 	return false
+
+func _update_item_multipliers() -> void:
+	var items_by_scene: Dictionary = {}
+	for item in map.placed_items:
+		if not is_instance_valid(item) or item is Player:
+			continue
+		var scene_key := item.scene_file_path
+		if scene_key.is_empty():
+			scene_key = item.get_script().resource_path
+		if not items_by_scene.has(scene_key):
+			items_by_scene[scene_key] = []
+		items_by_scene[scene_key].append(item)
+
+	var lines: PackedStringArray = ["Item multipliers:"]
+	var scene_keys: Array = items_by_scene.keys()
+	scene_keys.sort()
+	for scene_key in scene_keys:
+		var items: Array = items_by_scene[scene_key]
+		var item := items[0] as Item
+		var current_multiplier := maxf(0.5, 2.0 - item.multiplier_reduction * items.size())
+		for placed_item in items:
+			(placed_item as Item).multiplier = current_multiplier
+		lines.append("%s: x%s" % [item.name, current_multiplier])
+
+	if lines.size() == 1:
+		lines.append("None")
+	item_multiplier_label.text = "\n".join(lines)
 
 func _capture_pre_run_item_placements() -> bool:
 	var placements: Array[Dictionary] = []
@@ -515,6 +546,7 @@ func _finish_drag(global_mouse_pos: Vector2) -> void:
 			invalid_target_cell, dragged_item.grid_shape
 		):
 			map.remove_item(dragged_item)
+			_update_item_multipliers()
 			_clear_drag_state()
 		elif was_placed_item:
 			map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
@@ -530,6 +562,7 @@ func _finish_drag(global_mouse_pos: Vector2) -> void:
 	var target_rotation: int = placement["rotation"]
 	if not map.place_item(dragged_item, target_cell, target_rotation):
 		return
+	_update_item_multipliers()
 
 	if not was_placed_item and equipped_scene != null:
 		_clear_drag_state()
@@ -601,6 +634,7 @@ func _delete_selected_item() -> void:
 		return
 	map.remove_item(selected_item)
 	selected_item = null
+	_update_item_multipliers()
 	_update_action_buttons()
 
 func _clear_placed_items() -> void:
@@ -608,6 +642,7 @@ func _clear_placed_items() -> void:
 		return
 	_deselect_item()
 	map.clear_placed_items()
+	_update_item_multipliers()
 	_update_action_buttons()
 
 func _rotate_action() -> void:
@@ -740,7 +775,8 @@ func _restore_pre_run_placement() -> void:
 			push_error("LevelMenu: could not restore item '%s' to its saved placement." % item.name)
 			item.queue_free()
 
-	has_started = false
+		_update_item_multipliers()
+		has_started = false
 	level_completed = false
 	dragging_item = null
 	selected_item = null

@@ -85,10 +85,15 @@ func _on_deactivate() -> void:
 			child.freeze = true
 
 ## damage taken
-func take_damage(_damage: float, _place: RigidBody2D ) -> void:
-	_apply_damage(_damage, _place, INF)
+func take_damage(_damage: float, _place: RigidBody2D, damage_multiplier: float = 1.0) -> void:
+	_apply_damage(_damage, _place, INF, damage_multiplier)
 
-func _apply_damage(_damage: float, _place: PlayerPart, damage_limit: float) -> void:
+func _apply_damage(
+	_damage: float,
+	_place: PlayerPart,
+	damage_limit: float,
+	damage_multiplier: float = 1.0
+) -> void:
 	if _place.player != self:
 		push_warning("Player: trying to apply damage coming from part not belonging, ignoring...")
 		return
@@ -96,7 +101,7 @@ func _apply_damage(_damage: float, _place: PlayerPart, damage_limit: float) -> v
 	var damage_to_apply: float = _damage
 	if _place == head:
 		damage_to_apply *= 1.0 + CRIT_MULTIPLIER
-	var applied_damage: float = clampf(damage_to_apply, 0.0, damage_limit)
+	var applied_damage: float = clampf(damage_to_apply * damage_multiplier, 0.0, damage_limit)
 	damage_taken += applied_damage
 	DamageManager.add_damage(applied_damage)
 	_show_damage_label(_place, applied_damage)

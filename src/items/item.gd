@@ -36,6 +36,8 @@ const ALL_PLACEMENT_SURFACES: int = 15
 var durability: int = max_durability
 
 @export var icon_texture: Texture2D
+@export var multiplier_reduction: float = 0.0
+var multiplier: float = 2.0
 
 @export_flags("Ceiling", "Walls", "Floor", "Background")
 var allowed_surfaces: int = ALL_PLACEMENT_SURFACES

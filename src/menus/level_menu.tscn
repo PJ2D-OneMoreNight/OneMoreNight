@@ -70,6 +70,14 @@ process_mode = 1
 [node name="ScoreLabel" parent="HUD" unique_id=1476330658 instance=ExtResource("3_score")]
 metadata/_edit_use_anchors_ = true
 
+[node name="ItemMultiplierLabel" type="Label" parent="HUD"]
+offset_left = 3.0
+offset_top = 58.0
+offset_right = 300.0
+offset_bottom = 240.0
+theme_override_font_sizes/font_size = 18
+text = "Item multipliers:\nNone"
+
 [node name="OptionsLayer" type="CanvasLayer" parent="." unique_id=2094413607]
 layer = 4
 

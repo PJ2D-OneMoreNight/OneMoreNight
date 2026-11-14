@@ -185,7 +185,7 @@ func _on_damage_timer_timeout() -> void:
 	for part in _stuck_parts:
 		if is_instance_valid(part) and is_instance_valid(part.player):
 			var player: Player = part.player
-			player.take_damage(TICK_DAMAGE, part)
+			player.take_damage(TICK_DAMAGE, part, multiplier)
 
 func _stick_part(member: PlayerPart) -> void:
 	if not is_instance_valid(member):
@@ -199,7 +199,7 @@ func _stick_part(member: PlayerPart) -> void:
 		
 		var player := member.player
 		if player != null:
-			player.take_damage(INITIAL_IMPALE_DAMAGE, member)
+			player.take_damage(INITIAL_IMPALE_DAMAGE, member, multiplier)
 
 func _release_stuck_parts() -> void:
 	for part in _stuck_parts:
