@@ -1,6 +1,6 @@
 class_name LevelMenu extends Node2D
 
-## Threshold (in pixels) of the movement needed to trigger a drag for an existing item.
+## Threshold (in pixels) of mouse movement needed to trigger a drag gesture for an existing item.
 const DRAG_THRESHOLD: float = 8.0
 const ITEM_CHANGE_SCENE_PATH: String = "res://src/menus/item_change_menu.tscn"
 const WIN_SCENE_PATH: String = "res://src/menus/win_menu.tscn"
@@ -14,12 +14,10 @@ const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 
 var map: Map
 var damage_target: float
-## Snapshot of every placed item right before the run starts, used by restart.
+## Snapshot of all placed items saved right before starting the run, used to restore on restart.
 var pre_run_item_placements: Array[Dictionary] = []
 
 var inventory: Inventory
-
-# ── UI node references ───────────────────────────────────────────────────────
 
 @onready var options_menu: OptionsMenu = $OptionsLayer/OptionsMenu
 @onready var placement_hud: PlacementHUD = $PlacementHUD
@@ -30,7 +28,7 @@ var inventory: Inventory
 @onready var item_audio_panner: ItemAudioPanner = $ItemAudioPanner
 @onready var threshold_scream_audio: AudioStreamPlayer = $ThresholdScreamAudio
 
-# ── Drag-and-drop state ─────────────────────────────────────────────────────
+# Draging and Selection variables
 
 var dragging_item: Item = null
 var selected_item: Item = null
@@ -46,12 +44,11 @@ var drag_gesture_started := false
 var pointer_press_position := Vector2.ZERO
 var drag_preview_mouse_position := Vector2.ZERO
 
-## When true, the item being dragged was already on the grid (not freshly spawned).
+## True if the item being dragged was already on the grid (not spawned from inventory).
 var is_dragging_placed_item := false
 var drag_original_cell := Vector2i.ZERO
 var drag_original_rotation := 0
 
-# ── Lifecycle ────────────────────────────────────────────────────────────────
 
 func _ready() -> void:
 	if not _load_level_instance():
@@ -60,7 +57,7 @@ func _ready() -> void:
 
 	inventory = placement_hud.inventory
 
-	# Damage threshold & HUD setup
+	# Setup target damage threshold and HUD displays
 	damage_target = DamageManager.get_threshold_for_level(LevelManager.current_level_number)
 	running_hud.damage_progress_bar.max_value = damage_target
 	if LevelManager.is_last_level():
@@ -74,16 +71,16 @@ func _ready() -> void:
 	placement_hud.show()
 	_update_score_label()
 
-	# Options menu signals
+	# Options menu callbacks
 	options_menu.resumed.connect(close_options)
 	options_menu.gave_up.connect(back_to_main_menu)
 
-	# Placement HUD signals
+	# Placement HUD callbacks
 	placement_hud.cleared_grid.connect(_clear_placed_items)
 	placement_hud.started.connect(_on_start)
 	placement_hud.opened_options.connect(open_options)
 
-	# Running HUD signals
+	# Running HUD callbacks
 	running_hud.next_level_pressed.connect(_on_next_level_button_pressed)
 	running_hud.restart_pressed.connect(_on_restart_button_pressed)
 	running_hud.opened_options.connect(open_options)
@@ -91,24 +88,37 @@ func _ready() -> void:
 	if sandbox_mode:
 		running_hud.next_level_button.hide()
 
-	# Inventory & spawners
+	# Populate inventory and hook item spawners
 	inventory.map = map
 	inventory.populate(ItemsManager.item_scenes)
 	_connect_item_spawners()
 	_update_action_buttons()
 
-	# Debug overlay setup (all debug logic lives in DebugOverlay)
-	debug_ui.setup()
+	# Initialize debug overlay with self reference for inspection
+	debug_ui.setup(self)
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Toggle pause / options menu
 	if event.is_action_pressed("ui_cancel"):
 		if get_tree().paused:
 			close_options()
 		else:
 			open_options()
 
-# ── Level loading ────────────────────────────────────────────────────────────
+func _process(_delta: float) -> void:
+	if get_tree().paused:
+		return
 
+	_update_map_outline_visibility()
+
+	if is_instance_valid(dragging_item):
+		_update_drag_preview(get_global_mouse_position())
+
+func _physics_process(delta: float) -> void:
+	# Idle timeout updates with physics ticks so it pauses alongside simulation
+	_update_player_idle_timer(delta)
+
+## Instantiates and attaches the level scene designated by LevelManager.
 func _load_level_instance() -> bool:
 	var level_scene := LevelManager.get_current_scene()
 	if level_scene == null:
@@ -125,8 +135,7 @@ func _load_level_instance() -> bool:
 		return false
 	return true
 
-# ── Player / damage wiring ───────────────────────────────────────────────────
-
+## Connects damage signals from any Player already in the map.
 func _connect_player_damage_signals() -> void:
 	for item in map.placed_items:
 		if item is Player:
@@ -134,6 +143,7 @@ func _connect_player_damage_signals() -> void:
 			if not item.took_damage.is_connected(callback):
 				item.took_damage.connect(callback)
 
+## Listens to item spawner clicks from the inventory.
 func _connect_item_spawners() -> void:
 	for spawner in inventory.get_item_spawners():
 		spawner.map = map
@@ -141,8 +151,8 @@ func _connect_item_spawners() -> void:
 		if not spawner.item_spawned.is_connected(callback):
 			spawner.item_spawned.connect(callback)
 
-# ── Item spawning from inventory ─────────────────────────────────────────────
 
+## Handles an item spawned via an inventory button click.
 func _on_item_spawner_spawned(item: Item, scene: PackedScene, spawner: ItemSpawner) -> void:
 	if has_started:
 		item.queue_free()
@@ -153,25 +163,25 @@ func _on_item_spawner_spawned(item: Item, scene: PackedScene, spawner: ItemSpawn
 			item.queue_free()
 			return
 		item.took_damage.connect(_on_player_took_damage)
-	# If same spawner fires while we already hold an item, cancel the old one
+
+	# Clicking the same spawner while holding an unplaced item cancels it
 	if equipped_spawner == spawner and dragging_item != null and not is_dragging_placed_item:
 		item.queue_free()
 		_cancel_equipped_item()
 		return
 	if dragging_item != null and is_instance_valid(dragging_item):
 		_cancel_equipped_item()
+
 	equipped_scene = scene if spawner.can_place_multiple else null
 	_set_equipped_spawner(spawner)
 	start_dragging(item)
-	# A spawner click selects an item. It does not start a map drag gesture.
+	# Spawner selection starts hover mode; user clicks grid to finalize placement
 	is_pointer_down = false
 
-# ── Drag lifecycle ───────────────────────────────────────────────────────────
-
+## Begins dragging an item (either newly spawned or picked from the map).
 func start_dragging(item: Item) -> void:
 	if has_started:
 		return
-	# Put back / free the previous drag if any
 	if dragging_item != null and is_instance_valid(dragging_item):
 		if is_dragging_placed_item:
 			map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
@@ -181,7 +191,7 @@ func start_dragging(item: Item) -> void:
 	_deselect_item()
 	dragging_item = item
 
-	# Remember origin so we can restore on cancel
+	# If picking an existing item off the grid, save its coordinates to revert if needed
 	is_dragging_placed_item = map.placed_items.has(item)
 	if is_dragging_placed_item:
 		drag_original_cell = item.grid_position
@@ -196,8 +206,8 @@ func start_dragging(item: Item) -> void:
 	_update_action_buttons()
 	_update_drag_preview(get_global_mouse_position())
 
-# ── Run / stop ───────────────────────────────────────────────────────────────
 
+## Commits placement phase and starts physics simulation.
 func start() -> void:
 	if has_started or not _has_player():
 		return
@@ -214,16 +224,15 @@ func start() -> void:
 	if map.hide_on_start:
 		map.hide_outline()
 
-	# Activate all items
+	# Activate physics/behavior on all placed items and map props
 	for item in map.placed_items:
 		if is_instance_valid(item):
 			item.activate()
 
-	# Activate all props
 	for prop in get_tree().get_nodes_in_group("props"):
 		prop.activate()
 
-	# Clean up any in-flight drag
+	# Clean up any lingering dragged item
 	equipped_scene = null
 	_set_equipped_spawner(null)
 	if dragging_item != null and is_instance_valid(dragging_item):
@@ -237,13 +246,14 @@ func start() -> void:
 func _on_start() -> void:
 	start()
 
+## Checks whether a Player item is currently placed on the map.
 func _has_player() -> bool:
 	for item in map.placed_items:
 		if is_instance_valid(item) and item is Player:
 			return true
 	return false
 
-## Save every placed item's scene + position so we can rebuild the grid on restart.
+## Stores scenes, grid cells, and rotations of all placed items for restarting.
 func _capture_pre_run_item_placements() -> bool:
 	var placements: Array[Dictionary] = []
 	for item in map.placed_items:
@@ -264,7 +274,6 @@ func _capture_pre_run_item_placements() -> bool:
 	pre_run_item_placements = placements
 	return true
 
-# ── Damage / score ───────────────────────────────────────────────────────────
 
 func _on_player_took_damage(damage: float) -> void:
 	if has_started:
@@ -295,19 +304,9 @@ func _on_next_level_button_pressed() -> void:
 	if error != OK:
 		push_error("LevelMenu: could not open item selection (error %d)." % error)
 
-# ── Input handling ───────────────────────────────────────────────────────────
 
 func _input(event: InputEvent) -> void:
-	# Debug physics toggle hotkey — forwarded to the overlay
-	if event.is_action_pressed("DEBUG_TOGGLE_PHYSICS") and DebugManager.debug_mode:
-		debug_ui.toggle_physics_pause()
-		get_viewport().set_input_as_handled()
-		return
-
-	if get_tree().paused:
-		return
-
-	if has_started:
+	if get_tree().paused or has_started:
 		return
 
 	if event.is_action_pressed("rotate_item"):
@@ -316,6 +315,7 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("select_item"):
 		var global_mouse := get_global_mouse_position()
 		if is_instance_valid(dragging_item) and not is_pointer_down:
+			# If hovering an item and clicking on another item, switch drag target
 			var clicked_item := map.get_item_at(global_mouse)
 			if clicked_item != null:
 				_cancel_equipped_item()
@@ -339,7 +339,7 @@ func _input(event: InputEvent) -> void:
 				if drag_gesture_started or not is_dragging_placed_item:
 					_finish_drag(global_mouse)
 				elif is_dragging_placed_item:
-					# Short click on a placed item → select it instead of placing
+					# Clicked without dragging: restore original position and select it
 					map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
 					var clicked := dragging_item
 					dragging_item = null
@@ -358,24 +358,7 @@ func _input(event: InputEvent) -> void:
 		if not drag_gesture_started and event.position.distance_to(pointer_press_position) >= DRAG_THRESHOLD:
 			drag_gesture_started = true
 
-# ── Per-frame updates ────────────────────────────────────────────────────────
-
-func _process(_delta: float) -> void:
-	if get_tree().paused:
-		return
-
-	_update_map_outline_visibility()
-
-	if is_instance_valid(dragging_item):
-		_update_drag_preview(get_global_mouse_position())
-
-	# Debug overlay per-frame refresh
-	if DebugManager.debug_mode:
-		debug_ui.update_fps_display()
-		debug_ui.update_player_info(_get_player())
-
-	_update_player_idle_timer(_delta)
-
+## Displays grid border when an item is selected or actively being positioned.
 func _update_map_outline_visibility() -> void:
 	if has_started or map == null:
 		map.hide_outline()
@@ -401,15 +384,9 @@ func _set_item_grid_visibility(show_grids: bool) -> void:
 		else:
 			child.hide_placement_outline()
 
-# ── Player idle timeout ─────────────────────────────────────────────────────
-
+## Checks if the player ragdoll has settled to stop the run or advance.
 func _update_player_idle_timer(delta: float) -> void:
-	if (
-		not has_started
-		or idle_timeout_in_progress
-		or debug_ui.is_physics_paused
-		or debug_ui.physics_speed <= 0.0
-	):
+	if not has_started or idle_timeout_in_progress:
 		return
 
 	var player := _get_running_player()
@@ -431,6 +408,7 @@ func _get_running_player() -> Player:
 			return item as Player
 	return null
 
+## Determines if all parts of the player's ragdoll are moving slower than the idle speed threshold.
 func _is_player_stationary(player: Player) -> bool:
 	var found_body_part := false
 	for child in player.get_children():
@@ -460,23 +438,8 @@ func _stop_run_physics() -> void:
 		if prop is Item:
 			(prop as Item).deactivate()
 
-# ── Player lookup (any state: dragging, selected, placed) ────────────────────
 
-func _get_player() -> Player:
-	if is_instance_valid(dragging_item) and dragging_item is Player:
-		return dragging_item as Player
-	if is_instance_valid(selected_item) and selected_item is Player:
-		return selected_item as Player
-	for item in map.placed_items:
-		if is_instance_valid(item) and item is Player:
-			return item as Player
-	for child in map.get_children():
-		if is_instance_valid(child) and child is Player:
-			return child as Player
-	return null
-
-# ── Drag preview / placement ─────────────────────────────────────────────────
-
+## Snaps dragging item to valid grid positions and updates its visual feedback state.
 func _update_drag_preview(global_mouse_pos: Vector2) -> void:
 	if dragging_item == null:
 		return
@@ -502,6 +465,7 @@ func _update_drag_preview(global_mouse_pos: Vector2) -> void:
 	dragging_item.position = Vector2(dragging_item.grid_position) * map.CELL_SIZE
 	dragging_item.set_placement_state(Item.PlacementState.PLACEABLE)
 
+## Commits item placement onto the map grid or restores it if invalid.
 func _finish_drag(global_mouse_pos: Vector2) -> void:
 	if dragging_item == null:
 		return
@@ -516,19 +480,17 @@ func _finish_drag(global_mouse_pos: Vector2) -> void:
 
 	if placement.is_empty():
 		var invalid_target_cell := Vector2i(roundi(target_origin.x), roundi(target_origin.y))
-		# Dragged a placed item fully outside the grid → delete it
+		# Dragging an already-placed item fully off-grid deletes it
 		if was_placed_item and not (dragged_item is Player) and map.is_item_fully_outside_playable_area(
 			invalid_target_cell, dragged_item.grid_shape
 		):
 			map.remove_item(dragged_item)
 			_clear_drag_state()
 		elif was_placed_item:
-			# Invalid spot → snap back to original position
 			map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
 			dragging_item.set_placement_state(Item.PlacementState.PLACEABLE)
 			_clear_drag_state()
 		elif equipped_scene != null and map.is_point_inside(global_mouse_pos):
-			# New item from inventory, still hovering over the map → keep preview
 			_update_drag_preview(global_mouse_pos)
 		else:
 			_cancel_equipped_item()
@@ -539,21 +501,18 @@ func _finish_drag(global_mouse_pos: Vector2) -> void:
 	if not map.place_item(dragged_item, target_cell, target_rotation):
 		return
 
-	# If we still have an equipped multi-place item, immediately spawn the next preview
+	# If multi-placement is allowed, spawn another instance immediately
 	if not was_placed_item and equipped_scene != null:
 		_clear_drag_state()
 		_spawn_equipped_preview()
 	else:
 		_clear_drag_state()
 
-# ── Selection ────────────────────────────────────────────────────────────────
-
 func _select_item_at_mouse(global_mouse_pos: Vector2) -> void:
 	var item := map.get_item_at(global_mouse_pos)
 	_select_item(item)
 
 func _select_item(item: Item) -> void:
-	# Players can't be "selected" (only dragged)
 	if is_instance_valid(item) and item is Player:
 		item = null
 
@@ -568,8 +527,6 @@ func _select_item(item: Item) -> void:
 
 func _deselect_item() -> void:
 	_select_item(null)
-
-# ── Equipped / drag helpers ──────────────────────────────────────────────────
 
 func _spawn_equipped_preview() -> void:
 	if equipped_scene == null:
@@ -603,15 +560,13 @@ func _cancel_equipped_item() -> void:
 	_set_equipped_spawner(null)
 	_clear_drag_state()
 
-## Highlight the currently equipped spawner button in the inventory.
+## Highlights active inventory button when an item type is equipped.
 func _set_equipped_spawner(spawner: ItemSpawner) -> void:
 	if is_instance_valid(equipped_spawner):
 		equipped_spawner.self_modulate = Color.WHITE
 	equipped_spawner = spawner
 	if is_instance_valid(equipped_spawner):
 		equipped_spawner.self_modulate = Color(1.0, 0.8, 0.45)
-
-# ── Item actions ─────────────────────────────────────────────────────────────
 
 func _delete_selected_item() -> void:
 	if has_started or not is_instance_valid(selected_item) or selected_item is Player:
@@ -654,27 +609,6 @@ func _update_action_buttons() -> void:
 	placement_hud.clear_grid_button_disable(self.has_started)
 	placement_hud.start_button_disable(self.has_started or not _has_player())
 
-# ── Physics stepping (delegates to debug overlay) ────────────────────────────
-
-func _physics_process(_delta: float) -> void:
-	if get_tree().paused:
-		PhysicsServer2D.set_active(false)
-		return
-
-	# When debug mode is off and physics isn't tampered with, run normally
-	if not DebugManager.debug_mode and not debug_ui.is_physics_paused and debug_ui.physics_speed >= 1.0:
-		PhysicsServer2D.set_active(true)
-		return
-
-	# Let the overlay decide whether this tick should step
-	PhysicsServer2D.set_active(debug_ui.should_step_physics())
-
-func _exit_tree() -> void:
-	# Never leave the physics server frozen when the scene exits
-	PhysicsServer2D.set_active(true)
-
-# ── Restart / restore ────────────────────────────────────────────────────────
-
 func _on_restart_button_pressed() -> void:
 	if not sandbox_mode and not LevelManager.consume_level_restart():
 		var lose_error := get_tree().change_scene_to_file(LOSE_SCENE_PATH)
@@ -687,20 +621,20 @@ func _on_restart_button_pressed() -> void:
 	DamageManager.reset_current_level()
 	_restore_pre_run_placement()
 
-## Tear down the current run and rebuild items from pre_run_item_placements.
+## Reinstantiates all items back to their pre-run positions, orientations, and states.
 func _restore_pre_run_placement() -> void:
 	if pre_run_item_placements.is_empty():
 		push_error("LevelMenu: no pre-run item placements are available to restore.")
 		return
 
-	# Re-instantiate props from their saved scenes
+	# Reset level props to fresh scenes
 	for prop in get_tree().get_nodes_in_group("props"):
 		if prop is Node2D:
 			_restart_prop_scene(prop as Node2D)
 		else:
 			push_error("LevelMenu: prop in the 'props' group is not a Node2D.")
 
-	# Remove all current items from the grid
+	# Clear runtime items from the map
 	for item in map.placed_items.duplicate():
 		if not is_instance_valid(item):
 			continue
@@ -710,7 +644,7 @@ func _restore_pre_run_placement() -> void:
 			map.remove_child(item)
 		item.queue_free()
 
-	# Place saved items back
+	# Re-instantiate saved pre-run items
 	for placement in pre_run_item_placements:
 		var item_scene: PackedScene = placement["scene"]
 		var item_cell: Vector2i = placement["cell"]
@@ -727,7 +661,7 @@ func _restore_pre_run_placement() -> void:
 			push_error("LevelMenu: could not restore item '%s' to its saved placement." % item.name)
 			item.queue_free()
 
-	# Reset all state back to pre-run
+	# Reset flags and UI state
 	has_started = false
 	level_completed = false
 	dragging_item = null
@@ -760,7 +694,6 @@ func _restart_prop_scene(prop: Node2D) -> void:
 		push_error("LevelMenu: scene for prop '%s' did not instantiate a Node2D." % prop.name)
 		return
 
-	# Replace in-place preserving sibling order and transform
 	var sibling_index := prop.get_index()
 	replacement.name = prop.name
 	replacement.transform = prop.transform
@@ -769,7 +702,6 @@ func _restart_prop_scene(prop: Node2D) -> void:
 	parent.add_child(replacement)
 	parent.move_child(replacement, sibling_index)
 
-# ── Options / navigation ────────────────────────────────────────────────────
 
 func open_options():
 	get_tree().paused = true

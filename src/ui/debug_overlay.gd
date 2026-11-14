@@ -1,8 +1,6 @@
 class_name DebugOverlay extends CanvasLayer
-## Debug overlay attached to the DEBUG_UI node inside LevelMenu.
-## Manages physics pause/speed controls, FPS display, and player body-part info.
-
-# ── Node references ──────────────────────────────────────────────────────────
+## Encapsulates all debug logic: physics simulation controls (pause/speed),
+## FPS metrics, player body part telemetry, and debug hotkeys.
 
 @onready var fps_counter: Label = $MarginContainer/VBoxContainer/Fps_counter
 @onready var physics_pause_button: Button = $MarginContainer/VBoxContainer/PhysicsPauseButton
@@ -10,24 +8,51 @@ class_name DebugOverlay extends CanvasLayer
 @onready var physics_speed_slider: HSlider = $MarginContainer/VBoxContainer/PhysicsSpeedSlider
 @onready var player_body_info_label: Label = $MarginContainer/VBoxContainer/PlayerBodyInfoLabel
 
-# ── Debug physics state ──────────────────────────────────────────────────────
-
+var level_menu: LevelMenu = null
 var is_physics_paused: bool = false
 var physics_speed: float = 1.0
 ## Fractional accumulator used to step physics at sub-1x speeds.
 var _physics_step_accumulator: float = 0.0
 
-# ── Public helpers ───────────────────────────────────────────────────────────
 
-## Call from LevelMenu._ready() after the overlay node is available.
-func setup() -> void:
+## Initialize references and signals. Only call once from LevelMenu._ready().
+func setup(p_level_menu: LevelMenu) -> void:
+	level_menu = p_level_menu
 	physics_pause_button.pressed.connect(_on_physics_pause_button_pressed)
 	physics_speed_slider.value_changed.connect(_on_physics_speed_slider_value_changed)
 	_update_pause_button_label()
 	DebugManager.debug_mode_toggled.connect(_on_debug_mode_toggled)
 	_on_debug_mode_toggled(DebugManager.debug_mode)
 
-## Update FPS & physics-process stats. Call every frame from _process.
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("DEBUG_TOGGLE_PHYSICS") and DebugManager.debug_mode:
+		toggle_physics_pause()
+		get_viewport().set_input_as_handled()
+
+func _process(_delta: float) -> void:
+	if DebugManager.debug_mode:
+		update_fps_display()
+		update_player_info(_get_player())
+
+func _physics_process(_delta: float) -> void:
+	if get_tree().paused:
+		PhysicsServer2D.set_active(false)
+		return
+
+	# When debug mode is inactive and speed is default, run physics normally
+	if not DebugManager.debug_mode and not is_physics_paused and physics_speed >= 1.0:
+		PhysicsServer2D.set_active(true)
+		return
+
+	# Control physics stepping according to pause / time-scale settings
+	PhysicsServer2D.set_active(should_step_physics())
+
+func _exit_tree() -> void:
+	# Ensure physics is never left disabled when changing or reloading scenes
+	PhysicsServer2D.set_active(true)
+
+
+## Updates FPS & physics tick timing displays.
 func update_fps_display() -> void:
 	fps_counter.text = "FPS: %f\nPhysics Process: %f ms (%.2f %%)" % [
 		Performance.get_monitor(Performance.TIME_FPS),
@@ -35,7 +60,7 @@ func update_fps_display() -> void:
 		(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) / (1.0 / Engine.physics_ticks_per_second)) * 100
 	]
 
-## Display velocity/position for every PlayerPart on the given player.
+## Displays position, velocity and speed of each player body part.
 func update_player_info(player: Player) -> void:
 	if not is_instance_valid(player):
 		player_body_info_label.text = "Player: Not in level"
@@ -57,32 +82,40 @@ func update_player_info(player: Player) -> void:
 			])
 	player_body_info_label.text = "\n".join(lines)
 
-## Decide whether the physics server should step this tick.
-## Returns true when the step should run, false to skip it.
+## Locates the player instance across dragging, selection, and map children.
+func _get_player() -> Player:
+	if level_menu == null:
+		return null
+	if is_instance_valid(level_menu.dragging_item) and level_menu.dragging_item is Player:
+		return level_menu.dragging_item as Player
+	if is_instance_valid(level_menu.selected_item) and level_menu.selected_item is Player:
+		return level_menu.selected_item as Player
+	if level_menu.map != null:
+		for item in level_menu.map.placed_items:
+			if is_instance_valid(item) and item is Player:
+				return item as Player
+		for child in level_menu.map.get_children():
+			if is_instance_valid(child) and child is Player:
+				return child as Player
+	return null
+
+## Determines whether physics server should tick during this frame.
 func should_step_physics() -> bool:
 	if is_physics_paused or physics_speed <= 0.0:
 		return false
 	if physics_speed >= 1.0:
 		_physics_step_accumulator = 0.0
 		return true
-	# Sub-1x speed: accumulate fractional ticks
+	# Fractional stepping for slow motion
 	_physics_step_accumulator += physics_speed
 	if _physics_step_accumulator >= 1.0:
 		_physics_step_accumulator -= 1.0
 		return true
 	return false
 
-## Toggle physics pause via hotkey (called from LevelMenu._input).
+## Toggles pause state on/off.
 func toggle_physics_pause() -> void:
 	_on_physics_pause_button_pressed()
-
-# ── Internal callbacks ───────────────────────────────────────────────────────
-
-func _on_debug_mode_toggled(enabled: bool) -> void:
-	visible = enabled
-	if not enabled:
-		# Ensure physics isn't left frozen when debug mode is turned off
-		PhysicsServer2D.set_active(true)
 
 func _on_physics_pause_button_pressed() -> void:
 	if is_physics_paused or physics_speed == 0.0:
@@ -106,3 +139,8 @@ func _update_pause_button_label() -> void:
 		physics_pause_button.text = "Resume Physics"
 	else:
 		physics_pause_button.text = "Pause Physics"
+
+func _on_debug_mode_toggled(enabled: bool) -> void:
+	visible = enabled
+	if not enabled:
+		PhysicsServer2D.set_active(true)
