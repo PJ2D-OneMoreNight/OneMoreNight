@@ -6,7 +6,7 @@ class_name RunningHUD extends MarginContainer
 @onready var next_level_button: Button = $VBoxContainer/ActionsRow/NextLevelButton
 @onready var restart_button: Button = $VBoxContainer/ActionsRow/RestartButton
 @onready var time_label: Label = $TimeLabel
-@onready var full_meter_particles: Node2D = $FullMeterParticles
+@onready var full_meter_particles: Node2D = $VBoxContainer/ContentMargin/ContentVBox/ProgressSection/FullMeterParticles
 
 signal opened_options
 signal next_level_pressed

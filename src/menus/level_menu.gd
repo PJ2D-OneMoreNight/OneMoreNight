@@ -19,7 +19,7 @@ var pre_run_item_placements: Array[Dictionary] = []
 var inventory: Inventory
 
 @onready var options_menu: OptionsMenu = $OptionsLayer/OptionsMenu
-@onready var placement_hud: PlacementHUD = $PlacementHUD
+@onready var placement_hud: PlacementHUD = $HUD/PlacementHUD
 @onready var running_hud: RunningHUD = $LevelLayer/RunningHUD
 @onready var score_label: Label = $HUD/ScoreLabel
 @onready var debug_ui: DebugOverlay = $DEBUG_UI
