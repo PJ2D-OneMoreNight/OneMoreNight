@@ -2,7 +2,6 @@ class_name LevelMenu extends Node2D
 
 ## Threshold (in pixels) of mouse movement needed to trigger a drag gesture for an existing item.
 const DRAG_THRESHOLD: float = 8.0
-const ITEM_CHANGE_SCENE_PATH: String = "res://src/menus/item_change_menu.tscn"
 const WIN_SCENE_PATH: String = "res://src/menus/win_menu.tscn"
 const LOSE_SCENE_PATH: String = "res://src/menus/lose_menu.tscn"
 const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu.tscn"
@@ -21,12 +20,13 @@ var inventory: Inventory
 
 @onready var options_menu: OptionsMenu = $OptionsLayer/OptionsMenu
 @onready var placement_hud: PlacementHUD = $PlacementHUD
-@onready var running_hud: RunningHUD = $RunningHUD
+@onready var running_hud: RunningHUD = $LevelLayer/RunningHUD
 @onready var score_label: Label = $HUD/ScoreLabel
 @onready var debug_ui: DebugOverlay = $DEBUG_UI
-@onready var level_container: Node2D = $Level
+@onready var level_container: Node2D = $LevelLayer/Level
 @onready var item_audio_panner: ItemAudioPanner = $ItemAudioPanner
 @onready var threshold_scream_audio: AudioStreamPlayer = $ThresholdScreamAudio
+@onready var item_change_layer: CanvasLayer = $ItemChangeLayer
 
 # Draging and Selection variables
 
@@ -299,11 +299,7 @@ func _on_next_level_button_pressed() -> void:
 			return
 		DamageManager.finish_game()
 		return
-
-	var error := get_tree().change_scene_to_file(ITEM_CHANGE_SCENE_PATH)
-	if error != OK:
-		push_error("LevelMenu: could not open item selection (error %d)." % error)
-
+	item_change_layer.show()
 
 func _input(event: InputEvent) -> void:
 	if get_tree().paused or has_started:
