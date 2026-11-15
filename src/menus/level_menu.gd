@@ -94,6 +94,7 @@ func _ready() -> void:
 	inventory.map = map
 	inventory.populate(ItemsManager.item_scenes)
 	_connect_item_spawners()
+	_update_item_multipliers()
 	_update_action_buttons()
 	
 	debug_physics_pause_button.pressed.connect(_on_physics_pause_button_pressed)
@@ -235,6 +236,22 @@ func _has_player() -> bool:
 
 func _update_item_multipliers() -> void:
 	var items_by_scene: Dictionary = {}
+	var item_definitions: Dictionary = {}
+
+	if inventory != null:
+		for spawner in inventory.get_item_spawners():
+			if spawner.item_scene == null:
+				continue
+			var template := spawner.item_scene.instantiate() as Item
+			if template == null:
+				continue
+			var scene_key := spawner.item_scene.resource_path
+			item_definitions[scene_key] = {
+				"name": template.name,
+				"reduction": template.multiplier_reduction,
+			}
+			template.queue_free()
+
 	for item in map.placed_items:
 		if not is_instance_valid(item) or item is Player:
 			continue
@@ -244,17 +261,25 @@ func _update_item_multipliers() -> void:
 		if not items_by_scene.has(scene_key):
 			items_by_scene[scene_key] = []
 		items_by_scene[scene_key].append(item)
+		if not item_definitions.has(scene_key):
+			item_definitions[scene_key] = {
+				"name": item.name,
+				"reduction": item.multiplier_reduction,
+			}
 
 	var lines: PackedStringArray = ["Item multipliers:"]
-	var scene_keys: Array = items_by_scene.keys()
+	var scene_keys: Array = item_definitions.keys()
 	scene_keys.sort()
 	for scene_key in scene_keys:
-		var items: Array = items_by_scene[scene_key]
-		var item := items[0] as Item
-		var current_multiplier := maxf(0.5, 2.0 - item.multiplier_reduction * items.size())
+		var definition: Dictionary = item_definitions[scene_key]
+		var items: Array = items_by_scene.get(scene_key, [])
+		var current_multiplier := maxf(
+			0.5,
+			2.0 - float(definition["reduction"]) * maxi(0, items.size() - 1)
+		)
 		for placed_item in items:
 			(placed_item as Item).multiplier = current_multiplier
-		lines.append("%s: x%s" % [item.name, current_multiplier])
+		lines.append("%s: x%s" % [definition["name"], current_multiplier])
 
 	if lines.size() == 1:
 		lines.append("None")
