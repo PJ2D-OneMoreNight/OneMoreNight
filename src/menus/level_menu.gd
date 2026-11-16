@@ -8,6 +8,8 @@ const LOSE_SCENE_PATH: String = "res://src/menus/lose_menu.tscn"
 const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu.tscn"
 const PLAYER_IDLE_TIMEOUT: float = 5.0
 const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
+const RANKS: Array[String] = ["D", "C", "B", "A", "S"]
+const RANK_THRESHOLD_MULTIPLIER: float = 1.1
 const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 
 @export var sandbox_mode: bool = false
@@ -22,6 +24,7 @@ var inventory: Inventory
 @onready var placement_hud: PlacementHUD = $PlacementHUD
 @onready var running_hud: RunningHUD = $RunningHUD
 @onready var score_label: Label = $HUD/ScoreLabel
+@onready var rank_label: Label = $HUD/RankLabel
 @onready var item_multiplier_label: Label = $HUD/ItemMultiplierLabel
 
 @onready var debug_ui: CanvasLayer = $DEBUG_UI
@@ -44,6 +47,8 @@ var equipped_scene: PackedScene = null
 var equipped_spawner: ItemSpawner = null
 var has_started := false
 var level_completed := false
+var current_rank: String = "-"
+var rank_initialized := false
 var player_idle_time: float = 0.0
 var idle_timeout_in_progress: bool = false
 
@@ -75,6 +80,7 @@ func _ready() -> void:
 	running_hud.hide()
 	placement_hud.show()
 	_update_score_label()
+	_update_rank_label(0.0)
 	_update_item_multipliers()
 	_on_debug_mode_toggled(DebugManager.debug_mode)
 	
@@ -310,14 +316,38 @@ func _on_player_took_damage(damage: float) -> void:
 		player_idle_time = 0.0
 	running_hud.set_damage(damage, damage_target)
 	_update_score_label()
+	_update_rank_label(damage)
 	var reached_threshold := damage >= damage_target
-	if reached_threshold and not level_completed:
-		SFX_PITCH.play_sfx(threshold_scream_audio)
 	level_completed = reached_threshold
 	running_hud.set_next_level_disabled(not level_completed)
 
 func _update_score_label() -> void:
 	score_label.text = "Score: %.1f" % DamageManager.score
+
+func _get_rank_thresholds() -> Array[float]:
+	var thresholds: Array[float] = []
+	var threshold := damage_target
+	for _rank in RANKS:
+		thresholds.append(threshold)
+		threshold *= RANK_THRESHOLD_MULTIPLIER
+	return thresholds
+
+func _get_rank_for_score(score: float) -> String:
+	var rank := "-"
+	var thresholds := _get_rank_thresholds()
+	for index in range(thresholds.size()):
+		if score >= thresholds[index]:
+			rank = RANKS[index]
+	return rank
+
+func _update_rank_label(score: float) -> void:
+	var new_rank := _get_rank_for_score(score)
+	if rank_initialized and new_rank != current_rank:
+		SFX_PITCH.play_sfx(threshold_scream_audio)
+	if new_rank != current_rank:
+		current_rank = new_rank
+	rank_initialized = true
+	rank_label.text = "Rank: %s" % current_rank
 
 func _on_next_level_button_pressed() -> void:
 	if not level_completed or sandbox_mode:
