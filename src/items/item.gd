@@ -242,12 +242,15 @@ func set_placement_state(state: PlacementState):
 		PlacementState.PLACEABLE:
 			modulate = Color(1.0, 1.0, 1.0, 0.85)
 			grid_sprite.material.set_shader_parameter("line_color", Color(1.0, 1.0, 1.0))
+			grid_sprite.material.set_shader_parameter("fill_color", Color(1.0, 1.0, 1.0, 0.15))
 		PlacementState.UNPLACEABLE:
 			modulate = Color(1.0, 0.15, 0.15, 0.85)
 			grid_sprite.material.set_shader_parameter("line_color", Color(1.0, 0.15, 0.15))
+			grid_sprite.material.set_shader_parameter("fill_color", Color(1.0, 0.15, 0.15, 0.15))
 		PlacementState.SELECTED:
 			modulate = Color(1.0, 0.8, 0.45, 1.0)
 			grid_sprite.material.set_shader_parameter("line_color", Color(1.0, 0.8, 0.45))
+			grid_sprite.material.set_shader_parameter("fill_color", Color(1.0, 0.8, 0.45, 0.15))
 
 func hide_placement_outline() -> void:
 	if grid_sprite != null:
