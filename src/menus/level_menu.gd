@@ -9,7 +9,7 @@ const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu.tscn"
 const PLAYER_IDLE_TIMEOUT: float = 5.0
 const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
 const RANKS: Array[String] = ["D", "C", "B", "A", "S"]
-const RANK_THRESHOLD_MULTIPLIER: float = 1.1
+const RANK_THRESHOLD_MULTIPLIER: float = 1.15
 const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 
 @export var sandbox_mode: bool = false

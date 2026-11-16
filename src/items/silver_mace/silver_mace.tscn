@@ -19,8 +19,8 @@ height = 60.0
 [node name="SilverMace" type="Node2D" unique_id=619942136]
 script = ExtResource("1_pbu76")
 max_durability = 1000
-multiplier_reduction = 0.5
 icon_texture = ExtResource("2_qlb15")
+multiplier_reduction = 0.4
 allowed_surfaces = 8
 can_rotate = false
 metadata/_edit_horizontal_guides_ = [160.0]

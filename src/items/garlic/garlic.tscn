@@ -50,7 +50,7 @@ radius = 22.0
 [node name="Garlic" type="Node2D" unique_id=927169481]
 script = ExtResource("2")
 max_durability = 1
-multiplier_reduction = 0.1
+multiplier_reduction = 0.05
 
 [node name="Explosion" type="Sprite2D" parent="." unique_id=58736815]
 position = Vector2(34.5, 34.5)
