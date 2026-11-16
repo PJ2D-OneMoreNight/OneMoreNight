@@ -21,8 +21,8 @@ const VELOCITY_ARROW_SCALE: float = 0.1
 const CRIT_MULTIPLIER: float = 0.5
 const MAX_REPORTED_CONTACTS: int = 8
 const MIN_WALL_COLLISION_DAMAGE: float = 5.0
-const MAX_WALL_COLLISION_DAMAGE: float = 10.0
-const IMPACT_DAMAGE_SCALE: float = 0.002
+const MAX_WALL_COLLISION_DAMAGE: float = 40.0
+const IMPACT_DAMAGE_SCALE: float = 0.003
 const SPAWN_BODY_BLOOD_SPATTER_CHANCE: float = 0.3
 
 var _last_body_velocities: Dictionary[RigidBody2D, Vector2] = {}
