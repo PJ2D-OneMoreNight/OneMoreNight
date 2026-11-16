@@ -7,6 +7,7 @@ const LEVEL_SCENE_PATH: String = "res://src/menus/level_menu.tscn"
 @onready var instruction_label: Label = $CenterContainer/Panel/Margin/VBox/Instruction
 @onready var item_grid: GridContainer = $CenterContainer/Panel/Margin/VBox/ItemGrid
 @onready var back_button: Button = $CenterContainer/Panel/Margin/VBox/Actions/BackButton
+@onready var skip_button: Button = $CenterContainer/Panel/Margin/VBox/Actions/SkipButton
 
 var _offered_scenes: Array[PackedScene] = []
 var _selected_scene: PackedScene
@@ -140,3 +141,7 @@ func _clear_item_grid() -> void:
 	for child in item_grid.get_children():
 		item_grid.remove_child(child)
 		child.queue_free()
+
+
+func _on_skip_button_pressed() -> void:
+	_return_to_level()
