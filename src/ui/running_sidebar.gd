@@ -5,7 +5,7 @@ class_name RunningHUD extends MarginContainer
 @onready var damage_progress_bar: ProgressBar = $VBoxContainer/ContentMargin/ContentVBox/ProgressSection/DamageProgressBar
 @onready var next_level_button: Button = $VBoxContainer/ActionsRow/NextLevelButton
 @onready var restart_button: Button = $VBoxContainer/ActionsRow/RestartButton
-@onready var time_label: Label = $TimeLabel
+@onready var time_label: Label = $MarginContainer/TimeLabel
 @onready var full_meter_particles: Node2D = $VBoxContainer/ContentMargin/ContentVBox/ProgressSection/FullMeterParticles
 
 signal opened_options

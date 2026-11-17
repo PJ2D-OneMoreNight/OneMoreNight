@@ -19,11 +19,11 @@ var pre_run_item_placements: Array[Dictionary] = []
 var inventory: Inventory
 
 @onready var options_menu: OptionsMenu = $OptionsLayer/OptionsMenu
-@onready var placement_hud: PlacementHUD = $HUD/PlacementHUD
-@onready var running_hud: RunningHUD = $LevelLayer/RunningHUD
+@onready var placement_hud: PlacementHUD = $PlacementHUD
+@onready var running_hud: RunningHUD = $RunningHUD
 @onready var score_label: Label = $HUD/ScoreLabel
 @onready var debug_ui: DebugOverlay = $DEBUG_UI
-@onready var level_container: Node2D = $LevelLayer/Level
+@onready var level_container: Node2D = $Level
 @onready var item_audio_panner: ItemAudioPanner = $ItemAudioPanner
 @onready var threshold_scream_audio: AudioStreamPlayer = $ThresholdScreamAudio
 @onready var item_change_layer: CanvasLayer = $ItemChangeLayer
