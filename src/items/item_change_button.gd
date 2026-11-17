@@ -18,10 +18,9 @@ var item: Item
 var dragging: bool = false
 var drag_offset: Vector2 = Vector2.ZERO
 
-## Hack to make it store the resting position coreclty
-var first_frame: bool = true
+## Resting position in the local coordinates of the parent container.
+var _resting_position: Vector2 = Vector2.ZERO
 
-var resting_position: Vector2
 
 func _ready() -> void:
 	input_pickable = true
@@ -47,21 +46,31 @@ func _ready() -> void:
 	collision.shape = rectangle
 	item.position = -shape_size * 0.5
 	collision.position = Vector2.ZERO
-	
+
+	if _resting_position == Vector2.ZERO:
+		_resting_position = position
+
+
+## Computes the resting position in global screen coordinates dynamically,
+## so container layout changes (like CenterContainer centering when shown)
+## are tracked accurately regardless of whether the menu started hidden.
+func get_global_resting_position() -> Vector2:
+	var parent := get_parent() as CanvasItem
+	if parent != null:
+		return parent.global_position + _resting_position
+	return _resting_position
+
 
 func _process(delta: float) -> void:
 	var target_position: Vector2
 	var target_rotation := 0.0
-	
-	if first_frame:
-		first_frame = false
-		resting_position = global_position
-	
+
 	if dragging:
 		target_position = get_global_mouse_position() + drag_offset
+		z_index = 10
 	else:
-		target_position = resting_position
-	
+		target_position = get_global_resting_position()
+
 	var follow_weight := 1.0 - exp(-DRAG_FOLLOW_SPEED * delta)
 	var horizontal_velocity := (target_position.x - global_position.x) / maxf(delta, 0.001)
 	target_rotation = clampf(
@@ -72,9 +81,13 @@ func _process(delta: float) -> void:
 	global_position = global_position.lerp(target_position, follow_weight)
 	if global_position.distance_squared_to(target_position) < 1.0:
 		global_position = target_position
+		if not dragging:
+			z_index = 0
 
 	var rotation_weight := 1.0 - exp(-DRAG_ROTATION_SPEED * delta)
 	rotation = lerp_angle(rotation, deg_to_rad(target_rotation), rotation_weight)
+	if absf(rotation) < 0.001:
+		rotation = 0.0
 
 
 func _input(event: InputEvent) -> void:

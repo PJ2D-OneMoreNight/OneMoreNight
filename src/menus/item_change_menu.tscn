@@ -11,6 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_menu")
+metadata/_edit_vertical_guides_ = [638.0, 230.0, 1050.0, 2064.0]
 
 [node name="Background" type="ColorRect" parent="." unique_id=1891033410]
 layout_mode = 1
@@ -65,4 +66,3 @@ horizontal_alignment = 1
 custom_minimum_size = Vector2(772, 300)
 layout_mode = 2
 mouse_filter = 2
-

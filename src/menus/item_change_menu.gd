@@ -85,9 +85,11 @@ func _create_item_change_button(item_scene: PackedScene, index: int) -> ItemChan
 
 	button.item_scene = item_scene
 	var item_count := _offered_scenes.size()
+	var container_width := item_choices.size.x if item_choices.size.x > 0.0 else item_choices.custom_minimum_size.x
 	var spacing := 260.0 if item_count <= 2 else 180.0
-	var start := (item_choices.size.x - spacing * (item_count - 1)) * 0.5
-	button.position = Vector2(start + spacing * index, 100)
+	var start := (container_width - spacing * (item_count - 1)) * 0.5
+	var x := start + spacing * index
+	button.position = Vector2(x, 100)
 	item_choices.add_child(button)
 	return button
 
