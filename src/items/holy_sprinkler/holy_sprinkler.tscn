@@ -8,7 +8,7 @@ script = ExtResource("1_g70fd")
 icon_texture = ExtResource("2_4liao")
 allowed_surfaces = 7
 metadata/_edit_horizontal_guides_ = [0.0, 128.0]
-metadata/_edit_vertical_guides_ = [96.0]
+metadata/_edit_vertical_guides_ = [128.0]
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1881723788]
 position = Vector2(64, 73.00001)
