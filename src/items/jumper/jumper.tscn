@@ -1,20 +1,55 @@
 [gd_scene format=3 uid="uid://dipwg41xppc75"]
 
 [ext_resource type="Script" uid="uid://b8pniuofy875c" path="res://src/items/jumper/jumper.gd" id="1_cbhfw"]
+[ext_resource type="Texture2D" uid="uid://b0fjqvl2uimei" path="res://icon.svg" id="3_ke2c8"]
 [ext_resource type="Texture2D" uid="uid://qww5dcm4ym7a" path="res://assets/items/jumper/jumper.png" id="3_m8y2n"]
 [ext_resource type="AudioStream" uid="uid://dlo6af3wfsa4r" path="res://assets/sound_effects/jumper.wav" id="4_jumper"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nlwiv"]
 size = Vector2(142, 64)
 
-[node name="Jumper" type="Node2D" unique_id=1027708780]
+[node name="Jumper" type="Node2D" unique_id=1027708780 node_paths=PackedStringArray("rope_node")]
 script = ExtResource("1_cbhfw")
 max_durability = 20
 icon_texture = ExtResource("3_m8y2n")
 allowed_surfaces = 4
 can_rotate = false
+rope_node = NodePath("Ropes")
 description = "A contraption made to jump higher than normal. The hunters used these to infiltrate my home, but they didn't know my kind has good hearing."
 metadata/_edit_horizontal_guides_ = [96.0]
+metadata/_edit_vertical_guides_ = [80.0]
+
+[node name="Ropes" type="Node2D" parent="." unique_id=486150244]
+
+[node name="Line2D" type="Line2D" parent="Ropes" unique_id=1302965186]
+z_index = 1
+texture_repeat = 2
+points = PackedVector2Array(80, 27, 74, 36, 57, 37, 45, 38, 29, 38, 22, 39, 22, 42, 33, 44, 47, 45, 55, 45)
+width = 3.435
+texture = ExtResource("3_ke2c8")
+texture_mode = 1
+
+[node name="Line2D3" type="Line2D" parent="Ropes" unique_id=456896714]
+z_index = 1
+texture_repeat = 2
+points = PackedVector2Array(80, 27, 86, 36, 103, 37, 115, 38, 131, 38, 138, 39, 138, 42, 127, 44, 113, 45, 98, 45)
+width = 3.435
+texture = ExtResource("3_ke2c8")
+texture_mode = 1
+
+[node name="Line2D2" type="Line2D" parent="Ropes" unique_id=1160588481]
+texture_repeat = 2
+points = PackedVector2Array(54, 45, 68, 39, 80, 29)
+width = 3.435
+texture = ExtResource("3_ke2c8")
+texture_mode = 1
+
+[node name="Line2D4" type="Line2D" parent="Ropes" unique_id=726751431]
+texture_repeat = 2
+points = PackedVector2Array(99, 45, 89, 41, 80, 29)
+width = 3.435
+texture = ExtResource("3_ke2c8")
+texture_mode = 1
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=597387693]
 position = Vector2(80, 90)
@@ -23,6 +58,7 @@ texture = ExtResource("3_m8y2n")
 offset = Vector2(-18.36, -160)
 
 [node name="TriggerArea" type="Area2D" parent="." unique_id=333124394]
+visible = false
 collision_layer = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="TriggerArea" unique_id=1235794078]

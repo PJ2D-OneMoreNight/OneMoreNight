@@ -42,6 +42,7 @@ var allowed_surfaces: int = ALL_PLACEMENT_SURFACES
 
 @export var can_rotate: bool = true
 @export var can_be_placed: bool = true
+@export var rope_node: Node2D ## Node that contains the ropes
 @export_multiline var description: String = "This is an item, it does something."
 
 var grid_position: Vector2i = Vector2i.ZERO
@@ -52,6 +53,8 @@ var active: bool = false
 
 func _ready() -> void:
 	durability = max_durability
+	if rope_node != null:
+		rope_node.hide()
 	if can_be_placed:
 		_create_placement_outline()
 		_create_durability_bar()
