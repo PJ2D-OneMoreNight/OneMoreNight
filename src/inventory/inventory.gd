@@ -4,6 +4,7 @@ extends TextureRect
 ## These buttons here don't make sense being here, but the way that inventory.tscn is structured forces this
 @onready var start_button: Button = $MarginContainer/Shelves/BottomShelf/StartButton
 @onready var clear_grid_button: Button = $MarginContainer/Shelves/BottomShelf/ClearGridButton
+@onready var _bottom_shelf: Control = $MarginContainer/Shelves/BottomShelf
 
 const ITEM_SPAWNER_SCENE = preload("res://src/items/item_spawner.tscn")
 const SHELF_SLOT_PATHS: Array[NodePath] = [
@@ -76,6 +77,24 @@ func replace_item(old_spawner: ItemSpawner, replacement_scene: PackedScene) -> I
 	shelf_slot.move_child(new_spawner, old_index)
 	new_spawner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return new_spawner
+
+## Returns the ItemSpawner currently hovered by the mouse, or null if none.
+func get_hovered_spawner() -> ItemSpawner:
+	for spawner in get_item_spawners():
+		if spawner.get_global_rect().has_point(get_global_mouse_position()):
+			return spawner
+	return null
+
+
+## Shows the bottom shelf (Start / Clear Grid buttons).
+func show_bottom_shelf() -> void:
+	_bottom_shelf.show()
+
+
+## Hides the bottom shelf (Start / Clear Grid buttons).
+func hide_bottom_shelf() -> void:
+	_bottom_shelf.hide()
+
 
 func _get_shelf_slots() -> Array[Control]:
 	var shelf_slots: Array[Control] = []

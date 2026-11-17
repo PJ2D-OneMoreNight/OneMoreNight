@@ -117,9 +117,11 @@ icon = ExtResource("2_icon")
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=117841195]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/margin_right = 260
 
 [node name="TimeLabel" type="Label" parent="MarginContainer" unique_id=1785504250]
+visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 120
 text = "5"

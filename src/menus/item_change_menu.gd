@@ -7,67 +7,51 @@ const ITEM_CHANGE_BUTTON_SCENE: PackedScene = preload("res://src/items/item_chan
 
 @onready var instruction_label: Label = $CenterContainer/Panel/Margin/VBox/Instruction
 @onready var item_choices: Control = $CenterContainer/Panel/Margin/VBox/ItemChoices
-@onready var back_button: Button = $CenterContainer/Panel/Margin/Actions/BackButton
+
+## Set by LevelMenu after _ready() runs. Buttons query this at drop time, not at creation time.
+var inventory: Inventory
 
 var _offered_scenes: Array[PackedScene] = []
-var _selected_scene: PackedScene
-var _inventory_scenes: Array[PackedScene] = []
 
 
 func _ready() -> void:
-	back_button.pressed.connect(_show_offers)
-	_inventory_scenes = ItemsManager.item_scenes.duplicate()
-
-	_offered_scenes = ItemsManager.get_random_item_scenes(_inventory_scenes, CHOICES_PER_ROUND)
+	var current_scenes := ItemsManager.item_scenes.duplicate()
+	_offered_scenes = ItemsManager.get_random_item_scenes(current_scenes, CHOICES_PER_ROUND)
 	if _offered_scenes.size() != CHOICES_PER_ROUND:
 		return
-
-	_selected_scene = null
 	_show_offers()
 
 
 func _show_offers() -> void:
-	_selected_scene = null
-	instruction_label.text = "Escolhe um dos 2 itens disponíveis"
-	back_button.hide()
+	instruction_label.text = "Arrasta um item para o inventário para o substituir"
 	_clear_item_choices()
 	for index in _offered_scenes.size():
 		var button := _create_item_change_button(_offered_scenes[index], index)
-		button.pressed.connect(_select_offered_item.bind(_offered_scenes[index]))
+		# Bind the offered scene so the handler knows which item was dropped
+		button.dropped.connect(_on_button_dropped.bind(button, _offered_scenes[index]))
 
 
-func _select_offered_item(item_scene: PackedScene) -> void:
-	_selected_scene = item_scene
-	instruction_label.text = "Agora escolhe no inventário o item a substituir"
-	back_button.show()
-	_clear_item_choices()
-	for index in _inventory_scenes.size():
-		var owned_scene := _inventory_scenes[index]
-		var button := _create_item_change_button(owned_scene, index)
-		button.pressed.connect(_replace_item.bind(index))
-
-
-func _replace_item(inventory_index: int) -> void:
-	if inventory_index < 0 or inventory_index >= ItemsManager.item_scenes.size():
-		push_error("ItemChangeMenu: selected inventory item is no longer available.")
-		return
-	if _selected_scene == null or ItemsManager.item_scenes.has(_selected_scene):
-		push_error("ItemChangeMenu: selected replacement item is invalid.")
+## Called when any offered ItemChangeButton is released.
+## Checks which inventory slot (if any) is under the mouse and performs the swap.
+func _on_button_dropped(button: ItemChangeButton, item_scene: PackedScene) -> void:
+	if inventory == null:
+		push_error("ItemChangeMenu: inventory is not assigned.")
 		return
 
-	ItemsManager.item_scenes[inventory_index] = _selected_scene
-	_return_to_level()
-
-
-func _add_to_open_slot() -> void:
-	if ItemsManager.item_scenes.size() >= Inventory.ITEMS_PER_INVENTORY:
-		push_error("ItemChangeMenu: inventory has no open slots.")
-		return
-	if _selected_scene == null or ItemsManager.item_scenes.has(_selected_scene):
-		push_error("ItemChangeMenu: selected replacement item is invalid.")
+	var hovered := inventory.get_hovered_spawner()
+	if hovered == null:
 		return
 
-	ItemsManager.item_scenes.append(_selected_scene)
+	var spawner_index := _get_spawner_index(hovered)
+	if spawner_index < 0:
+		push_error("ItemChangeMenu: hovered spawner was not found in the inventory.")
+		return
+
+	if item_scene == null or ItemsManager.item_scenes.has(item_scene):
+		push_error("ItemChangeMenu: replacement item scene is invalid or already owned.")
+		return
+
+	ItemsManager.item_scenes[spawner_index] = item_scene
 	_return_to_level()
 
 
@@ -84,6 +68,15 @@ func _return_to_level() -> void:
 		push_error("ItemChangeMenu: could not advance to the next level.")
 
 
+## Returns the index of [param spawner] within the inventory's live spawner list, or -1.
+func _get_spawner_index(spawner: ItemSpawner) -> int:
+	var spawners := inventory.get_item_spawners()
+	for i in spawners.size():
+		if spawners[i] == spawner:
+			return i
+	return -1
+
+
 func _create_item_change_button(item_scene: PackedScene, index: int) -> ItemChangeButton:
 	var button := ITEM_CHANGE_BUTTON_SCENE.instantiate() as ItemChangeButton
 	if button == null:
@@ -91,7 +84,7 @@ func _create_item_change_button(item_scene: PackedScene, index: int) -> ItemChan
 		return null
 
 	button.item_scene = item_scene
-	var item_count := _offered_scenes.size() if _selected_scene == null else _inventory_scenes.size()
+	var item_count := _offered_scenes.size()
 	var spacing := 260.0 if item_count <= 2 else 180.0
 	var start := (item_choices.size.x - spacing * (item_count - 1)) * 0.5
 	button.position = Vector2(start + spacing * index, 100)

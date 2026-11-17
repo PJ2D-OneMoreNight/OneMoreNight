@@ -1,12 +1,14 @@
 class_name ItemChangeButton
 extends Area2D
 
-signal pressed
+## Emitted when the user releases the mouse button after dragging.
+## The caller is responsible for deciding whether the drop was valid.
+signal dropped
 
 const DRAG_FOLLOW_SPEED: float = 12.0
 const DRAG_ROTATION_SPEED: float = 10.0
 const DRAG_TILT_FACTOR: float = 0.015
-const MAX_DRAG_TILT: float = 10.0
+const MAX_DRAG_TILT: float = 30.0
 
 @export var item_scene: PackedScene
 
@@ -16,6 +18,10 @@ var item: Item
 var dragging: bool = false
 var drag_offset: Vector2 = Vector2.ZERO
 
+## Hack to make it store the resting position coreclty
+var first_frame: bool = true
+
+var resting_position: Vector2
 
 func _ready() -> void:
 	input_pickable = true
@@ -41,22 +47,31 @@ func _ready() -> void:
 	collision.shape = rectangle
 	item.position = -shape_size * 0.5
 	collision.position = Vector2.ZERO
-
+	
 
 func _process(delta: float) -> void:
+	var target_position: Vector2
 	var target_rotation := 0.0
+	
+	if first_frame:
+		first_frame = false
+		resting_position = global_position
+	
 	if dragging:
-		var target_position := get_global_mouse_position() + drag_offset
-		var follow_weight := 1.0 - exp(-DRAG_FOLLOW_SPEED * delta)
-		var horizontal_velocity := (target_position.x - global_position.x) / maxf(delta, 0.001)
-		target_rotation = clampf(
-			horizontal_velocity * DRAG_TILT_FACTOR,
-			-MAX_DRAG_TILT,
-			MAX_DRAG_TILT
-		)
-		global_position = global_position.lerp(target_position, follow_weight)
-		if global_position.distance_squared_to(target_position) < 1.0:
-			global_position = target_position
+		target_position = get_global_mouse_position() + drag_offset
+	else:
+		target_position = resting_position
+	
+	var follow_weight := 1.0 - exp(-DRAG_FOLLOW_SPEED * delta)
+	var horizontal_velocity := (target_position.x - global_position.x) / maxf(delta, 0.001)
+	target_rotation = clampf(
+		horizontal_velocity * DRAG_TILT_FACTOR,
+		-MAX_DRAG_TILT,
+		MAX_DRAG_TILT
+	)
+	global_position = global_position.lerp(target_position, follow_weight)
+	if global_position.distance_squared_to(target_position) < 1.0:
+		global_position = target_position
 
 	var rotation_weight := 1.0 - exp(-DRAG_ROTATION_SPEED * delta)
 	rotation = lerp_angle(rotation, deg_to_rad(target_rotation), rotation_weight)
@@ -67,9 +82,9 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
-		global_position = event.global_position + drag_offset
 		dragging = false
-		pressed.emit()
+		modulate = Color.WHITE
+		dropped.emit()
 
 
 func _on_input_event(

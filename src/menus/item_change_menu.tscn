@@ -66,13 +66,3 @@ custom_minimum_size = Vector2(772, 300)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Actions" type="HBoxContainer" parent="CenterContainer/Panel/Margin" unique_id=135882860]
-layout_mode = 2
-size_flags_vertical = 8
-theme_override_constants/separation = 16
-alignment = 1
-
-[node name="BackButton" type="Button" parent="CenterContainer/Panel/Margin/Actions" unique_id=1940205464]
-visible = false
-layout_mode = 2
-text = "Voltar"

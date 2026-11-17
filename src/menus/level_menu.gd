@@ -27,6 +27,7 @@ var inventory: Inventory
 @onready var item_audio_panner: ItemAudioPanner = $ItemAudioPanner
 @onready var threshold_scream_audio: AudioStreamPlayer = $ThresholdScreamAudio
 @onready var item_change_layer: CanvasLayer = $ItemChangeLayer
+@onready var item_change_menu: ItemChangeMenu = $ItemChangeLayer/ItemChangeMenu
 
 # Draging and Selection variables
 
@@ -56,6 +57,7 @@ func _ready() -> void:
 	item_audio_panner.map = map
 
 	inventory = placement_hud.inventory
+	item_change_menu.inventory = inventory
 
 	# Setup target damage threshold and HUD displays
 	damage_target = DamageManager.get_threshold_for_level(LevelManager.current_level_number)
@@ -299,6 +301,9 @@ func _on_next_level_button_pressed() -> void:
 			return
 		DamageManager.finish_game()
 		return
+		
+	placement_hud.show()
+	running_hud.hide()
 	item_change_layer.show()
 
 func _input(event: InputEvent) -> void:
