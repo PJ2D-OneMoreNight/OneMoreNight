@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://d4dxk63mw6na7"]
+
+[ext_resource type="Script" uid="uid://fgwimw4bba5t" path="res://src/items/holy_sprinkler/holy_sprinkler.gd" id="1_g70fd"]
+[ext_resource type="Texture2D" uid="uid://rbkuk6ckeu7q" path="res://assets/items/holy_sprinkler/holy_sprinkler.png" id="2_4liao"]
+
+[node name="HolySprinkler" type="Node2D" unique_id=1980352776]
+script = ExtResource("1_g70fd")
+icon_texture = ExtResource("2_4liao")
+allowed_surfaces = 7
+metadata/_edit_horizontal_guides_ = [0.0, 128.0]
+metadata/_edit_vertical_guides_ = [96.0]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1881723788]
+position = Vector2(64, 73.00001)
+rotation = -3.1400864
+scale = Vector2(0.132, 0.132)
+texture = ExtResource("2_4liao")

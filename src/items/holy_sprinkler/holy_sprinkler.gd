@@ -1,11 +1,11 @@
-class_name HolyWaterGun extends Item
+class_name HolySprinkler extends Item
 
 func _init() -> void:
 	grid_shape = [
-		[1, 1, 0],
-		[1, 1, 0],
-		[1, 1, 1],
-		[1, 1, 1],
+		[0, 1, 1, 0],
+		[0, 1, 1, 0],
+		[1, 1, 1, 1],
+		[1, 1, 1, 1],
 	]
 
 func _on_activate() -> void:

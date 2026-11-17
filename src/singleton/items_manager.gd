@@ -13,7 +13,7 @@ var item_change_scenes: Array[PackedScene] = [
 	preload("res://src/items/jumper/jumper.tscn"),
 	preload("res://src/items/silver_mace/silver_mace.tscn"),
 	preload("res://src/items/crucifix/crucifix.tscn"),
-	preload("res://src/items/holy_water_gun/holy_water_gun.tscn"),
+	preload("res://src/items/holy_sprinkler/holy_sprinkler.tscn"),
 	preload("res://src/items/sunlight_beam/sunlight_beam.tscn")
 ]
 
