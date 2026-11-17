@@ -3,10 +3,11 @@ extends Control
 
 const CHOICES_PER_ROUND: int = 2
 const LEVEL_SCENE_PATH: String = "res://src/menus/level_menu.tscn"
+const ITEM_CHANGE_BUTTON_SCENE: PackedScene = preload("res://src/items/item_change_button.tscn")
 
 @onready var instruction_label: Label = $CenterContainer/Panel/Margin/VBox/Instruction
-@onready var item_grid: GridContainer = $CenterContainer/Panel/Margin/VBox/ItemGrid
-@onready var back_button: Button = $CenterContainer/Panel/Margin/VBox/Actions/BackButton
+@onready var item_choices: Control = $CenterContainer/Panel/Margin/VBox/ItemChoices
+@onready var back_button: Button = $CenterContainer/Panel/Margin/Actions/BackButton
 
 var _offered_scenes: Array[PackedScene] = []
 var _selected_scene: PackedScene
@@ -29,28 +30,21 @@ func _show_offers() -> void:
 	_selected_scene = null
 	instruction_label.text = "Escolhe um dos 2 itens disponíveis"
 	back_button.hide()
-	_clear_item_grid()
-	for item_scene in _offered_scenes:
-		var button := _create_item_button(item_scene)
-		button.pressed.connect(_select_offered_item.bind(item_scene))
+	_clear_item_choices()
+	for index in _offered_scenes.size():
+		var button := _create_item_change_button(_offered_scenes[index], index)
+		button.pressed.connect(_select_offered_item.bind(_offered_scenes[index]))
 
 
 func _select_offered_item(item_scene: PackedScene) -> void:
 	_selected_scene = item_scene
 	instruction_label.text = "Agora escolhe no inventário o item a substituir"
 	back_button.show()
-	_clear_item_grid()
+	_clear_item_choices()
 	for index in _inventory_scenes.size():
 		var owned_scene := _inventory_scenes[index]
-		var button := _create_item_button(owned_scene)
+		var button := _create_item_change_button(owned_scene, index)
 		button.pressed.connect(_replace_item.bind(index))
-
-	for _slot_index in range(
-		_inventory_scenes.size(),
-		Inventory.ITEMS_PER_INVENTORY
-	):
-		var open_slot_button := _create_open_slot_button()
-		open_slot_button.pressed.connect(_add_to_open_slot)
 
 
 func _replace_item(inventory_index: int) -> void:
@@ -90,53 +84,22 @@ func _return_to_level() -> void:
 		push_error("ItemChangeMenu: could not advance to the next level.")
 
 
-func _create_open_slot_button() -> Button:
-	var card := VBoxContainer.new()
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	item_grid.add_child(card)
+func _create_item_change_button(item_scene: PackedScene, index: int) -> ItemChangeButton:
+	var button := ITEM_CHANGE_BUTTON_SCENE.instantiate() as ItemChangeButton
+	if button == null:
+		push_error("ItemChangeMenu: item change button scene is invalid.")
+		return null
 
-	var label := Label.new()
-	label.text = "Open slot"
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	card.add_child(label)
-
-	var button := Button.new()
-	button.text = "+"
-	button.custom_minimum_size = Vector2(175, 92)
-	card.add_child(button)
+	button.item_scene = item_scene
+	var item_count := _offered_scenes.size() if _selected_scene == null else _inventory_scenes.size()
+	var spacing := 260.0 if item_count <= 2 else 180.0
+	var start := (item_choices.size.x - spacing * (item_count - 1)) * 0.5
+	button.position = Vector2(start + spacing * index, 100)
+	item_choices.add_child(button)
 	return button
 
 
-func _create_item_button(item_scene: PackedScene) -> Button:
-	var card := VBoxContainer.new()
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	item_grid.add_child(card)
-
-	var label := Label.new()
-	label.text = _get_item_name(item_scene)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	card.add_child(label)
-
-	var button := Button.new()
-	button.custom_minimum_size = Vector2(175, 92)
-	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.expand_icon = true
-	card.add_child(button)
-
-	var item := item_scene.instantiate() as Item
-	if item == null:
-		push_error("ItemChangeMenu: item scene is not an Item.")
-		return button
-	button.icon = item.icon_texture
-	item.free()
-	return button
-
-
-func _get_item_name(item_scene: PackedScene) -> String:
-	return item_scene.resource_path.get_file().get_basename().replace("_", " ").capitalize()
-
-
-func _clear_item_grid() -> void:
-	for child in item_grid.get_children():
-		item_grid.remove_child(child)
+func _clear_item_choices() -> void:
+	for child in item_choices.get_children():
+		item_choices.remove_child(child)
 		child.queue_free()
