@@ -2,11 +2,23 @@
 
 [ext_resource type="Script" uid="uid://fgwimw4bba5t" path="res://src/items/holy_sprinkler/holy_sprinkler.gd" id="1_g70fd"]
 [ext_resource type="Texture2D" uid="uid://rbkuk6ckeu7q" path="res://assets/items/holy_sprinkler/holy_sprinkler.png" id="2_4liao"]
+[ext_resource type="Texture2D" uid="uid://c3coofbkwbwbu" path="res://assets/particles/water_drop.png" id="3_water"]
+[ext_resource type="Material" uid="uid://udyvedfg8uyr" path="res://resources/particles/water_particles.tres" id="4_water_mat"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(64, 94)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_trigger"]
+size = Vector2(128, 160)
+
+[sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_damage"]
+points = PackedVector2Array(0, 0, 145, -400, -145, -400)
 
 [node name="HolySprinkler" type="Node2D" unique_id=1980352776]
 script = ExtResource("1_g70fd")
+max_durability = 30
 icon_texture = ExtResource("2_4liao")
-allowed_surfaces = 7
+allowed_surfaces = 1
 metadata/_edit_horizontal_guides_ = [0.0, 128.0]
 metadata/_edit_vertical_guides_ = [128.0]
 
@@ -15,3 +27,46 @@ position = Vector2(64, 73.00001)
 rotation = -3.1400864
 scale = Vector2(0.132, 0.132)
 texture = ExtResource("2_4liao")
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=166672627]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body" unique_id=116309999]
+position = Vector2(64, 79)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Spray" type="Node2D" parent="." unique_id=1109119554]
+position = Vector2(64, 14)
+
+[node name="WaterParticles" type="GPUParticles2D" parent="Spray" unique_id=120006535]
+z_index = 40
+emitting = false
+amount = 80
+texture = ExtResource("3_water")
+lifetime = 0.95
+randomness = 0.4
+visibility_rect = Rect2(-400, -700, 800, 720)
+process_material = ExtResource("4_water_mat")
+
+[node name="TriggerArea" type="Area2D" parent="Spray" unique_id=800231523]
+collision_layer = 0
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Spray/TriggerArea" unique_id=464177997]
+position = Vector2(0, -80)
+shape = SubResource("RectangleShape2D_trigger")
+
+[node name="DamageArea" type="Area2D" parent="Spray" unique_id=2074187956]
+collision_layer = 0
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Spray/DamageArea" unique_id=1042052655]
+position = Vector2(0, 18)
+shape = SubResource("ConvexPolygonShape2D_damage")
+
+[connection signal="broken" from="." to="." method="_on_broken"]
+[connection signal="body_entered" from="Spray/TriggerArea" to="." method="_on_trigger_area_body_entered"]
+[connection signal="body_exited" from="Spray/TriggerArea" to="." method="_on_trigger_area_body_exited"]
