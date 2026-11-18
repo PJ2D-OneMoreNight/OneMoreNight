@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://bk4jpqi515ch2" path="res://assets/items/wooden_stake/frame0000.png" id="2_frame0"]
 [ext_resource type="Texture2D" uid="uid://koaahqyrr4jr" path="res://assets/items/wooden_stake/wooden_stake.png" id="2_y040u"]
 [ext_resource type="Texture2D" uid="uid://cqmqv5ot8yucx" path="res://assets/items/wooden_stake/frame0001.png" id="3_frame1"]
+[ext_resource type="Texture2D" uid="uid://bv12dgfkvjp6n" path="res://assets/items/rope.png" id="3_my3wo"]
 [ext_resource type="Texture2D" uid="uid://cquogprlgl6v3" path="res://assets/items/wooden_stake/frame0002.png" id="4_frame2"]
 [ext_resource type="Texture2D" uid="uid://bgibe6lgb2wk4" path="res://assets/items/wooden_stake/frame0003.png" id="5_frame3"]
 [ext_resource type="Texture2D" uid="uid://rp6so3i7l4vo" path="res://assets/items/wooden_stake/frame0004.png" id="6_frame4"]
@@ -71,12 +72,36 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_trigger"]
 size = Vector2(96, 40)
 
-[node name="Spikes" type="Node2D" unique_id=1456543978]
+[node name="Spikes" type="Node2D" unique_id=1456543978 node_paths=PackedStringArray("rope_node")]
 script = ExtResource("1_script")
 icon_texture = ExtResource("2_y040u")
 allowed_surfaces = 6
+rope_node = NodePath("Ropes")
 description = "A set of sharp spikes. They are somewhat effective against vampires, but almost any creature succumbs to a stake trough their heart."
 metadata/_edit_horizontal_guides_ = [64.0]
+
+[node name="Ropes" type="Node2D" parent="." unique_id=1918641550]
+
+[node name="Line2D" type="Line2D" parent="Ropes" unique_id=792795585]
+z_index = 1
+texture_repeat = 2
+points = PackedVector2Array(35, 35, 37, 36, 43, 36, 44, 35)
+width = 3.62
+texture = ExtResource("3_my3wo")
+texture_mode = 1
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Line2D2" type="Line2D" parent="Ropes" unique_id=2040712968]
+texture_repeat = 2
+points = PackedVector2Array(34, 33, 35, 31, 38, 30, 44, 30, 45, 33)
+width = 3.62
+texture = ExtResource("3_my3wo")
+texture_mode = 1
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1011641592]
 position = Vector2(50, -3.9999995)
@@ -86,11 +111,12 @@ animation = &"retracted"
 frame_progress = 1.0
 
 [node name="TriggerArea" type="Area2D" parent="." unique_id=1939276343]
+visible = false
 position = Vector2(48, 14)
 collision_layer = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="TriggerArea" unique_id=22240214]
-position = Vector2(0, 12)
+position = Vector2(0, 13)
 shape = SubResource("RectangleShape2D_trigger")
 
 [node name="Timer" type="Timer" parent="." unique_id=495602157]
