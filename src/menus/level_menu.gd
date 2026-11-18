@@ -255,6 +255,7 @@ func _update_item_multipliers() -> void:
 			item_definitions[scene_key] = {
 				"name": template.name,
 				"reduction": template.multiplier_reduction,
+				"base_multiplier": template.base_multiplier,
 			}
 			template.queue_free()
 
@@ -271,6 +272,7 @@ func _update_item_multipliers() -> void:
 			item_definitions[scene_key] = {
 				"name": item.name,
 				"reduction": item.multiplier_reduction,
+				"base_multiplier": item.base_multiplier,
 			}
 
 	var lines: PackedStringArray = ["Item multipliers:"]
@@ -281,10 +283,11 @@ func _update_item_multipliers() -> void:
 		var items: Array = items_by_scene.get(scene_key, [])
 		var current_multiplier := maxf(
 			0.5,
-			2.0 - float(definition["reduction"]) * maxi(0, items.size() - 1)
+			definition["base_multiplier"] - float(definition["reduction"]) * maxi(0, items.size() - 1)
 		)
 		for placed_item in items:
-			(placed_item as Item).multiplier = current_multiplier
+			placed_item = placed_item as Item
+			placed_item.multiplier = current_multiplier
 		lines.append("%s: x%s" % [definition["name"], current_multiplier])
 
 	if lines.size() == 1:

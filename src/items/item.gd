@@ -37,7 +37,8 @@ var durability: int = max_durability
 
 @export var icon_texture: Texture2D
 @export var multiplier_reduction: float = 0.0
-var multiplier: float = 2.0
+@export var base_multiplier: float = 2.0
+var multiplier: float = base_multiplier
 
 @export_flags("Ceiling", "Walls", "Floor", "Background")
 var allowed_surfaces: int = ALL_PLACEMENT_SURFACES
