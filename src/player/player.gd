@@ -266,7 +266,8 @@ func _on_body_part_input_event(
 func _on_body_part_body_entered(body: Node, body_part: RigidBody2D) -> void:
 	if not is_active:
 		return
-	var hit_wall := body is TileMapLayer
+	# Bodies in the "walls" group (e.g. the holy sprinkler body) hurt like map walls.
+	var hit_wall := body is TileMapLayer or body.is_in_group(&"walls")
 	var hit_prop := false
 	if body is ItemPart:
 		hit_prop = body.item.is_in_group("props")

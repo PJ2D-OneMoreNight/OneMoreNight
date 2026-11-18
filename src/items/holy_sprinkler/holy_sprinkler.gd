@@ -16,8 +16,11 @@ const MAP_COLLISION_MASK: int = 2
 ## Damage dealt to each body part inside the wet part of the cone, per tick.
 @export var damage_per_tick: float = 1.0
 @export var damage_interval: float = 1.0
-## Durability lost per second while spraying.
+## Durability lost per second of spraying (each session is rounded up).
 @export var durability_per_second: int = 1
+## Keeps spraying this long after the last body part leaves the trigger area.
+## Re-entering restarts the count.
+@export var min_active_time: float = 1.0
 
 @onready var spray: Node2D = $Spray
 @onready var particles: GPUParticles2D = $Spray/WaterParticles
@@ -25,6 +28,13 @@ const MAP_COLLISION_MASK: int = 2
 @onready var trigger_shape: CollisionShape2D = $Spray/TriggerArea/CollisionShape2D
 @onready var damage_area: Area2D = $Spray/DamageArea
 @onready var damage_shape: CollisionShape2D = $Spray/DamageArea/CollisionShape2D
+@onready var water: ColorRect = $WaterTank/Water
+@onready var _water_full_height: float = water.offset_bottom - water.offset_top
+
+## Time the water level takes to slide to a new durability value.
+const WATER_LEVEL_TWEEN_TIME: float = 0.4
+
+var _water_tween: Tween
 
 var _spray_length: float = 0.0
 var _needs_measure: bool = false
@@ -34,6 +44,7 @@ var _water_front: float = 0.0
 var _water_tail: float = 0.0
 var _durability_timer: float = 0.0
 var _damage_timer: float = 0.0
+var _hold_timer: float = 0.0
 var _parts_in_trigger: Array[PlayerPart] = []
 
 func _init() -> void:
@@ -58,6 +69,21 @@ func _ready() -> void:
 	trigger_area.monitoring = false
 	damage_area.monitoring = false
 
+## This item shows its durability as the water level inside the cage instead
+## of the regular durability bar. The water is anchored on the bowl side
+## (top of the scene, bottom once placed on the ceiling) and drains from the
+## other end.
+func _update_durability_bar(_show_bar: bool = true) -> void:
+	var fraction: float = clampf(float(durability) / float(max_durability), 0.0, 1.0)
+	var target_height: float = _water_full_height * fraction
+	if _water_tween and _water_tween.is_running():
+		_water_tween.kill()
+	if not is_inside_tree():
+		water.size.y = target_height
+		return
+	_water_tween = create_tween()
+	_water_tween.tween_property(water, "size:y", target_height, WATER_LEVEL_TWEEN_TIME)
+
 func _on_activate() -> void:
 	_reset_water()
 	if durability <= 0:
@@ -75,7 +101,6 @@ func _on_broken() -> void:
 	_stop_spraying()
 	trigger_area.set_deferred("monitoring", false)
 	_parts_in_trigger.clear()
-	modulate = Color(0.6, 0.6, 0.6, 0.8)
 
 func _physics_process(delta: float) -> void:
 	if _needs_measure:
@@ -86,10 +111,21 @@ func _physics_process(delta: float) -> void:
 		damage_area.set_deferred("monitoring", true)
 
 	if _spraying:
+		# One durability per full second of spraying.
 		_durability_timer += delta
-		if _durability_timer >= 1.0:
+		while _spraying and _durability_timer >= 1.0:
 			_durability_timer -= 1.0
 			lose_durability(durability_per_second)
+
+	if _spraying:
+		_clean_parts_in_trigger()
+		if not _parts_in_trigger.is_empty():
+			# The hold second only starts counting once every part has left.
+			_hold_timer = min_active_time
+		else:
+			_hold_timer -= delta
+			if _hold_timer <= 0.0:
+				_end_spray_session()
 
 	_update_water(delta)
 
@@ -169,31 +205,45 @@ func _stop_spraying() -> void:
 	_spraying = false
 	particles.emitting = false
 
+## Stops spraying and charges the unfinished second, so the durability spent
+## in a session is its duration rounded up (2.3 s of spraying costs 3).
+func _end_spray_session() -> void:
+	_stop_spraying()
+	var leftover := _durability_timer
+	_durability_timer = 0.0
+	if leftover > 0.0 and durability > 0:
+		lose_durability(durability_per_second)
+
 func _reset_water() -> void:
 	_stop_spraying()
 	_water_front = 0.0
 	_water_tail = 0.0
 	_damage_timer = 0.0
 	_durability_timer = 0.0
+	_hold_timer = 0.0
 	particles.restart()
 	particles.emitting = false
 
-## Sprays while at least one player part is inside the trigger area.
+## Sprays while at least one player part is inside the trigger area, and for
+## [member min_active_time] after the last part leaves. Entering again
+## restarts that count.
 func _on_trigger_area_body_entered(body: Node2D) -> void:
 	var part := body as PlayerPart
 	if part == null or not is_instance_valid(part.player):
 		return
 	if not _parts_in_trigger.has(part):
 		_parts_in_trigger.append(part)
+	_hold_timer = min_active_time
 	_start_spraying()
 
+## Stopping is decided in [method _physics_process], once the hold time is over.
 func _on_trigger_area_body_exited(body: Node2D) -> void:
 	var part := body as PlayerPart
 	if part == null:
 		return
 	_parts_in_trigger.erase(part)
+
+func _clean_parts_in_trigger() -> void:
 	_parts_in_trigger = _parts_in_trigger.filter(
 		func(p: PlayerPart) -> bool: return is_instance_valid(p) and p.is_inside_tree()
 	)
-	if _parts_in_trigger.is_empty():
-		_stop_spraying()
