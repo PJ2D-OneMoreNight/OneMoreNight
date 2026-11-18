@@ -11,7 +11,7 @@
 size = Vector2(64, 94)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_trigger"]
-size = Vector2(90, 208)
+size = Vector2(90, 180)
 
 [sub_resource type="ConvexPolygonShape2D" id="ConvexPolygonShape2D_damage"]
 points = PackedVector2Array(0, 0, 145, -400, -145, -400)
@@ -73,7 +73,7 @@ monitoring = false
 monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Spray/TriggerArea" unique_id=464177997]
-position = Vector2(0, -104)
+position = Vector2(0, -89)
 shape = SubResource("RectangleShape2D_trigger")
 
 [node name="DamageArea" type="Area2D" parent="Spray" unique_id=2074187956]
