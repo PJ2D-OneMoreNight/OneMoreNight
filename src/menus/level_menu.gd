@@ -8,8 +8,6 @@ const LOSE_SCENE_PATH: String = "res://src/menus/lose_menu.tscn"
 const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu.tscn"
 const PLAYER_IDLE_TIMEOUT: float = 5.0
 const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
-const RANKS: Array[String] = ["D", "C", "B", "A", "S"]
-const RANK_THRESHOLD_MULTIPLIER: float = 1.15
 const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 
 @export var sandbox_mode: bool = false
@@ -327,24 +325,8 @@ func _on_player_took_damage(damage: float) -> void:
 func _update_score_label() -> void:
 	score_label.text = "Score: %.1f" % DamageManager.score
 
-func _get_rank_thresholds() -> Array[float]:
-	var thresholds: Array[float] = []
-	var threshold := damage_target
-	for _rank in RANKS:
-		thresholds.append(threshold)
-		threshold *= RANK_THRESHOLD_MULTIPLIER
-	return thresholds
-
-func _get_rank_for_score(score: float) -> String:
-	var rank := "-"
-	var thresholds := _get_rank_thresholds()
-	for index in range(thresholds.size()):
-		if score >= thresholds[index]:
-			rank = RANKS[index]
-	return rank
-
 func _update_rank_label(score: float) -> void:
-	var new_rank := _get_rank_for_score(score)
+	var new_rank := DamageManager.get_rank_for_score(score, damage_target)
 	if rank_initialized and new_rank != current_rank:
 		SFX_PITCH.play_sfx(threshold_scream_audio)
 	if new_rank != current_rank:
@@ -843,6 +825,8 @@ func _restore_pre_run_placement() -> void:
 	_clear_drag_state()
 	if map.hide_on_start:
 		map.hide_outline()
+	current_rank = "-"
+	rank_initialized = false
 	_on_player_took_damage(0.0)
 	running_hud.hide()
 	placement_hud.show()
