@@ -239,54 +239,33 @@ func _has_player() -> bool:
 	return false
 
 func _update_item_multipliers() -> void:
-	var items_by_scene: Dictionary = {}
-	var item_definitions: Dictionary = {}
-
-	if inventory != null:
-		for spawner in inventory.get_item_spawners():
-			if spawner.item_scene == null:
-				continue
-			var template := spawner.item_scene.instantiate() as Item
-			if template == null:
-				continue
-			var scene_key := spawner.item_scene.resource_path
-			item_definitions[scene_key] = {
-				"name": template.name,
-				"reduction": template.multiplier_reduction,
-				"base_multiplier": template.base_multiplier,
-			}
-			template.queue_free()
-
-	for item in map.placed_items:
-		if not is_instance_valid(item) or item is Player:
-			continue
-		var scene_key := item.scene_file_path
-		if scene_key.is_empty():
-			scene_key = item.get_script().resource_path
-		if not items_by_scene.has(scene_key):
-			items_by_scene[scene_key] = []
-		items_by_scene[scene_key].append(item)
-		if not item_definitions.has(scene_key):
-			item_definitions[scene_key] = {
-				"name": item.name,
-				"reduction": item.multiplier_reduction,
-				"base_multiplier": item.base_multiplier,
-			}
+	if inventory == null or map == null:
+		return
 
 	var lines: PackedStringArray = ["Item multipliers:"]
-	var scene_keys: Array = item_definitions.keys()
-	scene_keys.sort()
-	for scene_key in scene_keys:
-		var definition: Dictionary = item_definitions[scene_key]
-		var items: Array = items_by_scene.get(scene_key, [])
+
+	for spawner in inventory.get_item_spawners():
+		if spawner.item_scene == null:
+			continue
+		var template := spawner.item_scene.instantiate() as Item
+		if template == null:
+			continue
+
+		var items: Array[Item] = []
+		for item in map.placed_items:
+			if is_instance_valid(item) and not (item is Player):
+				if item.scene_file_path == spawner.item_scene.resource_path or item.get_script() == template.get_script():
+					items.append(item)
+
 		var current_multiplier := maxf(
 			0.5,
-			definition["base_multiplier"] - float(definition["reduction"]) * maxi(0, items.size() - 1)
+			template.base_multiplier - template.multiplier_reduction * maxi(0, items.size() - 1)
 		)
 		for placed_item in items:
-			placed_item = placed_item as Item
 			placed_item.multiplier = current_multiplier
-		lines.append("%s: x%s" % [definition["name"], current_multiplier])
+
+		lines.append("%s: x%s" % [template.name, current_multiplier])
+		template.queue_free()
 
 	if lines.size() == 1:
 		lines.append("None")
