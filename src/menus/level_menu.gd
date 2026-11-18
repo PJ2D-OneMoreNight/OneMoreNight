@@ -47,6 +47,7 @@ var has_started := false
 var level_completed := false
 var current_rank: String = "-"
 var rank_initialized := false
+var item_base_multipliers: Dictionary = {}
 var player_idle_time: float = 0.0
 var idle_timeout_in_progress: bool = false
 
@@ -79,7 +80,6 @@ func _ready() -> void:
 	placement_hud.show()
 	_update_score_label()
 	_update_rank_label(0.0)
-	_update_item_multipliers()
 	_on_debug_mode_toggled(DebugManager.debug_mode)
 	
 	options_menu.resumed.connect(close_options)
@@ -98,6 +98,7 @@ func _ready() -> void:
 	inventory.map = map
 	inventory.populate(ItemsManager.item_scenes)
 	_connect_item_spawners()
+	_initialize_item_base_multipliers()
 	_update_item_multipliers()
 	_update_action_buttons()
 	
@@ -162,6 +163,8 @@ func _on_item_spawner_spawned(item: Item, scene: PackedScene, spawner: ItemSpawn
 		_cancel_equipped_item()
 	equipped_scene = scene if spawner.can_place_multiple else null
 	_set_equipped_spawner(spawner)
+	if item_base_multipliers.has(scene.resource_path):
+		item.base_multiplier = item_base_multipliers[scene.resource_path]
 	start_dragging(item)
 	_update_item_multipliers()
 	# A spawner click selects an item. It does not start a map drag gesture.
@@ -238,6 +241,37 @@ func _has_player() -> bool:
 			return true
 	return false
 
+func _initialize_item_base_multipliers() -> void:
+	item_base_multipliers.clear()
+	if inventory != null:
+		for spawner in inventory.get_item_spawners():
+			if spawner.item_scene == null:
+				continue
+			var template := spawner.item_scene.instantiate() as Item
+			if template == null:
+				continue
+			var base_mult := template.get_random_base_multiplier()
+			item_base_multipliers[spawner.item_scene.resource_path] = base_mult
+			item_base_multipliers[template.get_script()] = base_mult
+			template.queue_free()
+
+	if map != null:
+		for item in map.placed_items:
+			if not is_instance_valid(item) or item is Player:
+				continue
+			var script_key: Script = item.get_script()
+			var base_mult: float
+			if item_base_multipliers.has(script_key):
+				base_mult = item_base_multipliers[script_key]
+			elif item_base_multipliers.has(item.scene_file_path):
+				base_mult = item_base_multipliers[item.scene_file_path]
+			else:
+				base_mult = item.get_random_base_multiplier()
+				item_base_multipliers[script_key] = base_mult
+				if not item.scene_file_path.is_empty():
+					item_base_multipliers[item.scene_file_path] = base_mult
+			item.base_multiplier = base_mult
+
 func _update_item_multipliers() -> void:
 	if inventory == null or map == null:
 		return
@@ -251,15 +285,19 @@ func _update_item_multipliers() -> void:
 		if template == null:
 			continue
 
+		var scene_key := spawner.item_scene.resource_path
+		var base_mult: float = item_base_multipliers.get(scene_key, template.base_multiplier)
+
 		var items: Array[Item] = []
 		for item in map.placed_items:
 			if is_instance_valid(item) and not (item is Player):
-				if item.scene_file_path == spawner.item_scene.resource_path or item.get_script() == template.get_script():
+				if item.scene_file_path == scene_key or item.get_script() == template.get_script():
+					item.base_multiplier = base_mult
 					items.append(item)
 
 		var current_multiplier := maxf(
 			0.5,
-			template.base_multiplier - template.multiplier_reduction * maxi(0, items.size() - 1)
+			base_mult - template.multiplier_reduction * maxi(0, items.size() - 1)
 		)
 		for placed_item in items:
 			placed_item.multiplier = current_multiplier
@@ -619,6 +657,9 @@ func _spawn_equipped_preview() -> void:
 		_cancel_equipped_item()
 		return
 
+	if item_base_multipliers.has(equipped_scene.resource_path):
+		item.base_multiplier = item_base_multipliers[equipped_scene.resource_path]
+
 	map.add_child(item)
 	start_dragging(item)
 
@@ -786,6 +827,8 @@ func _restore_pre_run_placement() -> void:
 		if item == null:
 			push_error("LevelMenu: a saved item scene did not instantiate an Item.")
 			continue
+		if item_base_multipliers.has(item_scene.resource_path):
+			item.base_multiplier = item_base_multipliers[item_scene.resource_path]
 		map.add_child(item)
 		item.deactivate()
 		if item is Player:
