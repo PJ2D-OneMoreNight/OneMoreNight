@@ -90,11 +90,13 @@ shape = SubResource("ConvexPolygonShape2D_damage")
 [node name="SprayAudio" type="AudioStreamPlayer2D" parent="."]
 position = Vector2(64, 14)
 stream = ExtResource("7_spray_audio")
+volume_db = 5.0
 bus = &"sfx"
 
 [node name="BurningAudio" type="AudioStreamPlayer2D" parent="."]
 position = Vector2(64, 14)
 stream = ExtResource("8_burning_audio")
+volume_db = -15.0
 max_polyphony = 2
 bus = &"sfx"
 
