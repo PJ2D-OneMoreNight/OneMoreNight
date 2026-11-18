@@ -6,6 +6,8 @@
 [ext_resource type="Material" uid="uid://udyvedfg8uyr" path="res://resources/particles/water_particles.tres" id="4_water_mat"]
 [ext_resource type="Texture2D" uid="uid://doloabl513dal" path="res://assets/items/holy_sprinkler/holy_sprinkler_back.png" id="5_back"]
 [ext_resource type="Texture2D" uid="uid://eyuyjclbti7r" path="res://assets/items/holy_sprinkler/holy_sprinkler_front.png" id="6_front"]
+[ext_resource type="AudioStream" path="res://assets/sound_effects/springler.wav" id="7_spray_audio"]
+[ext_resource type="AudioStream" path="res://assets/sound_effects/burning.wav" id="8_burning_audio"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(64, 94)
@@ -84,6 +86,17 @@ monitorable = false
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Spray/DamageArea" unique_id=1042052655]
 position = Vector2(0, 18)
 shape = SubResource("ConvexPolygonShape2D_damage")
+
+[node name="SprayAudio" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(64, 14)
+stream = ExtResource("7_spray_audio")
+bus = &"sfx"
+
+[node name="BurningAudio" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(64, 14)
+stream = ExtResource("8_burning_audio")
+max_polyphony = 2
+bus = &"sfx"
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="body_entered" from="Spray/TriggerArea" to="." method="_on_trigger_area_body_entered"]

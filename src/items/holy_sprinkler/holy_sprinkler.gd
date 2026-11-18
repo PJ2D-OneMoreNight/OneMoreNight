@@ -21,6 +21,9 @@ const MAP_COLLISION_MASK: int = 2
 ## Keeps spraying this long after the last body part leaves the trigger area.
 ## Re-entering restarts the count.
 @export var min_active_time: float = 1.0
+## Extra volume (dB) of the burning sound for each body part hurt in the same
+## damage tick, after the first one. The base volume is the BurningAudio's.
+@export var burning_db_per_part: float = 1.0
 
 @onready var spray: Node2D = $Spray
 @onready var particles: GPUParticles2D = $Spray/WaterParticles
@@ -30,11 +33,17 @@ const MAP_COLLISION_MASK: int = 2
 @onready var damage_shape: CollisionShape2D = $Spray/DamageArea/CollisionShape2D
 @onready var water: ColorRect = $WaterTank/Water
 @onready var _water_full_height: float = water.offset_bottom - water.offset_top
+@onready var spray_audio: AudioStreamPlayer2D = $SprayAudio
+@onready var burning_audio: AudioStreamPlayer2D = $BurningAudio
+@onready var _burning_base_volume_db: float = burning_audio.volume_db
 
 ## Time the water level takes to slide to a new durability value.
 const WATER_LEVEL_TWEEN_TIME: float = 0.4
 
 var _water_tween: Tween
+## This sprinkler's own copy of the spray sound, so toggling its loop doesn't
+## affect other sprinklers.
+var _spray_stream: AudioStreamWAV
 
 var _spray_length: float = 0.0
 var _needs_measure: bool = false
@@ -68,6 +77,37 @@ func _ready() -> void:
 	particles.emitting = false
 	trigger_area.monitoring = false
 	damage_area.monitoring = false
+	_setup_spray_audio()
+
+## The spray sound loops over the whole file while spraying. Turning the loop
+## off (instead of stopping the player) lets the pass that is playing finish.
+func _setup_spray_audio() -> void:
+	var stream := spray_audio.stream as AudioStreamWAV
+	if stream == null:
+		return
+	_spray_stream = stream.duplicate() as AudioStreamWAV
+	_spray_stream.loop_begin = 0
+	_spray_stream.loop_end = roundi(_spray_stream.get_length() * _spray_stream.mix_rate)
+	_spray_stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
+	spray_audio.stream = _spray_stream
+
+func _play_spray_audio() -> void:
+	if _spray_stream == null:
+		return
+	_spray_stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	# If the last pass is still finishing, turning the loop back on is enough.
+	if not spray_audio.playing:
+		SFX_PITCH.play_sfx_2d(spray_audio)
+
+func _release_spray_audio() -> void:
+	if _spray_stream != null:
+		_spray_stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
+
+## One burning sound per damage tick, [member burning_db_per_part] dB louder
+## for each extra part burned in that tick.
+func _play_burning_audio(burned_parts: int) -> void:
+	burning_audio.volume_db = _burning_base_volume_db + burning_db_per_part * (burned_parts - 1)
+	SFX_PITCH.play_sfx_2d(burning_audio)
 
 ## This item shows its durability as the water level inside the cage instead
 ## of the regular durability bar. The water is anchored on the bowl side
@@ -185,6 +225,7 @@ func _update_water(delta: float) -> void:
 ## spray axis lies in the wet slice [tail, front] take damage.
 func _damage_parts_in_water() -> void:
 	var to_cone_local: Transform2D = damage_shape.global_transform.affine_inverse()
+	var burned_parts: int = 0
 	for body in damage_area.get_overlapping_bodies():
 		var part := body as PlayerPart
 		if part == null or not is_instance_valid(part.player):
@@ -193,6 +234,9 @@ func _damage_parts_in_water() -> void:
 		if distance < _water_tail or distance > _water_front:
 			continue
 		part.player.take_damage(damage_per_tick, part)
+		burned_parts += 1
+	if burned_parts > 0:
+		_play_burning_audio(burned_parts)
 
 func _start_spraying() -> void:
 	if _spraying or not active or durability <= 0:
@@ -200,10 +244,12 @@ func _start_spraying() -> void:
 	_spraying = true
 	_durability_timer = 0.0
 	particles.emitting = true
+	_play_spray_audio()
 
 func _stop_spraying() -> void:
 	_spraying = false
 	particles.emitting = false
+	_release_spray_audio()
 
 ## Stops spraying and charges the unfinished second, so the durability spent
 ## in a session is its duration rounded up (2.3 s of spraying costs 3).
