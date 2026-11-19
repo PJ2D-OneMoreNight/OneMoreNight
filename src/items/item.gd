@@ -37,8 +37,8 @@ var durability: int = max_durability
 
 @export var icon_texture: Texture2D
 @export var multiplier_reduction: float = 0.0
-@export var min_base_multiplier: float = 2.0
-@export var max_base_multiplier: float = 4.0
+@export var min_base_multiplier: float = 1.0
+@export var max_base_multiplier: float = 3.0
 var base_multiplier: float = 2.0
 var multiplier: float = base_multiplier
 
@@ -62,16 +62,6 @@ func _ready() -> void:
 	else:
 		add_to_group("props")
 		deactivate()
-
-## Returns a multiplier betweeen [member min_base_multiplier] and [member max_base_multiplier].
-func get_random_base_multiplier() -> float:
-	var min_step := roundi(min_base_multiplier * 10.0)
-	var max_step := roundi(max_base_multiplier * 10.0)
-	if min_step > max_step:
-		var temp := min_step
-		min_step = max_step
-		max_step = temp
-	return snappedf(float(randi_range(min_step, max_step)) / 10.0, 0.1)
 
 func set_grid_shape(shape: Array) -> bool:
 	if not can_be_placed:

@@ -11,6 +11,13 @@ const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
 const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 
 @export var sandbox_mode: bool = false
+@export var base_multipliers: Array[float] = [4.0, 3.0, 2.0, 1.0]
+
+var item_multipliers: Array[float]:
+	get:
+		return base_multipliers
+	set(value):
+		base_multipliers = value
 
 var map: Map
 var damage_target: float
@@ -244,13 +251,17 @@ func _has_player() -> bool:
 func _initialize_item_base_multipliers() -> void:
 	item_base_multipliers.clear()
 	if inventory != null:
-		for spawner in inventory.get_item_spawners():
+		var shuffled_multipliers := base_multipliers.duplicate()
+		shuffled_multipliers.shuffle()
+		var spawners := inventory.get_item_spawners()
+		for i in range(spawners.size()):
+			var spawner := spawners[i]
 			if spawner.item_scene == null:
 				continue
 			var template := spawner.item_scene.instantiate() as Item
 			if template == null:
 				continue
-			var base_mult := template.get_random_base_multiplier()
+			var base_mult: float = shuffled_multipliers[i] if i < shuffled_multipliers.size() else template.base_multiplier
 			item_base_multipliers[spawner.item_scene.resource_path] = base_mult
 			item_base_multipliers[template.get_script()] = base_mult
 			template.queue_free()
@@ -266,10 +277,7 @@ func _initialize_item_base_multipliers() -> void:
 			elif item_base_multipliers.has(item.scene_file_path):
 				base_mult = item_base_multipliers[item.scene_file_path]
 			else:
-				base_mult = item.get_random_base_multiplier()
-				item_base_multipliers[script_key] = base_mult
-				if not item.scene_file_path.is_empty():
-					item_base_multipliers[item.scene_file_path] = base_mult
+				base_mult = item.base_multiplier
 			item.base_multiplier = base_mult
 
 func _update_item_multipliers() -> void:
