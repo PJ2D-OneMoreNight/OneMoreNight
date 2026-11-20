@@ -26,16 +26,6 @@ texture = ExtResource("bg_tex")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="GameTitle" type="Label" parent="." unique_id=1154943151]
-layout_mode = 0
-offset_left = 390.0
-offset_top = 199.0
-offset_right = 890.0
-offset_bottom = 271.0
-theme_override_font_sizes/font_size = 52
-text = "ONE MORE NIGHT"
-horizontal_alignment = 1
-
 [node name="HighscoresButton" type="Button" parent="." unique_id=1314392212]
 layout_mode = 1
 offset_left = 36.0
