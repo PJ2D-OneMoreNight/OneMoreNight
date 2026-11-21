@@ -48,6 +48,7 @@ var allowed_surfaces: int = ALL_PLACEMENT_SURFACES
 @export var can_rotate: bool = true
 @export var can_be_placed: bool = true
 @export_multiline var description: String = "This is an item, it does something."
+@export var rope_point: Vector2 ## The point in the object where the rope ends.
 
 var grid_position: Vector2i = Vector2i.ZERO
 var durability_bar: DurabilityBar

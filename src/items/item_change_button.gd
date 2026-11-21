@@ -1,6 +1,10 @@
 class_name ItemChangeButton
 extends Area2D
 
+@onready var rope: Line2D = $Rope
+@onready var collision: CollisionShape2D = $Collision
+@onready var item_container: Node2D = $ItemContainer
+
 ## Emitted when the user releases the mouse button after dragging.
 ## The caller is responsible for deciding whether the drop was valid.
 signal dropped
@@ -12,8 +16,6 @@ const MAX_DRAG_TILT: float = 30.0
 
 @export var item_scene: PackedScene
 
-@onready var collision: CollisionShape2D = $Collision
-
 var item: Item
 var dragging: bool = false
 var drag_offset: Vector2 = Vector2.ZERO
@@ -21,6 +23,10 @@ var drag_offset: Vector2 = Vector2.ZERO
 ## Resting position in the local coordinates of the parent container.
 var _resting_position: Vector2 = Vector2.ZERO
 
+## Fixed global-space position of the rope anchor (computed once on the first _process frame,
+## so the parent layout is settled). Stored globally so it stays put as the button is dragged.
+var _rope_anchor_global: Vector2
+var _rope_anchor_set: bool = false
 
 func _ready() -> void:
 	input_pickable = true
@@ -34,29 +40,33 @@ func _ready() -> void:
 		push_error("ItemChangeButton: assigned scene is not an Item.")
 		return
 
-	add_child(item)
+	item_container.add_child(item)
 	item.deactivate()
 	item.hide_placement_outline()
 	item.make_sprite()
 
-	var shape_size := item.get_grid_shape_size() * Item.CELL_SIZE
+	var shape_size := item.get_grid_shape_size() * Item.CELL_SIZE * item.scale
 	var rectangle := RectangleShape2D.new()
 	rectangle.size = shape_size
 	collision.shape = rectangle
-	item.position = -shape_size * 0.5
+	# Center the item inside item_container so rotation is around the item's center.
+	item.position = -shape_size * 0.5 / item.scale
+	item_container.position = Vector2.ZERO
 	collision.position = Vector2.ZERO
 
 	if _resting_position == Vector2.ZERO:
 		_resting_position = position
 
 
-## Computes the resting position in global screen coordinates dynamically,
-## so container layout changes (like CenterContainer centering when shown)
-## are tracked accurately regardless of whether the menu started hidden.
+## Computes the resting position in global screen coordinates dynamically.
+## Uses get_global_transform_with_canvas() on the Control parent so the result is
+## in the same coordinate space as Node2D.global_position / to_global().
 func get_global_resting_position() -> Vector2:
-	var parent := get_parent() as CanvasItem
-	if parent != null:
-		return parent.global_position + _resting_position
+	var parent := get_parent()
+	if parent is Control:
+		return (parent as Control).get_global_transform_with_canvas() * _resting_position
+	elif parent is CanvasItem:
+		return (parent as CanvasItem).global_position + _resting_position
 	return _resting_position
 
 
@@ -84,9 +94,10 @@ func _process(delta: float) -> void:
 			z_index = 0
 
 	var rotation_weight := 1.0 - exp(-DRAG_ROTATION_SPEED * delta)
-	rotation = lerp_angle(rotation, deg_to_rad(target_rotation), rotation_weight)
-	if absf(rotation) < 0.001:
-		rotation = 0.0
+	item_container.rotation = lerp_angle(item_container.rotation, deg_to_rad(target_rotation), rotation_weight)
+	if absf(item_container.rotation) < 0.001:
+		item_container.rotation = 0.0
+	_update_rope()
 
 
 func _input(event: InputEvent) -> void:
@@ -98,6 +109,18 @@ func _input(event: InputEvent) -> void:
 		modulate = Color.WHITE
 		dropped.emit()
 
+func _update_rope() -> void:
+	var item_rope_global := item.to_global(item.rope_point)
+
+	if not _rope_anchor_set:
+		_rope_anchor_global = Vector2(item_rope_global.x + 112, -20) # +112 is just a magic number from hell because the rope doesn't want to be aligned in the x axis for some ungodly reason
+		_rope_anchor_set = true
+
+	var dynamic_point := to_local(item_rope_global)
+	var static_point := to_local(_rope_anchor_global)
+
+	rope.points = PackedVector2Array([dynamic_point, static_point])
+	
 
 func _on_input_event(
 	_viewport: Node,

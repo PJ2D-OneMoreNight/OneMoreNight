@@ -52,6 +52,7 @@ script = ExtResource("2")
 max_durability = 1
 multiplier_reduction = 0.05
 description = "A bomb made from garlic. They are the hunters' favourites, even tough I can brush them off easily."
+rope_point = Vector2(34, 22)
 
 [node name="Explosion" type="Sprite2D" parent="." unique_id=58736815]
 position = Vector2(34.5, 34.5)

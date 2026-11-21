@@ -21,6 +21,7 @@ icon_texture = ExtResource("4_pr8v4")
 multiplier_reduction = 0.3
 can_rotate = false
 description = "A holy crucifix forged from steel and adorned in blood. It is said to repel wicked beings, but I'm not [i]that[/i] bad."
+rope_point = Vector2(83, 52)
 metadata/_edit_horizontal_guides_ = [160.0]
 metadata/_edit_vertical_guides_ = [160.0]
 

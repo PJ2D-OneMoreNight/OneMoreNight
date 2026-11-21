@@ -29,6 +29,9 @@ func _on_activate() -> void:
 func _on_deactivate() -> void:
 	return
 
+func make_sprite() -> void:
+	scale = Vector2(2, 2)
+
 func _on_body_entered(body: Node2D) -> void:
 	if _triggered:
 		return
