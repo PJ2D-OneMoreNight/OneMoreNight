@@ -74,6 +74,7 @@ size = Vector2(96, 40)
 [node name="Spikes" type="Node2D" unique_id=1456543978]
 script = ExtResource("1_script")
 icon_texture = ExtResource("2_y040u")
+multiplier_reduction = 0.15
 allowed_surfaces = 6
 metadata/_edit_horizontal_guides_ = [64.0]
 
@@ -98,10 +99,10 @@ one_shot = true
 [node name="DamageTimer" type="Timer" parent="." unique_id=149817293]
 wait_time = 0.5
 
-[node name="StakesAudio" type="AudioStreamPlayer2D" parent="."]
+[node name="StakesAudio" type="AudioStreamPlayer2D" parent="." unique_id=755244641]
 stream = ExtResource("7_stakes")
-bus = &"sfx"
 volume_db = -5.0
+bus = &"sfx"
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_sprite_animation_finished"]

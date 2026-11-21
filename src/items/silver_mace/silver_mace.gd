@@ -10,7 +10,7 @@ class_name SilverMace extends Item
 
 const ROTATION_SPEED: float = 10
 const CONTINUOUS_DURABILITY_LOSS: float = 20
-const DAMAGE: float = 100
+const DAMAGE: float = 40
 const HIT_DURABILITY_LOSS: int = 100
 var lost_durability: float = 0
 var can_do_damage: float = false
@@ -82,7 +82,7 @@ func _on_damage_area_body_entered(body: Node2D) -> void:
 	var player: Player = part.player
 	
 	SFX_PITCH.play_sfx_2d(hit_audio)
-	player.take_damage(DAMAGE, part)
+	player.take_damage(DAMAGE, part, multiplier)
 	lose_durability(HIT_DURABILITY_LOSS)
 	can_do_damage = false
 	cooldown_timer.start()
