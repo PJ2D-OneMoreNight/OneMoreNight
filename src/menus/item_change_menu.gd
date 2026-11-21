@@ -20,14 +20,13 @@ func _ready() -> void:
 	var current_scenes := ItemsManager.item_scenes.duplicate()
 	_offered_scenes = ItemsManager.get_random_item_scenes(current_scenes, CHOICES_PER_ROUND)
 
-	score_label.text = "Score: %.1f" % DamageManager.score
+	score_label.text = "Total score: %.1f" % DamageManager.score
 	if _offered_scenes.size() != CHOICES_PER_ROUND:
 		return
 	_show_offers()
 
 
 func _show_offers() -> void:
-	instruction_label.text = "Arrasta um item para o inventário para o substituir"
 	_clear_item_choices()
 	for index in _offered_scenes.size():
 		var button := _create_item_change_button(_offered_scenes[index], index)
@@ -106,3 +105,8 @@ func _clear_item_choices() -> void:
 
 func _on_skip_button_pressed() -> void:
 	_return_to_level()
+
+
+func _on_visibility_changed() -> void:
+	if visible:
+		score_label.text = "Total score: %.1f" % DamageManager.score

@@ -51,10 +51,21 @@ size_flags_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 16
 
-[node name="Title" type="Label" parent="CenterContainer/Panel/Margin/VBox" unique_id=225715527]
+[node name="ItemChoices" type="Control" parent="CenterContainer/Panel/Margin/VBox" unique_id=1492265862]
+custom_minimum_size = Vector2(772, 300)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "Trocar itens"
+mouse_filter = 2
+
+[node name="Title" type="RichTextLabel" parent="CenterContainer/Panel/Margin/VBox" unique_id=1916233296]
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 30
+theme_override_font_sizes/bold_font_size = 30
+theme_override_font_sizes/bold_italics_font_size = 30
+theme_override_font_sizes/italics_font_size = 30
+theme_override_font_sizes/mono_font_size = 30
+bbcode_enabled = true
+text = "Congrats, you [i]almost[/i] died."
+fit_content = true
 horizontal_alignment = 1
 
 [node name="ScoreLabel" type="Label" parent="CenterContainer/Panel/Margin/VBox" unique_id=901234567]
@@ -63,13 +74,15 @@ horizontal_alignment = 1
 
 [node name="Instruction" type="Label" parent="CenterContainer/Panel/Margin/VBox" unique_id=1357715019]
 layout_mode = 2
-text = "Escolhe um dos 2 itens disponíveis"
+theme_override_font_sizes/font_size = 25
+text = "Choose one of these items to swap."
 horizontal_alignment = 1
 
-[node name="ItemChoices" type="Control" parent="CenterContainer/Panel/Margin/VBox" unique_id=1492265862]
-custom_minimum_size = Vector2(772, 300)
+[node name="Instruction2" type="Label" parent="CenterContainer/Panel/Margin/VBox" unique_id=577567278]
 layout_mode = 2
-mouse_filter = 2
+theme_override_font_sizes/font_size = 17
+text = "Drag an item to one of the ones in the shelf to swap them."
+horizontal_alignment = 1
 
 [node name="Actions" type="HBoxContainer" parent="CenterContainer/Panel/Margin/VBox" unique_id=1530253827]
 layout_mode = 2
@@ -80,4 +93,5 @@ alignment = 1
 layout_mode = 2
 text = "Skip (temporary)"
 
+[connection signal="visibility_changed" from="." to="." method="_on_visibility_changed"]
 [connection signal="pressed" from="CenterContainer/Panel/Margin/VBox/Actions/SkipButton" to="." method="_on_skip_button_pressed"]

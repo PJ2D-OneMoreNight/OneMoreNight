@@ -83,6 +83,7 @@ offset_bottom = 721.0
 grow_horizontal = 1
 grow_vertical = 1
 size_flags_vertical = 4
+
 [node name="OptionsLayer" type="CanvasLayer" parent="." unique_id=2094413607]
 layer = 5
 
