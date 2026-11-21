@@ -5,6 +5,7 @@ const CHOICES_PER_ROUND: int = 2
 const LEVEL_SCENE_PATH: String = "res://src/menus/level_menu.tscn"
 
 @onready var instruction_label: Label = $CenterContainer/Panel/Margin/VBox/Instruction
+@onready var score_label: Label = $CenterContainer/Panel/Margin/VBox/ScoreLabel
 @onready var item_grid: GridContainer = $CenterContainer/Panel/Margin/VBox/ItemGrid
 @onready var back_button: Button = $CenterContainer/Panel/Margin/VBox/Actions/BackButton
 @onready var skip_button: Button = $CenterContainer/Panel/Margin/VBox/Actions/SkipButton
@@ -17,6 +18,8 @@ var _inventory_scenes: Array[PackedScene] = []
 func _ready() -> void:
 	back_button.pressed.connect(_show_offers)
 	_inventory_scenes = ItemsManager.item_scenes.duplicate()
+
+	score_label.text = "Score: %.1f" % DamageManager.score
 
 	_offered_scenes = ItemsManager.get_random_item_scenes(_inventory_scenes, CHOICES_PER_ROUND)
 	if _offered_scenes.size() != CHOICES_PER_ROUND:

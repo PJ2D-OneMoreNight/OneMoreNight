@@ -28,7 +28,6 @@ var inventory: Inventory
 @onready var options_menu: OptionsMenu = $OptionsLayer/OptionsMenu
 @onready var placement_hud: PlacementHUD = $PlacementHUD
 @onready var running_hud: RunningHUD = $RunningHUD
-@onready var score_label: Label = $HUD/ScoreLabel
 
 @onready var debug_ui: CanvasLayer = $DEBUG_UI
 @onready var debug_fps_counter: Label = $DEBUG_UI/MarginContainer/VBoxContainer/Fps_counter
@@ -83,7 +82,6 @@ func _ready() -> void:
 	_on_player_took_damage(0.0)
 	running_hud.hide()
 	placement_hud.show()
-	_update_score_label()
 	_on_debug_mode_toggled(DebugManager.debug_mode)
 	
 	options_menu.resumed.connect(close_options)
@@ -332,13 +330,9 @@ func _on_player_took_damage(damage: float) -> void:
 	if has_started:
 		player_idle_time = 0.0
 	running_hud.set_damage(damage, damage_target)
-	_update_score_label()
 	var reached_threshold := damage >= damage_target
 	level_completed = reached_threshold
 	running_hud.set_next_level_disabled(not level_completed)
-
-func _update_score_label() -> void:
-	score_label.text = "Score: %.1f" % DamageManager.score
 
 func _on_next_level_button_pressed() -> void:
 	if not level_completed or sandbox_mode:
@@ -348,7 +342,6 @@ func _on_next_level_button_pressed() -> void:
 		if win_error != OK:
 			push_error("LevelMenu: could not open the win screen (error %d)." % win_error)
 			return
-		DamageManager.finish_game()
 		return
 
 	var error := get_tree().change_scene_to_file(ITEM_CHANGE_SCENE_PATH)

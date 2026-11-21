@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://qs1xv6cheu6f" path="res://src/menus/level_menu.gd" id="1_script"]
 [ext_resource type="Script" uid="uid://u8ivwfvhnof0" path="res://src/levels/background.gd" id="2_20yv2"]
-[ext_resource type="PackedScene" path="res://src/ui/score_display.tscn" id="3_score"]
 [ext_resource type="PackedScene" uid="uid://dcp1yo8sfikcp" path="res://src/ui/placement_hud.tscn" id="4_placement"]
 [ext_resource type="PackedScene" uid="uid://bf0wqfhixgijb" path="res://src/ui/running_sidebar.tscn" id="5_running"]
 [ext_resource type="PackedScene" path="res://src/ui/debug_overlay.tscn" id="6_debug"]
@@ -68,12 +67,6 @@ process_mode = 1
 visible = false
 offset_right = 1280.0
 offset_bottom = 720.0
-
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1141306759]
-process_mode = 1
-
-[node name="ScoreLabel" parent="HUD" unique_id=1476330658 instance=ExtResource("3_score")]
-metadata/_edit_use_anchors_ = true
 
 [node name="OptionsLayer" type="CanvasLayer" parent="." unique_id=2094413607]
 layer = 4
