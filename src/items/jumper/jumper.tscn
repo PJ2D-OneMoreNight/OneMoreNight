@@ -14,7 +14,10 @@ icon_texture = ExtResource("3_m8y2n")
 multiplier_reduction = 0.3
 allowed_surfaces = 4
 can_rotate = false
+description = "A contraption made to jump higher than normal. The hunters used these to infiltrate my home, but they didn't know my kind has good hearing."
+rope_point = Vector2(80, 38)
 metadata/_edit_horizontal_guides_ = [96.0]
+metadata/_edit_vertical_guides_ = [80.0]
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=597387693]
 position = Vector2(80, 90)
@@ -23,6 +26,7 @@ texture = ExtResource("3_m8y2n")
 offset = Vector2(-18.36, -160)
 
 [node name="TriggerArea" type="Area2D" parent="." unique_id=333124394]
+visible = false
 collision_layer = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="TriggerArea" unique_id=1235794078]

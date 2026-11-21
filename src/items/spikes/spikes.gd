@@ -93,6 +93,10 @@ func _on_deactivate() -> void:
 	sprite.play(&"retracted")
 	trigger_area.set_deferred("monitoring", false)
 
+func make_sprite() -> void:
+	sprite.play("extended")
+	scale = Vector2(1.8, 1.8)
+
 func _trigger_spikes() -> void:
 	if _state == State.DISABLED:
 		return

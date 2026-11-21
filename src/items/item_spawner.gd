@@ -1,5 +1,7 @@
 class_name ItemSpawner extends TextureButton
 
+@onready var item_tooltip: ItemTooltip = $ItemTooltip
+
 signal item_spawned(item: Item, scene: PackedScene, spawner: ItemSpawner)
 
 @onready var multiplier_label: Label = $MultiplierLabel
@@ -12,6 +14,8 @@ var single_instance_item: Item
 var _outline_material: Material
 
 func _ready() -> void:
+	item_tooltip.item_scene = item_scene
+	item_tooltip.disappear(true)
 	_outline_material = material
 	material = null
 	mouse_entered.connect(_on_mouse_entered)
@@ -86,6 +90,8 @@ func _on_single_instance_item_exiting(item: Item) -> void:
 
 func _on_mouse_entered() -> void:
 	material = _outline_material
+	item_tooltip.appear()
 
 func _on_mouse_exited() -> void:
 	material = null
+	item_tooltip.disappear()

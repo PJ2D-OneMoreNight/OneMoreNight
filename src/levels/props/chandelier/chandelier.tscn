@@ -29,6 +29,7 @@ script = ExtResource("2_chandelier")
 grid_shape = []
 max_durability = 3
 can_be_placed = false
+description = "My cool chandelier. If you see this, you might just be cheating."
 
 [node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=214221272]
 

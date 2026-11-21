@@ -76,6 +76,8 @@ script = ExtResource("1_script")
 icon_texture = ExtResource("2_y040u")
 multiplier_reduction = 0.15
 allowed_surfaces = 6
+description = "A set of sharp spikes. They are somewhat effective against vampires, but almost any creature succumbs to a stake through their heart."
+rope_point = Vector2(39, 0)
 metadata/_edit_horizontal_guides_ = [64.0]
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1011641592]
@@ -83,14 +85,14 @@ position = Vector2(50, -3.9999995)
 scale = Vector2(0.1, 0.1)
 sprite_frames = SubResource("SpriteFrames_spikes")
 animation = &"retracted"
-frame_progress = 1.0
 
 [node name="TriggerArea" type="Area2D" parent="." unique_id=1939276343]
+visible = false
 position = Vector2(48, 14)
 collision_layer = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="TriggerArea" unique_id=22240214]
-position = Vector2(0, 12)
+position = Vector2(0, 13)
 shape = SubResource("RectangleShape2D_trigger")
 
 [node name="Timer" type="Timer" parent="." unique_id=495602157]
