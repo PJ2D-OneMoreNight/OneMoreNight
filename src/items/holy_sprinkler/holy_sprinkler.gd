@@ -233,7 +233,7 @@ func _damage_parts_in_water() -> void:
 		var distance: float = -(to_cone_local * part.global_position).y
 		if distance < _water_tail or distance > _water_front:
 			continue
-		part.player.take_damage(damage_per_tick, part)
+		part.player.take_damage(damage_per_tick, part, multiplier)
 		burned_parts += 1
 	if burned_parts > 0:
 		_play_burning_audio(burned_parts)

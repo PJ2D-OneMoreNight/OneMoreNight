@@ -22,6 +22,7 @@ points = PackedVector2Array(0, 0, 145, -400, -145, -400)
 script = ExtResource("1_g70fd")
 max_durability = 20
 icon_texture = ExtResource("2_4liao")
+multiplier_reduction = 0.3
 allowed_surfaces = 1
 metadata/_edit_horizontal_guides_ = [0.0, 128.0]
 metadata/_edit_vertical_guides_ = [128.0]
