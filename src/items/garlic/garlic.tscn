@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://cu1n6c45cgh4d" path="res://assets/items/garlic_bomb/frame0003.png" id="6_frame0003"]
 [ext_resource type="Texture2D" uid="uid://bqmq6bydjys78" path="res://assets/items/garlic_bomb/frame0004.png" id="7_frame0004"]
 [ext_resource type="Texture2D" uid="uid://cn7olkxetm1es" path="res://assets/items/garlic_bomb/frame0005.png" id="8_frame0005"]
-[ext_resource type="AudioStream" path="res://assets/sound_effects/garlic.wav" id="9_garlic"]
+[ext_resource type="AudioStream" uid="uid://c037x7ssca1fy" path="res://assets/sound_effects/garlic.wav" id="9_garlic"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_explosion"]
 animations = [{
@@ -50,6 +50,7 @@ radius = 22.0
 [node name="Garlic" type="Node2D" unique_id=927169481]
 script = ExtResource("2")
 max_durability = 1
+multiplier_reduction = 0.05
 
 [node name="Explosion" type="Sprite2D" parent="." unique_id=58736815]
 position = Vector2(34.5, 34.5)
@@ -71,7 +72,7 @@ monitoring = false
 position = Vector2(2, 0)
 shape = SubResource("CircleShape2D_osmcb")
 
-[node name="ExplosionAudio" type="AudioStreamPlayer2D" parent="."]
+[node name="ExplosionAudio" type="AudioStreamPlayer2D" parent="." unique_id=282482021]
 stream = ExtResource("9_garlic")
 bus = &"sfx"
 

@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://l2t8jpvmj8jw" path="res://src/items/item_part.gd" id="2_xwrn5"]
 [ext_resource type="Shape2D" uid="uid://bov7akk2g3jbl" path="res://resources/collisions/chandelier_lights_normal.tres" id="4_q30si"]
 [ext_resource type="AudioStream" uid="uid://04kydaoie8bo" path="res://assets/sound_effects/glass_shatering.wav" id="5_glass"]
-[ext_resource type="AudioStream" path="res://assets/sound_effects/metal_hit.wav" id="6_metal_hit"]
+[ext_resource type="AudioStream" uid="uid://csrk6mn4s36nb" path="res://assets/sound_effects/metal_hit.wav" id="6_metal_hit"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nlwiv"]
 size = Vector2(5, 5)
@@ -143,12 +143,12 @@ region_rect = Rect2(0, 434, 800, 566)
 wait_time = 0.5
 one_shot = true
 
-[node name="GlassShatteringAudio" type="AudioStreamPlayer2D" parent="."]
+[node name="GlassShatteringAudio" type="AudioStreamPlayer2D" parent="." unique_id=883075437]
 stream = ExtResource("5_glass")
-bus = &"sfx"
 volume_db = -10.0
+bus = &"sfx"
 
-[node name="MetalHitAudio" type="AudioStreamPlayer2D" parent="."]
+[node name="MetalHitAudio" type="AudioStreamPlayer2D" parent="." unique_id=1240863977]
 stream = ExtResource("6_metal_hit")
 bus = &"sfx"
 

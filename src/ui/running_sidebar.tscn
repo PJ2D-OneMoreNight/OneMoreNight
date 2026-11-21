@@ -58,8 +58,7 @@ size_flags_horizontal = 8
 
 [node name="DamageLabel" type="Label" parent="VBoxContainer/ContentMargin/ContentVBox/ScoreSection" unique_id=37399956]
 layout_mode = 2
-text = "Score
-0/1000"
+text = "Rank: F"
 horizontal_alignment = 1
 vertical_alignment = 1
 

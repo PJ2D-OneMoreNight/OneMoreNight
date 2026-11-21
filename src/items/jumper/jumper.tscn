@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b8pniuofy875c" path="res://src/items/jumper/jumper.gd" id="1_cbhfw"]
 [ext_resource type="Texture2D" uid="uid://qww5dcm4ym7a" path="res://assets/items/jumper/jumper.png" id="3_m8y2n"]
-[ext_resource type="AudioStream" path="res://assets/sound_effects/jumper.wav" id="4_jumper"]
+[ext_resource type="AudioStream" uid="uid://dlo6af3wfsa4r" path="res://assets/sound_effects/jumper.wav" id="4_jumper"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nlwiv"]
 size = Vector2(142, 64)
@@ -11,6 +11,7 @@ size = Vector2(142, 64)
 script = ExtResource("1_cbhfw")
 max_durability = 20
 icon_texture = ExtResource("3_m8y2n")
+multiplier_reduction = 0.3
 allowed_surfaces = 4
 can_rotate = false
 metadata/_edit_horizontal_guides_ = [96.0]
@@ -32,10 +33,10 @@ shape = SubResource("RectangleShape2D_nlwiv")
 wait_time = 0.5
 one_shot = true
 
-[node name="JumperAudio" type="AudioStreamPlayer2D" parent="."]
+[node name="JumperAudio" type="AudioStreamPlayer2D" parent="." unique_id=461004839]
 stream = ExtResource("4_jumper")
-bus = &"sfx"
 volume_db = -15.0
+bus = &"sfx"
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="body_entered" from="TriggerArea" to="." method="_on_trigger_area_body_entered"]
