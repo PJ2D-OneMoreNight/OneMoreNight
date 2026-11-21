@@ -75,23 +75,6 @@ process_mode = 1
 [node name="ScoreLabel" parent="HUD" unique_id=1476330658 instance=ExtResource("3_score")]
 metadata/_edit_use_anchors_ = true
 
-[node name="RankLabel" type="Label" parent="HUD" unique_id=1851695919]
-offset_left = 3.0
-offset_top = 30.0
-offset_right = 220.0
-offset_bottom = 58.0
-theme_override_font_sizes/font_size = 20
-text = "Rank: -"
-
-[node name="ItemMultiplierLabel" type="Label" parent="HUD" unique_id=1575649257]
-offset_left = 3.0
-offset_top = 60.0
-offset_right = 300.0
-offset_bottom = 240.0
-theme_override_font_sizes/font_size = 18
-text = "Item multipliers:
-None"
-
 [node name="OptionsLayer" type="CanvasLayer" parent="." unique_id=2094413607]
 layer = 4
 

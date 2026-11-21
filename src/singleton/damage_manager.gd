@@ -2,7 +2,7 @@ extends Node
 
 const HIGHSCORES_PATH: String = "user://highscores.cfg"
 const BASE_DAMAGE_THRESHOLD: float = 1000.0
-const RANKS: Array[String] = ["D", "C", "B", "A", "S"]
+const RANKS: Array[String] = ["F", "D", "C", "B", "A", "S"]
 const RANK_THRESHOLD_MULTIPLIER: float = 1.15
 
 var score: float = 0.0
@@ -34,8 +34,10 @@ func get_threshold_for_level(level_number: int) -> float:
 func get_rank_thresholds_for_target(target: float) -> Array[float]:
 	var thresholds: Array[float] = []
 	var threshold := target
-	for _rank in RANKS:
+	for i in range(len(RANKS)):
 		thresholds.append(threshold)
+		if i == 0: # Ignore F rank
+			continue
 		threshold *= RANK_THRESHOLD_MULTIPLIER
 	return thresholds
 
@@ -53,7 +55,7 @@ func get_rank_thresholds(target: float = -1.0) -> Array[float]:
 func get_rank_for_score(damage_or_score: float, target: float = -1.0) -> String:
 	if target <= 0.0:
 		target = get_threshold_for_level(LevelManager.current_level_number)
-	var rank := "-"
+	var rank := RANKS[0]
 	var thresholds := get_rank_thresholds_for_target(target)
 	for index in range(thresholds.size()):
 		if damage_or_score >= thresholds[index]:

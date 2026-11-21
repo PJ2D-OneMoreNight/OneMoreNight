@@ -29,8 +29,6 @@ var inventory: Inventory
 @onready var placement_hud: PlacementHUD = $PlacementHUD
 @onready var running_hud: RunningHUD = $RunningHUD
 @onready var score_label: Label = $HUD/ScoreLabel
-@onready var rank_label: Label = $HUD/RankLabel
-@onready var item_multiplier_label: Label = $HUD/ItemMultiplierLabel
 
 @onready var debug_ui: CanvasLayer = $DEBUG_UI
 @onready var debug_fps_counter: Label = $DEBUG_UI/MarginContainer/VBoxContainer/Fps_counter
@@ -86,7 +84,6 @@ func _ready() -> void:
 	running_hud.hide()
 	placement_hud.show()
 	_update_score_label()
-	_update_rank_label(0.0)
 	_on_debug_mode_toggled(DebugManager.debug_mode)
 	
 	options_menu.resumed.connect(close_options)
@@ -284,8 +281,6 @@ func _update_item_multipliers() -> void:
 	if inventory == null or map == null:
 		return
 
-	var lines: PackedStringArray = ["Item multipliers:"]
-
 	for spawner in inventory.get_item_spawners():
 		if spawner.item_scene == null:
 			continue
@@ -310,12 +305,8 @@ func _update_item_multipliers() -> void:
 		for placed_item in items:
 			placed_item.multiplier = current_multiplier
 
-		lines.append("%s: x%s" % [template.name, current_multiplier])
+		spawner.set_multiplier(current_multiplier)
 		template.queue_free()
-
-	if lines.size() == 1:
-		lines.append("None")
-	item_multiplier_label.text = "\n".join(lines)
 
 func _capture_pre_run_item_placements() -> bool:
 	var placements: Array[Dictionary] = []
@@ -342,22 +333,12 @@ func _on_player_took_damage(damage: float) -> void:
 		player_idle_time = 0.0
 	running_hud.set_damage(damage, damage_target)
 	_update_score_label()
-	_update_rank_label(damage)
 	var reached_threshold := damage >= damage_target
 	level_completed = reached_threshold
 	running_hud.set_next_level_disabled(not level_completed)
 
 func _update_score_label() -> void:
 	score_label.text = "Score: %.1f" % DamageManager.score
-
-func _update_rank_label(score: float) -> void:
-	var new_rank := DamageManager.get_rank_for_score(score, damage_target)
-	if rank_initialized and new_rank != current_rank:
-		SFX_PITCH.play_sfx(threshold_scream_audio)
-	if new_rank != current_rank:
-		current_rank = new_rank
-	rank_initialized = true
-	rank_label.text = "Rank: %s" % current_rank
 
 func _on_next_level_button_pressed() -> void:
 	if not level_completed or sandbox_mode:
