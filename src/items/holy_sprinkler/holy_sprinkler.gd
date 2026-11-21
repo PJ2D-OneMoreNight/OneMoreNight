@@ -25,6 +25,8 @@ const MAP_COLLISION_MASK: int = 2
 ## damage tick, after the first one. The base volume is the BurningAudio's.
 @export var burning_db_per_part: float = 1.0
 
+@onready var back_sprite: Sprite2D = $BackSprite
+@onready var front_sprite: Sprite2D = $FrontSprite
 @onready var spray: Node2D = $Spray
 @onready var particles: GPUParticles2D = $Spray/WaterParticles
 @onready var trigger_area: Area2D = $Spray/TriggerArea
@@ -136,6 +138,10 @@ func _on_deactivate() -> void:
 	damage_area.set_deferred("monitoring", false)
 	_parts_in_trigger.clear()
 	_reset_water()
+
+func make_sprite() -> void:
+	front_sprite.rotation = 0
+	back_sprite.rotation = 0
 
 func _on_broken() -> void:
 	_stop_spraying()

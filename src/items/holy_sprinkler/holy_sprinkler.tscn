@@ -6,8 +6,8 @@
 [ext_resource type="Material" uid="uid://udyvedfg8uyr" path="res://resources/particles/water_particles.tres" id="4_water_mat"]
 [ext_resource type="Texture2D" uid="uid://doloabl513dal" path="res://assets/items/holy_sprinkler/holy_sprinkler_back.png" id="5_back"]
 [ext_resource type="Texture2D" uid="uid://eyuyjclbti7r" path="res://assets/items/holy_sprinkler/holy_sprinkler_front.png" id="6_front"]
-[ext_resource type="AudioStream" path="res://assets/sound_effects/springler.wav" id="7_spray_audio"]
-[ext_resource type="AudioStream" path="res://assets/sound_effects/burning.wav" id="8_burning_audio"]
+[ext_resource type="AudioStream" uid="uid://df43ofg2d1ye8" path="res://assets/sound_effects/springler.wav" id="7_spray_audio"]
+[ext_resource type="AudioStream" uid="uid://ce7s8ukmwx2t7" path="res://assets/sound_effects/burning.wav" id="8_burning_audio"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(64, 94)
@@ -24,12 +24,14 @@ max_durability = 20
 icon_texture = ExtResource("2_4liao")
 multiplier_reduction = 0.3
 allowed_surfaces = 1
+description = "A blessed apparatus filled with holy water. The reservoir is rather heavy, forcing it into a (not so effective) trap rather than a firearm."
+rope_point = Vector2(65, 25)
 metadata/_edit_horizontal_guides_ = [0.0, 128.0]
 metadata/_edit_vertical_guides_ = [128.0]
 
 [node name="BackSprite" type="Sprite2D" parent="." unique_id=663686554]
 position = Vector2(64, 73.00001)
-rotation = -3.1400864
+rotation = -3.1415927
 scale = Vector2(0.132, 0.132)
 texture = ExtResource("5_back")
 
@@ -45,7 +47,7 @@ color = Color(0.3, 0.6, 1, 0.75)
 
 [node name="FrontSprite" type="Sprite2D" parent="." unique_id=1881723788]
 position = Vector2(64, 73.00001)
-rotation = -3.1400864
+rotation = -3.1415927
 scale = Vector2(0.132, 0.132)
 texture = ExtResource("6_front")
 
@@ -88,13 +90,13 @@ monitorable = false
 position = Vector2(0, 18)
 shape = SubResource("ConvexPolygonShape2D_damage")
 
-[node name="SprayAudio" type="AudioStreamPlayer2D" parent="."]
+[node name="SprayAudio" type="AudioStreamPlayer2D" parent="." unique_id=153528868]
 position = Vector2(64, 14)
 stream = ExtResource("7_spray_audio")
 volume_db = 5.0
 bus = &"sfx"
 
-[node name="BurningAudio" type="AudioStreamPlayer2D" parent="."]
+[node name="BurningAudio" type="AudioStreamPlayer2D" parent="." unique_id=990342887]
 position = Vector2(64, 14)
 stream = ExtResource("8_burning_audio")
 volume_db = -15.0
