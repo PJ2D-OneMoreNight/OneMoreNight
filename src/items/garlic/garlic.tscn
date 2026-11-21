@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://6fp71w0xuto7" path="res://src/items/garlic/garlic.gd" id="2"]
 [ext_resource type="Texture2D" uid="uid://cyevjkw3cn3si" path="res://assets/items/explosion_animation/explosion_animation.png" id="2_46qfr"]
-[ext_resource type="Texture2D" uid="uid://bv12dgfkvjp6n" path="res://assets/items/rope.png" id="2_taymx"]
 [ext_resource type="Texture2D" uid="uid://bgkalwd8lg0xf" path="res://assets/items/garlic_bomb/frame0000.png" id="3_frame0000"]
 [ext_resource type="Texture2D" uid="uid://b3375hh7wkavv" path="res://assets/items/garlic_bomb/frame0001.png" id="4_frame0001"]
 [ext_resource type="Texture2D" uid="uid://c4kr0cu8dgorx" path="res://assets/items/garlic_bomb/frame0002.png" id="5_frame0002"]
@@ -48,35 +47,11 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_osmcb"]
 radius = 22.0
 
-[node name="Garlic" type="Node2D" unique_id=927169481 node_paths=PackedStringArray("rope_node")]
+[node name="Garlic" type="Node2D" unique_id=927169481]
 script = ExtResource("2")
 max_durability = 1
-rope_node = NodePath("Ropes")
-description = "A bomb made from garlic. They are the hunters' favourites, even tough I can brush them off easily."
 multiplier_reduction = 0.05
-
-[node name="Ropes" type="Node2D" parent="." unique_id=856933698]
-
-[node name="Line2D" type="Line2D" parent="Ropes" unique_id=1950719516]
-z_index = 1
-texture_repeat = 2
-points = PackedVector2Array(30, 17, 32, 19, 36, 19, 37, 17)
-width = 5.11
-texture = ExtResource("2_taymx")
-texture_mode = 1
-joint_mode = 2
-begin_cap_mode = 2
-end_cap_mode = 2
-
-[node name="Line2D2" type="Line2D" parent="Ropes" unique_id=516962259]
-texture_repeat = 2
-points = PackedVector2Array(29, 14, 32, 12, 34, 13, 37, 14)
-width = 5.11
-texture = ExtResource("2_taymx")
-texture_mode = 1
-joint_mode = 2
-begin_cap_mode = 2
-end_cap_mode = 2
+description = "A bomb made from garlic. They are the hunters' favourites, even tough I can brush them off easily."
 
 [node name="Explosion" type="Sprite2D" parent="." unique_id=58736815]
 position = Vector2(34.5, 34.5)

@@ -1,68 +1,22 @@
 [gd_scene format=3 uid="uid://dipwg41xppc75"]
 
 [ext_resource type="Script" uid="uid://b8pniuofy875c" path="res://src/items/jumper/jumper.gd" id="1_cbhfw"]
-[ext_resource type="Texture2D" uid="uid://bv12dgfkvjp6n" path="res://assets/items/rope.png" id="3_ke2c8"]
 [ext_resource type="Texture2D" uid="uid://qww5dcm4ym7a" path="res://assets/items/jumper/jumper.png" id="3_m8y2n"]
 [ext_resource type="AudioStream" uid="uid://dlo6af3wfsa4r" path="res://assets/sound_effects/jumper.wav" id="4_jumper"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nlwiv"]
 size = Vector2(142, 64)
 
-[node name="Jumper" type="Node2D" unique_id=1027708780 node_paths=PackedStringArray("rope_node")]
+[node name="Jumper" type="Node2D" unique_id=1027708780]
 script = ExtResource("1_cbhfw")
 max_durability = 20
 icon_texture = ExtResource("3_m8y2n")
 multiplier_reduction = 0.3
 allowed_surfaces = 4
 can_rotate = false
-rope_node = NodePath("Ropes")
 description = "A contraption made to jump higher than normal. The hunters used these to infiltrate my home, but they didn't know my kind has good hearing."
 metadata/_edit_horizontal_guides_ = [96.0]
 metadata/_edit_vertical_guides_ = [80.0]
-
-[node name="Ropes" type="Node2D" parent="." unique_id=486150244]
-
-[node name="Line2D" type="Line2D" parent="Ropes" unique_id=1302965186]
-z_index = 1
-texture_repeat = 2
-points = PackedVector2Array(80, 27, 74, 36, 57, 37, 45, 38, 28, 38, 22, 38, 22, 43, 33, 44, 47, 45, 53, 45)
-width = 6.685
-texture = ExtResource("3_ke2c8")
-texture_mode = 1
-joint_mode = 2
-begin_cap_mode = 2
-end_cap_mode = 2
-
-[node name="Line2D3" type="Line2D" parent="Ropes" unique_id=456896714]
-z_index = 1
-texture_repeat = 2
-points = PackedVector2Array(80, 27, 86, 36, 103, 37, 115, 38, 131, 38, 138, 38, 138, 42, 127, 44, 113, 45, 100, 46)
-width = 6.685
-texture = ExtResource("3_ke2c8")
-texture_mode = 1
-joint_mode = 2
-begin_cap_mode = 2
-end_cap_mode = 2
-
-[node name="Line2D2" type="Line2D" parent="Ropes" unique_id=1160588481]
-texture_repeat = 2
-points = PackedVector2Array(58, 44, 68, 39, 75, 34)
-width = 6.685
-texture = ExtResource("3_ke2c8")
-texture_mode = 1
-joint_mode = 2
-begin_cap_mode = 2
-end_cap_mode = 2
-
-[node name="Line2D4" type="Line2D" parent="Ropes" unique_id=726751431]
-texture_repeat = 2
-points = PackedVector2Array(95, 45, 85, 40, 84, 36)
-width = 6.685
-texture = ExtResource("3_ke2c8")
-texture_mode = 1
-joint_mode = 2
-begin_cap_mode = 2
-end_cap_mode = 2
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=597387693]
 position = Vector2(80, 90)

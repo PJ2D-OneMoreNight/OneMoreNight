@@ -37,8 +37,7 @@ func _ready() -> void:
 	add_child(item)
 	item.deactivate()
 	item.hide_placement_outline()
-	if item.rope_node != null:
-		item.rope_node.show()
+	item.make_sprite()
 
 	var shape_size := item.get_grid_shape_size() * Item.CELL_SIZE
 	var rectangle := RectangleShape2D.new()
