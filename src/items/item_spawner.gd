@@ -65,7 +65,7 @@ func spawn_item() -> Item:
 
 ## This is only visual. Sets the multipler shown in the label.
 func set_multiplier(mult: float) -> void:
-	multiplier_label.text = "✖%.01f" % mult
+	multiplier_label.text = "✖%.02f" % mult
 	multiplier_label.add_theme_color_override("font_color", get_multiplier_color(mult))
 
 ## Gets the correct color based on the multiplier
