@@ -2,8 +2,8 @@ class_name Garlic
 extends Item
 
 const KNOCKBACK_SPEED: float = 3000.0
-const DAMAGE: float = 100.0
-	
+const DAMAGE: float = 30.0
+
 @onready var trigger_area: Area2D = $TriggerArea
 @onready var icon: AnimatedSprite2D = $Icon
 @onready var explosion: Sprite2D = $Explosion
@@ -44,7 +44,7 @@ func _on_body_entered(body: Node2D) -> void:
 		var player: Player = part.player
 		trigger_area.set_deferred("monitoring", false)
 		player.apply_knockback_from(part, trigger_area.global_position, KNOCKBACK_SPEED)
-		player.take_damage(DAMAGE, part)
+		player.take_damage(DAMAGE, part, multiplier)
 	else:
 		var direction: Vector2 = (part.global_position - trigger_area.global_position).normalized()
 		if direction.is_zero_approx():

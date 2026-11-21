@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cw764bc0nmk8b" path="res://src/menus/item_change_menu.gd" id="1_menu"]
 
-[node name="ItemChangeMenu" type="Control" unique_id=508215255]
+[node name="ItemChangeMenu" type="Control" unique_id=707771814]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -13,7 +13,7 @@ mouse_filter = 2
 script = ExtResource("1_menu")
 metadata/_edit_vertical_guides_ = [638.0, 230.0, 1050.0, 2064.0]
 
-[node name="Background" type="ColorRect" parent="." unique_id=1891033410]
+[node name="Background" type="ColorRect" parent="." unique_id=1366797931]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,7 +23,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.035, 0.035, 0.05, 0.5058824)
 
-[node name="CenterContainer" type="CenterContainer" parent="." unique_id=455747696]
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=626835494]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -32,12 +32,12 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Panel" type="PanelContainer" parent="CenterContainer" unique_id=2004336951]
+[node name="Panel" type="PanelContainer" parent="CenterContainer" unique_id=2092138401]
 custom_minimum_size = Vector2(820, 560)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Margin" type="MarginContainer" parent="CenterContainer/Panel" unique_id=892287384]
+[node name="Margin" type="MarginContainer" parent="CenterContainer/Panel" unique_id=1209596241]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 24
@@ -45,19 +45,19 @@ theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 20
 
-[node name="VBox" type="VBoxContainer" parent="CenterContainer/Panel/Margin" unique_id=44494863]
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/Panel/Margin" unique_id=621925297]
 layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 16
 
-[node name="Title" type="Label" parent="CenterContainer/Panel/Margin/VBox" unique_id=36608433]
+[node name="Title" type="Label" parent="CenterContainer/Panel/Margin/VBox" unique_id=225715527]
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "Trocar itens"
 horizontal_alignment = 1
 
-[node name="Instruction" type="Label" parent="CenterContainer/Panel/Margin/VBox" unique_id=1594985651]
+[node name="Instruction" type="Label" parent="CenterContainer/Panel/Margin/VBox" unique_id=1357715019]
 layout_mode = 2
 text = "Escolhe um dos 2 itens disponíveis"
 horizontal_alignment = 1
@@ -66,3 +66,13 @@ horizontal_alignment = 1
 custom_minimum_size = Vector2(772, 300)
 layout_mode = 2
 mouse_filter = 2
+
+[node name="BackButton" type="Button" parent="CenterContainer/Panel/Margin/VBox/Actions" unique_id=1818502949]
+layout_mode = 2
+text = "Voltar"
+
+[node name="SkipButton" type="Button" parent="CenterContainer/Panel/Margin/VBox/Actions" unique_id=1543848540]
+layout_mode = 2
+text = "Skip (temporary)"
+
+[connection signal="pressed" from="CenterContainer/Panel/Margin/VBox/Actions/SkipButton" to="." method="_on_skip_button_pressed"]

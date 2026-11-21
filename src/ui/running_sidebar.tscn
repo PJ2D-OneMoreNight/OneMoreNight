@@ -124,8 +124,7 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_bbrdl")
 
 [node name="DamageLabel" type="Label" parent="VBoxContainer/ContentMargin/ContentVBox/ScoreSection" unique_id=37399956]
 layout_mode = 2
-text = "Score
-0/1000"
+text = "Rank: F"
 horizontal_alignment = 1
 vertical_alignment = 1
 

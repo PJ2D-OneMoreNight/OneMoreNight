@@ -20,6 +20,7 @@ height = 60.0
 script = ExtResource("1_pbu76")
 max_durability = 1000
 icon_texture = ExtResource("2_qlb15")
+multiplier_reduction = 0.4
 allowed_surfaces = 8
 can_rotate = false
 description = "A big mace constructed with big silver spikes. The hunters sure tried to swing this around, but my speed didn't let them see the strength of this weapon."
@@ -70,7 +71,7 @@ shape = SubResource("CapsuleShape2D_qlb15")
 wait_time = 0.5
 one_shot = true
 
-[node name="HitAudio" type="AudioStreamPlayer2D" parent="." unique_id=1968688925]
+[node name="HitAudio" type="AudioStreamPlayer2D" parent="." unique_id=282250136]
 stream = ExtResource("3_silver_mace")
 volume_db = -15.0
 bus = &"sfx"

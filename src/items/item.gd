@@ -36,6 +36,11 @@ const ALL_PLACEMENT_SURFACES: int = 15
 var durability: int = max_durability
 
 @export var icon_texture: Texture2D
+@export var multiplier_reduction: float = 0.0
+@export var min_base_multiplier: float = 1.0
+@export var max_base_multiplier: float = 3.0
+var base_multiplier: float = 2.0
+var multiplier: float = base_multiplier
 
 @export_flags("Ceiling", "Walls", "Floor", "Background")
 var allowed_surfaces: int = ALL_PLACEMENT_SURFACES
@@ -245,12 +250,15 @@ func set_placement_state(state: PlacementState):
 		PlacementState.PLACEABLE:
 			modulate = Color(1.0, 1.0, 1.0, 0.85)
 			grid_sprite.material.set_shader_parameter("line_color", Color(1.0, 1.0, 1.0))
+			grid_sprite.material.set_shader_parameter("fill_color", Color(1.0, 1.0, 1.0, 0.15))
 		PlacementState.UNPLACEABLE:
 			modulate = Color(1.0, 0.15, 0.15, 0.85)
 			grid_sprite.material.set_shader_parameter("line_color", Color(1.0, 0.15, 0.15))
+			grid_sprite.material.set_shader_parameter("fill_color", Color(1.0, 0.15, 0.15, 0.15))
 		PlacementState.SELECTED:
 			modulate = Color(1.0, 0.8, 0.45, 1.0)
 			grid_sprite.material.set_shader_parameter("line_color", Color(1.0, 0.8, 0.45))
+			grid_sprite.material.set_shader_parameter("fill_color", Color(1.0, 0.8, 0.45, 0.15))
 
 func hide_placement_outline() -> void:
 	if grid_sprite != null:

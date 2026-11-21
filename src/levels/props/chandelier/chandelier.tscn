@@ -144,12 +144,12 @@ region_rect = Rect2(0, 434, 800, 566)
 wait_time = 0.5
 one_shot = true
 
-[node name="GlassShatteringAudio" type="AudioStreamPlayer2D" parent="." unique_id=595536777]
+[node name="GlassShatteringAudio" type="AudioStreamPlayer2D" parent="." unique_id=883075437]
 stream = ExtResource("5_glass")
 volume_db = -10.0
 bus = &"sfx"
 
-[node name="MetalHitAudio" type="AudioStreamPlayer2D" parent="." unique_id=1264577692]
+[node name="MetalHitAudio" type="AudioStreamPlayer2D" parent="." unique_id=1240863977]
 stream = ExtResource("6_metal_hit")
 bus = &"sfx"
 

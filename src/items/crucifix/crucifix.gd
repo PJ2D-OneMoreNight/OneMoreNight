@@ -111,7 +111,7 @@ func _on_trigger_area_body_entered(body: Node2D) -> void:
 	_animate_background_on_hit()
 	lose_durability()
 	if impact_damage >= MIN_COLLISION_DAMAGE:
-		part.player.take_damage(minf(impact_damage, MAX_COLLISION_DAMAGE), part)
+		part.player.take_damage(minf(impact_damage, MAX_COLLISION_DAMAGE), part, multiplier)
 
 func _animate_background_on_hit() -> void:
 	if _background_tween and _background_tween.is_running():

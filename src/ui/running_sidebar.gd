@@ -22,7 +22,7 @@ func _on_restart_button_pressed() -> void:
 	restart_pressed.emit()
 
 func set_damage(damage: float, target: float) -> void:
-	damage_label.text = "Score\n%.0f/%.0f" % [damage, target]
+	damage_label.text = "Rank: %s" % [DamageManager.get_rank(damage, target)]
 	damage_progress_bar.max_value = target
 	damage_progress_bar.value = clampf(damage, 0.0, target)
 	

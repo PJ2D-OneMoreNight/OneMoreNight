@@ -75,6 +75,7 @@ size = Vector2(96, 40)
 [node name="Spikes" type="Node2D" unique_id=1456543978 node_paths=PackedStringArray("rope_node")]
 script = ExtResource("1_script")
 icon_texture = ExtResource("2_y040u")
+multiplier_reduction = 0.15
 allowed_surfaces = 6
 rope_node = NodePath("Ropes")
 description = "A set of sharp spikes. They are somewhat effective against vampires, but almost any creature succumbs to a stake trough their heart."
@@ -125,7 +126,7 @@ one_shot = true
 [node name="DamageTimer" type="Timer" parent="." unique_id=149817293]
 wait_time = 0.5
 
-[node name="StakesAudio" type="AudioStreamPlayer2D" parent="." unique_id=678924927]
+[node name="StakesAudio" type="AudioStreamPlayer2D" parent="." unique_id=755244641]
 stream = ExtResource("7_stakes")
 volume_db = -5.0
 bus = &"sfx"

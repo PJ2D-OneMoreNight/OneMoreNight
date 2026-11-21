@@ -13,6 +13,7 @@ const SHELF_SLOT_PATHS: Array[NodePath] = [
 	^"MarginContainer/Shelves/Shelf3",
 	^"MarginContainer/Shelves/Shelf4",
 ]
+## Must match the number of entries in SHELF_SLOT_PATHS.
 const ITEMS_PER_INVENTORY: int = 4
 
 @export var map: Map

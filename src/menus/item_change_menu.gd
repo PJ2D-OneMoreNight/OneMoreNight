@@ -7,6 +7,9 @@ const ITEM_CHANGE_BUTTON_SCENE: PackedScene = preload("res://src/items/item_chan
 
 @onready var instruction_label: Label = $CenterContainer/Panel/Margin/VBox/Instruction
 @onready var item_choices: Control = $CenterContainer/Panel/Margin/VBox/ItemChoices
+@onready var score_label: Label = $CenterContainer/Panel/Margin/VBox/ScoreLabel
+@onready var back_button: Button = $CenterContainer/Panel/Margin/VBox/Actions/BackButton
+@onready var skip_button: Button = $CenterContainer/Panel/Margin/VBox/Actions/SkipButton
 
 ## Set by LevelMenu after _ready() runs. Buttons query this at drop time, not at creation time.
 var inventory: Inventory
@@ -17,6 +20,9 @@ var _offered_scenes: Array[PackedScene] = []
 func _ready() -> void:
 	var current_scenes := ItemsManager.item_scenes.duplicate()
 	_offered_scenes = ItemsManager.get_random_item_scenes(current_scenes, CHOICES_PER_ROUND)
+	back_button.pressed.connect(_show_offers)
+
+	score_label.text = "Score: %.1f" % DamageManager.score
 	if _offered_scenes.size() != CHOICES_PER_ROUND:
 		return
 	_show_offers()
@@ -98,3 +104,7 @@ func _clear_item_choices() -> void:
 	for child in item_choices.get_children():
 		item_choices.remove_child(child)
 		child.queue_free()
+
+
+func _on_skip_button_pressed() -> void:
+	_return_to_level()
