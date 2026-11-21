@@ -12,7 +12,6 @@ const SHELF_SLOT_PATHS: Array[NodePath] = [
 	^"MarginContainer/Shelves/Shelf3",
 	^"MarginContainer/Shelves/Shelf4",
 ]
-const ITEMS_PER_INVENTORY: int = 4
 
 @export var map: Map
 
