@@ -1,0 +1,24 @@
+[gd_resource type="ParticleProcessMaterial" format=3 uid="uid://udyvedfg8uyr"]
+
+[sub_resource type="Gradient" id="Gradient_water_fade"]
+offsets = PackedFloat32Array(0, 0.15, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.9, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_water_fade"]
+gradient = SubResource("Gradient_water_fade")
+
+[resource]
+particle_flag_align_y = true
+particle_flag_disable_z = true
+emission_shape = 1
+emission_sphere_radius = 4.0
+angle_min = -172.79999
+angle_max = 230.40001
+direction = Vector3(0, -1, 0)
+spread = 20.0
+initial_velocity_min = 420.0
+initial_velocity_max = 420.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.099999994
+scale_max = 0.19999999
+color_ramp = SubResource("GradientTexture1D_water_fade")
