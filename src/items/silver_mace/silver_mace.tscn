@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b3u7td4sdx4sw" path="res://src/items/silver_mace/silver_mace.gd" id="1_pbu76"]
 [ext_resource type="Texture2D" uid="uid://clhqf3dac0tda" path="res://assets/items/silver_mace/silver_mace.png" id="2_qlb15"]
-[ext_resource type="AudioStream" path="res://assets/sound_effects/silver_mace.wav" id="3_silver_mace"]
+[ext_resource type="AudioStream" uid="uid://d1bvj27qpy77p" path="res://assets/sound_effects/silver_mace.wav" id="3_silver_mace"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_cb5bf"]
 radius = 38.100006
@@ -20,6 +20,7 @@ height = 60.0
 script = ExtResource("1_pbu76")
 max_durability = 1000
 icon_texture = ExtResource("2_qlb15")
+multiplier_reduction = 0.4
 allowed_surfaces = 8
 can_rotate = false
 metadata/_edit_horizontal_guides_ = [160.0]
@@ -69,10 +70,10 @@ shape = SubResource("CapsuleShape2D_qlb15")
 wait_time = 0.5
 one_shot = true
 
-[node name="HitAudio" type="AudioStreamPlayer2D" parent="."]
+[node name="HitAudio" type="AudioStreamPlayer2D" parent="." unique_id=282250136]
 stream = ExtResource("3_silver_mace")
-bus = &"sfx"
 volume_db = -15.0
+bus = &"sfx"
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="body_entered" from="DamageBody/DamageArea" to="." method="_on_damage_area_body_entered"]

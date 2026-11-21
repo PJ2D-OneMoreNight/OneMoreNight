@@ -3,9 +3,11 @@
 [ext_resource type="PackedScene" uid="uid://r5q3ip7wom40" path="res://src/map/map.tscn" id="2_mhwal"]
 [ext_resource type="Texture2D" uid="uid://c6168paytb30s" path="res://assets/level/first_room/entrance.png" id="2_vgtt4"]
 [ext_resource type="Texture2D" uid="uid://cnr1s4ivoqod0" path="res://assets/level/props/door.png" id="3_xk4xt"]
+[ext_resource type="Texture2D" uid="uid://csqt4hw022ji" path="res://assets/level/props/glass.png" id="4_xk4xt"]
 [ext_resource type="PackedScene" uid="uid://dewaynkyl2y2j" path="res://src/levels/props/chandelier/chandelier.tscn" id="12_55yga"]
 
 [node name="Level" type="Node2D" unique_id=1792189795]
+metadata/_edit_vertical_guides_ = [496.0]
 
 [node name="Map" parent="." unique_id=743369778 instance=ExtResource("2_mhwal")]
 position = Vector2(-16, 8)
@@ -22,10 +24,20 @@ texture = ExtResource("2_vgtt4")
 centered = false
 
 [node name="Door" type="Sprite2D" parent="Elements" unique_id=306950223]
-position = Vector2(431, 400)
-scale = Vector2(0.22, 0.24)
+position = Vector2(407, 341)
+scale = Vector2(0.3, 0.3)
 texture = ExtResource("3_xk4xt")
 centered = false
+
+[node name="Glass" type="Sprite2D" parent="Elements" unique_id=563461295]
+position = Vector2(256, 265)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("4_xk4xt")
+
+[node name="Glass2" type="Sprite2D" parent="Elements" unique_id=1364116113]
+position = Vector2(768, 265)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("4_xk4xt")
 
 [node name="Chandelier" parent="Elements" unique_id=1110795909 instance=ExtResource("12_55yga")]
 position = Vector2(512, 31.5)

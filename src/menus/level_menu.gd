@@ -11,6 +11,13 @@ const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
 const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 
 @export var sandbox_mode: bool = false
+@export var base_multipliers: Array[float] = [4.0, 3.0, 2.0, 1.0]
+
+var item_multipliers: Array[float]:
+	get:
+		return base_multipliers
+	set(value):
+		base_multipliers = value
 
 var map: Map
 var damage_target: float
@@ -21,7 +28,6 @@ var inventory: Inventory
 @onready var options_menu: OptionsMenu = $OptionsLayer/OptionsMenu
 @onready var placement_hud: PlacementHUD = $PlacementHUD
 @onready var running_hud: RunningHUD = $RunningHUD
-@onready var score_label: Label = $HUD/ScoreLabel
 
 @onready var debug_ui: CanvasLayer = $DEBUG_UI
 @onready var debug_fps_counter: Label = $DEBUG_UI/MarginContainer/VBoxContainer/Fps_counter
@@ -43,6 +49,9 @@ var equipped_scene: PackedScene = null
 var equipped_spawner: ItemSpawner = null
 var has_started := false
 var level_completed := false
+var current_rank: String = "-"
+var rank_initialized := false
+var item_base_multipliers: Dictionary = {}
 var player_idle_time: float = 0.0
 var idle_timeout_in_progress: bool = false
 
@@ -73,7 +82,6 @@ func _ready() -> void:
 	_on_player_took_damage(0.0)
 	running_hud.hide()
 	placement_hud.show()
-	_update_score_label()
 	_on_debug_mode_toggled(DebugManager.debug_mode)
 	
 	options_menu.resumed.connect(close_options)
@@ -92,6 +100,8 @@ func _ready() -> void:
 	inventory.map = map
 	inventory.populate(ItemsManager.item_scenes)
 	_connect_item_spawners()
+	_initialize_item_base_multipliers()
+	_update_item_multipliers()
 	_update_action_buttons()
 	
 	debug_physics_pause_button.pressed.connect(_on_physics_pause_button_pressed)
@@ -155,7 +165,10 @@ func _on_item_spawner_spawned(item: Item, scene: PackedScene, spawner: ItemSpawn
 		_cancel_equipped_item()
 	equipped_scene = scene if spawner.can_place_multiple else null
 	_set_equipped_spawner(spawner)
+	if item_base_multipliers.has(scene.resource_path):
+		item.base_multiplier = item_base_multipliers[scene.resource_path]
 	start_dragging(item)
+	_update_item_multipliers()
 	# A spawner click selects an item. It does not start a map drag gesture.
 	is_pointer_down = false
 
@@ -190,6 +203,7 @@ func start() -> void:
 		return
 	if not _capture_pre_run_item_placements():
 		return
+	_update_item_multipliers()
 	has_started = true
 	player_idle_time = 0.0
 	idle_timeout_in_progress = false
@@ -229,6 +243,69 @@ func _has_player() -> bool:
 			return true
 	return false
 
+func _initialize_item_base_multipliers() -> void:
+	item_base_multipliers.clear()
+	if inventory != null:
+		var shuffled_multipliers := base_multipliers.duplicate()
+		shuffled_multipliers.shuffle()
+		var spawners := inventory.get_item_spawners()
+		for i in range(spawners.size()):
+			var spawner := spawners[i]
+			if spawner.item_scene == null:
+				continue
+			var template := spawner.item_scene.instantiate() as Item
+			if template == null:
+				continue
+			var base_mult: float = shuffled_multipliers[i] if i < shuffled_multipliers.size() else template.base_multiplier
+			item_base_multipliers[spawner.item_scene.resource_path] = base_mult
+			item_base_multipliers[template.get_script()] = base_mult
+			template.queue_free()
+
+	if map != null:
+		for item in map.placed_items:
+			if not is_instance_valid(item) or item is Player:
+				continue
+			var script_key: Script = item.get_script()
+			var base_mult: float
+			if item_base_multipliers.has(script_key):
+				base_mult = item_base_multipliers[script_key]
+			elif item_base_multipliers.has(item.scene_file_path):
+				base_mult = item_base_multipliers[item.scene_file_path]
+			else:
+				base_mult = item.base_multiplier
+			item.base_multiplier = base_mult
+
+func _update_item_multipliers() -> void:
+	if inventory == null or map == null:
+		return
+
+	for spawner in inventory.get_item_spawners():
+		if spawner.item_scene == null:
+			continue
+		var template := spawner.item_scene.instantiate() as Item
+		if template == null:
+			continue
+
+		var scene_key := spawner.item_scene.resource_path
+		var base_mult: float = item_base_multipliers.get(scene_key, template.base_multiplier)
+
+		var items: Array[Item] = []
+		for item in map.placed_items:
+			if is_instance_valid(item) and not (item is Player):
+				if item.scene_file_path == scene_key or item.get_script() == template.get_script():
+					item.base_multiplier = base_mult
+					items.append(item)
+
+		var current_multiplier := maxf(
+			0.5,
+			base_mult - template.multiplier_reduction * maxi(0, items.size() - 1)
+		)
+		for placed_item in items:
+			placed_item.multiplier = current_multiplier
+
+		spawner.set_multiplier(current_multiplier)
+		template.queue_free()
+
 func _capture_pre_run_item_placements() -> bool:
 	var placements: Array[Dictionary] = []
 	for item in map.placed_items:
@@ -253,15 +330,9 @@ func _on_player_took_damage(damage: float) -> void:
 	if has_started:
 		player_idle_time = 0.0
 	running_hud.set_damage(damage, damage_target)
-	_update_score_label()
 	var reached_threshold := damage >= damage_target
-	if reached_threshold and not level_completed:
-		SFX_PITCH.play_sfx(threshold_scream_audio)
 	level_completed = reached_threshold
 	running_hud.set_next_level_disabled(not level_completed)
-
-func _update_score_label() -> void:
-	score_label.text = "Score: %.1f" % DamageManager.score
 
 func _on_next_level_button_pressed() -> void:
 	if not level_completed or sandbox_mode:
@@ -271,7 +342,6 @@ func _on_next_level_button_pressed() -> void:
 		if win_error != OK:
 			push_error("LevelMenu: could not open the win screen (error %d)." % win_error)
 			return
-		DamageManager.finish_game()
 		return
 
 	var error := get_tree().change_scene_to_file(ITEM_CHANGE_SCENE_PATH)
@@ -515,6 +585,7 @@ func _finish_drag(global_mouse_pos: Vector2) -> void:
 			invalid_target_cell, dragged_item.grid_shape
 		):
 			map.remove_item(dragged_item)
+			_update_item_multipliers()
 			_clear_drag_state()
 		elif was_placed_item:
 			map.place_item(dragging_item, drag_original_cell, drag_original_rotation)
@@ -530,6 +601,7 @@ func _finish_drag(global_mouse_pos: Vector2) -> void:
 	var target_rotation: int = placement["rotation"]
 	if not map.place_item(dragged_item, target_cell, target_rotation):
 		return
+	_update_item_multipliers()
 
 	if not was_placed_item and equipped_scene != null:
 		_clear_drag_state()
@@ -567,6 +639,9 @@ func _spawn_equipped_preview() -> void:
 		_cancel_equipped_item()
 		return
 
+	if item_base_multipliers.has(equipped_scene.resource_path):
+		item.base_multiplier = item_base_multipliers[equipped_scene.resource_path]
+
 	map.add_child(item)
 	start_dragging(item)
 
@@ -601,6 +676,7 @@ func _delete_selected_item() -> void:
 		return
 	map.remove_item(selected_item)
 	selected_item = null
+	_update_item_multipliers()
 	_update_action_buttons()
 
 func _clear_placed_items() -> void:
@@ -608,6 +684,7 @@ func _clear_placed_items() -> void:
 		return
 	_deselect_item()
 	map.clear_placed_items()
+	_update_item_multipliers()
 	_update_action_buttons()
 
 func _rotate_action() -> void:
@@ -732,6 +809,8 @@ func _restore_pre_run_placement() -> void:
 		if item == null:
 			push_error("LevelMenu: a saved item scene did not instantiate an Item.")
 			continue
+		if item_base_multipliers.has(item_scene.resource_path):
+			item.base_multiplier = item_base_multipliers[item_scene.resource_path]
 		map.add_child(item)
 		item.deactivate()
 		if item is Player:
@@ -740,7 +819,8 @@ func _restore_pre_run_placement() -> void:
 			push_error("LevelMenu: could not restore item '%s' to its saved placement." % item.name)
 			item.queue_free()
 
-	has_started = false
+		_update_item_multipliers()
+		has_started = false
 	level_completed = false
 	dragging_item = null
 	selected_item = null
@@ -749,6 +829,8 @@ func _restore_pre_run_placement() -> void:
 	_clear_drag_state()
 	if map.hide_on_start:
 		map.hide_outline()
+	current_rank = "-"
+	rank_initialized = false
 	_on_player_took_damage(0.0)
 	running_hud.hide()
 	placement_hud.show()

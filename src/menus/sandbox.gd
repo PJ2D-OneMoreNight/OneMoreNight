@@ -7,7 +7,6 @@ const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu.tscn"
 
 
 func _ready() -> void:
-	level_menu.score_label.hide()
 	back_button.pressed.connect(_return_to_main_menu)
 
 
