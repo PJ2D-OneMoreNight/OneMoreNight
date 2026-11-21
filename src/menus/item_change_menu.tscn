@@ -57,6 +57,10 @@ theme_override_font_sizes/font_size = 30
 text = "Trocar itens"
 horizontal_alignment = 1
 
+[node name="ScoreLabel" type="Label" parent="CenterContainer/Panel/Margin/VBox" unique_id=901234567]
+layout_mode = 2
+horizontal_alignment = 1
+
 [node name="Instruction" type="Label" parent="CenterContainer/Panel/Margin/VBox" unique_id=1357715019]
 layout_mode = 2
 text = "Escolhe um dos 2 itens disponíveis"
@@ -67,9 +71,10 @@ custom_minimum_size = Vector2(772, 300)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="BackButton" type="Button" parent="CenterContainer/Panel/Margin/VBox/Actions" unique_id=1818502949]
+[node name="Actions" type="HBoxContainer" parent="CenterContainer/Panel/Margin/VBox" unique_id=1530253827]
 layout_mode = 2
-text = "Voltar"
+theme_override_constants/separation = 174
+alignment = 1
 
 [node name="SkipButton" type="Button" parent="CenterContainer/Panel/Margin/VBox/Actions" unique_id=1543848540]
 layout_mode = 2

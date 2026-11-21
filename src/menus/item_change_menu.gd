@@ -8,7 +8,6 @@ const ITEM_CHANGE_BUTTON_SCENE: PackedScene = preload("res://src/items/item_chan
 @onready var instruction_label: Label = $CenterContainer/Panel/Margin/VBox/Instruction
 @onready var item_choices: Control = $CenterContainer/Panel/Margin/VBox/ItemChoices
 @onready var score_label: Label = $CenterContainer/Panel/Margin/VBox/ScoreLabel
-@onready var back_button: Button = $CenterContainer/Panel/Margin/VBox/Actions/BackButton
 @onready var skip_button: Button = $CenterContainer/Panel/Margin/VBox/Actions/SkipButton
 
 ## Set by LevelMenu after _ready() runs. Buttons query this at drop time, not at creation time.
@@ -20,7 +19,6 @@ var _offered_scenes: Array[PackedScene] = []
 func _ready() -> void:
 	var current_scenes := ItemsManager.item_scenes.duplicate()
 	_offered_scenes = ItemsManager.get_random_item_scenes(current_scenes, CHOICES_PER_ROUND)
-	back_button.pressed.connect(_show_offers)
 
 	score_label.text = "Score: %.1f" % DamageManager.score
 	if _offered_scenes.size() != CHOICES_PER_ROUND:
@@ -39,7 +37,7 @@ func _show_offers() -> void:
 
 ## Called when any offered ItemChangeButton is released.
 ## Checks which inventory slot (if any) is under the mouse and performs the swap.
-func _on_button_dropped(button: ItemChangeButton, item_scene: PackedScene) -> void:
+func _on_button_dropped(_button: ItemChangeButton, item_scene: PackedScene) -> void:
 	if inventory == null:
 		push_error("ItemChangeMenu: inventory is not assigned.")
 		return
