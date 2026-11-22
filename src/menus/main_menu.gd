@@ -8,6 +8,9 @@ const MAX_LEADERBOARD_ENTRIES: int = 5
 @onready var settings_overlay: SettingsOverlay = $SettingsOverlay
 @onready var highscores_button: Button = $Actions/HighscoresButton
 @onready var settings_button: Button = $SettingsButton
+@onready var achievements_button: Button = $AchievementsButton
+@onready var achievements_overlay: Control = $AchievementsOverlay
+@onready var achievements_close_button: Button = $AchievementsOverlay/Panel/Margin/VBox/Header/CloseButton
 @onready var highscores_close_button: Button = $HighscoresOverlay/Panel/Margin/VBox/Header/CloseButton
 @onready var highscores_score_list: VBoxContainer = $HighscoresOverlay/Panel/Margin/VBox/ScoreList
 @onready var start_button: Button = $Actions/StartButton
@@ -20,6 +23,8 @@ func _ready() -> void:
 	highscores_button.pressed.connect(_open_highscores)
 	settings_button.pressed.connect(_open_settings)
 	highscores_close_button.pressed.connect(highscores_overlay.hide)
+	achievements_button.pressed.connect(achievements_overlay.show)
+	achievements_close_button.pressed.connect(achievements_overlay.hide)
 	start_button.pressed.connect(_open_level)
 	sandbox_button.pressed.connect(_open_sandbox)
 	quit_button.pressed.connect(_quit_game)
