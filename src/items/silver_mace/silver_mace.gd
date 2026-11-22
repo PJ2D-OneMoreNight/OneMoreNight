@@ -42,6 +42,9 @@ func _on_deactivate() -> void:
 	gravity_area.set_deferred("monitoring", false)
 	gravity_area.gravity_space_override = Area2D.SPACE_OVERRIDE_REPLACE
 
+func make_sprite() -> void:
+	scale = Vector2(1.5, 1.5)
+
 func _on_broken() -> void:
 	#damage_body.sync_to_physics = false
 	can_do_damage = false

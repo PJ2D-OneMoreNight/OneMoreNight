@@ -11,7 +11,7 @@ sandbox_mode = true
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1085454144]
 
-[node name="BackButton" type="Button" parent="HUD" unique_id=1246885168]
+[node name="BackButton" type="Button" parent="HUD" unique_id=1246885168 groups=["ui_click"]]
 offset_left = 20.0
 offset_top = 20.0
 offset_right = 160.0

@@ -47,11 +47,14 @@ var allowed_surfaces: int = ALL_PLACEMENT_SURFACES
 
 @export var can_rotate: bool = true
 @export var can_be_placed: bool = true
+@export_multiline var description: String = "This is an item, it does something."
+@export var rope_point: Vector2 ## The point in the object where the rope ends.
 
 var grid_position: Vector2i = Vector2i.ZERO
 var durability_bar: DurabilityBar
 var grid_sprite: Sprite2D
 var active: bool = false
+
 
 func _ready() -> void:
 	durability = max_durability
@@ -276,6 +279,10 @@ func deactivate() -> void:
 	if grid_sprite != null:
 		grid_sprite.show()
 	_on_deactivate()
+
+## Called when the item is to be used as a regular "sprite" (for example, by [ItemChangeButton]).
+func make_sprite() -> void:
+	pass
 
 ## Called when [method Item.activate] is called.
 @abstract

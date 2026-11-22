@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://cvwq7lw5haohv"]
+
+[ext_resource type="Script" uid="uid://du3m0u05rxf6t" path="res://src/items/item_change_button.gd" id="1_vemj2"]
+[ext_resource type="Texture2D" uid="uid://bv12dgfkvjp6n" path="res://assets/items/rope.png" id="2_hxamh"]
+
+[node name="ItemChangeButton" type="Area2D" unique_id=623217927]
+script = ExtResource("1_vemj2")
+
+[node name="Rope" type="Line2D" parent="." unique_id=1756834583]
+texture_repeat = 2
+width = 20.0
+texture = ExtResource("2_hxamh")
+texture_mode = 1
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=349831210]
+
+[node name="ItemContainer" type="Node2D" parent="." unique_id=1920959775]
+
+[connection signal="input_event" from="." to="." method="_on_input_event"]
+[connection signal="mouse_entered" from="." to="." method="_on_mouse_entered"]
+[connection signal="mouse_exited" from="." to="." method="_on_mouse_exited"]

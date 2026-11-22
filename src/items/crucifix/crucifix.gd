@@ -50,6 +50,10 @@ func _on_deactivate() -> void:
 	trigger_area.set_deferred("monitoring", false)
 	_restore_prop_collision_masks()
 
+func make_sprite() -> void:
+	background.hide()
+	scale = Vector2(1.5, 1.5)
+
 func _on_broken() -> void:
 	_collision_active = false
 	collision_body.set_deferred("collision_layer", 0)

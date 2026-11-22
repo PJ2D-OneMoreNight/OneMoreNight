@@ -51,6 +51,8 @@ radius = 22.0
 script = ExtResource("2")
 max_durability = 1
 multiplier_reduction = 0.05
+description = "A bomb made from garlic. They are the hunters' favourites, even though I can brush them off easily."
+rope_point = Vector2(34, 22)
 
 [node name="Explosion" type="Sprite2D" parent="." unique_id=58736815]
 position = Vector2(34.5, 34.5)
@@ -64,6 +66,7 @@ sprite_frames = SubResource("SpriteFrames_explosion")
 animation = &"idle"
 
 [node name="TriggerArea" type="Area2D" parent="." unique_id=1286530451]
+visible = false
 position = Vector2(32, 32)
 collision_layer = 4
 monitoring = false
