@@ -10,7 +10,7 @@ const INTERFACE_BUS: StringName = &"interface"
 ## The click's fundamental is D6 (~1175 Hz). Each pitch drops it onto a note of
 ## the menu theme's key (B-flat major), well below the original pitch:
 ## Eb (-11 st), F (-9 st), G (-7 st), Bb (-4 st). Values are 2^(-st/12).
-const CLICK_PITCH_POOL: Array[float] = [0.5297, 0.5946, 0.6674, 0.7937]
+const CLICK_PITCH_POOL: Array[float] = [0.5297, 0.5946, 0.6674]
 
 var _player: AudioStreamPlayer
 
