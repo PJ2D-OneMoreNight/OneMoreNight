@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[node name="AchievementsOverlay" type="Control"]
+[node name="AchievementsOverlay" type="Control" groups=["ui_click"]]
 visible = false
 layout_mode = 3
 anchors_preset = 15

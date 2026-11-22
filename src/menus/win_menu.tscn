@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://blhauqkmnh1dk" path="res://src/menus/win_menu.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://cl0n1ewfuhxak" path="res://assets/UI/main_menu.png" id="bg_tex"]
 
-[node name="WinMenu" type="Control" unique_id=1903465181]
+[node name="WinMenu" type="Control" unique_id=1903465181 groups=["ui_click"]]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

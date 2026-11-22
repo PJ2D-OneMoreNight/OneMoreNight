@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://src/menus/lose_menu.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://cl0n1ewfuhxak" path="res://assets/UI/main_menu.png" id="bg_tex"]
 
-[node name="LoseMenu" type="Control"]
+[node name="LoseMenu" type="Control" groups=["ui_click"]]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

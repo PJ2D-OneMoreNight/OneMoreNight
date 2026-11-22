@@ -9,6 +9,7 @@ const BUS_NAMES: Dictionary = {
 	&"master": &"Master",
 	&"music": &"music",
 	&"sfx": &"sfx",
+	&"interface": &"interface",
 }
 
 var _config: ConfigFile = ConfigFile.new()

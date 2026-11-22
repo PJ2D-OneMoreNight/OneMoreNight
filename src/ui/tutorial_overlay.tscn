@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://src/ui/tutorial_overlay.gd" id="1_script"]
 
-[node name="TutorialOverlay" type="Control"]
+[node name="TutorialOverlay" type="Control" groups=["ui_click"]]
 visible = false
 layout_mode = 3
 anchors_preset = 15

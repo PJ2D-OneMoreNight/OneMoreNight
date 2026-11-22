@@ -20,7 +20,7 @@ modulate_color = Color(0.641934, 0.64193404, 0.64193386, 1)
 texture = ExtResource("4_config")
 modulate_color = Color(1.1189815, 1.1189815, 1.1189815, 1)
 
-[node name="MainMenu" type="Control" unique_id=37088895]
+[node name="MainMenu" type="Control" unique_id=37088895 groups=["ui_click"]]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
