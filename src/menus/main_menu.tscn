@@ -4,8 +4,23 @@
 [ext_resource type="PackedScene" path="res://src/ui/highscores_overlay.tscn" id="2_highscores"]
 [ext_resource type="PackedScene" uid="uid://bl81kmd4mf5h3" path="res://src/ui/settings_overlay.tscn" id="3_settings"]
 [ext_resource type="Texture2D" uid="uid://cl0n1ewfuhxak" path="res://assets/UI/main_menu.png" id="bg_tex"]
+[ext_resource type="Texture2D" uid="uid://d1xmrvvk6al42" path="res://assets/UI/button_config.png" id="4_config"]
+[ext_resource type="Texture2D" path="res://assets/UI/sketches/achievements_medal.svg" id="5_medal"]
+[ext_resource type="PackedScene" path="res://src/ui/achievements_overlay.tscn" id="6_achievements"]
+[ext_resource type="PackedScene" path="res://src/ui/tutorial_overlay.tscn" id="7_tutorial"]
 
-[node name="MainMenu" type="Control" unique_id=37088895]
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_normal"]
+texture = ExtResource("4_config")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_pressed"]
+texture = ExtResource("4_config")
+modulate_color = Color(0.641934, 0.64193404, 0.64193386, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hover"]
+texture = ExtResource("4_config")
+modulate_color = Color(1.1189815, 1.1189815, 1.1189815, 1)
+
+[node name="MainMenu" type="Control" unique_id=37088895 groups=["ui_click"]]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -26,63 +41,78 @@ texture = ExtResource("bg_tex")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="HighscoresButton" type="Button" parent="." unique_id=1314392212]
+[node name="AchievementsButton" type="Button" parent="."]
+custom_minimum_size = Vector2(66, 66)
 layout_mode = 1
 offset_left = 36.0
 offset_top = 24.0
-offset_right = 196.0
-offset_bottom = 72.0
-text = "Leaderboard"
+offset_right = 102.0
+offset_bottom = 90.0
+tooltip_text = "Achievements"
+icon = ExtResource("5_medal")
+icon_alignment = 1
+expand_icon = true
 
 [node name="SettingsButton" type="Button" parent="." unique_id=606243941]
+custom_minimum_size = Vector2(66, 66)
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -196.0
+offset_left = -102.0
 offset_top = 24.0
 offset_right = -36.0
-offset_bottom = 72.0
+offset_bottom = 90.0
 grow_horizontal = 0
-text = "Definições"
+theme_override_styles/normal = SubResource("StyleBoxTexture_normal")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_pressed")
+theme_override_styles/hover = SubResource("StyleBoxTexture_hover")
 
-[node name="CenterContent" type="VBoxContainer" parent="." unique_id=170529329]
+[node name="Actions" type="VBoxContainer" parent="." unique_id=244411886]
 layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
+anchors_preset = 2
 anchor_top = 1.0
-anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -250.0
-offset_top = -290.0
-offset_right = 250.0
-grow_horizontal = 2
+offset_left = 48.0
+offset_top = -440.0
+offset_right = 308.0
+offset_bottom = -48.0
 grow_vertical = 0
-theme_override_constants/separation = 36
-alignment = 1
-
-[node name="Actions" type="VBoxContainer" parent="CenterContent" unique_id=244411886]
-layout_mode = 2
-size_flags_vertical = 8
 theme_override_constants/separation = 16
-alignment = 1
+alignment = 2
 
-[node name="StartButton" type="Button" parent="CenterContent/Actions" unique_id=1535867554]
+[node name="StartButton" type="Button" parent="Actions" unique_id=1535867554]
 custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
-text = "Start"
+text = "Play"
 
-[node name="SandboxButton" type="Button" parent="CenterContent/Actions" unique_id=2101725351]
+[node name="TutorialButton" type="Button" parent="Actions"]
+custom_minimum_size = Vector2(260, 64)
+layout_mode = 2
+text = "Tutorial"
+
+[node name="SandboxButton" type="Button" parent="Actions" unique_id=2101725351]
 custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
 text = "Sandbox"
 
-[node name="QuitButton" type="Button" parent="CenterContent/Actions" unique_id=1384555305]
+[node name="HighscoresButton" type="Button" parent="Actions" unique_id=1314392212]
+custom_minimum_size = Vector2(260, 64)
+layout_mode = 2
+text = "Leaderboard"
+
+[node name="QuitButton" type="Button" parent="Actions" unique_id=1384555305]
 custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
 text = "Quit"
 
 [node name="HighscoresOverlay" parent="." unique_id=981208988 instance=ExtResource("2_highscores")]
+layout_mode = 1
+
+[node name="AchievementsOverlay" parent="." instance=ExtResource("6_achievements")]
+layout_mode = 1
+
+[node name="TutorialOverlay" parent="." instance=ExtResource("7_tutorial")]
 layout_mode = 1
 
 [node name="SettingsOverlay" parent="." unique_id=1820970403 instance=ExtResource("3_settings")]

@@ -72,9 +72,9 @@ func _ready() -> void:
 	damage_target = DamageManager.get_threshold_for_level(LevelManager.current_level_number)
 	running_hud.damage_progress_bar.max_value = damage_target
 	if LevelManager.is_last_level():
-		running_hud.set_next_level_text("Terminar")
+		running_hud.set_next_level_text("Finish")
 	if not sandbox_mode and LevelManager.restarts_used_this_level >= LevelManager.MAX_RESTARTS_PER_LEVEL:
-		running_hud.set_restart_text("Desistir")
+		running_hud.set_restart_text("Give up")
 	DamageManager.start_level()
 	_connect_player_damage_signals()
 	_on_player_took_damage(0.0)
@@ -695,7 +695,7 @@ func _on_restart_button_pressed() -> void:
 		return
 
 	if not sandbox_mode and LevelManager.restarts_used_this_level >= LevelManager.MAX_RESTARTS_PER_LEVEL:
-		running_hud.set_restart_text("Desistir")
+		running_hud.set_restart_text("Give up")
 	DamageManager.reset_current_level()
 	_restore_pre_run_placement()
 

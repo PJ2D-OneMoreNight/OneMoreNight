@@ -92,7 +92,7 @@ layout_mode = 2
 size_flags_horizontal = 8
 alignment = 2
 
-[node name="SettingsButton" type="Button" parent="VBoxContainer/TopBar" unique_id=1599107261]
+[node name="SettingsButton" type="Button" parent="VBoxContainer/TopBar" unique_id=1599107261 groups=["ui_click"]]
 z_index = 1
 custom_minimum_size = Vector2(66, 66)
 layout_mode = 2

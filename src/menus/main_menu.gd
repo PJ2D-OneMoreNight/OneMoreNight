@@ -6,13 +6,18 @@ const MAX_LEADERBOARD_ENTRIES: int = 5
 
 @onready var highscores_overlay: Control = $HighscoresOverlay
 @onready var settings_overlay: SettingsOverlay = $SettingsOverlay
-@onready var highscores_button: Button = $HighscoresButton
+@onready var highscores_button: Button = $Actions/HighscoresButton
 @onready var settings_button: Button = $SettingsButton
+@onready var achievements_button: Button = $AchievementsButton
+@onready var achievements_overlay: Control = $AchievementsOverlay
+@onready var achievements_close_button: Button = $AchievementsOverlay/Panel/Margin/VBox/Header/CloseButton
 @onready var highscores_close_button: Button = $HighscoresOverlay/Panel/Margin/VBox/Header/CloseButton
 @onready var highscores_score_list: VBoxContainer = $HighscoresOverlay/Panel/Margin/VBox/ScoreList
-@onready var start_button: Button = $CenterContent/Actions/StartButton
-@onready var sandbox_button: Button = $CenterContent/Actions/SandboxButton
-@onready var quit_button: Button = $CenterContent/Actions/QuitButton
+@onready var start_button: Button = $Actions/StartButton
+@onready var sandbox_button: Button = $Actions/SandboxButton
+@onready var tutorial_button: Button = $Actions/TutorialButton
+@onready var tutorial_overlay: TutorialOverlay = $TutorialOverlay
+@onready var quit_button: Button = $Actions/QuitButton
 
 
 func _ready() -> void:
@@ -20,8 +25,11 @@ func _ready() -> void:
 	highscores_button.pressed.connect(_open_highscores)
 	settings_button.pressed.connect(_open_settings)
 	highscores_close_button.pressed.connect(highscores_overlay.hide)
+	achievements_button.pressed.connect(achievements_overlay.show)
+	achievements_close_button.pressed.connect(achievements_overlay.hide)
 	start_button.pressed.connect(_open_level)
 	sandbox_button.pressed.connect(_open_sandbox)
+	tutorial_button.pressed.connect(tutorial_overlay.open)
 	quit_button.pressed.connect(_quit_game)
 	
 	settings_overlay.closed.connect(settings_overlay.hide)
@@ -32,7 +40,7 @@ func _populate_highscores() -> void:
 	scores.sort_custom(func(a: float, b: float) -> bool: return a > b)
 
 	if scores.is_empty():
-		_add_highscore_entry(highscores_score_list, "Ainda sem pontuações")
+		_add_highscore_entry(highscores_score_list, "No scores yet")
 		return
 
 	for index in range(mini(scores.size(), MAX_LEADERBOARD_ENTRIES)):
