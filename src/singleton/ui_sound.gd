@@ -21,6 +21,7 @@ func _ready() -> void:
 	_player.stream = CLICK_SOUND
 	_player.bus = INTERFACE_BUS
 	_player.max_polyphony = 4
+	_player.volume_db = -25
 	add_child(_player)
 
 	get_tree().node_added.connect(_on_node_added)
