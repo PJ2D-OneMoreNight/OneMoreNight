@@ -52,7 +52,7 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 28
-text = "DEFINIÇÕES"
+text = "SETTINGS"
 vertical_alignment = 1
 
 [node name="CloseButton" type="Button" parent="Panel/Margin/VBox/Header" unique_id=1765598737]
@@ -71,7 +71,7 @@ theme_override_constants/separation = 12
 [node name="MasterLabel" type="Label" parent="Panel/Margin/VBox/AudioControls/MasterRow"]
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
-text = "Volume geral"
+text = "Master volume"
 vertical_alignment = 1
 
 [node name="MasterSlider" type="HSlider" parent="Panel/Margin/VBox/AudioControls/MasterRow"]
@@ -96,7 +96,7 @@ theme_override_constants/separation = 12
 [node name="MusicLabel" type="Label" parent="Panel/Margin/VBox/AudioControls/MusicRow"]
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
-text = "Música"
+text = "Music"
 vertical_alignment = 1
 
 [node name="MusicSlider" type="HSlider" parent="Panel/Margin/VBox/AudioControls/MusicRow"]
@@ -121,7 +121,7 @@ theme_override_constants/separation = 12
 [node name="SfxLabel" type="Label" parent="Panel/Margin/VBox/AudioControls/SfxRow"]
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
-text = "Efeitos sonoros"
+text = "Sound effects"
 vertical_alignment = 1
 
 [node name="SfxSlider" type="HSlider" parent="Panel/Margin/VBox/AudioControls/SfxRow"]

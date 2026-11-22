@@ -6,13 +6,13 @@ const MAX_LEADERBOARD_ENTRIES: int = 5
 
 @onready var highscores_overlay: Control = $HighscoresOverlay
 @onready var settings_overlay: SettingsOverlay = $SettingsOverlay
-@onready var highscores_button: Button = $HighscoresButton
+@onready var highscores_button: Button = $Actions/HighscoresButton
 @onready var settings_button: Button = $SettingsButton
 @onready var highscores_close_button: Button = $HighscoresOverlay/Panel/Margin/VBox/Header/CloseButton
 @onready var highscores_score_list: VBoxContainer = $HighscoresOverlay/Panel/Margin/VBox/ScoreList
-@onready var start_button: Button = $CenterContent/Actions/StartButton
-@onready var sandbox_button: Button = $CenterContent/Actions/SandboxButton
-@onready var quit_button: Button = $CenterContent/Actions/QuitButton
+@onready var start_button: Button = $Actions/StartButton
+@onready var sandbox_button: Button = $Actions/SandboxButton
+@onready var quit_button: Button = $Actions/QuitButton
 
 
 func _ready() -> void:
@@ -32,7 +32,7 @@ func _populate_highscores() -> void:
 	scores.sort_custom(func(a: float, b: float) -> bool: return a > b)
 
 	if scores.is_empty():
-		_add_highscore_entry(highscores_score_list, "Ainda sem pontuações")
+		_add_highscore_entry(highscores_score_list, "No scores yet")
 		return
 
 	for index in range(mini(scores.size(), MAX_LEADERBOARD_ENTRIES)):
