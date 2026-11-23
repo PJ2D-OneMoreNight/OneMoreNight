@@ -93,15 +93,13 @@ shape = SubResource("ConvexPolygonShape2D_damage")
 [node name="SprayAudio" type="AudioStreamPlayer2D" parent="." unique_id=153528868]
 position = Vector2(64, 14)
 stream = ExtResource("7_spray_audio")
-volume_db = 5.0
-bus = &"sfx"
+bus = &"sfx_holy_sprinkler_spray"
 
 [node name="BurningAudio" type="AudioStreamPlayer2D" parent="." unique_id=990342887]
 position = Vector2(64, 14)
 stream = ExtResource("8_burning_audio")
-volume_db = -15.0
 max_polyphony = 2
-bus = &"sfx"
+bus = &"sfx_holy_sprinkler_burning"
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="body_entered" from="Spray/TriggerArea" to="." method="_on_trigger_area_body_entered"]

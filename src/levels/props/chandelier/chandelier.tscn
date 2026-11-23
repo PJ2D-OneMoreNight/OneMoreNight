@@ -146,12 +146,11 @@ one_shot = true
 
 [node name="GlassShatteringAudio" type="AudioStreamPlayer2D" parent="." unique_id=883075437]
 stream = ExtResource("5_glass")
-volume_db = -10.0
-bus = &"sfx"
+bus = &"sfx_chandelier_glass"
 
 [node name="MetalHitAudio" type="AudioStreamPlayer2D" parent="." unique_id=1240863977]
 stream = ExtResource("6_metal_hit")
-bus = &"sfx"
+bus = &"sfx_chandelier_metal"
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="body_entered" from="Pole" to="." method="_on_metal_body_entered"]
