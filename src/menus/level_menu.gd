@@ -10,13 +10,6 @@ const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
 const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 
 @export var sandbox_mode: bool = false
-@export var base_multipliers: Array[float] = [4.0, 3.0, 2.0, 1.0]
-
-var item_multipliers: Array[float]:
-	get:
-		return base_multipliers
-	set(value):
-		base_multipliers = value
 
 var map: Map
 var damage_target: float
@@ -272,7 +265,7 @@ func _has_player() -> bool:
 func _initialize_item_base_multipliers() -> void:
 	item_base_multipliers.clear()
 	if inventory != null:
-		var shuffled_multipliers := base_multipliers.duplicate()
+		var shuffled_multipliers := DamageManager.damage_multipliers.duplicate()
 		shuffled_multipliers.shuffle()
 		var spawners := inventory.get_item_spawners()
 		for i in range(spawners.size()):
