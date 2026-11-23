@@ -2,11 +2,12 @@ class_name Garlic
 extends Item
 
 const KNOCKBACK_SPEED: float = 3000.0
-const DAMAGE: float = 100.0
-	
+const DAMAGE: float = 30.0
+
 @onready var trigger_area: Area2D = $TriggerArea
 @onready var icon: AnimatedSprite2D = $Icon
 @onready var explosion: Sprite2D = $Explosion
+@onready var explosion_audio: AudioStreamPlayer2D = $ExplosionAudio
 var _triggered := false
 
 func _init() -> void:
@@ -28,6 +29,9 @@ func _on_activate() -> void:
 func _on_deactivate() -> void:
 	return
 
+func make_sprite() -> void:
+	scale = Vector2(2, 2)
+
 func _on_body_entered(body: Node2D) -> void:
 	if _triggered:
 		return
@@ -43,7 +47,7 @@ func _on_body_entered(body: Node2D) -> void:
 		var player: Player = part.player
 		trigger_area.set_deferred("monitoring", false)
 		player.apply_knockback_from(part, trigger_area.global_position, KNOCKBACK_SPEED)
-		player.take_damage(DAMAGE, part)
+		player.take_damage(DAMAGE, part, multiplier)
 	else:
 		var direction: Vector2 = (part.global_position - trigger_area.global_position).normalized()
 		if direction.is_zero_approx():
@@ -55,6 +59,7 @@ func _on_body_entered(body: Node2D) -> void:
 	lose_durability(1, false)
 
 func _on_broken() -> void:
+	SFX_PITCH.play_sfx_2d(explosion_audio)
 	icon.show()
 	icon.play(&"explode")
 	
@@ -63,4 +68,7 @@ func _on_broken() -> void:
 	tween.tween_property(explosion, "scale", Vector2(0.25, 0.25), 0.2)
 	tween.tween_property(explosion, "modulate", Color.TRANSPARENT, 0.2)
 	tween.set_parallel(false)
-	tween.tween_callback(queue_free)
+	tween.tween_callback(_free_after_explosion)
+
+func _free_after_explosion() -> void:
+	queue_free()

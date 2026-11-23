@@ -1,8 +1,9 @@
 @abstract class_name Item extends Node2D
 
-const OUTLINE_SPRITE_TEXTURE: Texture2D = preload("res://assets/items/placeholder_item_border.png")
-const OUTLINE_SHADER: Shader = preload("res://resources/shaders/item_outline.gdshader")
+const GRID_SPRITE_TEXTURE: Texture2D = preload("res://assets/items/placeholder_item_border.png")
+const GRID_SHADER: Shader = preload("res://resources/shaders/item_grid.gdshader")
 const DURABILITY_BAR_SCENE: PackedScene = preload("res://src/items/durability_bar.tscn")
+const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 
 enum PlacementSurface {
 	CEILING = 1,
@@ -35,17 +36,25 @@ const ALL_PLACEMENT_SURFACES: int = 15
 var durability: int = max_durability
 
 @export var icon_texture: Texture2D
+@export var multiplier_reduction: float = 0.0
+@export var min_base_multiplier: float = 1.0
+@export var max_base_multiplier: float = 3.0
+var base_multiplier: float = 2.0
+var multiplier: float = base_multiplier
 
 @export_flags("Ceiling", "Walls", "Floor", "Background")
 var allowed_surfaces: int = ALL_PLACEMENT_SURFACES
 
 @export var can_rotate: bool = true
 @export var can_be_placed: bool = true
+@export_multiline var description: String = "This is an item, it does something."
+@export var rope_point: Vector2 ## The point in the object where the rope ends.
 
 var grid_position: Vector2i = Vector2i.ZERO
 var durability_bar: DurabilityBar
-var outline_sprite: Sprite2D
+var grid_sprite: Sprite2D
 var active: bool = false
+
 
 func _ready() -> void:
 	durability = max_durability
@@ -106,15 +115,15 @@ func _position_durability_bar() -> void:
 	
 
 func _create_placement_outline():
-	outline_sprite = Sprite2D.new()
-	outline_sprite.name = "OUTLINE_SPRITE"
-	outline_sprite.texture = OUTLINE_SPRITE_TEXTURE
+	grid_sprite = Sprite2D.new()
+	grid_sprite.name = "GRID_SPRITE"
+	grid_sprite.texture = GRID_SPRITE_TEXTURE
 	var mat = ShaderMaterial.new()
-	mat.shader = OUTLINE_SHADER
-	outline_sprite.material = mat
-	outline_sprite.show_behind_parent = true
+	mat.shader = GRID_SHADER
+	grid_sprite.material = mat
+	grid_sprite.show_behind_parent = true
 	
-	add_child(outline_sprite)
+	add_child(grid_sprite)
 
 func _update_durability_bar(show_bar: bool = true):
 	var durability_percentage: float = (float(durability)/float(max_durability)) * 100
@@ -126,16 +135,16 @@ func _update_durability_bar(show_bar: bool = true):
 
 ## Sets up the outline sprite to fit the item's grid dimensions.
 func _fit_placement_outline_to_grid(cell_size: float = CELL_SIZE) -> void:
-	if not can_be_placed or grid_shape.is_empty() or outline_sprite == null:
+	if not can_be_placed or grid_shape.is_empty() or grid_sprite == null:
 		return
 
 	var grid_pixel_size := Vector2(grid_shape[0].size(), grid_shape.size()) * cell_size
 
-	var texture_size: Vector2 = outline_sprite.texture.get_size()
+	var texture_size: Vector2 = grid_sprite.texture.get_size()
 	if texture_size.x <= 0.0 or texture_size.y <= 0.0:
 		return
-	outline_sprite.position = grid_pixel_size * 0.5
-	outline_sprite.scale = grid_pixel_size / texture_size
+	grid_sprite.position = grid_pixel_size * 0.5
+	grid_sprite.scale = grid_pixel_size / texture_size
 	
 	var h := grid_shape.size()
 	var w: int = grid_shape[0].size()
@@ -145,9 +154,9 @@ func _fit_placement_outline_to_grid(cell_size: float = CELL_SIZE) -> void:
 		for x in w:
 			img.set_pixel(x, y, Color(float(grid_shape[y][x]), 0.0, 0.0))
 
-	outline_sprite.material.set_shader_parameter("grid_data", ImageTexture.create_from_image(img))
-	outline_sprite.material.set_shader_parameter("grid_size", Vector2i(w, h))
-	outline_sprite.material.set_shader_parameter("cell_size", CELL_SIZE)
+	grid_sprite.material.set_shader_parameter("grid_data", ImageTexture.create_from_image(img))
+	grid_sprite.material.set_shader_parameter("grid_size", Vector2i(w, h))
+	grid_sprite.material.set_shader_parameter("cell_size", CELL_SIZE)
 
 func rotate_shape(amount: int = 90, cell_size: float = CELL_SIZE) -> void:
 	set_orientation(rotated + amount, cell_size)
@@ -238,27 +247,42 @@ func set_placement_state(state: PlacementState):
 	match state:
 		PlacementState.PLACEABLE:
 			modulate = Color(1.0, 1.0, 1.0, 0.85)
-			outline_sprite.material.set_shader_parameter("line_color", Color(1.0, 1.0, 1.0))
+			grid_sprite.material.set_shader_parameter("line_color", Color(1.0, 1.0, 1.0))
+			grid_sprite.material.set_shader_parameter("fill_color", Color(1.0, 1.0, 1.0, 0.15))
 		PlacementState.UNPLACEABLE:
 			modulate = Color(1.0, 0.15, 0.15, 0.85)
-			outline_sprite.material.set_shader_parameter("line_color", Color(1.0, 0.15, 0.15))
+			grid_sprite.material.set_shader_parameter("line_color", Color(1.0, 0.15, 0.15))
+			grid_sprite.material.set_shader_parameter("fill_color", Color(1.0, 0.15, 0.15, 0.15))
 		PlacementState.SELECTED:
 			modulate = Color(1.0, 0.8, 0.45, 1.0)
-			outline_sprite.material.set_shader_parameter("line_color", Color(1.0, 0.8, 0.45))
+			grid_sprite.material.set_shader_parameter("line_color", Color(1.0, 0.8, 0.45))
+			grid_sprite.material.set_shader_parameter("fill_color", Color(1.0, 0.8, 0.45, 0.15))
+
+func hide_placement_outline() -> void:
+	if grid_sprite != null:
+		grid_sprite.hide()
+
+func show_placement_outline() -> void:
+	if grid_sprite != null:
+		grid_sprite.show()
 
 ## Enables this item for normal use.
 func activate() -> void:
 	active = true
-	if outline_sprite != null:
-		outline_sprite.hide()
+	if grid_sprite != null:
+		grid_sprite.hide()
 	_on_activate()
 
 ## Disables the normal use of this item.
 func deactivate() -> void:
 	active = false
-	if outline_sprite != null:
-		outline_sprite.show()
+	if grid_sprite != null:
+		grid_sprite.show()
 	_on_deactivate()
+
+## Called when the item is to be used as a regular "sprite" (for example, by [ItemChangeButton]).
+func make_sprite() -> void:
+	pass
 
 ## Called when [method Item.activate] is called.
 @abstract

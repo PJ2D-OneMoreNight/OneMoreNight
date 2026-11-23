@@ -6,10 +6,11 @@ class_name SilverMace extends Item
 @onready var damage_body: AnimatableBody2D = $DamageBody ## The body that rotates and makes collision with the player
 @onready var sprite: Sprite2D = $DamageBody/Sprite2D
 @onready var cooldown_timer: Timer = $CooldownTimer
+@onready var hit_audio: AudioStreamPlayer2D = $HitAudio
 
 const ROTATION_SPEED: float = 10
 const CONTINUOUS_DURABILITY_LOSS: float = 20
-const DAMAGE: float = 100
+const DAMAGE: float = 40
 const HIT_DURABILITY_LOSS: int = 100
 var lost_durability: float = 0
 var can_do_damage: float = false
@@ -41,9 +42,13 @@ func _on_deactivate() -> void:
 	gravity_area.set_deferred("monitoring", false)
 	gravity_area.gravity_space_override = Area2D.SPACE_OVERRIDE_REPLACE
 
+func make_sprite() -> void:
+	scale = Vector2(1.5, 1.5)
+
 func _on_broken() -> void:
 	#damage_body.sync_to_physics = false
 	can_do_damage = false
+	damage_area.set_deferred("monitoring", false)
 	attack_area_collision.set_deferred("disabled", true)
 	gravity_area.set_deferred("monitoring", false)
 	gravity_area.gravity_space_override = Area2D.SPACE_OVERRIDE_DISABLED
@@ -79,10 +84,11 @@ func _on_damage_area_body_entered(body: Node2D) -> void:
 	
 	var player: Player = part.player
 	
-	player.take_damage(DAMAGE, part)
+	SFX_PITCH.play_sfx_2d(hit_audio)
+	player.take_damage(DAMAGE, part, multiplier)
 	lose_durability(HIT_DURABILITY_LOSS)
 	can_do_damage = false
 	cooldown_timer.start()
 
 func _on_cooldown_timer_timeout() -> void:
-	can_do_damage = true
+	can_do_damage = active and durability > 0

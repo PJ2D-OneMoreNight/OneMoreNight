@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b3u7td4sdx4sw" path="res://src/items/silver_mace/silver_mace.gd" id="1_pbu76"]
 [ext_resource type="Texture2D" uid="uid://clhqf3dac0tda" path="res://assets/items/silver_mace/silver_mace.png" id="2_qlb15"]
+[ext_resource type="AudioStream" uid="uid://d1bvj27qpy77p" path="res://assets/sound_effects/silver_mace.wav" id="3_silver_mace"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_cb5bf"]
 radius = 38.100006
@@ -19,8 +20,11 @@ height = 60.0
 script = ExtResource("1_pbu76")
 max_durability = 1000
 icon_texture = ExtResource("2_qlb15")
+multiplier_reduction = 0.4
 allowed_surfaces = 8
 can_rotate = false
+description = "A big mace covered in silver spikes. The hunters sure tried to swing this around, but my speed didn't let them see the strength of this weapon."
+rope_point = Vector2(80, 90)
 metadata/_edit_horizontal_guides_ = [160.0]
 metadata/_edit_vertical_guides_ = [160.0]
 
@@ -31,7 +35,7 @@ sync_to_physics = false
 
 [node name="GravityArea" type="Area2D" parent="DamageBody" unique_id=856267503]
 position = Vector2(0, 53.25)
-collision_layer = 4
+collision_layer = 0
 gravity_space_override = 3
 gravity_point = true
 gravity_point_center = Vector2(0, 0)
@@ -46,7 +50,7 @@ shape = SubResource("CapsuleShape2D_cb5bf")
 
 [node name="DamageArea" type="Area2D" parent="DamageBody" unique_id=2061660644]
 position = Vector2(0, 57)
-collision_layer = 4
+collision_layer = 0
 gravity_point = true
 gravity = 9800.0
 metadata/_edit_group_ = true
@@ -67,6 +71,11 @@ shape = SubResource("CapsuleShape2D_qlb15")
 [node name="CooldownTimer" type="Timer" parent="." unique_id=1967065479]
 wait_time = 0.5
 one_shot = true
+
+[node name="HitAudio" type="AudioStreamPlayer2D" parent="." unique_id=282250136]
+stream = ExtResource("3_silver_mace")
+volume_db = -15.0
+bus = &"sfx"
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="body_entered" from="DamageBody/DamageArea" to="." method="_on_damage_area_body_entered"]

@@ -3,9 +3,12 @@ extends Control
 const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu.tscn"
 
 @onready var back_button: Button = $CenterContainer/Panel/Margin/VBox/BackButton
+@onready var score_label: Label = $CenterContainer/Panel/Margin/VBox/ScoreLabel
 
 
 func _ready() -> void:
+	score_label.text = "Score: %.1f" % DamageManager.score
+	DamageManager.finish_game()
 	back_button.pressed.connect(_return_to_main_menu)
 
 

@@ -48,6 +48,7 @@ script = ExtResource("1_4anbu")
 max_durability = -1
 icon_texture = ExtResource("2_mf2ua")
 can_rotate = false
+description = "Eadgyth, the player character. If you see this, you might just be cheating."
 metadata/_edit_vertical_guides_ = [48.0]
 
 [node name="LeftArmUpper" type="RigidBody2D" parent="." unique_id=903534048 node_paths=PackedStringArray("player")]
@@ -149,6 +150,7 @@ player = NodePath("..")
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" type="Sprite2D" parent="LeftLegUpper" unique_id=130220637]
+clip_children = 2
 position = Vector2(0.5, -4.3199997)
 scale = Vector2(0.04, 0.04)
 texture = ExtResource("3_244u8")
@@ -299,6 +301,7 @@ position = Vector2(0, -0.587)
 shape = SubResource("CapsuleShape2D_5f2sf")
 
 [node name="Joints" type="Node2D" parent="." unique_id=411137262]
+visible = false
 position = Vector2(47.905003, 33.174995)
 
 [node name="PinJoint2D" type="PinJoint2D" parent="Joints" unique_id=1240636023]

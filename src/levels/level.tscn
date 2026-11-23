@@ -72,16 +72,16 @@ size_flags_vertical = 8
 [node name="DeleteButton" type="Button" parent="HUD/PlacementHUD/VBoxContainer2" unique_id=1623385712]
 layout_mode = 2
 disabled = true
-text = "Eliminar"
+text = "Delete"
 
 [node name="RotateButton" type="Button" parent="HUD/PlacementHUD/VBoxContainer2" unique_id=790231310]
 layout_mode = 2
 disabled = true
-text = "Rodar ou R"
+text = "Rotate (R)"
 
 [node name="ClearGridButton" type="Button" parent="HUD/PlacementHUD/VBoxContainer2" unique_id=1064694472]
 layout_mode = 2
-text = "Limpar grelha"
+text = "Clear grid"
 
 [node name="StartButton" type="Button" parent="HUD/PlacementHUD/VBoxContainer2" unique_id=1332028120]
 custom_minimum_size = Vector2(200, 100)
@@ -143,7 +143,7 @@ custom_minimum_size = Vector2(200, 100)
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
-text = "Próximo nível"
+text = "Next level"
 
 [node name="RestartButton" type="Button" parent="HUD/RunningHUD/Actions" unique_id=566708484]
 custom_minimum_size = Vector2(200, 100)

@@ -1,5 +1,72 @@
 [gd_scene format=3 uid="uid://bf0wqfhixgijb"]
 
+[ext_resource type="Script" uid="uid://g4y677hgmsx8" path="res://src/ui/running_sidebar.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://d1xmrvvk6al42" path="res://assets/UI/button_config.png" id="2_560m1"]
+[ext_resource type="Texture2D" uid="uid://bpmdk81fnec17" path="res://assets/UI/scoreboard.png" id="3_o835d"]
+[ext_resource type="Texture2D" uid="uid://bgkalwd8lg0xf" path="res://assets/items/garlic_bomb/frame0000.png" id="3_pmnn5"]
+[ext_resource type="PackedScene" uid="uid://ctho11ijuf3dc" path="res://src/levels/full_meter_blood_particles.tscn" id="5_560m1"]
+[ext_resource type="Texture2D" uid="uid://c1gvu5363umsp" path="res://assets/UI/button_skip.png" id="5_ay6nh"]
+[ext_resource type="Texture2D" uid="uid://bilru7wt6dj6h" path="res://assets/UI/button_restart.png" id="7_ay6nh"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_560m1"]
+texture = ExtResource("2_560m1")
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_mb8v4"]
+load_path = "res://.godot/imported/button_config.png-ffe3d758b7a47449d922409c2a4a81c2.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_o835d"]
+texture = SubResource("CompressedTexture2D_mb8v4")
+modulate_color = Color(0.641934, 0.64193404, 0.64193386, 1)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_tvog4"]
+load_path = "res://.godot/imported/button_config.png-ffe3d758b7a47449d922409c2a4a81c2.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ay6nh"]
+texture = SubResource("CompressedTexture2D_tvog4")
+modulate_color = Color(1.1189815, 1.1189815, 1.1189815, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bbrdl"]
+texture = ExtResource("3_o835d")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ac206"]
+texture = ExtResource("5_ay6nh")
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_bbrdl"]
+load_path = "res://.godot/imported/button_skip.png-d9ddec5b35ec6135d1e0982e98830b12.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_att1j"]
+texture = SubResource("CompressedTexture2D_bbrdl")
+modulate_color = Color(0.7121294, 0.7121294, 0.71212935, 1)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_nhkmm"]
+load_path = "res://.godot/imported/button_skip.png-d9ddec5b35ec6135d1e0982e98830b12.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bfime"]
+texture = SubResource("CompressedTexture2D_nhkmm")
+modulate_color = Color(1.119, 1.119, 1.119, 1)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_ay6nh"]
+load_path = "res://.godot/imported/button_skip.png-d9ddec5b35ec6135d1e0982e98830b12.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_nhkmm"]
+texture = SubResource("CompressedTexture2D_ay6nh")
+modulate_color = Color(0.48178947, 0.48178947, 0.48178947, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_u6gp1"]
+texture = ExtResource("7_ay6nh")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_xhmpc"]
+texture = ExtResource("7_ay6nh")
+modulate_color = Color(0.7121294, 0.7121294, 0.71212935, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_o04wf"]
+texture = ExtResource("7_ay6nh")
+modulate_color = Color(1.119, 1.119, 1.119, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_8juqm"]
+texture = ExtResource("7_ay6nh")
+modulate_color = Color(0.48178947, 0.48178947, 0.48178947, 1)
+
 [node name="RunningHUD" type="MarginContainer" unique_id=1427601281]
 anchors_preset = 15
 anchor_right = 1.0
@@ -7,73 +74,133 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 20
+theme_override_constants/margin_bottom = 10
+script = ExtResource("1_script")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=711041516]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=2088077999]
 layout_mode = 2
-theme_override_constants/separation = 432
+size_flags_horizontal = 8
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="TopBar" type="HBoxContainer" parent="VBoxContainer" unique_id=55894210]
+layout_mode = 2
+size_flags_horizontal = 8
 alignment = 2
 
-[node name="TimeLabel" type="Label" parent="HBoxContainer" unique_id=467043503]
-visible = false
+[node name="SettingsButton" type="Button" parent="VBoxContainer/TopBar" unique_id=1599107261 groups=["ui_click"]]
+z_index = 1
+custom_minimum_size = Vector2(66, 66)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+theme_override_constants/icon_max_width = 66
+theme_override_styles/normal = SubResource("StyleBoxTexture_560m1")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_o835d")
+theme_override_styles/hover = SubResource("StyleBoxTexture_ay6nh")
+
+[node name="ContentMargin" type="MarginContainer" parent="VBoxContainer" unique_id=1437909860]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_right = 30
+
+[node name="ContentVBox" type="VBoxContainer" parent="VBoxContainer/ContentMargin" unique_id=1901654854]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="ScoreSection" type="PanelContainer" parent="VBoxContainer/ContentMargin/ContentVBox" unique_id=926457282]
+custom_minimum_size = Vector2(176, 88)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 120
-text = "5"
+theme_override_styles/panel = SubResource("StyleBoxTexture_bbrdl")
+
+[node name="DamageLabel" type="Label" parent="VBoxContainer/ContentMargin/ContentVBox/ScoreSection" unique_id=37399956]
+layout_mode = 2
+text = "Rank: F"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer" unique_id=1020508568]
-layout_mode = 2
-theme_override_constants/separation = 49
-
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/VBoxContainer" unique_id=966088739]
-layout_mode = 2
-
-[node name="Damage_label" type="Label" parent="HBoxContainer/VBoxContainer/VBoxContainer" unique_id=597546664]
+[node name="ProgressSection" type="Control" parent="VBoxContainer/ContentMargin/ContentVBox" unique_id=103780587]
+custom_minimum_size = Vector2(220, 300)
 layout_mode = 2
 size_flags_horizontal = 8
-size_flags_vertical = 0
-text = "damage: 0 / 1000"
-horizontal_alignment = 2
+size_flags_vertical = 3
 
-[node name="DamageProgressContainer" type="Control" parent="HBoxContainer/VBoxContainer/VBoxContainer" unique_id=1624381739]
-custom_minimum_size = Vector2(232, 400)
-layout_mode = 2
-
-[node name="DamageProgressBar" type="ProgressBar" parent="HBoxContainer/VBoxContainer/VBoxContainer/DamageProgressContainer" unique_id=837724053]
-custom_minimum_size = Vector2(200, 0)
+[node name="DamageProgressBar" type="ProgressBar" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection" unique_id=1199017932]
 layout_mode = 1
-anchors_preset = 11
-anchor_left = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -4.0
-grow_horizontal = 0
+grow_horizontal = 2
 grow_vertical = 2
 max_value = 1000.0
 step = 1.0
 fill_mode = 3
 
-[node name="Actions" type="VBoxContainer" parent="HBoxContainer/VBoxContainer" unique_id=1529127546]
-layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_constants/separation = 12
-alignment = 2
+[node name="FullMeterParticles" type="Node2D" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection" unique_id=1937302247]
+visible = false
+position = Vector2(-1010, -178)
 
-[node name="NextLevelButton" type="Button" parent="HBoxContainer/VBoxContainer/Actions" unique_id=1443019647]
-custom_minimum_size = Vector2(200, 100)
-layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 0
-text = "Próximo nível"
+[node name="FullMeterBloodParticles" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection/FullMeterParticles" unique_id=232879167 instance=ExtResource("5_560m1")]
+position = Vector2(1119, 197)
 
-[node name="RestartButton" type="Button" parent="HBoxContainer/VBoxContainer/Actions" unique_id=184581357]
-custom_minimum_size = Vector2(200, 100)
+[node name="FullMeterBloodParticles2" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection/FullMeterParticles" unique_id=1179940223 instance=ExtResource("5_560m1")]
+position = Vector2(1033, 280)
+
+[node name="FullMeterBloodParticles3" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection/FullMeterParticles" unique_id=1057198493 instance=ExtResource("5_560m1")]
+position = Vector2(1205, 281)
+
+[node name="ActionsRow" type="HBoxContainer" parent="VBoxContainer" unique_id=1992016984]
 layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 0
+size_flags_horizontal = 4
+offset_transform_enabled = true
+theme_override_constants/separation = 8
+
+[node name="NextLevelButton" type="Button" parent="VBoxContainer/ActionsRow" unique_id=1305239416]
+custom_minimum_size = Vector2(120, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/icon_max_width = 24
+theme_override_styles/normal = SubResource("StyleBoxTexture_ac206")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_att1j")
+theme_override_styles/hover = SubResource("StyleBoxTexture_bfime")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_nhkmm")
+text = "Skip"
+icon = ExtResource("3_pmnn5")
+
+[node name="RestartButton" type="Button" parent="VBoxContainer/ActionsRow" unique_id=557145010]
+custom_minimum_size = Vector2(120, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/icon_max_width = 24
+theme_override_styles/normal = SubResource("StyleBoxTexture_u6gp1")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_xhmpc")
+theme_override_styles/hover = SubResource("StyleBoxTexture_o04wf")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_8juqm")
 text = "Restart"
+icon = ExtResource("3_pmnn5")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=117841195]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_right = 260
+
+[node name="TimeLabel" type="Label" parent="MarginContainer" unique_id=1785504250]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 120
+text = "5"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[connection signal="pressed" from="VBoxContainer/TopBar/SettingsButton" to="." method="_on_settings_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/ActionsRow/NextLevelButton" to="." method="_on_next_level_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/ActionsRow/RestartButton" to="." method="_on_restart_button_pressed"]

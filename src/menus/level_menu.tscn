@@ -1,22 +1,94 @@
 [gd_scene format=3 uid="uid://byfsbgmm0bx2f"]
 
 [ext_resource type="Script" uid="uid://qs1xv6cheu6f" path="res://src/menus/level_menu.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://src/ui/score_display.tscn" id="3_score"]
-[ext_resource type="PackedScene" path="res://src/ui/placement_hud.tscn" id="4_placement"]
+[ext_resource type="Script" uid="uid://u8ivwfvhnof0" path="res://src/levels/background.gd" id="2_20yv2"]
+[ext_resource type="PackedScene" uid="uid://dcp1yo8sfikcp" path="res://src/ui/placement_hud.tscn" id="4_placement"]
 [ext_resource type="PackedScene" uid="uid://bf0wqfhixgijb" path="res://src/ui/running_sidebar.tscn" id="5_running"]
-[ext_resource type="PackedScene" path="res://src/ui/debug_overlay.tscn" id="6_debug"]
+[ext_resource type="PackedScene" uid="uid://dml22gcn3yc66" path="res://src/ui/debug_overlay.tscn" id="6_debug"]
+[ext_resource type="PackedScene" uid="uid://cnl54no1aed1h" path="res://src/menus/options_menu.tscn" id="6_sw5et"]
+[ext_resource type="Script" uid="uid://cuh5rd1ebio5n" path="res://src/audio/item_audio_panner.gd" id="7_audio_panner"]
+[ext_resource type="AudioStream" uid="uid://bwgd7muolcyoh" path="res://assets/sound_effects/scream.wav" id="8_scream"]
+[ext_resource type="PackedScene" uid="uid://bwtrqlgi7iw7t" path="res://src/menus/item_change_menu.tscn" id="10_76ppi"]
+
+[sub_resource type="Gradient" id="Gradient_0dno5"]
+colors = PackedColorArray(0.07058824, 0.011764706, 0.011764706, 1, 0.12941177, 0.003921569, 0.003921569, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_20yv2"]
+noise_type = 3
+frequency = 0.0067
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_0dno5"]
+noise = SubResource("FastNoiseLite_20yv2")
+color_ramp = SubResource("Gradient_0dno5")
+seamless = true
 
 [node name="LevelMenu" type="Node2D" unique_id=1706806518]
+process_mode = 3
 script = ExtResource("1_script")
+metadata/_edit_vertical_guides_ = [993.0, 1280.0]
+metadata/_edit_horizontal_guides_ = [45.0, 720.0]
+
+[node name="ItemAudioPanner" type="Node" parent="." unique_id=769427931]
+script = ExtResource("7_audio_panner")
+
+[node name="ThresholdScreamAudio" type="AudioStreamPlayer" parent="." unique_id=864924660]
+process_mode = 1
+stream = ExtResource("8_scream")
+bus = &"sfx"
+
+[node name="Background" type="Node2D" parent="." unique_id=1661499164]
+process_mode = 1
+script = ExtResource("2_20yv2")
+
+[node name="Sprite" type="Sprite2D" parent="Background" unique_id=334340785]
+position = Vector2(679, 411)
+scale = Vector2(3.6, 2.6)
+texture = SubResource("NoiseTexture2D_0dno5")
+
+[node name="Sprite2" type="Sprite2D" parent="Background" unique_id=540007901]
+position = Vector2(2522, 411)
+scale = Vector2(3.6, 2.6)
+texture = SubResource("NoiseTexture2D_0dno5")
+
+[node name="PlacementHUD" parent="." unique_id=250880886 instance=ExtResource("4_placement")]
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_right = 1280.0
+offset_bottom = 720.0
+grow_horizontal = 0
+size_flags_horizontal = 8
 
 [node name="Level" type="Node2D" parent="." unique_id=1747137227]
+process_mode = 1
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1141306759]
+[node name="RunningHUD" parent="." unique_id=1238089746 instance=ExtResource("5_running")]
+visible = false
+anchors_preset = -1
+offset_right = 1280.0
+offset_bottom = 720.0
 
-[node name="ScoreLabel" parent="HUD" unique_id=1476330658 instance=ExtResource("3_score")]
+[node name="ItemChangeLayer" type="CanvasLayer" parent="." unique_id=1341027849]
+layer = 2
+visible = false
 
-[node name="PlacementHUD" parent="HUD" unique_id=250880886 instance=ExtResource("4_placement")]
+[node name="ItemChangeMenu" parent="ItemChangeLayer" unique_id=1998260706 instance=ExtResource("10_76ppi")]
+anchors_preset = 0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_right = 994.0
+offset_bottom = 721.0
+grow_horizontal = 1
+grow_vertical = 1
+size_flags_vertical = 4
 
-[node name="RunningHUD" parent="HUD" unique_id=1238089746 instance=ExtResource("5_running")]
+[node name="OptionsLayer" type="CanvasLayer" parent="." unique_id=2094413607]
+layer = 5
+
+[node name="OptionsMenu" parent="OptionsLayer" unique_id=1360259386 instance=ExtResource("6_sw5et")]
+visible = false
 
 [node name="DEBUG_UI" parent="." unique_id=1160694127 instance=ExtResource("6_debug")]
+process_mode = 1
+layer = 6
