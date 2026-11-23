@@ -36,8 +36,6 @@ var equipped_scene: PackedScene = null
 var equipped_spawner: ItemSpawner = null
 var has_started := false
 var level_completed := false
-var current_rank: String = "-"
-var rank_initialized := false
 var item_base_multipliers: Dictionary = {}
 var player_idle_time: float = 0.0
 var idle_timeout_in_progress: bool = false
@@ -350,7 +348,10 @@ func _capture_pre_run_item_placements() -> bool:
 func _on_player_took_damage(damage: float) -> void:
 	if has_started:
 		player_idle_time = 0.0
+	var old_rank := running_hud.damage_label.text
 	running_hud.set_damage(damage, damage_target)
+	if damage > 0.0 and running_hud.damage_label.text != old_rank:
+		SFX_PITCH.play_sfx(threshold_scream_audio)
 	var reached_threshold := damage >= damage_target
 	level_completed = reached_threshold
 	running_hud.set_next_level_disabled(not level_completed)
@@ -744,8 +745,6 @@ func _restore_pre_run_placement() -> void:
 	_clear_drag_state()
 	if map.hide_on_start:
 		map.hide_outline()
-	current_rank = "-"
-	rank_initialized = false
 	_on_player_took_damage(0.0)
 	running_hud.hide()
 	placement_hud.show()
