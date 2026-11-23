@@ -2,7 +2,7 @@ class_name ItemChangeMenu
 extends Control
 
 const CHOICES_PER_ROUND: int = 2
-const LEVEL_SCENE_PATH: String = "res://src/menus/level_menu.tscn"
+const LEVEL_SCENE: PackedScene = preload("res://src/menus/level_menu.tscn")
 const ITEM_CHANGE_BUTTON_SCENE: PackedScene = preload("res://src/items/item_change_button.tscn")
 
 @onready var instruction_label: Label = $CenterContainer/Panel/Margin/VBox/Instruction
@@ -55,15 +55,19 @@ func _on_button_dropped(_button: ItemChangeButton, item_scene: PackedScene) -> v
 		return
 
 	ItemsManager.item_scenes[spawner_index] = item_scene
-	_return_to_level()
+	_return_to_level(true)
 
 
-func _return_to_level() -> void:
+func _return_to_level(swapped_item: bool) -> void:
 	if not LevelManager.can_advance_to_next_level():
 		push_error("ItemChangeMenu: there is no next level to load.")
 		return
-
-	var error := get_tree().change_scene_to_file(LEVEL_SCENE_PATH)
+	
+	if swapped_item:
+		for i in range(len(DamageManager.damage_multipliers)):
+			DamageManager.damage_multipliers[i] += 0.1
+	
+	var error := get_tree().change_scene_to_packed(LEVEL_SCENE)
 	if error != OK:
 		push_error("ItemChangeMenu: could not return to the level (error %d)." % error)
 		return
@@ -104,7 +108,7 @@ func _clear_item_choices() -> void:
 
 
 func _on_skip_button_pressed() -> void:
-	_return_to_level()
+	_return_to_level(false)
 
 
 func _on_visibility_changed() -> void:

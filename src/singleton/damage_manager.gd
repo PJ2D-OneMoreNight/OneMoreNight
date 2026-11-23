@@ -4,12 +4,13 @@ const HIGHSCORES_PATH: String = "user://highscores.cfg"
 const BASE_DAMAGE_THRESHOLD: float = 1000.0
 const RANKS: Array[String] = ["F", "D", "C", "B", "A", "S"]
 const RANK_THRESHOLD_MULTIPLIER: float = 1.15
+const BASE_DAMAGE_MULTIPLIERS: Array[float] = [2.0, 1.7, 1.5, 1.2]
 
 var score: float = 0.0
 var highscores: Array[float] = []
+var damage_multipliers: Array[float] = BASE_DAMAGE_MULTIPLIERS.duplicate()
 var _level_start_score: float = 0.0
 var _level_start_highscores: Array[float] = []
-
 
 func _ready() -> void:
 	_load_highscores()
@@ -73,6 +74,7 @@ func get_rank(damage_or_score: float, target: float = -1.0) -> String:
 
 func start_new_run() -> void:
 	score = 0.0
+	damage_multipliers = BASE_DAMAGE_MULTIPLIERS.duplicate()
 	_level_start_score = 0.0
 	_level_start_highscores = highscores.duplicate()
 

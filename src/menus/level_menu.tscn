@@ -25,7 +25,6 @@ seamless = true
 [node name="LevelMenu" type="Node2D" unique_id=1706806518]
 process_mode = 3
 script = ExtResource("1_script")
-base_multipliers = Array[float]([2.0, 1.5, 1.7, 1.2])
 metadata/_edit_vertical_guides_ = [993.0, 1280.0]
 metadata/_edit_horizontal_guides_ = [45.0, 720.0]
 
