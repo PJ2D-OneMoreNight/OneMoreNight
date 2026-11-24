@@ -53,21 +53,6 @@ icon = ExtResource("5_medal")
 icon_alignment = 1
 expand_icon = true
 
-[node name="SettingsButton" type="Button" parent="." unique_id=606243941]
-custom_minimum_size = Vector2(66, 66)
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -102.0
-offset_top = 24.0
-offset_right = -36.0
-offset_bottom = 90.0
-grow_horizontal = 0
-theme_override_styles/normal = SubResource("StyleBoxTexture_normal")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_pressed")
-theme_override_styles/hover = SubResource("StyleBoxTexture_hover")
-
 [node name="Actions" type="VBoxContainer" parent="." unique_id=244411886]
 layout_mode = 1
 anchors_preset = 2
@@ -114,6 +99,21 @@ layout_mode = 1
 
 [node name="TutorialOverlay" parent="." instance=ExtResource("7_tutorial")]
 layout_mode = 1
+
+[node name="SettingsButton" type="Button" parent="." unique_id=606243941]
+custom_minimum_size = Vector2(66, 66)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -102.0
+offset_top = 24.0
+offset_right = -36.0
+offset_bottom = 90.0
+grow_horizontal = 0
+theme_override_styles/normal = SubResource("StyleBoxTexture_normal")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_pressed")
+theme_override_styles/hover = SubResource("StyleBoxTexture_hover")
 
 [node name="SettingsOverlay" parent="." unique_id=1820970403 instance=ExtResource("3_settings")]
 visible = false
