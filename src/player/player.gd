@@ -84,9 +84,15 @@ func _on_deactivate() -> void:
 		if child is RigidBody2D:
 			child.freeze = true
 
-## damage taken
-func take_damage(_damage: float, _place: RigidBody2D, damage_multiplier: float = 1.0) -> void:
+## damage taken. [param source] is the object that caused the hit, used for the first-hit slow motion.
+func take_damage(_damage: float, _place: RigidBody2D, damage_multiplier: float = 1.0, source: Object = null) -> void:
+	register_hit(source)
 	_apply_damage(_damage, _place, INF, damage_multiplier)
+
+## Lets [SlowMotion] know [param source] hit the player, even when it deals no damage.
+func register_hit(source: Object) -> void:
+	if is_active:
+		SlowMotion.register_hit(source)
 
 func _apply_damage(
 	_damage: float,
@@ -286,6 +292,7 @@ func _on_body_part_body_entered(body: Node, body_part: RigidBody2D) -> void:
 	
 	if hit_prop:
 		body.item.lose_durability()
+		register_hit(body.item)
 
 	_apply_damage(impact_damage, body_part, MAX_WALL_COLLISION_DAMAGE)
 

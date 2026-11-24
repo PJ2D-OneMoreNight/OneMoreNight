@@ -102,6 +102,9 @@ func _ready() -> void:
 	# Initialize debug overlay with self reference for inspection
 	debug_ui.setup(self)
 
+func _exit_tree() -> void:
+	SlowMotion.reset()
+
 func _unhandled_input(event: InputEvent) -> void:
 	# Toggle pause / options menu
 	if event.is_action_pressed("ui_cancel"):
@@ -221,6 +224,7 @@ func start() -> void:
 		return
 	if not _capture_pre_run_item_placements():
 		return
+	SlowMotion.reset()
 	_update_item_multipliers()
 	has_started = true
 	player_idle_time = 0.0
@@ -498,6 +502,7 @@ func _handle_player_idle_timeout() -> void:
 		_on_restart_button_pressed()
 
 func _stop_run_physics() -> void:
+	SlowMotion.reset()
 	for item in map.placed_items:
 		if is_instance_valid(item):
 			item.deactivate()
@@ -695,6 +700,7 @@ func _on_restart_button_pressed() -> void:
 			LevelManager.MAX_RESTARTS_PER_LEVEL - LevelManager.restarts_used_this_level
 		)
 	DamageManager.reset_current_level()
+	SlowMotion.reset()
 	_restore_pre_run_placement()
 
 ## Reinstantiates all items back to their pre-run positions, orientations, and states.
