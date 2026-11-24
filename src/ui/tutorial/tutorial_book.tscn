@@ -36,7 +36,7 @@ theme_override_constants/separation = 40
 alignment = 1
 
 [node name="PageContent" type="RichTextLabel" parent="VBox/Body"]
-custom_minimum_size = Vector2(440, 0)
+custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
 size_flags_vertical = 4
 fit_content = true
@@ -48,7 +48,7 @@ scroll_active = true
 
 [node name="PageIcon" type="TextureRect" parent="VBox/Body"]
 visible = false
-custom_minimum_size = Vector2(340, 0)
+custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5

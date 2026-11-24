@@ -19,9 +19,18 @@ signal back_past_start
 @onready var previous_button: Button = $VBox/Footer/PreviousButton
 @onready var next_button: Button = $VBox/Footer/NextButton
 
-## Each page is a Dictionary with "title" (String), "text" (BBCode String) and optional "icon" (Texture2D).
+## Layout of the animation spritesheets in assets/tutorial (recorded gameplay clips).
+const ANIMATION_COLUMNS: int = 10
+const ANIMATION_ROWS: int = 6
+const ANIMATION_FPS: float = 12.0
+
+## Each page is a Dictionary with "title" (String), "text" (BBCode String) and optionally
+## "icon" (Texture2D) or "animation" (path to a spritesheet, loaded when the page is shown).
 var pages: Array[Dictionary] = []
 var current_page: int = 0
+
+var _animation_atlas: AtlasTexture = null
+var _animation_time: float = 0.0
 
 
 func _ready() -> void:
@@ -31,6 +40,18 @@ func _ready() -> void:
 	previous_button.pressed.connect(_go_to_page.bind(-1))
 	next_button.pressed.connect(_go_to_page.bind(1))
 	_update_page()
+
+
+func _process(delta: float) -> void:
+	if _animation_atlas == null or not is_visible_in_tree():
+		return
+	_animation_time += delta
+	var frame := int(_animation_time * ANIMATION_FPS) % (ANIMATION_COLUMNS * ANIMATION_ROWS)
+	var frame_size := _animation_atlas.region.size
+	_animation_atlas.region.position = Vector2(
+		(frame % ANIMATION_COLUMNS) * frame_size.x,
+		(frame / ANIMATION_COLUMNS) * frame_size.y
+	)
 
 
 func _build_pages() -> Array[Dictionary]:
@@ -65,6 +86,9 @@ func _update_page() -> void:
 	page_title.text = page.get("title", "")
 	page_content.text = page.get("text", "")
 	var icon: Texture2D = page.get("icon", null)
+	_animation_atlas = _load_animation(page.get("animation", ""))
+	if _animation_atlas != null:
+		icon = _animation_atlas
 	page_icon.texture = icon
 	page_icon.visible = icon != null
 	page_counter.text = "%d / %d" % [current_page + 1, pages.size()]
@@ -74,3 +98,20 @@ func _update_page() -> void:
 		next_button.text = next_section_label if not next_section_label.is_empty() else "Finish"
 	else:
 		next_button.text = "Next"
+
+
+func _load_animation(path: String) -> AtlasTexture:
+	if path.is_empty():
+		return null
+	var sheet := load(path) as Texture2D
+	if sheet == null:
+		push_error("TutorialBook: could not load animation '%s'." % path)
+		return null
+	var atlas := AtlasTexture.new()
+	atlas.atlas = sheet
+	atlas.region = Rect2(Vector2.ZERO, Vector2(
+		sheet.get_width() / float(ANIMATION_COLUMNS),
+		sheet.get_height() / float(ANIMATION_ROWS)
+	))
+	_animation_time = 0.0
+	return atlas

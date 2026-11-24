@@ -1,6 +1,9 @@
 class_name ItemsTutorial
 extends TutorialBook
-## One page per item the player can get, with its name, icon, description and placement.
+## One page per item the player can get, with its name, a clip of it in use, description and placement.
+
+## Recorded clip of each item, named after the item node in snake_case (e.g. holy_sprinkler_sheet.jpg).
+const ANIMATION_PATH: String = "res://assets/tutorial/%s_sheet.jpg"
 
 const SURFACE_NAMES: Dictionary[int, String] = {
 	Item.PlacementSurface.CEILING: "Ceiling",
@@ -19,11 +22,16 @@ func _build_pages() -> Array[Dictionary]:
 		if item == null:
 			push_error("ItemsTutorial: '%s' is not an Item scene." % item_scene.resource_path)
 			continue
-		item_pages.append({
+		var page := {
 			"title": String(item.name).capitalize(),
-			"icon": item.icon_texture,
 			"text": "%s\n\n[b]Placement:[/b] %s" % [item.description, _describe_placement(item.allowed_surfaces)],
-		})
+		}
+		var animation_path := ANIMATION_PATH % String(item.name).to_snake_case()
+		if ResourceLoader.exists(animation_path):
+			page["animation"] = animation_path
+		else:
+			page["icon"] = item.icon_texture
+		item_pages.append(page)
 		item.free()
 	return item_pages
 
