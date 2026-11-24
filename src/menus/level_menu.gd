@@ -728,6 +728,7 @@ func _restore_pre_run_placement() -> void:
 		if item_base_multipliers.has(item_scene.resource_path):
 			item.base_multiplier = item_base_multipliers[item_scene.resource_path]
 		map.add_child(item)
+		item.set_placement_state(item.PlacementState.PLACEABLE)
 		item.deactivate()
 		if item is Player:
 			item.took_damage.connect(_on_player_took_damage)
