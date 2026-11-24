@@ -74,8 +74,7 @@ one_shot = true
 
 [node name="HitAudio" type="AudioStreamPlayer2D" parent="." unique_id=282250136]
 stream = ExtResource("3_silver_mace")
-volume_db = -15.0
-bus = &"sfx"
+bus = &"sfx_silver_mace"
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="body_entered" from="DamageBody/DamageArea" to="." method="_on_damage_area_body_entered"]

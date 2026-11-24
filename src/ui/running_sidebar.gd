@@ -25,9 +25,7 @@ func set_damage(damage: float, target: float) -> void:
 	damage_label.text = "Rank: %s" % [DamageManager.get_rank(damage, target)]
 	damage_progress_bar.max_value = target
 	damage_progress_bar.value = clampf(damage, 0.0, target)
-	
-	if damage >= target:
-		full_meter_particles.show()
+	full_meter_particles.visible = damage >= target
 
 func set_next_level_disabled(disabled: bool) -> void:
 	next_level_button.disabled = disabled

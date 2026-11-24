@@ -6,7 +6,7 @@ extends Node
 const SfxPitch = preload("res://src/audio/sfx_pitch.gd")
 const UI_CLICK_GROUP: StringName = &"ui_click"
 const CLICK_SOUND: AudioStream = preload("res://assets/sound_effects/button_click.mp3")
-const INTERFACE_BUS: StringName = &"interface"
+const CLICK_BUS: StringName = &"interface_click"
 ## The click's fundamental is D6 (~1175 Hz). Each pitch drops it onto a note of
 ## the menu theme's key (B-flat major), well below the original pitch:
 ## Eb (-11 st), F (-9 st), G (-7 st), Bb (-4 st). Values are 2^(-st/12).
@@ -19,9 +19,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_player = AudioStreamPlayer.new()
 	_player.stream = CLICK_SOUND
-	_player.bus = INTERFACE_BUS
+	_player.bus = CLICK_BUS
 	_player.max_polyphony = 4
-	_player.volume_db = -25
 	add_child(_player)
 
 	get_tree().node_added.connect(_on_node_added)

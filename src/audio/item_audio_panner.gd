@@ -1,11 +1,9 @@
 class_name ItemAudioPanner extends Node
 
-const SFX_BUS_NAME: StringName = &"sfx"
 const ITEM_SFX_BUS_PREFIX: String = "ItemSFX_"
 
 var map: Map
 var _audio_pan_sources: Dictionary[int, Dictionary] = {}
-var _warned_missing_sfx_bus := false
 
 func _process(_delta: float) -> void:
 	_update_item_audio_panning()
@@ -58,11 +56,10 @@ func _ensure_item_audio_pan_source(audio_player: AudioStreamPlayer2D) -> bool:
 	if _audio_pan_sources.has(instance_id):
 		return true
 
-	var sfx_bus_index := AudioServer.get_bus_index(SFX_BUS_NAME)
-	if sfx_bus_index < 0:
-		if not _warned_missing_sfx_bus:
-			push_warning("ItemAudioPanner: audio bus '%s' was not found; item audio will use its original bus." % SFX_BUS_NAME)
-			_warned_missing_sfx_bus = true
+	# The pan bus sends to the player's own bus (e.g. sfx_crucifix), so that
+	# bus's volume still applies on top of the panning.
+	var target_bus := audio_player.bus
+	if AudioServer.get_bus_index(target_bus) < 0:
 		return false
 
 	var bus_name := "%s%d" % [ITEM_SFX_BUS_PREFIX, instance_id]
@@ -72,7 +69,7 @@ func _ensure_item_audio_pan_source(audio_player: AudioStreamPlayer2D) -> bool:
 	AudioServer.add_bus()
 	var bus_index := AudioServer.get_bus_count() - 1
 	AudioServer.set_bus_name(bus_index, bus_name)
-	AudioServer.set_bus_send(bus_index, SFX_BUS_NAME)
+	AudioServer.set_bus_send(bus_index, target_bus)
 
 	var pan_effect := AudioEffectPanner.new()
 	AudioServer.add_bus_effect(bus_index, pan_effect)
@@ -81,7 +78,7 @@ func _ensure_item_audio_pan_source(audio_player: AudioStreamPlayer2D) -> bool:
 		"bus": bus_name,
 		"effect": pan_effect,
 		"audio_ref": weakref(audio_player),
-		"original_bus": audio_player.bus,
+		"original_bus": target_bus,
 		"original_panning_strength": audio_player.panning_strength,
 	}
 	audio_player.bus = bus_name
