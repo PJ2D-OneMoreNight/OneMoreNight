@@ -1,5 +1,5 @@
 extends Node
-## Slows the whole game down briefly the first time each object hits the player.
+## Slows the whole game down briefly the first time each type of object hits the player.
 ## Physics ticks are raised along with the slowdown so the simulation still steps
 ## every rendered frame and the motion stays smooth.
 
@@ -19,14 +19,15 @@ func _ready() -> void:
 	set_process(false)
 
 
-## Slows the game down if [param source] has not hit the player since the last [method reset].
+## Slows the game down if no object of the same type as [param source] has hit the player
+## since the last [method reset] (e.g. only the first of several garlics triggers it).
 func register_hit(source: Object) -> void:
 	if source == null:
 		return
-	var source_id := source.get_instance_id()
-	if _hit_sources.has(source_id):
+	var source_type := _get_source_type(source)
+	if _hit_sources.has(source_type):
 		return
-	_hit_sources[source_id] = true
+	_hit_sources[source_type] = true
 	_start_slow_motion()
 
 
@@ -34,6 +35,14 @@ func register_hit(source: Object) -> void:
 func reset() -> void:
 	_hit_sources.clear()
 	_stop_slow_motion()
+
+
+## Objects of the same type share their script (every Garlic uses garlic.gd, etc.).
+func _get_source_type(source: Object) -> int:
+	var script: Script = source.get_script()
+	if script != null:
+		return script.get_instance_id()
+	return source.get_instance_id()
 
 
 func _process(_delta: float) -> void:
