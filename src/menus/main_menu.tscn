@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://bl81kmd4mf5h3" path="res://src/ui/settings_overlay.tscn" id="3_settings"]
 [ext_resource type="Texture2D" uid="uid://cl0n1ewfuhxak" path="res://assets/UI/main_menu.png" id="bg_tex"]
 [ext_resource type="Texture2D" uid="uid://d1xmrvvk6al42" path="res://assets/UI/button_config.png" id="4_config"]
-[ext_resource type="Texture2D" path="res://assets/UI/sketches/achievements_medal.svg" id="5_medal"]
 [ext_resource type="PackedScene" path="res://src/ui/achievements_overlay.tscn" id="6_achievements"]
 [ext_resource type="PackedScene" path="res://src/ui/tutorial_overlay.tscn" id="7_tutorial"]
 
@@ -41,18 +40,6 @@ texture = ExtResource("bg_tex")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="AchievementsButton" type="Button" parent="."]
-custom_minimum_size = Vector2(66, 66)
-layout_mode = 1
-offset_left = 36.0
-offset_top = 24.0
-offset_right = 102.0
-offset_bottom = 90.0
-tooltip_text = "Achievements"
-icon = ExtResource("5_medal")
-icon_alignment = 1
-expand_icon = true
-
 [node name="Actions" type="VBoxContainer" parent="." unique_id=244411886]
 layout_mode = 1
 anchors_preset = 2
@@ -76,7 +63,13 @@ custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
 text = "Tutorial"
 
+[node name="AchievementsButton" type="Button" parent="Actions"]
+custom_minimum_size = Vector2(260, 64)
+layout_mode = 2
+text = "Achievements"
+
 [node name="SandboxButton" type="Button" parent="Actions" unique_id=2101725351]
+visible = false
 custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
 text = "Sandbox"

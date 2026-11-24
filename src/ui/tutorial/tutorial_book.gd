@@ -13,8 +13,8 @@ signal back_past_start
 @export var has_previous_section: bool = false
 
 @onready var page_title: Label = $VBox/PageTitle
-@onready var page_icon: TextureRect = $VBox/PageIcon
-@onready var page_content: RichTextLabel = $VBox/PageContent
+@onready var page_icon: TextureRect = $VBox/Body/PageIcon
+@onready var page_content: RichTextLabel = $VBox/Body/PageContent
 @onready var page_counter: Label = $VBox/Footer/PageCounter
 @onready var previous_button: Button = $VBox/Footer/PreviousButton
 @onready var next_button: Button = $VBox/Footer/NextButton

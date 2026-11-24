@@ -29,21 +29,29 @@ text = "Page title"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="PageIcon" type="TextureRect" parent="VBox"]
-visible = false
-custom_minimum_size = Vector2(0, 110)
-layout_mode = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="PageContent" type="RichTextLabel" parent="VBox"]
+[node name="Body" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="PageContent" type="RichTextLabel" parent="VBox/Body"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+size_flags_vertical = 4
+fit_content = true
 theme_override_font_sizes/normal_font_size = 20
 theme_override_font_sizes/italics_font_size = 20
 theme_override_font_sizes/bold_font_size = 20
 bbcode_enabled = true
 scroll_active = true
+
+[node name="PageIcon" type="TextureRect" parent="VBox/Body"]
+visible = false
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Footer" type="HBoxContainer" parent="VBox"]
 layout_mode = 2

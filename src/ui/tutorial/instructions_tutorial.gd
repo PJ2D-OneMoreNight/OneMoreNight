@@ -7,12 +7,14 @@ func _build_pages() -> Array[Dictionary]:
 	return [
 		{
 			"title": "One More Night",
+			"icon": preload("res://assets/tutorial/tutorial1.png"),
 			"text": "Eadgyth is a 400 year old vampire who has seen it all, and she is bored of living forever.\n\n"
 				+ "Over the years, the hunters who came for her left behind a whole collection of weapons. None of them managed to kill her.\n\n"
 				+ "Now she wants to try what they couldn't.",
 		},
 		{
 			"title": "How To Play",
+			"icon": preload("res://assets/tutorial/tutorial2.png"),
 			"text": "Drag items from the shelf into the room.\n"
 				+ "Press play and watch Eadgyth fall into your traps.\n"
 				+ "Deal enough damage to reach the room's target and move on.\n\n"
@@ -20,12 +22,14 @@ func _build_pages() -> Array[Dictionary]:
 		},
 		{
 			"title": "Ranks",
+			"icon": preload("res://assets/tutorial/tutorial3.png"),
 			"text": "Reaching the room's target gives you rank [b]D[/b].\n\n"
 				+ "Deal even more damage to climb to [b]C[/b], [b]B[/b], [b]A[/b] and [b]S[/b].\n\n"
 				+ "The targets get higher in every room.",
 		},
 		{
 			"title": "Multipliers",
+			"icon": preload("res://assets/tutorial/tutorial4.png"),
 			"text": "Each item multiplies the damage it deals. Hits to the head deal extra damage.\n\n"
 				+ "The multipliers are shuffled between your items every room, so the best item changes.\n\n"
 				+ "Using the same item more than once [b]lowers[/b] its multiplier.",
