@@ -10,7 +10,7 @@ const BAR_FILL_BOTTOM_PX: float = 50.0
 const MAX_SECTIONS: int = 16
 
 @onready var settings_button: Button = $VBoxContainer/TopBar/SettingsButton
-@onready var damage_label: Label = $VBoxContainer/ContentMargin/ContentVBox/ScoreSection/DamageLabel
+@onready var damage_label: Label = $VBoxContainer/TopBar/ScoreSection/DamageLabel
 @onready var damage_progress_bar: TextureProgressBar = $VBoxContainer/ContentMargin/ContentVBox/ProgressSection/DamageProgressBar
 @onready var next_level_button: Button = $VBoxContainer/ActionsRow/NextLevelButton
 @onready var restart_button: Button = $VBoxContainer/ActionsRow/RestartButton
@@ -59,7 +59,6 @@ func set_damage(damage: float, target: float) -> void:
 	section_ratios.resize(MAX_SECTIONS) # array uniform needs its full length
 	var bar_material := damage_progress_bar.material as ShaderMaterial
 	bar_material.set_shader_parameter("sections", section_ratios)
-	print(section_ratios)
 	bar_material.set_shader_parameter("section_count", section_count)
 
 	# Particles
