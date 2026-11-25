@@ -4,9 +4,14 @@
 [ext_resource type="Texture2D" uid="uid://d1xmrvvk6al42" path="res://assets/UI/button_config.png" id="2_560m1"]
 [ext_resource type="Texture2D" uid="uid://bpmdk81fnec17" path="res://assets/UI/scoreboard.png" id="3_o835d"]
 [ext_resource type="Texture2D" uid="uid://bgkalwd8lg0xf" path="res://assets/items/garlic_bomb/frame0000.png" id="3_pmnn5"]
+[ext_resource type="Texture2D" uid="uid://6ey1yppu4v4g" path="res://assets/UI/cross_health_empty.png" id="4_ac206"]
+[ext_resource type="Shader" uid="uid://b14cw6ov0qk5x" path="res://resources/shaders/progress_sections.gdshader" id="4_att1j"]
 [ext_resource type="PackedScene" uid="uid://ctho11ijuf3dc" path="res://src/levels/full_meter_blood_particles.tscn" id="5_560m1"]
+[ext_resource type="Texture2D" uid="uid://x7rbf2n034e7" path="res://assets/UI/cross_health_full.png" id="5_att1j"]
 [ext_resource type="Texture2D" uid="uid://c1gvu5363umsp" path="res://assets/UI/button_skip.png" id="5_ay6nh"]
+[ext_resource type="Texture2D" uid="uid://byvxuuabjq46y" path="res://assets/UI/cross_health_full_mask.png" id="5_nhkmm"]
 [ext_resource type="Texture2D" uid="uid://bilru7wt6dj6h" path="res://assets/UI/button_restart.png" id="7_ay6nh"]
+[ext_resource type="Texture2D" uid="uid://d1bopkfqa1h2j" path="res://assets/UI/cross_health_shine.png" id="7_bfime"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_560m1"]
 texture = ExtResource("2_560m1")
@@ -27,6 +32,17 @@ modulate_color = Color(1.1189815, 1.1189815, 1.1189815, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bbrdl"]
 texture = ExtResource("3_o835d")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ac206"]
+shader = ExtResource("4_att1j")
+shader_parameter/mask = ExtResource("5_nhkmm")
+shader_parameter/mask_alpha_threshold = 0.5
+shader_parameter/sections = PackedFloat32Array(0.572, 0.658, 0.756, 0.87, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/section_count = 4
+shader_parameter/fill_bottom_px = 0.0
+shader_parameter/fill_top_px = 0.0
+shader_parameter/line_color = Color(0.21960784, 1, 0, 0.7647059)
+shader_parameter/line_width = 5.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ac206"]
 texture = ExtResource("5_ay6nh")
@@ -134,7 +150,8 @@ layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 3
 
-[node name="DamageProgressBar" type="ProgressBar" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection" unique_id=1199017932]
+[node name="DamageProgressBar" type="TextureProgressBar" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection" unique_id=633711318]
+material = SubResource("ShaderMaterial_ac206")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -142,21 +159,33 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 max_value = 1000.0
-step = 1.0
+value = 875.0
 fill_mode = 3
+texture_under = ExtResource("4_ac206")
+texture_progress = ExtResource("5_att1j")
 
-[node name="FullMeterParticles" type="Node2D" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection" unique_id=1937302247]
+[node name="TextureRect" type="TextureRect" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection/DamageProgressBar" unique_id=995341445]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("7_bfime")
+
+[node name="FullMeterParticlesA" type="Node2D" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection" unique_id=1937302247]
 visible = false
 position = Vector2(-1010, -178)
 
-[node name="FullMeterBloodParticles" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection/FullMeterParticles" unique_id=232879167 instance=ExtResource("5_560m1")]
-position = Vector2(1119, 197)
-
-[node name="FullMeterBloodParticles2" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection/FullMeterParticles" unique_id=1179940223 instance=ExtResource("5_560m1")]
+[node name="FullMeterBloodParticles2" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection/FullMeterParticlesA" unique_id=1179940223 instance=ExtResource("5_560m1")]
 position = Vector2(1033, 280)
 
-[node name="FullMeterBloodParticles3" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection/FullMeterParticles" unique_id=1057198493 instance=ExtResource("5_560m1")]
+[node name="FullMeterBloodParticles3" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection/FullMeterParticlesA" unique_id=1057198493 instance=ExtResource("5_560m1")]
 position = Vector2(1205, 281)
+
+[node name="FullMeterParticlesS" type="Node2D" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection" unique_id=1243796022]
+visible = false
+position = Vector2(-1010, -178)
+
+[node name="FullMeterBloodParticles" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection/FullMeterParticlesS" unique_id=232879167 instance=ExtResource("5_560m1")]
+position = Vector2(1119, 197)
 
 [node name="ActionsRow" type="HBoxContainer" parent="VBoxContainer" unique_id=1992016984]
 layout_mode = 2
@@ -189,6 +218,7 @@ text = "Restart"
 icon = ExtResource("3_pmnn5")
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=117841195]
+visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_right = 260
