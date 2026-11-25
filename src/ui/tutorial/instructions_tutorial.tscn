@@ -1,8 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://blr21b48cxu3g"]
 
 [ext_resource type="PackedScene" path="res://src/ui/tutorial/tutorial_book.tscn" id="1_book"]
-[ext_resource type="Script" path="res://src/ui/tutorial/instructions_tutorial.gd" id="2_script"]
+[ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="2_28f1o"]
+[ext_resource type="Script" uid="uid://ca4xpq8ah18ki" path="res://src/ui/tutorial/instructions_tutorial.gd" id="2_script"]
 
-[node name="InstructionsTutorial" instance=ExtResource("1_book")]
+[node name="InstructionsTutorial" unique_id=1630173488 instance=ExtResource("1_book")]
+theme = ExtResource("2_28f1o")
 script = ExtResource("2_script")
 next_section_label = "Items"
