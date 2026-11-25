@@ -572,7 +572,7 @@ func _finish_drag(global_mouse_pos: Vector2) -> void:
 	# If multi-placement is allowed, spawn another instance immediately
 	if not was_placed_item and equipped_scene != null:
 		_clear_drag_state()
-		_spawn_equipped_preview()
+		_spawn_equipped_preview(target_rotation)
 	else:
 		_clear_drag_state()
 
@@ -596,7 +596,8 @@ func _select_item(item: Item) -> void:
 func _deselect_item() -> void:
 	_select_item(null)
 
-func _spawn_equipped_preview() -> void:
+## Spawns the next item of the equipped scene, optionally pre-rotated to [param initial_rotation].
+func _spawn_equipped_preview(initial_rotation: int = 0) -> void:
 	if equipped_scene == null:
 		return
 
@@ -610,6 +611,8 @@ func _spawn_equipped_preview() -> void:
 		item.base_multiplier = item_base_multipliers[equipped_scene.resource_path]
 
 	map.add_child(item)
+	if item.can_rotate:
+		item.set_orientation(initial_rotation, map.CELL_SIZE)
 	start_dragging(item)
 
 func _clear_drag_state() -> void:
