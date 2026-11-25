@@ -59,8 +59,7 @@ shape = SubResource("PlayerTriggerShape")
 
 [node name="CrucifixAudio" type="AudioStreamPlayer2D" parent="." unique_id=1415115241]
 stream = ExtResource("5_crucifix")
-volume_db = 10.0
-bus = &"sfx"
+bus = &"sfx_crucifix"
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="body_entered" from="TriggerArea" to="." method="_on_trigger_area_body_entered"]

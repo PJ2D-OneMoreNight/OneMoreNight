@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cdj1io0y206cs"
-path="res://.godot/imported/cross_health.png-a5360c0ec7d2a5fc3024b01373ce3cea.ctex"
+uid="uid://q2eafoefwiw3"
+path="res://.godot/imported/garlic_sheet.jpg-7a1ba8cf90559c51abd7f61f22271485.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/UI/cross_health.png"
-dest_files=["res://.godot/imported/cross_health.png-a5360c0ec7d2a5fc3024b01373ce3cea.ctex"]
+source_file="res://assets/tutorial/garlic_sheet.jpg"
+dest_files=["res://.godot/imported/garlic_sheet.jpg-7a1ba8cf90559c51abd7f61f22271485.ctex"]
 
 [params]
 

@@ -1,43 +1,43 @@
 class_name TutorialOverlay
 extends Control
+## Tutorial shown from the main menu: the Instructions section followed by the Items section.
 
-const PAGE_COUNT: int = 8
-
-@onready var page_title: Label = $Panel/Margin/VBox/Header/Title
-@onready var page_content: Label = $Panel/Margin/VBox/PageContent
-@onready var page_counter: Label = $Panel/Margin/VBox/Footer/PageCounter
 @onready var close_button: Button = $Panel/Margin/VBox/Header/CloseButton
-@onready var previous_button: Button = $Panel/Margin/VBox/Footer/PreviousButton
-@onready var next_button: Button = $Panel/Margin/VBox/Footer/NextButton
-
-var current_page: int = 0
+@onready var instructions_tab: Button = $Panel/Margin/VBox/Header/InstructionsTab
+@onready var items_tab: Button = $Panel/Margin/VBox/Header/ItemsTab
+@onready var instructions: TutorialBook = $Panel/Margin/VBox/Sections/InstructionsTutorial
+@onready var items: TutorialBook = $Panel/Margin/VBox/Sections/ItemsTutorial
 
 
 func _ready() -> void:
 	close_button.pressed.connect(hide)
-	previous_button.pressed.connect(_go_to_page.bind(-1))
-	next_button.pressed.connect(_go_to_page.bind(1))
-	_update_page()
+	instructions_tab.pressed.connect(_show_instructions.bind(true))
+	items_tab.pressed.connect(_show_items.bind(true))
+	instructions.next_past_end.connect(_show_items.bind(true))
+	items.back_past_start.connect(_show_instructions.bind(false))
+	items.next_past_end.connect(hide)
+	_show_instructions(true)
 
 
 func open() -> void:
-	current_page = 0
-	_update_page()
+	_show_instructions(true)
 	show()
 
 
-func _go_to_page(direction: int) -> void:
-	if direction > 0 and current_page == PAGE_COUNT - 1:
-		hide()
-		return
-	current_page = clampi(current_page + direction, 0, PAGE_COUNT - 1)
-	_update_page()
+func _show_instructions(from_start: bool) -> void:
+	_select_section(instructions, instructions_tab, from_start)
 
 
-func _update_page() -> void:
-	# TODO: replace with the real tutorial content for each page.
-	page_title.text = "TUTORIAL %d" % (current_page + 1)
-	page_content.text = ""
-	page_counter.text = "%d / %d" % [current_page + 1, PAGE_COUNT]
-	previous_button.disabled = current_page == 0
-	next_button.text = "Finish" if current_page == PAGE_COUNT - 1 else "Next"
+func _show_items(from_start: bool) -> void:
+	_select_section(items, items_tab, from_start)
+
+
+func _select_section(section: TutorialBook, tab: Button, from_start: bool) -> void:
+	instructions.visible = section == instructions
+	items.visible = section == items
+	instructions_tab.button_pressed = tab == instructions_tab
+	items_tab.button_pressed = tab == items_tab
+	if from_start:
+		section.open_at_start()
+	else:
+		section.open_at_end()

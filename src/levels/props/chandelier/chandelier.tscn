@@ -80,51 +80,15 @@ item = NodePath("..")
 metadata/_custom_type_script = "uid://l2t8jpvmj8jw"
 metadata/_edit_group_ = true
 
-[node name="PointLight2D" type="PointLight2D" parent="Lights" unique_id=2100937599]
-position = Vector2(41, 6)
-energy = 0.2
-texture = SubResource("GradientTexture2D_5kbuw")
-texture_scale = 30.24
-
-[node name="PointLight2D2" type="PointLight2D" parent="Lights" unique_id=69639415]
-position = Vector2(-41, 6)
-energy = 0.2
-texture = SubResource("GradientTexture2D_5kbuw")
-texture_scale = 30.24
-
 [node name="PointLight2D3" type="PointLight2D" parent="Lights" unique_id=556551266]
 position = Vector2(70, 38)
-energy = 0.2
+energy = 0.6
 texture = SubResource("GradientTexture2D_5kbuw")
 texture_scale = 30.24
 
 [node name="PointLight2D4" type="PointLight2D" parent="Lights" unique_id=1076302150]
 position = Vector2(-70, 38)
-energy = 0.2
-texture = SubResource("GradientTexture2D_5kbuw")
-texture_scale = 30.24
-
-[node name="PointLight2D5" type="PointLight2D" parent="Lights" unique_id=1679492808]
-position = Vector2(53, 35)
-energy = 0.2
-texture = SubResource("GradientTexture2D_5kbuw")
-texture_scale = 30.24
-
-[node name="PointLight2D6" type="PointLight2D" parent="Lights" unique_id=1625618388]
-position = Vector2(-53, 35)
-energy = 0.2
-texture = SubResource("GradientTexture2D_5kbuw")
-texture_scale = 30.24
-
-[node name="PointLight2D7" type="PointLight2D" parent="Lights" unique_id=884562373]
-position = Vector2(25, 40)
-energy = 0.2
-texture = SubResource("GradientTexture2D_5kbuw")
-texture_scale = 30.24
-
-[node name="PointLight2D8" type="PointLight2D" parent="Lights" unique_id=1211044378]
-position = Vector2(-25, 40)
-energy = 0.2
+energy = 0.6
 texture = SubResource("GradientTexture2D_5kbuw")
 texture_scale = 30.24
 
@@ -146,12 +110,11 @@ one_shot = true
 
 [node name="GlassShatteringAudio" type="AudioStreamPlayer2D" parent="." unique_id=883075437]
 stream = ExtResource("5_glass")
-volume_db = -10.0
-bus = &"sfx"
+bus = &"sfx_chandelier_glass"
 
 [node name="MetalHitAudio" type="AudioStreamPlayer2D" parent="." unique_id=1240863977]
 stream = ExtResource("6_metal_hit")
-bus = &"sfx"
+bus = &"sfx_chandelier_metal"
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="body_entered" from="Pole" to="." method="_on_metal_body_entered"]

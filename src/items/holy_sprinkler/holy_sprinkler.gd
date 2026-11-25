@@ -22,7 +22,8 @@ const MAP_COLLISION_MASK: int = 2
 ## Re-entering restarts the count.
 @export var min_active_time: float = 1.0
 ## Extra volume (dB) of the burning sound for each body part hurt in the same
-## damage tick, after the first one. The base volume is the BurningAudio's.
+## damage tick, after the first one. The base volume comes from the
+## sfx_holy_sprinkler_burning audio bus.
 @export var burning_db_per_part: float = 1.0
 
 @onready var back_sprite: Sprite2D = $BackSprite
