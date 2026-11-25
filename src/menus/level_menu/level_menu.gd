@@ -125,18 +125,19 @@ func _start_level() -> bool:
 	placement_hud.show()
 	running_hud.set_next_level_disabled(true)
 
-	_populate_inventory()
+	# Multipliers are only shuffled at the very start of the game and after an item swap.
+	_populate_inventory(item_base_multipliers.is_empty())
 	return true
 
 
 ## Fills the inventory from ItemsManager and hooks up its spawners to the current map.
-func _populate_inventory() -> void:
+## [param reshuffle_multipliers] picks new base multipliers for the items, otherwise the old ones are kept.
+func _populate_inventory(reshuffle_multipliers: bool) -> void:
 	inventory.clear_item_spawners()
 	inventory.map = map
 	inventory.populate(ItemsManager.item_scenes)
-	placement_hud.enable()
 	_connect_item_spawners()
-	_initialize_item_base_multipliers()
+	_initialize_item_base_multipliers(reshuffle_multipliers)
 	_update_item_multipliers()
 	_update_action_buttons()
 
@@ -169,6 +170,9 @@ func _on_advance_pressed() -> void:
 		level_advance_menu.show_current_level()
 		is_transitioning = false
 		return
+	# _start_level enables the placement HUD. Undo that before the next draw so it never shows enabled.
+	if item_swap_pending:
+		placement_hud.disable()
 	# Let the real level draw once underneath the zoomed preview before the menu goes away.
 	await get_tree().process_frame
 	level_advance_menu.close()
@@ -226,7 +230,7 @@ func _on_item_change_finished(swapped_item: bool) -> void:
 	if swapped_item:
 		increase_damage_multipliers(0.1)
 		# Rebuild the inventory so the new item and the new multipliers are used.
-		_populate_inventory()
+		_populate_inventory(true)
 	placement_hud.enable()
 	_update_action_buttons()
 	is_transitioning = false
@@ -401,9 +405,10 @@ func _has_player() -> bool:
 			return true
 	return false
 
-func _initialize_item_base_multipliers() -> void:
-	item_base_multipliers.clear()
-	if inventory != null:
+func _initialize_item_base_multipliers(reshuffle: bool = true) -> void:
+	if reshuffle:
+		item_base_multipliers.clear()
+	if inventory != null and reshuffle:
 		var shuffled_multipliers := DamageManager.damage_multipliers.duplicate()
 		shuffled_multipliers.shuffle()
 		var spawners := inventory.get_item_spawners()
