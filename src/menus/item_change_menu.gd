@@ -58,6 +58,7 @@ func _on_button_dropped(_button: ItemChangeButton, item_scene: PackedScene) -> v
 		return
 
 	ItemsManager.item_scenes[spawner_index] = item_scene
+	inventory.replace_item(hovered, item_scene)
 	_return_to_level(true)
 
 

@@ -18,6 +18,20 @@ const ITEMS_PER_INVENTORY: int = 4
 
 @export var map: Map
 
+func enable():
+	start_button.disabled = false
+	clear_grid_button.disabled = false
+	
+	for spawner in get_item_spawners():
+		spawner.disabled = false
+
+func disable():
+	start_button.disabled = true
+	clear_grid_button.disabled = true
+	
+	for spawner in get_item_spawners():
+		spawner.disabled = true
+
 func populate(item_pool: Array[PackedScene]) -> void:
 	if map == null:
 		push_error("Inventory: map is not assigned.")

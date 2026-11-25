@@ -39,6 +39,8 @@ var has_started := false
 var level_completed := false
 ## True while the level advance menu is zooming in or out. Gameplay input is ignored.
 var is_transitioning := false
+## Set when a level was completed. The item swap menu opens once the next level has zoomed in.
+var item_swap_pending := false
 var default_next_level_text: String = ""
 var item_base_multipliers: Dictionary = {}
 var player_idle_time: float = 0.0
@@ -60,7 +62,7 @@ func _ready() -> void:
 	item_change_menu.inventory = inventory
 	default_next_level_text = running_hud.next_level_button.text
 	running_hud.hide()
-	placement_hud.hide()
+	placement_hud.disable()
 	item_change_layer.hide()
 
 	# Options menu callbacks
@@ -123,15 +125,20 @@ func _start_level() -> bool:
 	placement_hud.show()
 	running_hud.set_next_level_disabled(true)
 
-	# Populate inventory and hook item spawners
+	_populate_inventory()
+	return true
+
+
+## Fills the inventory from ItemsManager and hooks up its spawners to the current map.
+func _populate_inventory() -> void:
 	inventory.clear_item_spawners()
 	inventory.map = map
 	inventory.populate(ItemsManager.item_scenes)
+	placement_hud.enable()
 	_connect_item_spawners()
 	_initialize_item_base_multipliers()
 	_update_item_multipliers()
 	_update_action_buttons()
-	return true
 
 
 ## Removes the current level and everything tied to it. LevelMenu itself stays loaded.
@@ -144,8 +151,8 @@ func _unload_level() -> void:
 	has_started = false
 	level_completed = false
 
-	inventory.clear_item_spawners()
 	item_audio_panner.map = null
+	inventory.map = null
 	for child in level_container.get_children():
 		level_container.remove_child(child)
 		child.queue_free()
@@ -165,29 +172,39 @@ func _on_advance_pressed() -> void:
 	# Let the real level draw once underneath the zoomed preview before the menu goes away.
 	await get_tree().process_frame
 	level_advance_menu.close()
-	is_transitioning = false
+	if item_swap_pending:
+		# Stays transitioning (no gameplay input) until the player swaps an item or skips.
+		item_swap_pending = false
+		_open_item_swap()
+	else:
+		is_transitioning = false
+
+
+## Shows the swap menu over the freshly loaded level, with the inventory as the drop target.
+func _open_item_swap() -> void:
+	placement_hud.disable()
+	item_change_menu.open()
+	item_change_layer.show()
 
 func increase_damage_multipliers(val: float):
 	for i in range(len(DamageManager.damage_multipliers)):
 		DamageManager.damage_multipliers[i] += val
 	
 
-## The player finished the swap menu: zoom the level out to the advance menu and move on to the next one.
-func _on_item_change_finished(swapped_item: bool) -> void:
-	if swapped_item:
-		increase_damage_multipliers(0.1)
-	
+## The level is done: zoom it out into the advance menu and move on to the next level.
+## The item swap follows once the player clicks advance and the next level has zoomed in.
+func _complete_level() -> void:
 	if is_transitioning:
 		return
 	is_transitioning = true
-	item_change_layer.hide()
 
 	# Hide the player and the UI, then take a picture of what is left of the level.
 	for item in map.placed_items:
 		if is_instance_valid(item) and item is Player:
 			item.hide()
-	placement_hud.hide()
 	running_hud.hide()
+	placement_hud.show()
+	placement_hud.disable()
 	map.hide_outline()
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
@@ -198,7 +215,20 @@ func _on_item_change_finished(swapped_item: bool) -> void:
 	await get_tree().create_timer(0.5).timeout
 	if not LevelManager.advance_to_next_level():
 		push_error("LevelMenu: could not advance to the next level.")
+	item_swap_pending = true
 	level_advance_menu.show_current_level()
+	is_transitioning = false
+
+
+## The player swapped an item or skipped: hand control back for item placement.
+func _on_item_change_finished(swapped_item: bool) -> void:
+	item_change_layer.hide()
+	if swapped_item:
+		increase_damage_multipliers(0.1)
+		# Rebuild the inventory so the new item and the new multipliers are used.
+		_populate_inventory()
+	placement_hud.enable()
+	_update_action_buttons()
 	is_transitioning = false
 
 
@@ -477,10 +507,7 @@ func _on_next_level_button_pressed() -> void:
 			return
 		return
 		
-	placement_hud.show()
-	running_hud.hide()
-	item_change_menu.open()
-	item_change_layer.show()
+	_complete_level()
 
 func _input(event: InputEvent) -> void:
 	if get_tree().paused or has_started or map == null or is_transitioning or level_advance_menu.visible:
