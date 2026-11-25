@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bwtrqlgi7iw7t"]
 
 [ext_resource type="Script" uid="uid://cw764bc0nmk8b" path="res://src/menus/item_change_menu.gd" id="1_menu"]
+[ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="1_pd537"]
 
 [node name="ItemChangeMenu" type="Control" unique_id=707771814]
 layout_mode = 3
@@ -10,6 +11,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme = ExtResource("1_pd537")
 script = ExtResource("1_menu")
 metadata/_edit_vertical_guides_ = [638.0, 230.0, 1050.0, 2064.0]
 
