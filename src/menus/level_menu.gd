@@ -36,8 +36,6 @@ var equipped_scene: PackedScene = null
 var equipped_spawner: ItemSpawner = null
 var has_started := false
 var level_completed := false
-var current_rank: String = "-"
-var rank_initialized := false
 var item_base_multipliers: Dictionary = {}
 var player_idle_time: float = 0.0
 var idle_timeout_in_progress: bool = false
@@ -64,10 +62,12 @@ func _ready() -> void:
 	# Setup target damage threshold and HUD displays
 	damage_target = DamageManager.get_threshold_for_level(LevelManager.current_level_number)
 	running_hud.damage_progress_bar.max_value = damage_target
+	if not sandbox_mode:
+		running_hud.set_restarts_remaining(
+			LevelManager.MAX_RESTARTS_PER_LEVEL - LevelManager.restarts_used_this_level
+		)
 	if LevelManager.is_last_level():
 		running_hud.set_next_level_text("Finish")
-	if not sandbox_mode and LevelManager.restarts_used_this_level >= LevelManager.MAX_RESTARTS_PER_LEVEL:
-		running_hud.set_restart_text("Give up")
 	DamageManager.start_level()
 	_connect_player_damage_signals()
 	_on_player_took_damage(0.0)
@@ -350,7 +350,10 @@ func _capture_pre_run_item_placements() -> bool:
 func _on_player_took_damage(damage: float) -> void:
 	if has_started:
 		player_idle_time = 0.0
+	var old_rank := running_hud.damage_label.text
 	running_hud.set_damage(damage, damage_target)
+	if damage > 0.0 and running_hud.damage_label.text != old_rank:
+		SFX_PITCH.play_sfx(threshold_scream_audio)
 	var reached_threshold := damage >= damage_target
 	level_completed = reached_threshold
 	running_hud.set_next_level_disabled(not level_completed)
@@ -450,6 +453,7 @@ func _set_item_grid_visibility(show_grids: bool) -> void:
 
 ## Checks if the player ragdoll has settled to stop the run or advance.
 func _update_player_idle_timer(delta: float) -> void:
+	running_hud.time_label.visible = false
 	if not has_started or idle_timeout_in_progress:
 		return
 
@@ -570,7 +574,7 @@ func _finish_drag(global_mouse_pos: Vector2) -> void:
 	# If multi-placement is allowed, spawn another instance immediately
 	if not was_placed_item and equipped_scene != null:
 		_clear_drag_state()
-		_spawn_equipped_preview()
+		_spawn_equipped_preview(target_rotation)
 	else:
 		_clear_drag_state()
 
@@ -594,7 +598,8 @@ func _select_item(item: Item) -> void:
 func _deselect_item() -> void:
 	_select_item(null)
 
-func _spawn_equipped_preview() -> void:
+## Spawns the next item of the equipped scene, optionally pre-rotated to [param initial_rotation].
+func _spawn_equipped_preview(initial_rotation: int = 0) -> void:
 	if equipped_scene == null:
 		return
 
@@ -608,6 +613,8 @@ func _spawn_equipped_preview() -> void:
 		item.base_multiplier = item_base_multipliers[equipped_scene.resource_path]
 
 	map.add_child(item)
+	if item.can_rotate:
+		item.set_orientation(initial_rotation, map.CELL_SIZE)
 	start_dragging(item)
 
 func _clear_drag_state() -> void:
@@ -687,8 +694,10 @@ func _on_restart_button_pressed() -> void:
 			push_error("LevelMenu: could not open the lose screen (error %d)." % lose_error)
 		return
 
-	if not sandbox_mode and LevelManager.restarts_used_this_level >= LevelManager.MAX_RESTARTS_PER_LEVEL:
-		running_hud.set_restart_text("Give up")
+	if not sandbox_mode:
+		running_hud.set_restarts_remaining(
+			LevelManager.MAX_RESTARTS_PER_LEVEL - LevelManager.restarts_used_this_level
+		)
 	DamageManager.reset_current_level()
 	_restore_pre_run_placement()
 
@@ -727,6 +736,7 @@ func _restore_pre_run_placement() -> void:
 		if item_base_multipliers.has(item_scene.resource_path):
 			item.base_multiplier = item_base_multipliers[item_scene.resource_path]
 		map.add_child(item)
+		item.set_placement_state(item.PlacementState.PLACEABLE)
 		item.deactivate()
 		if item is Player:
 			item.took_damage.connect(_on_player_took_damage)
@@ -744,8 +754,6 @@ func _restore_pre_run_placement() -> void:
 	_clear_drag_state()
 	if map.hide_on_start:
 		map.hide_outline()
-	current_rank = "-"
-	rank_initialized = false
 	_on_player_took_damage(0.0)
 	running_hud.hide()
 	placement_hud.show()

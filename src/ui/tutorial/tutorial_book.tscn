@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/tutorial/tutorial_book.gd" id="1_script"]
+
+[node name="TutorialBook" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_script")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="PageTitle" type="Label" parent="VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "Page title"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Body" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="PageContent" type="RichTextLabel" parent="VBox/Body"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+size_flags_vertical = 4
+fit_content = true
+theme_override_font_sizes/normal_font_size = 20
+theme_override_font_sizes/italics_font_size = 20
+theme_override_font_sizes/bold_font_size = 20
+bbcode_enabled = true
+scroll_active = true
+
+[node name="PageIcon" type="TextureRect" parent="VBox/Body"]
+visible = false
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Footer" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="PreviousButton" type="Button" parent="VBox/Footer"]
+custom_minimum_size = Vector2(140, 48)
+layout_mode = 2
+text = "Back"
+
+[node name="PageCounter" type="Label" parent="VBox/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "1 / 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NextButton" type="Button" parent="VBox/Footer"]
+custom_minimum_size = Vector2(140, 48)
+layout_mode = 2
+text = "Next"

@@ -75,7 +75,7 @@ size = Vector2(96, 40)
 script = ExtResource("1_script")
 icon_texture = ExtResource("2_y040u")
 multiplier_reduction = 0.15
-allowed_surfaces = 6
+allowed_surfaces = 7
 description = "A set of sharp spikes. They are somewhat effective against vampires, but almost any creature succumbs to a stake through their heart."
 rope_point = Vector2(39, 0)
 metadata/_edit_horizontal_guides_ = [64.0]
@@ -103,8 +103,7 @@ wait_time = 0.5
 
 [node name="StakesAudio" type="AudioStreamPlayer2D" parent="." unique_id=755244641]
 stream = ExtResource("7_stakes")
-volume_db = -5.0
-bus = &"sfx"
+bus = &"sfx_spikes"
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="animation_finished" from="AnimatedSprite2D" to="." method="_on_sprite_animation_finished"]

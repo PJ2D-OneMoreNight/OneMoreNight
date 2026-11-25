@@ -34,7 +34,7 @@ script = ExtResource("7_audio_panner")
 [node name="ThresholdScreamAudio" type="AudioStreamPlayer" parent="." unique_id=864924660]
 process_mode = 1
 stream = ExtResource("8_scream")
-bus = &"sfx"
+bus = &"sfx_threshold_scream"
 
 [node name="Background" type="Node2D" parent="." unique_id=1661499164]
 process_mode = 1
