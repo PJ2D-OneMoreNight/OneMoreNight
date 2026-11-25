@@ -37,6 +37,9 @@ var equipped_scene: PackedScene = null
 var equipped_spawner: ItemSpawner = null
 var has_started := false
 var level_completed := false
+## True while the level advance menu is zooming in or out. Gameplay input is ignored.
+var is_transitioning := false
+var default_next_level_text: String = ""
 var item_base_multipliers: Dictionary = {}
 var player_idle_time: float = 0.0
 var idle_timeout_in_progress: bool = false
@@ -53,27 +56,12 @@ var drag_original_rotation := 0
 
 
 func _ready() -> void:
-	if not _load_level_instance():
-		return
-	item_audio_panner.map = map
-
 	inventory = placement_hud.inventory
 	item_change_menu.inventory = inventory
-
-	# Setup target damage threshold and HUD displays
-	damage_target = DamageManager.get_threshold_for_level(LevelManager.current_level_number)
-	running_hud.damage_progress_bar.max_value = damage_target
-	if not sandbox_mode:
-		running_hud.set_restarts_remaining(
-			LevelManager.MAX_RESTARTS_PER_LEVEL - LevelManager.restarts_used_this_level
-		)
-	if LevelManager.is_last_level():
-		running_hud.set_next_level_text("Finish")
-	DamageManager.start_level()
-	_connect_player_damage_signals()
-	_on_player_took_damage(0.0)
+	default_next_level_text = running_hud.next_level_button.text
 	running_hud.hide()
-	placement_hud.show()
+	placement_hud.hide()
+	item_change_layer.hide()
 
 	# Options menu callbacks
 	options_menu.resumed.connect(close_options)
@@ -88,24 +76,140 @@ func _ready() -> void:
 	running_hud.next_level_pressed.connect(_on_next_level_button_pressed)
 	running_hud.restart_pressed.connect(_on_restart_button_pressed)
 	running_hud.opened_options.connect(open_options)
-	running_hud.set_next_level_disabled(true)
 	if sandbox_mode:
 		running_hud.next_level_button.hide()
 
+	# Item swap callbacks
+	item_change_menu.finished.connect(_on_item_change_finished)
+
+	# Initialize debug overlay with self reference for inspection
+	debug_ui.setup(self)
+
+	if sandbox_mode:
+		_start_level()
+		return
+
+	# This scene is never reloaded between levels. The level advance menu and the levels
+	# take turns on screen, and the menu moves LevelManager forward after each completed level.
+	level_advance_menu.advance_pressed.connect(_on_advance_pressed)
+	level_advance_menu.open()
+
+
+## Sets up the level selected in LevelManager: instantiates it, resets the per-level state and
+## fills the inventory. Returns false if the level could not be loaded.
+func _start_level() -> bool:
+	if not _load_level_instance():
+		return false
+	item_audio_panner.map = map
+
+	has_started = false
+	level_completed = false
+	pre_run_item_placements.clear()
+	player_idle_time = 0.0
+	idle_timeout_in_progress = false
+
+	# Setup target damage threshold and HUD displays
+	damage_target = DamageManager.get_threshold_for_level(LevelManager.current_level_number)
+	running_hud.damage_progress_bar.max_value = damage_target
+	if not sandbox_mode:
+		running_hud.set_restarts_remaining(
+			LevelManager.MAX_RESTARTS_PER_LEVEL - LevelManager.restarts_used_this_level
+		)
+	running_hud.set_next_level_text("Finish" if LevelManager.is_last_level() else default_next_level_text)
+	DamageManager.start_level()
+	_connect_player_damage_signals()
+	_on_player_took_damage(0.0)
+	running_hud.hide()
+	placement_hud.show()
+	running_hud.set_next_level_disabled(true)
+
 	# Populate inventory and hook item spawners
+	inventory.clear_item_spawners()
 	inventory.map = map
 	inventory.populate(ItemsManager.item_scenes)
 	_connect_item_spawners()
 	_initialize_item_base_multipliers()
 	_update_item_multipliers()
 	_update_action_buttons()
+	return true
 
-	# Initialize debug overlay with self reference for inspection
-	debug_ui.setup(self)
 
-	# Level advance menu shows every time a level is loaded (game start and between rounds)
-	if not sandbox_mode:
-		level_advance_menu.open()
+## Removes the current level and everything tied to it. LevelMenu itself stays loaded.
+func _unload_level() -> void:
+	dragging_item = null
+	selected_item = null
+	equipped_scene = null
+	_set_equipped_spawner(null)
+	_clear_drag_state()
+	has_started = false
+	level_completed = false
+
+	inventory.clear_item_spawners()
+	item_audio_panner.map = null
+	for child in level_container.get_children():
+		level_container.remove_child(child)
+		child.queue_free()
+	map = null
+
+
+## Zooms the level advance menu into the level that is now selected in LevelManager.
+func _on_advance_pressed() -> void:
+	if is_transitioning:
+		return
+	is_transitioning = true
+	await level_advance_menu.zoom_in()
+	if not _start_level():
+		level_advance_menu.show_current_level()
+		is_transitioning = false
+		return
+	# Let the real level draw once underneath the zoomed preview before the menu goes away.
+	await get_tree().process_frame
+	level_advance_menu.close()
+	is_transitioning = false
+
+func increase_damage_multipliers(val: float):
+	for i in range(len(DamageManager.damage_multipliers)):
+		DamageManager.damage_multipliers[i] += val
+	
+
+## The player finished the swap menu: zoom the level out to the advance menu and move on to the next one.
+func _on_item_change_finished(swapped_item: bool) -> void:
+	if swapped_item:
+		increase_damage_multipliers(0.1)
+	
+	if is_transitioning:
+		return
+	is_transitioning = true
+	item_change_layer.hide()
+
+	# Hide the player and the UI, then take a picture of what is left of the level.
+	for item in map.placed_items:
+		if is_instance_valid(item) and item is Player:
+			item.hide()
+	placement_hud.hide()
+	running_hud.hide()
+	map.hide_outline()
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var snapshot := _capture_level_snapshot()
+
+	_unload_level()
+	await level_advance_menu.zoom_out(snapshot)
+	await get_tree().create_timer(0.5).timeout
+	if not LevelManager.advance_to_next_level():
+		push_error("LevelMenu: could not advance to the next level.")
+	level_advance_menu.show_current_level()
+	is_transitioning = false
+
+
+## Returns a picture of the screen area that the level occupies.
+func _capture_level_snapshot() -> Texture2D:
+	var image := get_viewport().get_texture().get_image()
+	var pixels_per_unit := float(image.get_width()) / get_viewport_rect().size.x
+	var region := Rect2i(Vector2i.ZERO, Vector2i((LevelAdvanceMenu.LEVEL_RECT.size * pixels_per_unit).round()))
+	region = region.intersection(Rect2i(Vector2i.ZERO, image.get_size()))
+	return ImageTexture.create_from_image(image.get_region(region))
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Toggle pause / options menu
@@ -121,7 +225,7 @@ func _process(_delta: float) -> void:
 
 	_update_map_outline_visibility()
 
-	if is_instance_valid(dragging_item):
+	if map != null and is_instance_valid(dragging_item):
 		_update_drag_preview(get_global_mouse_position())
 
 func _physics_process(delta: float) -> void:
@@ -164,7 +268,7 @@ func _connect_item_spawners() -> void:
 
 ## Handles an item spawned via an inventory button click.
 func _on_item_spawner_spawned(item: Item, scene: PackedScene, spawner: ItemSpawner) -> void:
-	if has_started or level_advance_menu.visible:
+	if has_started or is_transitioning or level_advance_menu.visible:
 		item.queue_free()
 		return
 	if item is Player:
@@ -375,10 +479,11 @@ func _on_next_level_button_pressed() -> void:
 		
 	placement_hud.show()
 	running_hud.hide()
+	item_change_menu.open()
 	item_change_layer.show()
 
 func _input(event: InputEvent) -> void:
-	if get_tree().paused or has_started or level_advance_menu.visible:
+	if get_tree().paused or has_started or map == null or is_transitioning or level_advance_menu.visible:
 		return
 
 	if event.is_action_pressed("rotate_item"):
@@ -432,7 +537,9 @@ func _input(event: InputEvent) -> void:
 
 ## Displays grid border when an item is selected or actively being positioned.
 func _update_map_outline_visibility() -> void:
-	if has_started or map == null:
+	if map == null:
+		return
+	if has_started:
 		map.hide_outline()
 		_set_item_grid_visibility(false)
 		return

@@ -9,8 +9,7 @@
 [ext_resource type="Script" uid="uid://cuh5rd1ebio5n" path="res://src/audio/item_audio_panner.gd" id="7_audio_panner"]
 [ext_resource type="AudioStream" uid="uid://bwgd7muolcyoh" path="res://assets/sound_effects/scream.wav" id="8_scream"]
 [ext_resource type="PackedScene" uid="uid://bwtrqlgi7iw7t" path="res://src/menus/item_change_menu.tscn" id="10_76ppi"]
-
-[ext_resource type="PackedScene" path="res://src/menus/level_advance_menu.tscn" id="11_advance"]
+[ext_resource type="PackedScene" uid="uid://jeyykl6h82f8" path="res://src/menus/level_advance_menu.tscn" id="11_advance"]
 
 [sub_resource type="Gradient" id="Gradient_0dno5"]
 colors = PackedColorArray(0.07058824, 0.011764706, 0.011764706, 1, 0.12941177, 0.003921569, 0.003921569, 1)
@@ -85,10 +84,10 @@ grow_horizontal = 1
 grow_vertical = 1
 size_flags_vertical = 4
 
-[node name="LevelAdvanceLayer" type="CanvasLayer" parent="."]
+[node name="LevelAdvanceLayer" type="CanvasLayer" parent="." unique_id=1111624924]
 layer = 3
 
-[node name="LevelAdvanceMenu" parent="LevelAdvanceLayer" instance=ExtResource("11_advance")]
+[node name="LevelAdvanceMenu" parent="LevelAdvanceLayer" unique_id=1254022631 instance=ExtResource("11_advance")]
 visible = false
 
 [node name="OptionsLayer" type="CanvasLayer" parent="." unique_id=2094413607]

@@ -47,6 +47,12 @@ func populate(item_pool: Array[PackedScene]) -> void:
 		shelf_slots[index].add_child(spawner)
 		spawner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+## Removes every spawner from the shelves so the inventory can be populated again.
+func clear_item_spawners() -> void:
+	for spawner in get_item_spawners():
+		spawner.get_parent().remove_child(spawner)
+		spawner.queue_free()
+
 func get_item_spawners() -> Array[ItemSpawner]:
 	var spawners: Array[ItemSpawner] = []
 	for shelf_slot in _get_shelf_slots():
