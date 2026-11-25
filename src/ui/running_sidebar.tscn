@@ -228,7 +228,6 @@ text = "Restart"
 icon = ExtResource("3_pmnn5")
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=117841195]
-visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_right = 260
