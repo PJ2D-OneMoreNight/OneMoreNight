@@ -27,6 +27,7 @@ var inventory: Inventory
 @onready var threshold_scream_audio: AudioStreamPlayer = $ThresholdScreamAudio
 @onready var item_change_layer: CanvasLayer = $ItemChangeLayer
 @onready var item_change_menu: ItemChangeMenu = $ItemChangeLayer/ItemChangeMenu
+@onready var level_advance_menu: LevelAdvanceMenu = $LevelAdvanceLayer/LevelAdvanceMenu
 
 # Draging and Selection variables
 
@@ -102,6 +103,10 @@ func _ready() -> void:
 	# Initialize debug overlay with self reference for inspection
 	debug_ui.setup(self)
 
+	# Level advance menu shows every time a level is loaded (game start and between rounds)
+	if not sandbox_mode:
+		level_advance_menu.open()
+
 func _unhandled_input(event: InputEvent) -> void:
 	# Toggle pause / options menu
 	if event.is_action_pressed("ui_cancel"):
@@ -159,7 +164,7 @@ func _connect_item_spawners() -> void:
 
 ## Handles an item spawned via an inventory button click.
 func _on_item_spawner_spawned(item: Item, scene: PackedScene, spawner: ItemSpawner) -> void:
-	if has_started:
+	if has_started or level_advance_menu.visible:
 		item.queue_free()
 		return
 	if item is Player:
@@ -373,7 +378,7 @@ func _on_next_level_button_pressed() -> void:
 	item_change_layer.show()
 
 func _input(event: InputEvent) -> void:
-	if get_tree().paused or has_started:
+	if get_tree().paused or has_started or level_advance_menu.visible:
 		return
 
 	if event.is_action_pressed("rotate_item"):
