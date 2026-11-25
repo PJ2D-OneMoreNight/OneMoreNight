@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://brkw88ugf7tg6"]
 
-[ext_resource type="Script" uid="uid://bwvthsmf4une1" path="res://src/menus/sandbox.gd" id="1_script"]
-[ext_resource type="PackedScene" uid="uid://byfsbgmm0bx2f" path="res://src/menus/level_menu.tscn" id="2_level_menu"]
+[ext_resource type="Script" uid="uid://bwvthsmf4une1" path="res://src/menus/sandbox/sandbox.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://byfsbgmm0bx2f" path="res://src/menus/level_menu/level_menu.tscn" id="2_level_menu"]
 
 [node name="Sandbox" type="Node2D" unique_id=1662601633]
 script = ExtResource("1_script")

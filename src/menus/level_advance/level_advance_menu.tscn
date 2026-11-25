@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://jeyykl6h82f8"]
 
-[ext_resource type="Script" uid="uid://dog2fffa0s1mx" path="res://src/menus/level_advance_menu.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dog2fffa0s1mx" path="res://src/menus/level_advance/level_advance_menu.gd" id="1_script"]
 
 [node name="LevelAdvanceMenu" type="Control" unique_id=658473948 groups=["ui_click"]]
 layout_mode = 3

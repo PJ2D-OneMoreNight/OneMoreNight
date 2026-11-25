@@ -2,9 +2,9 @@ class_name LevelMenu extends Node2D
 
 ## Threshold (in pixels) of mouse movement needed to trigger a drag gesture for an existing item.
 const DRAG_THRESHOLD: float = 8.0
-const WIN_SCENE_PATH: String = "res://src/menus/win_menu.tscn"
-const LOSE_SCENE_PATH: String = "res://src/menus/lose_menu.tscn"
-const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu.tscn"
+const WIN_SCENE_PATH: String = "res://src/menus/win/win_menu.tscn"
+const LOSE_SCENE_PATH: String = "res://src/menus/lose/lose_menu.tscn"
+const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu/main_menu.tscn"
 const PLAYER_IDLE_TIMEOUT: float = 5.0
 const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
 const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")

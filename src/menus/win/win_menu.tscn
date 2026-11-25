@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bqhdnwccyd1y8"]
 
-[ext_resource type="Script" uid="uid://blhauqkmnh1dk" path="res://src/menus/win_menu.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://blhauqkmnh1dk" path="res://src/menus/win/win_menu.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://cl0n1ewfuhxak" path="res://assets/UI/main_menu.png" id="bg_tex"]
 
 [node name="WinMenu" type="Control" unique_id=1903465181 groups=["ui_click"]]
