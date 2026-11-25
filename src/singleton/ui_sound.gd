@@ -5,7 +5,7 @@ extends Node
 
 const SfxPitch = preload("res://src/audio/sfx_pitch.gd")
 const UI_CLICK_GROUP: StringName = &"ui_click"
-const CLICK_SOUND: AudioStream = preload("res://assets/sound_effects/button_click.mp3")
+const CLICK_SOUND: AudioStream = preload("res://assets/sound_effects/button_click.wav")
 const CLICK_BUS: StringName = &"interface_click"
 ## The click's fundamental is D6 (~1175 Hz). Each pitch drops it onto a note of
 ## the menu theme's key (B-flat major), well below the original pitch:
