@@ -10,15 +10,28 @@ config_version=5
 
 [application]
 
-config/name="PJ2D"
-run/main_scene="uid://cah1tmomddkqb"
+config/name="One More Night"
+config/version="0.3.1"
+run/main_scene="res://src/menus/cutscenes/team_intro.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/show_image=false
 config/icon="res://icon.svg"
+
+[audio]
+
+buses/default_bus_layout="uid://cc40p0ryd43cb"
 
 [autoload]
 
 DebugManager="*uid://8kdhis6c5xcp"
 ItemsManager="*res://src/singleton/items_manager.gd"
+LevelManager="*res://src/singleton/level_manager.gd"
+DamageManager="*res://src/singleton/damage_manager.gd"
+AudioSettings="*res://src/singleton/audio_settings.gd"
+UiSound="*res://src/singleton/ui_sound.gd"
+MenuMusic="*res://src/menus/menu_music.tscn"
+BloodManager="*uid://ufuysrufnipp"
 
 [display]
 
@@ -64,6 +77,7 @@ DEBUG_TOGGLE_PHYSICS={
 2d_physics/layer_1="player"
 2d_physics/layer_2="map"
 2d_physics/layer_3="item"
+2d_physics/layer_4="prop"
 
 [physics]
 
@@ -77,3 +91,4 @@ common/physics_ticks_per_second=90
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true

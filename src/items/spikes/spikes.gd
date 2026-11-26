@@ -17,13 +17,14 @@ const DRAIN_INTERVAL: float = 0.1
 const DRAIN_AMOUNT: int = 1
 const FREEZE_DURATION: float = 0.2
 const SLOW_SPEED: float = 25.0
-const INITIAL_IMPALE_DAMAGE: float = 10.0
+const INITIAL_IMPALE_DAMAGE: float = 5.0
 const TICK_DAMAGE: float = 2.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var trigger_area: Area2D = $TriggerArea
 @onready var timer: Timer = $Timer
 @onready var damage_timer: Timer = $DamageTimer
+@onready var stakes_audio: AudioStreamPlayer2D = $StakesAudio
 
 var _state: State = State.READY
 var _overlapping_parts: Array[PlayerPart] = []
@@ -64,11 +65,12 @@ func _physics_process(delta: float) -> void:
 			var time_left: float = _frozen_parts[part] - delta
 			if time_left <= 0.0:
 				_frozen_parts.erase(part)
-				part.set_deferred("freeze", false)
+				part.set_deferred("sleeping", false)
 			else:
 				_frozen_parts[part] = time_left
 				part.linear_velocity = Vector2.ZERO
 				part.angular_velocity = 0.0
+				part.sleeping = true
 		else:
 			part.linear_velocity = part.linear_velocity.limit_length(SLOW_SPEED)
 			part.angular_velocity = clampf(part.angular_velocity, -1.0, 1.0)
@@ -91,6 +93,10 @@ func _on_deactivate() -> void:
 	sprite.play(&"retracted")
 	trigger_area.set_deferred("monitoring", false)
 
+func make_sprite() -> void:
+	sprite.play("extended")
+	scale = Vector2(1.8, 1.8)
+
 func _trigger_spikes() -> void:
 	if _state == State.DISABLED:
 		return
@@ -99,6 +105,7 @@ func _trigger_spikes() -> void:
 	timer.start(EXTEND_DURATION)
 	damage_timer.start()
 	sprite.play(&"extend")
+	SFX_PITCH.play_sfx_2d(stakes_audio)
 	_slow_player()
 
 	for part in _overlapping_parts:
@@ -153,12 +160,12 @@ func _on_trigger_area_body_entered(body: Node2D) -> void:
 		_stick_part(part)
 
 func _on_trigger_area_body_exited(body: Node2D) -> void:
-	var member := body as RigidBody2D
+	var member := body as PlayerPart
 	if member != null:
 		_overlapping_parts.erase(member)
 		_frozen_parts.erase(member)
 		if _stuck_parts.has(member):
-			member.set_deferred("freeze", false)
+			member.set_deferred("sleeping", false)
 			_stuck_parts.erase(member)
 
 	if _state == State.DISABLED:
@@ -183,26 +190,28 @@ func _on_damage_timer_timeout() -> void:
 	for part in _stuck_parts:
 		if is_instance_valid(part) and is_instance_valid(part.player):
 			var player: Player = part.player
-			player.take_damage(TICK_DAMAGE, part)
+			player.take_damage(TICK_DAMAGE, part, multiplier)
 
 func _stick_part(member: PlayerPart) -> void:
 	if not is_instance_valid(member):
 		return
 	member.linear_velocity = Vector2.ZERO
 	member.angular_velocity = 0.0
-	member.set_deferred("freeze", true)
+	# Sleeping keeps the ragdoll body dynamic, avoiding Rapier sweep invalidation
+	# when a jointed body is frozen during an active contact callback.
+	member.set_deferred("sleeping", true)
 	_frozen_parts[member] = FREEZE_DURATION
 	if not _stuck_parts.has(member):
 		_stuck_parts.append(member)
 		
 		var player := member.player
 		if player != null:
-			player.take_damage(INITIAL_IMPALE_DAMAGE, member)
+			player.take_damage(INITIAL_IMPALE_DAMAGE, member, multiplier)
 
 func _release_stuck_parts() -> void:
 	for part in _stuck_parts:
 		if is_instance_valid(part):
-			part.set_deferred("freeze", false)
+			part.set_deferred("sleeping", false)
 	_stuck_parts.clear()
 	_frozen_parts.clear()
 
