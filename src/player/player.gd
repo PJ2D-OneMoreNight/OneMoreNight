@@ -291,8 +291,9 @@ func _on_body_part_body_entered(body: Node, body_part: RigidBody2D) -> void:
 		return
 	
 	if hit_prop:
-		body.item.lose_durability()
-		register_hit(body.item)
+		# Props (e.g. the chandelier) only trigger the slow motion once they are destroyed.
+		if body.item.lose_durability() <= 0:
+			register_hit(body.item)
 
 	_apply_damage(impact_damage, body_part, MAX_WALL_COLLISION_DAMAGE)
 
