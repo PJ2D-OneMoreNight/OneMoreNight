@@ -42,6 +42,7 @@ func _on_trigger_area_body_entered(body: Node2D) -> void:
 		var direction = Vector2.UP + direction_side
 		direction = direction.normalized()
 		player.apply_knockback_direction(part, direction, JUMP_FORCE, 0, true)
+		player.register_hit(self)
 	else: # Prop behavior
 		var direction_side = Vector2(part.global_position.x - sprite.global_position.x, 0) * 0.003
 		var direction = Vector2.UP + direction_side
