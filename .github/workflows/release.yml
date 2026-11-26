@@ -63,17 +63,56 @@ jobs:
           mkdir -p addons/godot-rapier2d
           cp -a "$(dirname "$extension")/." addons/godot-rapier2d/
 
+      - name: Set up Java for Android export
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK and Godot Android settings
+        run: |
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null || true
+          "$sdkmanager" "platform-tools" "build-tools;35.0.1" "platforms;android-35" "cmdline-tools;latest"
+
+          # Debug keystore used to sign the APK (sideloadable build)
+          keystore="$RUNNER_TEMP/debug.keystore"
+          keytool -genkeypair -v \
+            -keystore "$keystore" \
+            -storepass android -keypass android \
+            -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$sdk"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+          sed -i 's/^          //' "$HOME/.config/godot/editor_settings-4.7.tres"
+
       - name: Import project resources
         run: godot --headless --editor --path . --import
 
-      - name: Export Windows and Linux builds
+      - name: Export Windows, Linux, Android and Web builds
         run: |
-          mkdir -p exports/windows exports/linux dist
+          mkdir -p exports/windows exports/linux exports/android exports/web dist
           godot --headless --path . --export-release "Windows Desktop" exports/windows/PJ2D.exe
           godot --headless --path . --export-release "Linux" exports/linux/PJ2D.x86_64
+          godot --headless --path . --export-debug "Android" exports/android/OneMoreNight.apk
+          godot --headless --path . --export-release "Web" exports/web/index.html
           chmod +x exports/linux/PJ2D.x86_64
           (cd exports/windows && zip -qr ../../dist/OneMoreNight-windows-x86_64.zip .)
           (cd exports/linux && zip -qr ../../dist/OneMoreNight-linux-x86_64.zip .)
+          cp exports/android/OneMoreNight.apk dist/OneMoreNight-android-arm64.apk
+          (cd exports/web && zip -qr ../../dist/OneMoreNight-web.zip .)
 
       - name: Create GitHub release
         env:
@@ -86,4 +125,6 @@ jobs:
             --target "$GITHUB_SHA" \
             --generate-notes \
             dist/OneMoreNight-windows-x86_64.zip \
-            dist/OneMoreNight-linux-x86_64.zip
+            dist/OneMoreNight-linux-x86_64.zip \
+            dist/OneMoreNight-android-arm64.apk \
+            dist/OneMoreNight-web.zip
