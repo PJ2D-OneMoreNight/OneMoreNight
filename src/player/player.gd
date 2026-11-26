@@ -3,12 +3,10 @@ class_name Player extends Item
 const HIT_BLOOD_PARTICLES = preload("res://src/player/hit_blood_particles.tscn")
 const BLOOD_SPATTER = preload("res://src/player/blood_spatter.tscn")
 
-@onready var body_lower: RigidBody2D = $BodyLower
-@onready var left_arm_lower: RigidBody2D = $LeftArmLower
-@onready var right_arm_lower: RigidBody2D = $RightArmLower
-@onready var head: RigidBody2D = $Head
-@onready var left_leg_lower: RigidBody2D = $LeftLegLower
-@onready var body_upper: RigidBody2D = $BodyUpper
+@onready var bat: Node2D = $Bat
+@onready var head: PlayerPart = $BodyParts/Head
+@onready var body_upper: PlayerPart = $BodyParts/BodyUpper
+@onready var body_parts: Node2D = $BodyParts
 
 var is_active: bool = false
 var dragged_body: RigidBody2D = null
@@ -41,14 +39,13 @@ func _init() -> void:
 
 func _ready() -> void:
 	super._ready()
-	for child in get_children():
-		if child is RigidBody2D:
-			var body_part := child as RigidBody2D
-			body_part.input_event.connect(_on_body_part_input_event.bind(body_part))
-			body_part.contact_monitor = true
-			body_part.max_contacts_reported = MAX_REPORTED_CONTACTS
-			body_part.body_entered.connect(Callable(self, "_on_body_part_body_entered").bind(body_part))
-			_last_body_velocities[body_part] = body_part.linear_velocity
+	for body_part in get_body_parts():
+		body_part.input_event.connect(_on_body_part_input_event.bind(body_part))
+		body_part.contact_monitor = true
+		body_part.max_contacts_reported = MAX_REPORTED_CONTACTS
+		body_part.body_entered.connect(Callable(self, "_on_body_part_body_entered").bind(body_part))
+		_last_body_velocities[body_part] = body_part.linear_velocity
+	bat.hide()
 	
 	debug_velocity_overlay = Node2D.new()
 	debug_velocity_overlay.name = "DebugVelocityOverlay"
@@ -64,25 +61,45 @@ func _ready() -> void:
 func lose_durability(_amount: int = 1, _show_bar: bool = false) -> int:
 	return durability
 
+func get_body_parts() -> Array[PlayerPart]:
+	var res: Array[PlayerPart] = []
+	for child in body_parts.get_children():
+		if child is PlayerPart:
+			res.append(child)
+	return res
+
 func _on_activate() -> void:
 	is_active = true
 	z_index = 100
-	set_physics_process(true)
 	
-	for child in get_children():
-		if child is RigidBody2D:
-			var body_part := child as RigidBody2D
-			_last_body_velocities[body_part] = body_part.linear_velocity
-			body_part.freeze = false
+	_start_enter_animation()
 
 func _on_deactivate() -> void:
 	is_active = false
 	_release_dragged_body()
 	set_physics_process(false)
 	
-	for child in get_children():
-		if child is RigidBody2D:
-			child.freeze = true
+	for child in get_body_parts():
+		child.freeze = true
+
+func _start_enter_animation() -> void:
+	body_parts.hide()
+	bat.show()
+	
+	bat.move_to(body_upper.position)
+
+func _on_bat_move_ended() -> void:
+	_on_enter_animation_ended()
+
+func _on_enter_animation_ended() -> void:
+	body_parts.show()
+	
+	# Turn on physics
+	set_physics_process(true)
+	
+	for body_part in get_body_parts():
+		_last_body_velocities[body_part] = body_part.linear_velocity
+		body_part.freeze = false
 
 ## damage taken
 func take_damage(_damage: float, _place: RigidBody2D, damage_multiplier: float = 1.0) -> void:
@@ -156,10 +173,9 @@ func get_current_global_position() -> Vector2:
 	var pos: Vector2 = Vector2.ZERO
 	var n_parts: int = 0
 	
-	for child in get_children():
-		if child is RigidBody2D:
-			n_parts += 1
-			pos += child.global_position
+	for child in get_body_parts():
+		n_parts += 1
+		pos += child.global_position
 	
 	if n_parts != 0:
 		pos = pos / n_parts
@@ -167,10 +183,9 @@ func get_current_global_position() -> Vector2:
 	return pos
 
 func multiply_velocity(factor: float) -> void:
-	for child in get_children():
-		if child is RigidBody2D:
-			child.linear_velocity *= factor
-			child.angular_velocity *= factor
+	for child in get_body_parts():
+		child.linear_velocity *= factor
+		child.angular_velocity *= factor
 
 func apply_knockback_direction(
 	member: PlayerPart,
@@ -202,13 +217,12 @@ func apply_knockback_from(
 	apply_knockback_direction(member, direction.normalized(), strength, velocity_factor, uniform)
 
 func _do_knockback(member: PlayerPart, velocity: Vector2, velocity_factor: float = 0.1, uniform: bool = false) -> void:
-	for child in get_children():
-		if child is RigidBody2D:
-			child.linear_velocity *= velocity_factor
-			if child == member or uniform:
-				child.apply_central_impulse(child.mass * velocity * child.gravity_scale)
-			else:
-				child.apply_central_impulse(child.mass * velocity * child.gravity_scale * 0.1)
+	for child in get_body_parts():
+		child.linear_velocity *= velocity_factor
+		if child == member or uniform:
+			child.apply_central_impulse(child.mass * velocity * child.gravity_scale)
+		else:
+			child.apply_central_impulse(child.mass * velocity * child.gravity_scale * 0.1)
 
 func _input(event: InputEvent) -> void:
 	if dragged_body != null and event is InputEventMouseButton:
@@ -220,10 +234,10 @@ func _process(_delta: float) -> void:
 		debug_velocity_overlay.queue_redraw()
 
 func _physics_process(_delta: float) -> void:
-	for child in get_children():
-		if child is RigidBody2D:
-			var body_part := child as RigidBody2D
-			_last_body_velocities[body_part] = body_part.linear_velocity
+	
+	
+	for body_part in get_body_parts():
+		_last_body_velocities[body_part] = body_part.linear_velocity
 
 	if not DebugManager.debug_mode:
 		return
@@ -233,26 +247,14 @@ func _physics_process(_delta: float) -> void:
 		var to_target := target_pos - dragged_body.global_position
 		dragged_body.linear_velocity = to_target * 25.0
 
-	if Input.is_action_pressed("ui_left"):
-		left_arm_lower.apply_force((Vector2.UP + Vector2.LEFT) * 40000)
-	if Input.is_action_pressed("ui_right"):
-		right_arm_lower.apply_force((Vector2.UP + Vector2.RIGHT) * 40000)
-		
-	if Input.is_action_pressed("ui_up"):
-		head.apply_force(Vector2.UP * 40000)
-		
-	if Input.is_action_pressed("ui_down"):
-		left_leg_lower.apply_force(Vector2.UP * 40000)
-
 func _on_debug_mode_toggled(val: bool) -> void:
 	if debug_velocity_overlay != null:
 		debug_velocity_overlay.visible = val
 		if val:
 			debug_velocity_overlay.queue_redraw()
 
-	for child in get_children():
-		if child is RigidBody2D:
-			child.input_pickable = val
+	for child in get_body_parts():
+		child.input_pickable = val
 	if not val:
 		_release_dragged_body()
 
@@ -298,7 +300,7 @@ func _on_debug_velocity_draw() -> void:
 		return
 
 	var arrow_color := Color(1.0, 0.25, 0.25, 0.95)
-	for child in get_children():
+	for child in body_parts.get_children():
 		if child is RigidBody2D:
 			var vel: Vector2 = child.linear_velocity
 			if vel.length_squared() < 4.0:
