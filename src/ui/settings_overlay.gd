@@ -10,6 +10,8 @@ signal closed
 @onready var sfx_value: Label = $Panel/Margin/VBox/AudioControls/SfxRow/SfxValue
 @onready var interface_slider: HSlider = $Panel/Margin/VBox/AudioControls/InterfaceRow/InterfaceSlider
 @onready var interface_value: Label = $Panel/Margin/VBox/AudioControls/InterfaceRow/InterfaceValue
+@onready var drag_and_drop_controls_button: TextureButton = $Panel/Margin/VBox/PlacementControls/VBoxContainer2/DragAndDropControlsButton
+@onready var classic_controls_button: TextureButton = $Panel/Margin/VBox/PlacementControls/VBoxContainer/ClassicControlsButton
 
 var _master_bus_index: int
 var _music_bus_index: int
@@ -26,6 +28,7 @@ func _ready() -> void:
 	music_slider.value_changed.connect(_on_music_volume_changed)
 	sfx_slider.value_changed.connect(_on_sfx_volume_changed)
 	interface_slider.value_changed.connect(_on_interface_volume_changed)
+	_update_control_method_buttons(SettingsManager.get_control_method())
 
 
 func _configure_bus_slider(bus_name: StringName, setting: StringName, slider: HSlider, value_label: Label) -> int:
@@ -35,7 +38,7 @@ func _configure_bus_slider(bus_name: StringName, setting: StringName, slider: HS
 		slider.editable = false
 		return -1
 
-	slider.value = AudioSettings.get_volume(setting)
+	slider.value = SettingsManager.get_volume(setting)
 	_update_volume_label(value_label, slider.value)
 	return bus_index
 
@@ -60,7 +63,7 @@ func _set_bus_volume(bus_index: int, setting: StringName, value: float, value_la
 	if bus_index < 0:
 		return
 
-	AudioSettings.set_volume(setting, value)
+	SettingsManager.set_volume(setting, value)
 	_update_volume_label(value_label, value)
 
 
@@ -69,3 +72,24 @@ func _update_volume_label(value_label: Label, value: float) -> void:
 
 func _on_close_button_pressed() -> void:
 	closed.emit()
+
+
+func _on_classic_controls_button_toggled(toggled_on: bool) -> void:
+	_on_control_method_button_toggled(LevelMenu.PlacementStyle.CLASSIC, toggled_on)
+
+
+func _on_drag_and_drop_controls_button_toggled(toggled_on: bool) -> void:
+	_on_control_method_button_toggled(LevelMenu.PlacementStyle.DRAG_AND_DROP, toggled_on)
+
+
+## Keeps exactly one control method button pressed and saves the chosen method.
+func _on_control_method_button_toggled(style: LevelMenu.PlacementStyle, toggled_on: bool) -> void:
+	if toggled_on:
+		SettingsManager.set_control_method(style)
+	# Turning off the active button is not allowed; re-sync both buttons to the saved method.
+	_update_control_method_buttons(SettingsManager.get_control_method())
+
+
+func _update_control_method_buttons(style: LevelMenu.PlacementStyle) -> void:
+	classic_controls_button.set_pressed_no_signal(style == LevelMenu.PlacementStyle.CLASSIC)
+	drag_and_drop_controls_button.set_pressed_no_signal(style == LevelMenu.PlacementStyle.DRAG_AND_DROP)
