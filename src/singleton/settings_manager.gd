@@ -67,11 +67,11 @@ func set_volume(setting: StringName, value: float) -> void:
 	_save_settings()
 
 
-## Returns the control method used when none is saved: classic on Android, drag-and-drop elsewhere.
+## Returns the control method used when none is saved: drag-and-drop on Android, classic elsewhere.
 static func get_default_control_method() -> LevelMenu.PlacementStyle:
 	if OS.get_name() == "Android":
-		return LevelMenu.PlacementStyle.CLASSIC
-	return LevelMenu.PlacementStyle.DRAG_AND_DROP
+		return LevelMenu.PlacementStyle.DRAG_AND_DROP
+	return LevelMenu.PlacementStyle.CLASSIC
 
 
 func get_control_method() -> LevelMenu.PlacementStyle:
