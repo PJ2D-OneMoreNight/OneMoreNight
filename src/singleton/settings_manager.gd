@@ -22,7 +22,6 @@ const BUS_NAMES: Dictionary = {
 # --- Controls ---
 const CONTROLS_SECTION: String = "controls"
 const CONTROL_METHOD_KEY: String = "control_method"
-const DEFAULT_CONTROL_METHOD: LevelMenu.PlacementStyle = LevelMenu.PlacementStyle.CLASSIC
 ## Saved string names for each placement style, so the file stays readable and stable.
 const CONTROL_METHOD_NAMES: Dictionary = {
 	LevelMenu.PlacementStyle.CLASSIC: "classic",
@@ -30,7 +29,7 @@ const CONTROL_METHOD_NAMES: Dictionary = {
 }
 
 var _config: ConfigFile = ConfigFile.new()
-var _control_method: LevelMenu.PlacementStyle = DEFAULT_CONTROL_METHOD
+var _control_method: LevelMenu.PlacementStyle = get_default_control_method()
 
 
 func _ready() -> void:
@@ -66,6 +65,13 @@ func set_volume(setting: StringName, value: float) -> void:
 	AudioServer.set_bus_volume_db(bus_index, _volume_percent_to_db(value))
 	_config.set_value(SETTINGS_SECTION, String(setting), value)
 	_save_settings()
+
+
+## Returns the control method used when none is saved: classic on Android, drag-and-drop elsewhere.
+static func get_default_control_method() -> LevelMenu.PlacementStyle:
+	if OS.get_name() == "Android":
+		return LevelMenu.PlacementStyle.CLASSIC
+	return LevelMenu.PlacementStyle.DRAG_AND_DROP
 
 
 func get_control_method() -> LevelMenu.PlacementStyle:
