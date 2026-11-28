@@ -56,6 +56,7 @@ func make_sprite() -> void:
 
 func _on_broken() -> void:
 	_collision_active = false
+	background.hide()
 	collision_body.set_deferred("collision_layer", 0)
 	trigger_area.set_deferred("monitoring", false)
 	_restore_prop_collision_masks()
