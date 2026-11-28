@@ -3,67 +3,13 @@
 [ext_resource type="Script" uid="uid://b8pniuofy875c" path="res://src/items/jumper/jumper.gd" id="1_cbhfw"]
 [ext_resource type="Texture2D" uid="uid://qww5dcm4ym7a" path="res://assets/items/jumper/jumper.png" id="3_m8y2n"]
 [ext_resource type="AudioStream" uid="uid://dlo6af3wfsa4r" path="res://assets/sound_effects/jumper.wav" id="4_jumper"]
-[ext_resource type="Shader" uid="uid://ckts8mi7tpoxp" path="res://resources/shaders/smoke_ball.gdshader" id="4_ke2c8"]
+[ext_resource type="Material" uid="uid://b1530hrm7yr0n" path="res://resources/materials/smoke_ball.tres" id="4_p1bk7"]
+[ext_resource type="Texture2D" uid="uid://dkdr5si3eshlq" path="res://resources/textures/smoke_noise_texture.tres" id="5_327wx"]
+[ext_resource type="Material" uid="uid://bwnnkbtfh3bav" path="res://resources/particles/jumper_smoke_particle.tres" id="6_ybpef"]
+[ext_resource type="Material" uid="uid://xccixanhnamd" path="res://resources/particles/jumper_smoke_particle_center.tres" id="7_p1bk7"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nlwiv"]
 size = Vector2(142, 64)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_327wx"]
-shader = ExtResource("4_ke2c8")
-shader_parameter/edge_softness = 0.5430000257925
-shader_parameter/density = 0.79200003762
-shader_parameter/threshold = 0.1770000084075
-shader_parameter/scroll = Vector2(0, 0)
-
-[sub_resource type="Gradient" id="Gradient_c12vc"]
-colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1)
-
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_83sfp"]
-noise_type = 3
-frequency = 0.0248
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_ybpef"]
-width = 100
-height = 100
-generate_mipmaps = false
-noise = SubResource("FastNoiseLite_83sfp")
-color_ramp = SubResource("Gradient_c12vc")
-seamless = true
-
-[sub_resource type="Gradient" id="Gradient_p1bk7"]
-offsets = PackedFloat32Array(0.4526316, 1)
-colors = PackedColorArray(0.5449743, 0.54497427, 0.54497427, 1, 1, 1, 1, 0)
-
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_cefeg"]
-gradient = SubResource("Gradient_p1bk7")
-
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_j6egh"]
-particle_flag_disable_z = true
-angle_min = -172.79999
-angle_max = 230.40001
-spread = 5.0
-initial_velocity_min = -40.0
-initial_velocity_max = 116.189995
-angular_velocity_min = 39.67998
-angular_velocity_max = 107.71998
-gravity = Vector3(0, 0, 0)
-scale_min = 0.099999994
-scale_max = 0.19999999
-color_ramp = SubResource("GradientTexture1D_cefeg")
-
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ke2c8"]
-particle_flag_disable_z = true
-angle_min = -172.79999
-angle_max = 230.40001
-spread = 5.0
-initial_velocity_min = -116.0
-initial_velocity_max = 116.189995
-angular_velocity_min = 39.67998
-angular_velocity_max = 107.71998
-gravity = Vector3(0, 0, 0)
-scale_min = 0.099999994
-scale_max = 0.19999999
-color_ramp = SubResource("GradientTexture1D_cefeg")
 
 [node name="Jumper" type="Node2D" unique_id=1027708780]
 script = ExtResource("1_cbhfw")
@@ -99,39 +45,39 @@ one_shot = true
 stream = ExtResource("4_jumper")
 bus = &"sfx_jumper"
 
-[node name="GPUParticles2D" type="GPUParticles2D" parent="." unique_id=1575741850]
-material = SubResource("ShaderMaterial_327wx")
-position = Vector2(159, 80)
-emitting = false
-amount = 13
-texture = SubResource("NoiseTexture2D_ybpef")
-lifetime = 0.7
-one_shot = true
-explosiveness = 0.87
-process_material = SubResource("ParticleProcessMaterial_j6egh")
-
-[node name="GPUParticles2D2" type="GPUParticles2D" parent="." unique_id=1436025445]
-material = SubResource("ShaderMaterial_327wx")
+[node name="SmokeParticlesLeft" type="GPUParticles2D" parent="." unique_id=1436025445]
+material = ExtResource("4_p1bk7")
 position = Vector2(0, 80)
-rotation = 3.1415927
+rotation = -3.1415925
 emitting = false
 amount = 13
-texture = SubResource("NoiseTexture2D_ybpef")
+texture = ExtResource("5_327wx")
 lifetime = 0.7
 one_shot = true
 explosiveness = 0.87
-process_material = SubResource("ParticleProcessMaterial_j6egh")
+process_material = ExtResource("6_ybpef")
 
-[node name="GPUParticles2D3" type="GPUParticles2D" parent="." unique_id=1407728913]
-material = SubResource("ShaderMaterial_327wx")
+[node name="SmokeParticlesCenter" type="GPUParticles2D" parent="." unique_id=1407728913]
+material = ExtResource("4_p1bk7")
 position = Vector2(80, 80)
 emitting = false
 amount = 13
-texture = SubResource("NoiseTexture2D_ybpef")
+texture = ExtResource("5_327wx")
 lifetime = 0.7
 one_shot = true
 explosiveness = 0.87
-process_material = SubResource("ParticleProcessMaterial_ke2c8")
+process_material = ExtResource("7_p1bk7")
+
+[node name="SmokeParticlesRight" type="GPUParticles2D" parent="." unique_id=1575741850]
+material = ExtResource("4_p1bk7")
+position = Vector2(159, 80)
+emitting = false
+amount = 13
+texture = ExtResource("5_327wx")
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.87
+process_material = ExtResource("6_ybpef")
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="body_entered" from="TriggerArea" to="." method="_on_trigger_area_body_entered"]
