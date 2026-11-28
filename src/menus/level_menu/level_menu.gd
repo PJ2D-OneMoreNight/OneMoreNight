@@ -9,7 +9,14 @@ const PLAYER_IDLE_TIMEOUT: float = 5.0
 const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
 const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 
+## How the player places items on the map.
+## CLASSIC: click a spawner to equip an item (multi-placement, click-to-select, etc).
+## DRAG_AND_DROP: press on a spawner or placed item, drag it, release to drop it.
+enum PlacementStyle { CLASSIC, DRAG_AND_DROP }
+
 @export var sandbox_mode: bool = false
+## Placement style in use. Loaded from SettingsManager and kept in sync with it.
+var placement_style: PlacementStyle = PlacementStyle.CLASSIC
 
 var map: Map
 var damage_target: float
@@ -58,6 +65,9 @@ var drag_original_rotation := 0
 
 
 func _ready() -> void:
+	placement_style = SettingsManager.get_control_method()
+	SettingsManager.control_method_changed.connect(_on_control_method_changed)
+
 	inventory = placement_hud.inventory
 	item_change_menu.inventory = inventory
 	default_next_level_text = running_hud.next_level_button.text
@@ -244,6 +254,17 @@ func _capture_level_snapshot() -> Texture2D:
 	region = region.intersection(Rect2i(Vector2i.ZERO, image.get_size()))
 	return ImageTexture.create_from_image(image.get_region(region))
 
+func _exit_tree() -> void:
+	SlowMotion.reset()
+
+## Switches placement style live (e.g. changed from the options menu mid-level).
+func _on_control_method_changed(style: PlacementStyle) -> void:
+	if style == placement_style:
+		return
+	# Drop any in-progress drag/selection so the old style's state doesn't leak into the new one.
+	_cancel_equipped_item()
+	_deselect_item()
+	placement_style = style
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Toggle pause / options menu
@@ -312,6 +333,10 @@ func _on_item_spawner_spawned(item: Item, scene: PackedScene, spawner: ItemSpawn
 			return
 		item.took_damage.connect(_on_player_took_damage)
 
+	if placement_style == PlacementStyle.DRAG_AND_DROP:
+		_drag_and_drop_spawned(item, scene)
+		return
+
 	# Clicking the same spawner while holding an unplaced item cancels it
 	if equipped_spawner == spawner and dragging_item != null and not is_dragging_placed_item:
 		item.queue_free()
@@ -328,6 +353,19 @@ func _on_item_spawner_spawned(item: Item, scene: PackedScene, spawner: ItemSpawn
 	_update_item_multipliers()
 	# A spawner click selects an item. It does not start a map drag gesture.
 	is_pointer_down = false
+
+## Drag-and-drop style: the spawned item follows the pointer while it is held down.
+func _drag_and_drop_spawned(item: Item, scene: PackedScene) -> void:
+	if is_instance_valid(dragging_item):
+		_cancel_equipped_item()
+	equipped_scene = null
+	if item_base_multipliers.has(scene.resource_path):
+		item.base_multiplier = item_base_multipliers[scene.resource_path]
+	start_dragging(item)
+	_update_item_multipliers()
+	# Pointer is held on the spawner, so the drag gesture is already in progress.
+	is_pointer_down = true
+	drag_gesture_started = true
 
 ## Begins dragging an item (either newly spawned or picked from the map).
 func start_dragging(item: Item) -> void:
@@ -364,6 +402,7 @@ func start() -> void:
 		return
 	if not _capture_pre_run_item_placements():
 		return
+	SlowMotion.reset()
 	_update_item_multipliers()
 	has_started = true
 	player_idle_time = 0.0
@@ -518,6 +557,10 @@ func _input(event: InputEvent) -> void:
 	if get_tree().paused or has_started or map == null or is_transitioning or level_advance_menu.visible:
 		return
 
+	if placement_style == PlacementStyle.DRAG_AND_DROP:
+		_input_drag_and_drop(event)
+		return
+
 	if event.is_action_pressed("rotate_item"):
 		_rotate_action()
 		get_viewport().set_input_as_handled()
@@ -566,6 +609,37 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and is_pointer_down:
 		if not drag_gesture_started and event.position.distance_to(pointer_press_position) >= DRAG_THRESHOLD:
 			drag_gesture_started = true
+
+## Drag-and-drop style input: press picks up an item, release drops it.
+## No equipping, multi-placement, or selection.
+func _input_drag_and_drop(event: InputEvent) -> void:
+	if event.is_action_pressed("rotate_item"):
+		if is_instance_valid(dragging_item):
+			_rotate_dragging_item()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("select_item"):
+		if is_instance_valid(dragging_item):
+			return
+		var global_mouse := get_global_mouse_position()
+		if not map.is_point_inside(global_mouse):
+			return
+		var clicked_item := map.get_item_at(global_mouse)
+		if clicked_item != null:
+			start_dragging(clicked_item)
+			drag_gesture_started = true
+			get_viewport().set_input_as_handled()
+	elif event.is_action_released("select_item"):
+		if is_instance_valid(dragging_item):
+			_finish_drag(get_global_mouse_position())
+			# Placement failed and nothing handled it: drop the item back / discard it.
+			if is_instance_valid(dragging_item):
+				_cancel_equipped_item()
+		is_pointer_down = false
+		drag_gesture_started = false
+	elif event.is_action_pressed("cancel_drag"):
+		if is_instance_valid(dragging_item):
+			_cancel_equipped_item()
+			get_viewport().set_input_as_handled()
 
 ## Displays grid border when an item is selected or actively being positioned.
 func _update_map_outline_visibility() -> void:
@@ -643,6 +717,7 @@ func _handle_player_idle_timeout() -> void:
 		_on_restart_button_pressed()
 
 func _stop_run_physics() -> void:
+	SlowMotion.reset()
 	for item in map.placed_items:
 		if is_instance_valid(item):
 			item.deactivate()
@@ -843,6 +918,7 @@ func _on_restart_button_pressed() -> void:
 			LevelManager.MAX_RESTARTS_PER_LEVEL - LevelManager.restarts_used_this_level
 		)
 	DamageManager.reset_current_level()
+	SlowMotion.reset()
 	_restore_pre_run_placement()
 
 ## Reinstantiates all items back to their pre-run positions, orientations, and states.
