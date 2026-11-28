@@ -47,7 +47,7 @@ func _on_body_entered(body: Node2D) -> void:
 		var player: Player = part.player
 		trigger_area.set_deferred("monitoring", false)
 		player.apply_knockback_from(part, trigger_area.global_position, KNOCKBACK_SPEED)
-		player.take_damage(DAMAGE, part, multiplier)
+		player.take_damage(DAMAGE, part, multiplier, self)
 	else:
 		var direction: Vector2 = (part.global_position - trigger_area.global_position).normalized()
 		if direction.is_zero_approx():
