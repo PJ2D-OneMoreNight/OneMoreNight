@@ -49,7 +49,10 @@ func _on_trigger_area_body_entered(body: Node2D) -> void:
 		direction = direction.normalized()
 		part.linear_velocity *= 0
 		part.apply_central_impulse(part.mass * direction * JUMP_FORCE * part.gravity_scale)
-
+	
+	$GPUParticles2D.restart()
+	$GPUParticles2D2.restart()
+	$GPUParticles2D3G.restart()
 	lose_durability()
 	armed = false
 	cooldown_timer.start()
