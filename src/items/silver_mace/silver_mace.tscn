@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b3u7td4sdx4sw" path="res://src/items/silver_mace/silver_mace.gd" id="1_pbu76"]
 [ext_resource type="Texture2D" uid="uid://clhqf3dac0tda" path="res://assets/items/silver_mace/silver_mace.png" id="2_qlb15"]
+[ext_resource type="Script" uid="uid://cfly3n817koxe" path="res://src/items/silver_mace/speed_trail.gd" id="3_cvyd6"]
 [ext_resource type="AudioStream" uid="uid://d1bvj27qpy77p" path="res://assets/sound_effects/silver_mace.wav" id="3_silver_mace"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_cb5bf"]
@@ -27,6 +28,21 @@ description = "A big mace covered in silver spikes. The hunters sure tried to sw
 rope_point = Vector2(80, 90)
 metadata/_edit_horizontal_guides_ = [160.0]
 metadata/_edit_vertical_guides_ = [160.0]
+
+[node name="Line2D" type="Line2D" parent="." unique_id=1424021081 node_paths=PackedStringArray("target")]
+width = 3.0
+script = ExtResource("3_cvyd6")
+target = NodePath("../DamageBody/Node2D")
+
+[node name="Line2D2" type="Line2D" parent="." unique_id=468679295 node_paths=PackedStringArray("target")]
+width = 3.0
+script = ExtResource("3_cvyd6")
+target = NodePath("../DamageBody/Node2D2")
+
+[node name="Line2D3" type="Line2D" parent="." unique_id=1845458231 node_paths=PackedStringArray("target")]
+width = 3.0
+script = ExtResource("3_cvyd6")
+target = NodePath("../DamageBody/Node2D3")
 
 [node name="DamageBody" type="AnimatableBody2D" parent="." unique_id=1208716692]
 position = Vector2(80, 80)
@@ -67,6 +83,15 @@ offset = Vector2(0, 444)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DamageBody" unique_id=115524806]
 position = Vector2(0, 56)
 shape = SubResource("CapsuleShape2D_qlb15")
+
+[node name="Node2D" type="Marker2D" parent="DamageBody" unique_id=1127917085]
+position = Vector2(0, 66.915)
+
+[node name="Node2D2" type="Marker2D" parent="DamageBody" unique_id=222601048]
+position = Vector2(0, 51.68)
+
+[node name="Node2D3" type="Marker2D" parent="DamageBody" unique_id=603092553]
+position = Vector2(7.195, 60.36)
 
 [node name="CooldownTimer" type="Timer" parent="." unique_id=1967065479]
 wait_time = 0.5
