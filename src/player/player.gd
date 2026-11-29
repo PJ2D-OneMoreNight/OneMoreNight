@@ -1,5 +1,8 @@
 class_name Player extends Item
 
+const HIT_BLOOD_PARTICLES = preload("res://src/player/hit_blood_particles.tscn")
+const BLOOD_SPATTER = preload("res://src/player/blood_spatter.tscn")
+
 @onready var body_lower: RigidBody2D = $BodyLower
 @onready var left_arm_lower: RigidBody2D = $LeftArmLower
 @onready var right_arm_lower: RigidBody2D = $RightArmLower
@@ -18,8 +21,9 @@ const VELOCITY_ARROW_SCALE: float = 0.1
 const CRIT_MULTIPLIER: float = 0.5
 const MAX_REPORTED_CONTACTS: int = 8
 const MIN_WALL_COLLISION_DAMAGE: float = 5.0
-const MAX_WALL_COLLISION_DAMAGE: float = 50.0
-const IMPACT_DAMAGE_SCALE: float = 0.005
+const MAX_WALL_COLLISION_DAMAGE: float = 40.0
+const IMPACT_DAMAGE_SCALE: float = 0.003
+const SPAWN_BODY_BLOOD_SPATTER_CHANCE: float = 0.3
 
 var _last_body_velocities: Dictionary[RigidBody2D, Vector2] = {}
 
@@ -57,7 +61,7 @@ func _ready() -> void:
 	_on_debug_mode_toggled(DebugManager.debug_mode)
 
 # Infinite durability
-func lose_durability(_amount: int = 1) -> int:
+func lose_durability(_amount: int = 1, _show_bar: bool = false) -> int:
 	return durability
 
 func _on_activate() -> void:
@@ -80,19 +84,50 @@ func _on_deactivate() -> void:
 		if child is RigidBody2D:
 			child.freeze = true
 
-## damage taken
-func take_damage(_damage: float, _place: RigidBody2D ) -> void:
-	_apply_damage(_damage, _place, INF)
+## damage taken. [param source] is the object that caused the hit, used for the first-hit slow motion.
+func take_damage(_damage: float, _place: RigidBody2D, damage_multiplier: float = 1.0, source: Object = null) -> void:
+	register_hit(source)
+	_apply_damage(_damage, _place, INF, damage_multiplier)
 
-func _apply_damage(_damage: float, _place: RigidBody2D, damage_limit: float) -> void:
+## Lets [SlowMotion] know [param source] hit the player, even when it deals no damage.
+func register_hit(source: Object) -> void:
+	if is_active:
+		SlowMotion.register_hit(source)
+
+func _apply_damage(
+	_damage: float,
+	_place: PlayerPart,
+	damage_limit: float,
+	damage_multiplier: float = 1.0
+) -> void:
+	if _place.player != self:
+		push_warning("Player: trying to apply damage coming from part not belonging, ignoring...")
+		return
+	
 	var damage_to_apply: float = _damage
 	if _place == head:
 		damage_to_apply *= 1.0 + CRIT_MULTIPLIER
-	var applied_damage: float = clampf(damage_to_apply, 0.0, damage_limit)
+	var applied_damage: float = clampf(damage_to_apply * damage_multiplier, 0.0, damage_limit)
 	damage_taken += applied_damage
 	DamageManager.add_damage(applied_damage)
 	_show_damage_label(_place, applied_damage)
+	_spawn_hit_blood_particle(_place)
+	if randf() < SPAWN_BODY_BLOOD_SPATTER_CHANCE:
+		_place.spawn_blood_spatter(randf() < 0.5)
+	_spawn_blood_spatter(_place)
 	took_damage.emit(damage_taken)
+
+func _spawn_blood_spatter(body_part: RigidBody2D) -> void:
+	var spatter: BloodSpatter = BloodManager.spawn_blood_spatter()
+	spatter.randomize_pattern(false)
+	add_child(spatter)
+	spatter.position = body_part.position
+
+func _spawn_hit_blood_particle(body_part: RigidBody2D) -> void:
+	var particle: GPUParticles2D = BloodManager.spawn_hit_blood_particle()
+	add_child(particle)
+	particle.global_position = body_part.global_position
+	particle.emitting = true
 
 func _show_damage_label(body_part: RigidBody2D, damage: float) -> void:
 	var label := Label.new()
@@ -242,17 +277,23 @@ func _on_body_part_input_event(
 func _on_body_part_body_entered(body: Node, body_part: RigidBody2D) -> void:
 	if not is_active:
 		return
-	var hit_wall := body is TileMapLayer
-	var hit_chandelier := false
-	if body is RigidBody2D:
-		hit_chandelier = body.get_parent() is Chandelier
-	if not hit_wall and not hit_chandelier:
+	# Bodies in the "walls" group (e.g. the holy sprinkler body) hurt like map walls.
+	var hit_wall := body is TileMapLayer or body.is_in_group(&"walls")
+	var hit_prop := false
+	if body is ItemPart:
+		hit_prop = body.item.is_in_group("props")
+	if not hit_wall and not hit_prop:
 		return
 
 	var previous_velocity: Vector2 = _last_body_velocities.get(body_part, body_part.linear_velocity)
 	var impact_damage: float = body_part.mass * (previous_velocity - body_part.linear_velocity).length() * IMPACT_DAMAGE_SCALE
 	if impact_damage < MIN_WALL_COLLISION_DAMAGE:
 		return
+	
+	if hit_prop:
+		# Props (e.g. the chandelier) only trigger the slow motion once they are destroyed.
+		if body.item.lose_durability() <= 0:
+			register_hit(body.item)
 
 	_apply_damage(impact_damage, body_part, MAX_WALL_COLLISION_DAMAGE)
 

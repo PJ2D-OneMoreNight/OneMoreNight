@@ -1,8 +1,46 @@
 [gd_scene format=3 uid="uid://ct6lp5xcmjuxv"]
 
 [ext_resource type="Script" uid="uid://bg47peosdstve" path="res://src/items/item_spawner.gd" id="1_2rjqw"]
+[ext_resource type="Shader" uid="uid://bpa0iqbhul53s" path="res://resources/shaders/item_outline.gdshader" id="1_6luvp"]
+[ext_resource type="PackedScene" uid="uid://dlx7rjod75udi" path="res://src/items/item_tooltip.tscn" id="3_gkp7j"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2rjqw"]
+shader = ExtResource("1_6luvp")
+shader_parameter/line_color = Color(0.85, 0.79956675, 0.09350002, 1)
+shader_parameter/glowSize = 31.9350015169125
+shader_parameter/glowDensity = 3
+shader_parameter/glowRadialCoverage = 4
+shader_parameter/glowAngle = 1.57
+shader_parameter/glowSharpness = 1.0
+shader_parameter/alphaThreshold = 0.2
 
 [node name="ItemSpawner" type="TextureButton" unique_id=1754172275]
+material = SubResource("ShaderMaterial_2rjqw")
 script = ExtResource("1_2rjqw")
+
+[node name="ItemTooltip" parent="." unique_id=1203517595 instance=ExtResource("3_gkp7j")]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -444.355
+offset_top = -109.5
+offset_right = -227.35501
+offset_bottom = 109.5
+grow_horizontal = 0
+grow_vertical = 2
+[node name="MultiplierLabel" type="Label" parent="." unique_id=2059795891]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -40.0
+offset_top = -23.0
+grow_horizontal = 0
+grow_vertical = 0
 
 [connection signal="button_down" from="." to="." method="_on_button_down"]
