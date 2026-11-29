@@ -31,6 +31,7 @@ const MAP_COLLISION_MASK: int = 2
 @onready var spray: Node2D = $Spray
 @onready var particles: GPUParticles2D = $Spray/WaterParticles
 @onready var trigger_area: Area2D = $Spray/TriggerArea
+@onready var body_collision: CollisionShape2D = $Body/CollisionShape2D
 @onready var trigger_shape: CollisionShape2D = $Spray/TriggerArea/CollisionShape2D
 @onready var damage_area: Area2D = $Spray/DamageArea
 @onready var damage_shape: CollisionShape2D = $Spray/DamageArea/CollisionShape2D
@@ -136,6 +137,7 @@ func _on_activate() -> void:
 func _on_deactivate() -> void:
 	_needs_measure = false
 	trigger_area.set_deferred("monitoring", false)
+	body_collision.set_deferred("disabled", true)
 	damage_area.set_deferred("monitoring", false)
 	_parts_in_trigger.clear()
 	_reset_water()
