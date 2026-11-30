@@ -33,19 +33,16 @@ metadata/_edit_vertical_guides_ = [160.0]
 width = 3.0
 script = ExtResource("3_cvyd6")
 target = NodePath("../DamageBody/Node2D")
-max_points = 10
 
 [node name="Line2D2" type="Line2D" parent="." unique_id=468679295 node_paths=PackedStringArray("target")]
 width = 3.0
 script = ExtResource("3_cvyd6")
 target = NodePath("../DamageBody/Node2D2")
-max_points = 10
 
 [node name="Line2D3" type="Line2D" parent="." unique_id=1845458231 node_paths=PackedStringArray("target")]
 width = 3.0
 script = ExtResource("3_cvyd6")
 target = NodePath("../DamageBody/Node2D3")
-max_points = 10
 
 [node name="DamageBody" type="AnimatableBody2D" parent="." unique_id=1208716692]
 position = Vector2(80, 80)
