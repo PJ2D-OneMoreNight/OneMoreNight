@@ -67,19 +67,17 @@ func update_player_info(player: Player) -> void:
 		return
 
 	var lines: PackedStringArray = ["--- Body Parts ---"]
-	for child in player.get_children():
-		if is_instance_valid(child) and child is PlayerPart:
-			var part := child as PlayerPart
-			var vel: Vector2 = part.linear_velocity
-			var pos: Vector2 = part.global_position
-			lines.append("%s: pos(%.0f, %.0f) vel(%.1f, %.1f) spd: %.1f" % [
-				part.name,
-				pos.x,
-				pos.y,
-				vel.x,
-				vel.y,
-				vel.length()
-			])
+	for part in player.get_body_parts():
+		var vel: Vector2 = part.linear_velocity
+		var pos: Vector2 = part.global_position
+		lines.append("%s: pos(%.0f, %.0f) vel(%.1f, %.1f) spd: %.1f" % [
+			part.name,
+			pos.x,
+			pos.y,
+			vel.x,
+			vel.y,
+			vel.length()
+		])
 	player_body_info_label.text = "\n".join(lines)
 
 ## Locates the player instance across dragging, selection, and map children.
