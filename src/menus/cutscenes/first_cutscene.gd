@@ -3,6 +3,12 @@ extends Control
 const LEVEL_SCENE_PATH: String = "res://src/menus/level_menu/level_menu.tscn"
 const FADE_IN_DURATION: float = 1.0
 const FADE_OUT_DURATION: float = 1.0
+## Fade to black used when the cutscene is skipped.
+const SKIP_FADE_DURATION: float = 0.5
+## Time the screen stays black after the level loads, before it fades in.
+const NEXT_SCENE_BLACK_HOLD: float = 0.2
+## Fade in from black over the level.
+const NEXT_SCENE_FADE_IN_DURATION: float = 1.0
 ## Pixels per second the paper scrolls upwards.
 const PAPER_SCROLL_SPEED: float = 40.0
 ## Pixels per second the red background scrolls to the left (same as in the levels).
@@ -118,7 +124,7 @@ func _animate_dialogue(start_time: float, end_time: float) -> void:
 	_dialogue_animation.tween_interval(maxf(start_time - DIALOGUE_FADE_DURATION, 0.0))
 	_dialogue_animation.tween_property(dialogue, "modulate:a", 1.0, DIALOGUE_FADE_DURATION)
 	for line in DIALOGUE_LINES:
-		var line_time := available_time * (line.length() + DIALOGUE_LINE_MIN_WEIGHT) / total_weight
+		var line_time := available_time * float(line.length() + DIALOGUE_LINE_MIN_WEIGHT) / float(total_weight)
 		var type_time := minf(line.length() / DIALOGUE_TYPE_SPEED, line_time * 0.6)
 		_dialogue_animation.tween_callback(_show_line.bind(line))
 		_dialogue_animation.tween_property(line_label, "visible_ratio", 1.0, type_time)
@@ -131,6 +137,8 @@ func _show_line(line: String) -> void:
 	line_label.visible_ratio = 0.0
 
 
+## Called when the cutscene ends or is skipped. If the screen is not black yet (skip),
+## fades to black first so the change of scene never cuts abruptly.
 func _finish_cutscene() -> void:
 	if _is_transitioning:
 		return
@@ -143,8 +151,38 @@ func _finish_cutscene() -> void:
 		# Tween owned by the autoload so it keeps running after this scene is freed (e.g. when skipping).
 		MenuMusic.create_tween().tween_property(MenuMusic, "volume_db", _music_original_volume_db, FADE_OUT_DURATION)
 
+	if fade.color.a < 1.0:
+		var skip_fade := create_tween()
+		skip_fade.tween_property(fade, "color:a", 1.0, SKIP_FADE_DURATION * (1.0 - fade.color.a))
+		skip_fade.tween_callback(_open_level)
+	else:
+		_open_level()
+
+
+func _open_level() -> void:
+	# Must be created before changing scene: afterwards this node is no longer in the tree.
+	var overlay := _create_next_scene_fade()
 	var error := get_tree().change_scene_to_file(LEVEL_SCENE_PATH)
 	if error != OK:
+		overlay.queue_free()
 		_is_transitioning = false
 		push_error("FirstCutscene: could not open the level (error %d)." % error)
-		return
+
+
+## Adds a black overlay to the root (so it survives the scene change) that fades out over the level.
+func _create_next_scene_fade() -> CanvasLayer:
+	var overlay := CanvasLayer.new()
+	overlay.layer = 128
+	overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	var black := ColorRect.new()
+	black.color = Color.BLACK
+	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(black)
+	get_tree().root.add_child(overlay)
+
+	var tween := overlay.create_tween()
+	tween.tween_interval(NEXT_SCENE_BLACK_HOLD)
+	tween.tween_property(black, "color:a", 0.0, NEXT_SCENE_FADE_IN_DURATION)
+	tween.tween_callback(overlay.queue_free)
+	return overlay
