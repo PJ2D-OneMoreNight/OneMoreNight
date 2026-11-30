@@ -9,6 +9,16 @@ const PLAYER_IDLE_TIMEOUT: float = 5.0
 const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
 const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 
+## Camera shake presets: maximum offset in pixels and duration in seconds.
+const SHAKE_SMALL_STRENGTH: float = 4.0
+const SHAKE_SMALL_DURATION: float = 0.2
+const SHAKE_MEDIUM_STRENGTH: float = 10.0
+const SHAKE_MEDIUM_DURATION: float = 0.35
+const SHAKE_LARGE_STRENGTH: float = 14.0
+const SHAKE_LARGE_DURATION: float = 0.4
+## Blur radius (in pixels) per pixel of shake offset strength.
+const SHAKE_BLUR_PER_STRENGTH: float = 0.5
+
 ## How the player places items on the map.
 ## CLASSIC: click a spawner to equip an item (multi-placement, click-to-select, etc).
 ## DRAG_AND_DROP: press on a spawner or placed item, drag it, release to drop it.
@@ -35,6 +45,19 @@ var inventory: Inventory
 @onready var item_change_layer: CanvasLayer = $ItemChangeLayer
 @onready var item_change_menu: ItemChangeMenu = $ItemChangeLayer/ItemChangeMenu
 @onready var level_advance_menu: LevelAdvanceMenu = $LevelAdvanceLayer/LevelAdvanceMenu
+@onready var camera: Camera2D = $Camera
+@onready var shake_blur_layer: CanvasLayer = $ShakeBlurLayer
+@onready var shake_blur_material: ShaderMaterial = $ShakeBlurLayer/ShakeBlur.material
+
+# Camera shake state
+var shake_strength: float = 0.0
+var shake_duration: float = 0.0
+var shake_time_left: float = 0.0
+
+# Screen blur state (driven by camera shakes or triggered on its own)
+var blur_radius: float = 0.0
+var blur_duration: float = 0.0
+var blur_time_left: float = 0.0
 
 # Draging and Selection variables
 
@@ -274,7 +297,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			open_options()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_update_camera_shake(delta)
+	_update_screen_blur(delta)
+
 	if get_tree().paused:
 		return
 
@@ -302,7 +328,15 @@ func _load_level_instance() -> bool:
 		push_error("LevelMenu: current level scene does not contain a Map.")
 		instance.queue_free()
 		return false
+	_connect_chandelier_signals(instance)
 	return true
+
+## Shakes the camera hard whenever a chandelier in the level is destroyed.
+func _connect_chandelier_signals(level_instance: Node) -> void:
+	for prop in get_tree().get_nodes_in_group(&"props"):
+		if prop is Chandelier and level_instance.is_ancestor_of(prop):
+			if not prop.broken.is_connected(shake_camera_large):
+				prop.broken.connect(shake_camera_large)
 
 ## Connects damage signals from any Player already in the map.
 func _connect_player_damage_signals() -> void:
@@ -537,6 +571,7 @@ func _on_player_took_damage(damage: float) -> void:
 	running_hud.set_damage(damage, damage_target)
 	if damage > 0.0 and running_hud.damage_label.text != old_rank:
 		SFX_PITCH.play_sfx(threshold_scream_audio)
+		blur_screen_medium()
 	var reached_threshold := damage >= damage_target
 	level_completed = reached_threshold
 	running_hud.set_next_level_disabled(not level_completed)
@@ -1020,3 +1055,75 @@ func back_to_main_menu():
 	var error := get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
 	if error != OK:
 		push_error("LevelMenu: could not open the main menu (error %d)." % error)
+
+
+#region Camera shake
+
+func shake_camera_small() -> void:
+	shake_camera(SHAKE_SMALL_STRENGTH, SHAKE_SMALL_DURATION)
+
+func shake_camera_medium() -> void:
+	shake_camera(SHAKE_MEDIUM_STRENGTH, SHAKE_MEDIUM_DURATION)
+
+func shake_camera_large() -> void:
+	shake_camera(SHAKE_LARGE_STRENGTH, SHAKE_LARGE_DURATION)
+
+## Starts a camera shake, with a blur proportional to its strength.
+## A weaker shake never overrides a stronger one still in progress.
+func shake_camera(strength: float, duration: float) -> void:
+	blur_screen(strength * SHAKE_BLUR_PER_STRENGTH, duration)
+	if strength < _current_shake_strength():
+		return
+	shake_strength = strength
+	shake_duration = duration
+	shake_time_left = duration
+
+func _current_shake_strength() -> float:
+	if shake_time_left <= 0.0 or shake_duration <= 0.0:
+		return 0.0
+	return shake_strength * (shake_time_left / shake_duration)
+
+func _update_camera_shake(delta: float) -> void:
+	if shake_time_left <= 0.0:
+		return
+	shake_time_left = maxf(shake_time_left - delta, 0.0)
+	var strength := _current_shake_strength()
+	camera.offset = Vector2(randf_range(-strength, strength), randf_range(-strength, strength))
+
+#endregion
+
+#region Screen blur
+
+## Blur-only presets, matching the blur each camera shake preset produces.
+func blur_screen_small() -> void:
+	blur_screen(SHAKE_SMALL_STRENGTH * SHAKE_BLUR_PER_STRENGTH, SHAKE_SMALL_DURATION)
+
+func blur_screen_medium() -> void:
+	blur_screen(SHAKE_MEDIUM_STRENGTH * SHAKE_BLUR_PER_STRENGTH, SHAKE_MEDIUM_DURATION)
+
+func blur_screen_large() -> void:
+	blur_screen(SHAKE_LARGE_STRENGTH * SHAKE_BLUR_PER_STRENGTH, SHAKE_LARGE_DURATION)
+
+## Blurs the screen without moving the camera; the blur fades out over `duration`.
+## A weaker blur never overrides a stronger one still in progress.
+func blur_screen(radius: float, duration: float) -> void:
+	if radius < _current_blur_radius():
+		return
+	blur_radius = radius
+	blur_duration = duration
+	blur_time_left = duration
+
+func _current_blur_radius() -> float:
+	if blur_time_left <= 0.0 or blur_duration <= 0.0:
+		return 0.0
+	return blur_radius * (blur_time_left / blur_duration)
+
+func _update_screen_blur(delta: float) -> void:
+	if blur_time_left <= 0.0:
+		return
+	blur_time_left = maxf(blur_time_left - delta, 0.0)
+	var radius := _current_blur_radius()
+	shake_blur_material.set_shader_parameter(&"blur_radius", radius)
+	shake_blur_layer.visible = radius > 0.0
+
+#endregion

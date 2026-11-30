@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://jeyykl6h82f8" path="res://src/menus/level_advance/level_advance_menu.tscn" id="8_5weuo"]
 [ext_resource type="PackedScene" uid="uid://cnl54no1aed1h" path="res://src/menus/options/options_menu.tscn" id="9_8kpkr"]
 [ext_resource type="PackedScene" uid="uid://dml22gcn3yc66" path="res://src/ui/debug_overlay.tscn" id="10_dxuqj"]
+[ext_resource type="Shader" uid="uid://d3xuaq3nkk8sv" path="res://resources/shaders/shake_blur.gdshader" id="11_shblr"]
 
 [sub_resource type="Gradient" id="Gradient_0dno5"]
 colors = PackedColorArray(0.07058824, 0.011764706, 0.011764706, 1, 0.12941177, 0.003921569, 0.003921569, 1)
@@ -22,6 +23,10 @@ frequency = 0.0067
 noise = SubResource("FastNoiseLite_20yv2")
 color_ramp = SubResource("Gradient_0dno5")
 seamless = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_shblr"]
+shader = ExtResource("11_shblr")
+shader_parameter/blur_radius = 16.0
 
 [node name="LevelMenu" type="Node2D" unique_id=1706806518]
 process_mode = 3
@@ -84,6 +89,19 @@ grow_horizontal = 1
 grow_vertical = 1
 size_flags_vertical = 4
 
+[node name="ShakeBlurLayer" type="CanvasLayer" parent="." unique_id=893319813]
+layer = 2
+visible = false
+
+[node name="ShakeBlur" type="ColorRect" parent="ShakeBlurLayer" unique_id=134064952]
+material = SubResource("ShaderMaterial_shblr")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
 [node name="LevelAdvanceLayer" type="CanvasLayer" parent="." unique_id=1111624924]
 layer = 3
 
@@ -99,3 +117,6 @@ visible = false
 [node name="DEBUG_UI" parent="." unique_id=1160694127 instance=ExtResource("10_dxuqj")]
 process_mode = 1
 layer = 6
+
+[node name="Camera" type="Camera2D" parent="." unique_id=1321705949]
+position = Vector2(640, 360)
