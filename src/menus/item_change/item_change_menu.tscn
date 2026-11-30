@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bwtrqlgi7iw7t"]
 
-[ext_resource type="Script" uid="uid://cw764bc0nmk8b" path="res://src/menus/item_change_menu.gd" id="1_menu"]
+[ext_resource type="Script" uid="uid://cw764bc0nmk8b" path="res://src/menus/item_change/item_change_menu.gd" id="1_menu"]
 
 [node name="ItemChangeMenu" type="Control" unique_id=707771814]
 layout_mode = 3

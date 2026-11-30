@@ -1,7 +1,7 @@
 extends Control
 
-const LEVEL_SCENE_PATH: String = "res://src/menus/level_menu.tscn"
-const SANDBOX_SCENE_PATH: String = "res://src/menus/sandbox.tscn"
+const LEVEL_SCENE_PATH: String = "res://src/menus/level_menu/level_menu.tscn"
+const SANDBOX_SCENE_PATH: String = "res://src/menus/sandbox/sandbox.tscn"
 const MAX_LEADERBOARD_ENTRIES: int = 5
 
 @onready var highscores_overlay: Control = $HighscoresOverlay

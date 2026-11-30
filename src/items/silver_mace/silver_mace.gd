@@ -40,7 +40,7 @@ func _on_deactivate() -> void:
 	#damage_body.sync_to_physics = false
 	attack_area_collision.set_deferred("disabled", true)
 	gravity_area.set_deferred("monitoring", false)
-	gravity_area.gravity_space_override = Area2D.SPACE_OVERRIDE_REPLACE
+	gravity_area.gravity_space_override = Area2D.SPACE_OVERRIDE_DISABLED
 
 func make_sprite() -> void:
 	scale = Vector2(1.5, 1.5)

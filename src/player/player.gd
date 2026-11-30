@@ -137,8 +137,13 @@ func _apply_damage(
 func _spawn_blood_spatter(body_part: RigidBody2D) -> void:
 	var spatter: BloodSpatter = BloodManager.spawn_blood_spatter()
 	spatter.randomize_pattern(false)
-	add_child(spatter)
-	spatter.position = body_part.position
+	
+	var parent = get_parent()
+	if parent:
+		parent.add_child(spatter)
+	else:
+		add_child(spatter)
+	spatter.global_position = body_part.global_position
 
 func _spawn_hit_blood_particle(body_part: RigidBody2D) -> void:
 	var particle: GPUParticles2D = BloodManager.spawn_hit_blood_particle()
