@@ -182,20 +182,19 @@ stretch_mode = 2
 
 [node name="FullMeterParticlesA" type="Node2D" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection" unique_id=1937302247]
 visible = false
-position = Vector2(-1010, -178)
+position = Vector2(109.42, 178.45)
 
 [node name="FullMeterBloodParticles2" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection/FullMeterParticlesA" unique_id=1179940223 instance=ExtResource("5_560m1")]
-position = Vector2(1033, 280)
+position = Vector2(-101.63, 0)
 
 [node name="FullMeterBloodParticles3" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection/FullMeterParticlesA" unique_id=1057198493 instance=ExtResource("5_560m1")]
-position = Vector2(1205, 281)
+position = Vector2(102.34, 0)
 
 [node name="FullMeterParticlesS" type="Node2D" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection" unique_id=1243796022]
 visible = false
-position = Vector2(-1010, -178)
+position = Vector2(109.985, 73.645)
 
 [node name="FullMeterBloodParticles" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection/FullMeterParticlesS" unique_id=232879167 instance=ExtResource("5_560m1")]
-position = Vector2(1119, 197)
 
 [node name="ActionsRow" type="HBoxContainer" parent="VBoxContainer" unique_id=1992016984]
 layout_mode = 2
