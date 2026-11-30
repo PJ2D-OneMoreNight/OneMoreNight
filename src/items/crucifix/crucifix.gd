@@ -57,9 +57,14 @@ func make_sprite() -> void:
 	background.hide()
 	scale = Vector2(1.5, 1.5)
 
+func _process(delta: float) -> void:
+	background.scale = _background_base_scale + sin(float(Engine.get_frames_drawn())/50) * 0.005 * Vector2.ONE
+
 func _on_broken() -> void:
 	_collision_active = false
-	background.hide()
+	
+	var tween: Tween = create_tween()
+	tween.tween_property(background, "modulate", Color.TRANSPARENT, 0.3)
 	collision_body.set_deferred("collision_layer", 0)
 	trigger_area.set_deferred("monitoring", false)
 	_restore_prop_collision_masks()
