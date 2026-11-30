@@ -739,17 +739,16 @@ func _get_running_player() -> Player:
 
 ## Determines if all parts of the player's ragdoll are moving slower than the idle speed threshold.
 func _is_player_stationary(player: Player) -> bool:
-	var found_body_part := false
-	for child in player.get_children():
-		if child is RigidBody2D:
-			found_body_part = true
-			var body_part := child as RigidBody2D
-			if (
-				absf(body_part.linear_velocity.x) >= PLAYER_IDLE_LINEAR_SPEED
-				or absf(body_part.linear_velocity.y) >= PLAYER_IDLE_LINEAR_SPEED
-			):
-				return false
-	return found_body_part
+	var body_parts := player.get_body_parts()
+	if body_parts.is_empty():
+		return false
+	for body_part in body_parts:
+		if (
+			absf(body_part.linear_velocity.x) >= PLAYER_IDLE_LINEAR_SPEED
+			or absf(body_part.linear_velocity.y) >= PLAYER_IDLE_LINEAR_SPEED
+		):
+			return false
+	return true
 
 func _handle_player_idle_timeout() -> void:
 	idle_timeout_in_progress = true
