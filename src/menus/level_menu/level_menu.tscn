@@ -26,7 +26,8 @@ seamless = true
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_shblr"]
 shader = ExtResource("11_shblr")
-shader_parameter/blur_radius = 16.0
+shader_parameter/blur_radius = 3.4730001649675
+shader_parameter/grayscale_amount = 0.0
 
 [node name="LevelMenu" type="Node2D" unique_id=1706806518]
 process_mode = 3

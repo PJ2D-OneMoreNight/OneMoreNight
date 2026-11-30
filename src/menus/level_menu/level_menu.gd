@@ -18,6 +18,10 @@ const SHAKE_LARGE_STRENGTH: float = 14.0
 const SHAKE_LARGE_DURATION: float = 0.4
 ## Blur radius (in pixels) per pixel of shake offset strength.
 const SHAKE_BLUR_PER_STRENGTH: float = 0.5
+## Fraction of a screen blur's duration spent fading in; the rest fades out.
+const BLUR_FADE_IN_FRACTION: float = 0.2
+## Fraction of the grayscale effect's intensity related to the blurring
+const GRAYSCALE_BLUR_FRACTION: float = 0.4
 
 ## How the player places items on the map.
 ## CLASSIC: click a spawner to equip an item (multi-placement, click-to-select, etc).
@@ -334,9 +338,13 @@ func _load_level_instance() -> bool:
 ## Shakes the camera hard whenever a chandelier in the level is destroyed.
 func _connect_chandelier_signals(level_instance: Node) -> void:
 	for prop in get_tree().get_nodes_in_group(&"props"):
-		if prop is Chandelier and level_instance.is_ancestor_of(prop):
-			if not prop.broken.is_connected(shake_camera_large):
-				prop.broken.connect(shake_camera_large)
+		if level_instance.is_ancestor_of(prop):
+			_connect_prop_signals(prop)
+
+## Hooks LevelMenu reactions to a prop. Called on level load and whenever a prop is re-instanced.
+func _connect_prop_signals(prop: Node) -> void:
+	if prop is Chandelier and not prop.broken.is_connected(shake_camera_large):
+		prop.broken.connect(shake_camera_large)
 
 ## Connects damage signals from any Player already in the map.
 func _connect_player_damage_signals() -> void:
@@ -1039,6 +1047,7 @@ func _restart_prop_scene(prop: Node2D) -> void:
 	prop.queue_free()
 	parent.add_child(replacement)
 	parent.move_child(replacement, sibling_index)
+	_connect_prop_signals(replacement)
 
 
 func open_options():
@@ -1104,26 +1113,42 @@ func blur_screen_medium() -> void:
 func blur_screen_large() -> void:
 	blur_screen(SHAKE_LARGE_STRENGTH * SHAKE_BLUR_PER_STRENGTH, SHAKE_LARGE_DURATION)
 
-## Blurs the screen without moving the camera; the blur fades out over `duration`.
+## Blurs the screen without moving the camera. The blur and a grayscale filter fade in
+## together, then fade back out over the rest of `duration`.
 ## A weaker blur never overrides a stronger one still in progress.
 func blur_screen(radius: float, duration: float) -> void:
-	if radius < _current_blur_radius():
+	# While fading in, compare against the peak so a stronger blur isn't cut short.
+	var current_radius := blur_radius if _is_blur_fading_in() else _current_blur_radius()
+	if radius < current_radius:
 		return
 	blur_radius = radius
 	blur_duration = duration
 	blur_time_left = duration
 
-func _current_blur_radius() -> float:
+func _is_blur_fading_in() -> bool:
+	if blur_time_left <= 0.0 or blur_duration <= 0.0:
+		return false
+	return 1.0 - blur_time_left / blur_duration < BLUR_FADE_IN_FRACTION
+
+## Blur strength envelope from 0 to 1: rises during the fade-in, then falls to 0.
+func _current_blur_intensity() -> float:
 	if blur_time_left <= 0.0 or blur_duration <= 0.0:
 		return 0.0
-	return blur_radius * (blur_time_left / blur_duration)
+	var progress := 1.0 - blur_time_left / blur_duration
+	if progress < BLUR_FADE_IN_FRACTION:
+		return progress / BLUR_FADE_IN_FRACTION
+	return (1.0 - progress) / (1.0 - BLUR_FADE_IN_FRACTION)
+
+func _current_blur_radius() -> float:
+	return blur_radius * _current_blur_intensity()
 
 func _update_screen_blur(delta: float) -> void:
 	if blur_time_left <= 0.0:
 		return
 	blur_time_left = maxf(blur_time_left - delta, 0.0)
-	var radius := _current_blur_radius()
-	shake_blur_material.set_shader_parameter(&"blur_radius", radius)
-	shake_blur_layer.visible = radius > 0.0
+	var intensity := _current_blur_intensity()
+	shake_blur_material.set_shader_parameter(&"blur_radius", blur_radius * intensity)
+	shake_blur_material.set_shader_parameter(&"grayscale_amount", intensity * GRAYSCALE_BLUR_FRACTION)
+	shake_blur_layer.visible = intensity > 0.0
 
 #endregion

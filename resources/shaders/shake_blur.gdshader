@@ -1,8 +1,10 @@
 shader_type canvas_item;
 
 // Full-screen blur used while the camera shakes. `blur_radius` is in pixels; 0 disables it.
+// `grayscale_amount` desaturates the result (0 = full color, 1 = fully grayscale).
 uniform sampler2D screen_texture : hint_screen_texture, filter_linear_mipmap;
 uniform float blur_radius : hint_range(0.0, 16.0) = 0.0;
+uniform float grayscale_amount : hint_range(0.0, 1.0) = 0.0;
 
 const int RINGS = 2;
 const int SAMPLES_PER_RING = 8;
@@ -28,4 +30,6 @@ void fragment() {
 		}
 		COLOR = sum / total;
 	}
+	float luminance = dot(COLOR.rgb, vec3(0.299, 0.587, 0.114));
+	COLOR.rgb = mix(COLOR.rgb, vec3(luminance), grayscale_amount);
 }
