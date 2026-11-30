@@ -1,7 +1,7 @@
-[gd_scene format=3 uid="uid://dios0trr53jp8"]
+[gd_scene format=3 uid="uid://dmdl6mpi2t32o"]
 
-[ext_resource type="Script" uid="uid://ccvvi6fuhybl" path="res://src/menus/lose_menu.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://cl0n1ewfuhxak" path="res://assets/UI/main_menu.png" id="bg_tex"]
+[ext_resource type="Script" uid="uid://ccvvi6fuhybl" path="res://src/menus/lose/lose_menu.gd" id="1_gnjmc"]
+[ext_resource type="Texture2D" uid="uid://cl0n1ewfuhxak" path="res://assets/UI/main_menu.png" id="2_at4lk"]
 
 [node name="LoseMenu" type="Control" unique_id=1880930999 groups=["ui_click"]]
 layout_mode = 3
@@ -10,7 +10,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_script")
+script = ExtResource("1_gnjmc")
 
 [node name="Background" type="TextureRect" parent="." unique_id=282845956]
 layout_mode = 1
@@ -20,7 +20,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("bg_tex")
+texture = ExtResource("2_at4lk")
 expand_mode = 1
 stretch_mode = 6
 

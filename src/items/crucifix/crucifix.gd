@@ -1,7 +1,8 @@
 class_name Crucifix extends Item
 
 @onready var collision_body: StaticBody2D = $StaticBody2D
-@onready var collision_shape: CollisionShape2D = $StaticBody2D/VerticalCollision
+@onready var vertical_collision: CollisionShape2D = $StaticBody2D/VerticalCollision
+@onready var horizontal_collision: CollisionShape2D = $StaticBody2D/HorizontalCollision
 @onready var background: Sprite2D = $background
 @onready var trigger_area: Area2D = $TriggerArea
 @onready var crucifix_audio: AudioStreamPlayer2D = $CrucifixAudio
@@ -48,6 +49,8 @@ func _on_deactivate() -> void:
 	_collision_active = false
 	collision_body.set_deferred("collision_layer", 0)
 	trigger_area.set_deferred("monitoring", false)
+	vertical_collision.set_deferred("disabled", true)
+	horizontal_collision.set_deferred("disabled", true)
 	_restore_prop_collision_masks()
 
 func make_sprite() -> void:
@@ -103,7 +106,7 @@ func _on_trigger_area_body_entered(body: Node2D) -> void:
 		return
 
 	SFX_PITCH.play_sfx_2d(crucifix_audio)
-	var outward_direction := part.global_position - collision_shape.global_position
+	var outward_direction := part.global_position - vertical_collision.global_position
 	if outward_direction.is_zero_approx():
 		outward_direction = Vector2.UP
 	else:

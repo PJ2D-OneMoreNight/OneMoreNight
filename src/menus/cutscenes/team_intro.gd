@@ -1,6 +1,6 @@
 extends Control
 
-const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu.tscn"
+const MAIN_MENU_SCENE: PackedScene = preload("res://src/menus/main_menu/main_menu.tscn")
 const FADE_IN_DURATION: float = 1.0
 const FADE_OUT_DURATION: float = 1.0
 const SILENT_HOLD_DURATION: float = 0.4
@@ -45,7 +45,7 @@ func _finish_intro() -> void:
 	if _animation != null and _animation.is_running():
 		_animation.kill()
 
-	var error := get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
+	var error := get_tree().change_scene_to_packed(MAIN_MENU_SCENE)
 	if error != OK:
 		_is_transitioning = false
 		push_error("TeamIntro: could not open the main menu (error %d)." % error)
