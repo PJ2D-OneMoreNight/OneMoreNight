@@ -16,6 +16,7 @@ func _build_pages() -> Array[Dictionary]:
 			"title": "How To Play",
 			"icon": preload("res://assets/tutorial/tutorial2.png"),
 			"text": "Drag items from the shelf into the room.\n"
+				+ "Eadgyth is always present and can also move.\n"
 				+ "Press play and watch Eadgyth fall into your traps.\n"
 				+ "Deal enough damage to reach the room's target and move on.\n\n"
 				+ "You can restart each room [b]%d times[/b]. Fail after that and the run is over." % LevelManager.MAX_RESTARTS_PER_LEVEL,
