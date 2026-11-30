@@ -57,6 +57,12 @@ multiplier_reduction = 0.05
 description = "A bomb made from garlic. They are the hunters' favourites, even though I can brush them off easily."
 rope_point = Vector2(34, 22)
 
+[node name="Explosion" type="Sprite2D" parent="." unique_id=58736815]
+modulate = Color(0.13249153, 0.3883761, 0.11473658, 1)
+position = Vector2(34.5, 34.5)
+scale = Vector2(1e-05, 1e-05)
+texture = ExtResource("2_46qfr")
+
 [node name="GPUParticles2D" type="GPUParticles2D" parent="." unique_id=1422883402]
 material = ExtResource("2_cefeg")
 position = Vector2(33, 17)
@@ -64,11 +70,6 @@ amount = 6
 texture = ExtResource("10_taymx")
 lifetime = 1.3
 process_material = ExtResource("4_d24q5")
-
-[node name="Explosion" type="Sprite2D" parent="." unique_id=58736815]
-position = Vector2(34.5, 34.5)
-scale = Vector2(1e-05, 1e-05)
-texture = ExtResource("2_46qfr")
 
 [node name="Icon" type="AnimatedSprite2D" parent="." unique_id=1947734210]
 position = Vector2(34.5, 34.5)
