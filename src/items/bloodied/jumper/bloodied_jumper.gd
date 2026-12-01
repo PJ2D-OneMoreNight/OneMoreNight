@@ -3,9 +3,9 @@ class_name BloodiedJumper extends Jumper
 ## to the corners it is hit.
 
 ## Jump force scale when hit right in the center.
-@export var center_force_scale: float = 0.6
+@export var center_force_scale: float = 0.8
 ## Jump force scale when hit at the very edges.
-@export var edge_force_scale: float = 1.6
+@export var edge_force_scale: float = 1.3
 
 func _on_trigger_area_body_entered(body: Node2D) -> void:
 	if !armed:
