@@ -5,7 +5,7 @@ class_name BloodiedSpikes extends Spikes
 
 ## Fraction of the regular spikes' full-extension damage dealt at once.
 @export_range(0.0, 2.0, 0.05) var burst_damage_ratio: float = 0.8
-@export var knockback_strength: float = 2500.0
+@export var knockback_strength: float = 700.0
 ## The spikes only stay out long enough to be seen.
 @export var extend_duration: float = 0.6
 

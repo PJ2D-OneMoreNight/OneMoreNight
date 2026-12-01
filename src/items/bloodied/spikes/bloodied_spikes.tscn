@@ -5,7 +5,7 @@
 
 [node name="BloodiedSpikes" instance=ExtResource("1_base")]
 script = ExtResource("2_script")
-description = "Bloodied stakes that no longer hold on to their victim. They strike hard and throw you right back out."
+description = "Bloodied stakes that no longer hold me down. They strike once, hard, and throw me right back out."
 
 [node name="AnimatedSprite2D" parent="."]
 modulate = Color(1, 0.55, 0.55, 1)

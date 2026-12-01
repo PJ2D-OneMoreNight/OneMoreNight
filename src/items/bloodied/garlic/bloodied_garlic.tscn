@@ -11,7 +11,7 @@ radius = 25.0
 
 [node name="BloodiedGarlic" instance=ExtResource("1_base")]
 script = ExtResource("2_script")
-description = "A garlic bomb soaked in blood. It takes its time once touched, but when it goes off, it really goes off."
+description = "A garlic bomb soaked in blood. It takes a few heartbeats to go off, but when it does, even I feel it."
 
 [node name="Icon" parent="."]
 modulate = Color(1, 0.55, 0.55, 1)

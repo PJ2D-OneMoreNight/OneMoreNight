@@ -6,7 +6,7 @@
 [node name="BloodiedHolySprinkler" instance=ExtResource("1_base")]
 script = ExtResource("2_script")
 max_durability = 40
-description = "A bigger reservoir of holy water, tainted with blood. Once it starts pouring, it doesn't stop until it's empty."
+description = "A blessed apparatus with a bigger reservoir, its water tainted with blood. Once it starts pouring, it won't stop until it runs dry."
 
 [node name="BackSprite" parent="."]
 modulate = Color(1, 0.55, 0.55, 1)

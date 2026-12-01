@@ -5,7 +5,7 @@
 
 [node name="BloodiedJumper" instance=ExtResource("1_base")]
 script = ExtResource("2_script")
-description = "A bloodied jumper with a twisted frame. The middle barely springs, but the edges launch you sky high."
+description = "A twisted, bloodied jumper. The middle barely springs, but its edges send me flying."
 
 [node name="Sprite2D" parent="."]
 modulate = Color(1, 0.55, 0.55, 1)

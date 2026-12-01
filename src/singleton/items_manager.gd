@@ -3,19 +3,21 @@ extends Node
 const INVENTORY_DEFAULT_SIZE: int = 4
 
 var item_scenes: Array[PackedScene] = [
-	preload("res://src/items/garlic/garlic.tscn"),
-	preload("res://src/items/spikes/spikes.tscn"),
-	preload("res://src/items/jumper/jumper.tscn"),
-	preload("res://src/items/holy_sprinkler/holy_sprinkler.tscn")
+	preload("res://src/items/bloodied/garlic/bloodied_garlic.tscn"),
+	preload("res://src/items/bloodied/spikes/bloodied_spikes.tscn"),
+	preload("res://src/items/bloodied/jumper/bloodied_jumper.tscn"),
+	preload("res://src/items/bloodied/holy_sprinkler/bloodied_holy_sprinkler.tscn")
 ]
 
+# TODO: bloodied items only, for testing. Normal items:
+#	garlic, spikes, jumper, silver_mace, crucifix, holy_sprinkler (res://src/items/<name>/<name>.tscn)
 var item_change_scenes: Array[PackedScene] = [
-	preload("res://src/items/garlic/garlic.tscn"),
-	preload("res://src/items/spikes/spikes.tscn"),
-	preload("res://src/items/jumper/jumper.tscn"),
-	preload("res://src/items/silver_mace/silver_mace.tscn"),
-	preload("res://src/items/crucifix/crucifix.tscn"),
-	preload("res://src/items/holy_sprinkler/holy_sprinkler.tscn"),
+	preload("res://src/items/bloodied/garlic/bloodied_garlic.tscn"),
+	preload("res://src/items/bloodied/spikes/bloodied_spikes.tscn"),
+	preload("res://src/items/bloodied/jumper/bloodied_jumper.tscn"),
+	preload("res://src/items/bloodied/silver_mace/bloodied_silver_mace.tscn"),
+	preload("res://src/items/bloodied/crucifix/bloodied_crucifix.tscn"),
+	preload("res://src/items/bloodied/holy_sprinkler/bloodied_holy_sprinkler.tscn"),
 	#preload("res://src/items/sunlight_beam/sunlight_beam.tscn") TODO: reinstate
 ]
 
