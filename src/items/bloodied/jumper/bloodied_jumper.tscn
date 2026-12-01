@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://dipwg41xppc75" path="res://src/items/jumper/jumper.tscn" id="1_base"]
+[ext_resource type="Script" path="res://src/items/bloodied/jumper/bloodied_jumper.gd" id="2_script"]
+
+[node name="BloodiedJumper" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+description = "A bloodied jumper with a twisted frame. The middle barely springs, but the edges launch you sky high."
+
+[node name="Sprite2D" parent="."]
+modulate = Color(1, 0.55, 0.55, 1)

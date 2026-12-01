@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://dn7wtamlc06ry" path="res://src/items/crucifix/crucifix.tscn" id="1_base"]
+[ext_resource type="Script" path="res://src/items/bloodied/crucifix/bloodied_crucifix.gd" id="2_script"]
+
+[node name="BloodiedCrucifix" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+description = "A crucifix drenched in blood. Its first touch is gentle, but its wrath grows with every blow."
+
+[node name="Sprite2D" parent="."]
+modulate = Color(1, 0.55, 0.55, 1)

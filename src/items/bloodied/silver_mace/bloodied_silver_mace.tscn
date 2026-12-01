@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cs0ug61rcaopl" path="res://src/items/silver_mace/silver_mace.tscn" id="1_base"]
+[ext_resource type="Script" path="res://src/items/bloodied/silver_mace/bloodied_silver_mace.gd" id="2_script"]
+
+[node name="BloodiedSilverMace" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+description = "A bloodied silver mace. Hit the head and it hurts twice as much, the legs barely feel it."
+
+[node name="Sprite2D" parent="DamageBody"]
+modulate = Color(1, 0.55, 0.55, 1)

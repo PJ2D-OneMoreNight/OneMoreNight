@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://b0ssx4erca13o" path="res://src/items/spikes/spikes.tscn" id="1_base"]
+[ext_resource type="Script" path="res://src/items/bloodied/spikes/bloodied_spikes.gd" id="2_script"]
+
+[node name="BloodiedSpikes" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+description = "Bloodied stakes that no longer hold on to their victim. They strike hard and throw you right back out."
+
+[node name="AnimatedSprite2D" parent="."]
+modulate = Color(1, 0.55, 0.55, 1)
