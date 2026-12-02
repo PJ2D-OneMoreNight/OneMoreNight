@@ -1,0 +1,55 @@
+class_name AchievementCard
+extends HBoxContainer
+## Shows one achievement in a row: a box with the picture of the level (or the
+## achievement's own image) and the rank in front of it, with the title and the description next to it.
+## Locked achievements are dimmed and show "?".
+
+const RANK_COLORS: Dictionary[String, Color] = {
+	"A": Color(1.0, 0.8, 0.45),
+	"S": Color(1.0, 0.3, 0.25),
+}
+const DEFAULT_RANK_COLOR: Color = Color.WHITE
+const LOCKED_RANK_COLOR: Color = Color(0.5, 0.47, 0.47)
+const LOCKED_ROOM_MODULATE: Color = Color(0.3, 0.3, 0.3)
+const LOCKED_TEXT_MODULATE: Color = Color(0.6, 0.6, 0.6)
+
+## Size of the room picture.
+@export var room_size: Vector2 = Vector2(100, 72)
+@export var rank_font_size: int = 40
+
+@onready var title_label: Label = $Text/Title
+@onready var description_label: Label = $Text/Description
+@onready var room: TextureRect = $RoomBox/Room
+@onready var rank_label: Label = $RoomBox/RankLabel
+@onready var text_box: VBoxContainer = $Text
+
+
+func _ready() -> void:
+	room.custom_minimum_size = room_size
+	rank_label.add_theme_font_size_override("font_size", rank_font_size)
+
+
+## Fills the card with [param achievement] (see [constant AchievementManager.ACHIEVEMENTS]).
+func setup(achievement: Dictionary, unlocked: bool) -> void:
+	if not is_node_ready():
+		await ready
+
+	title_label.text = achievement.get("title", "")
+	description_label.text = achievement.get("description", "")
+	room.texture = null
+	if achievement.has("image"):
+		room.texture = load(achievement["image"]) as Texture2D
+	elif achievement.has("level_number"):
+		room.texture = AchievementManager.get_level_preview(achievement["level_number"])
+
+	if unlocked:
+		var rank: String = achievement.get("rank", "")
+		rank_label.text = rank
+		rank_label.add_theme_color_override("font_color", RANK_COLORS.get(rank, DEFAULT_RANK_COLOR))
+		room.modulate = Color.WHITE
+		text_box.modulate = Color.WHITE
+	else:
+		rank_label.text = "?"
+		rank_label.add_theme_color_override("font_color", LOCKED_RANK_COLOR)
+		room.modulate = LOCKED_ROOM_MODULATE
+		text_box.modulate = LOCKED_TEXT_MODULATE

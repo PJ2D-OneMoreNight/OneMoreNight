@@ -537,6 +537,10 @@ func _on_player_took_damage(damage: float) -> void:
 	running_hud.set_damage(damage, damage_target)
 	if damage > 0.0 and running_hud.damage_label.text != old_rank:
 		SFX_PITCH.play_sfx(threshold_scream_audio)
+	if damage > 0.0 and not sandbox_mode:
+		AchievementManager.report_rank(
+			LevelManager.current_level_number, DamageManager.get_rank(damage, damage_target)
+		)
 	var reached_threshold := damage >= damage_target
 	level_completed = reached_threshold
 	running_hud.set_next_level_disabled(not level_completed)

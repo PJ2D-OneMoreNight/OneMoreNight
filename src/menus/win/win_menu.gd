@@ -9,6 +9,7 @@ const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu/main_menu.tscn"
 func _ready() -> void:
 	score_label.text = "Score: %.1f" % DamageManager.score
 	DamageManager.finish_game()
+	AchievementManager.unlock(AchievementManager.GAME_COMPLETED_ID)
 	back_button.pressed.connect(_return_to_main_menu)
 
 
