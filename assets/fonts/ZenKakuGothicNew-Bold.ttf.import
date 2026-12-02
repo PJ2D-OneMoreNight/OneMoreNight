@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://ciovp16wgxnmy"
-path="res://.godot/imported/LeagueGothic-Regular.ttf-c768e770cc1e1a4a90327327e27c27b7.fontdata"
+uid="uid://bu81hbj538qce"
+path="res://.godot/imported/ZenKakuGothicNew-Bold.ttf-8e6beeefb167d6c53b7d889fabc87ce9.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/LeagueGothic-Regular.ttf"
-dest_files=["res://.godot/imported/LeagueGothic-Regular.ttf-c768e770cc1e1a4a90327327e27c27b7.fontdata"]
+source_file="res://assets/fonts/ZenKakuGothicNew-Bold.ttf"
+dest_files=["res://.godot/imported/ZenKakuGothicNew-Bold.ttf-8e6beeefb167d6c53b7d889fabc87ce9.fontdata"]
 
 [params]
 

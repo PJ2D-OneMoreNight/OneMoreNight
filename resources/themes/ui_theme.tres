@@ -1,6 +1,6 @@
 [gd_resource type="Theme" format=3 uid="uid://0dg3jfnxtwir"]
 
-[ext_resource type="FontFile" uid="uid://cbdcfy446w2ak" path="res://assets/fonts/BespokeSans-Variable.ttf" id="1_uc1im"]
+[ext_resource type="FontFile" uid="uid://deu53qwojuva5" path="res://assets/fonts/ZenKakuGothicNew-Black.ttf" id="1_uc1im"]
 
 [sub_resource type="FontVariation" id="FontVariation_hsu2m"]
 base_font = ExtResource("1_uc1im")

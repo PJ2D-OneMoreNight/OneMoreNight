@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://2iure2bxf1v8"
-path="res://.godot/imported/BespokeSerif-Variable.ttf-085aedb82c398313b5bca09b21bd3d8f.fontdata"
+uid="uid://cuqda2todtv3q"
+path="res://.godot/imported/ZenKakuGothicNew-Medium.ttf-242eec5022c7919a005cc60f49cdac6f.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/BespokeSerif-Variable.ttf"
-dest_files=["res://.godot/imported/BespokeSerif-Variable.ttf-085aedb82c398313b5bca09b21bd3d8f.fontdata"]
+source_file="res://assets/fonts/ZenKakuGothicNew-Medium.ttf"
+dest_files=["res://.godot/imported/ZenKakuGothicNew-Medium.ttf-242eec5022c7919a005cc60f49cdac6f.fontdata"]
 
 [params]
 

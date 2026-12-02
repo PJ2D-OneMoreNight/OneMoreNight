@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dmdl6mpi2t32o"]
 
+[ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="1_at4lk"]
 [ext_resource type="Script" uid="uid://ccvvi6fuhybl" path="res://src/menus/lose/lose_menu.gd" id="1_gnjmc"]
 [ext_resource type="Texture2D" uid="uid://cl0n1ewfuhxak" path="res://assets/UI/main_menu.png" id="2_at4lk"]
 
@@ -10,6 +11,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_at4lk")
 script = ExtResource("1_gnjmc")
 
 [node name="Background" type="TextureRect" parent="." unique_id=282845956]

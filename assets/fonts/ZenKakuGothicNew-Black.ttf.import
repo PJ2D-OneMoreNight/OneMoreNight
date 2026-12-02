@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://bnonj1ysmq3yt"
-path="res://.godot/imported/Solitus.ttf-8869331d3bd745904f55220bbe4bb835.fontdata"
+uid="uid://deu53qwojuva5"
+path="res://.godot/imported/ZenKakuGothicNew-Black.ttf-4da4447e1bfda719b1c07423d952bf33.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/Solitus.ttf"
-dest_files=["res://.godot/imported/Solitus.ttf-8869331d3bd745904f55220bbe4bb835.fontdata"]
+source_file="res://assets/fonts/ZenKakuGothicNew-Black.ttf"
+dest_files=["res://.godot/imported/ZenKakuGothicNew-Black.ttf-4da4447e1bfda719b1c07423d952bf33.fontdata"]
 
 [params]
 

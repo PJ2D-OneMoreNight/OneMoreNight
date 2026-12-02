@@ -69,6 +69,7 @@ map = NodePath("../../../../../Map")
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
+theme = ExtResource("6_deqfd")
 
 [node name="DeleteButton" type="Button" parent="HUD/PlacementHUD/VBoxContainer2" unique_id=1623385712]
 layout_mode = 2
