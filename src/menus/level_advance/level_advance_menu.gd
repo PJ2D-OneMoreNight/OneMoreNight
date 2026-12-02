@@ -12,6 +12,8 @@ const ZOOM_DURATION: float = 0.7
 const CURRENT_COLOR: Color = Color(1.0, 0.8, 0.45)
 const OTHER_COLOR: Color = Color(0.35, 0.3, 0.3)
 const BAT_FLY_DURATION: float = 1.0
+## The bat is tiny on the cards, so its smoke is made bigger than usual to read well.
+const BAT_SMOKE_SCALE: float = Bat.SMOKE_SCALE * 2.0
 
 ## One entry per level:
 ## { "panel": PanelContainer, "preview": TextureRect, "state_label": Label,
@@ -101,10 +103,10 @@ func play_bat_transition(from_index: int, empty_snapshot: Texture2D) -> void:
 	var from_preview: TextureRect = _cards[from_index]["preview"]
 	var to_preview: TextureRect = _cards[to_index]["preview"]
 
-	await bat.appear_at(from_preview.get_global_rect().get_center())
+	await bat.appear_at(from_preview.get_global_rect().get_center(), BAT_SMOKE_SCALE)
 	from_preview.texture = empty_snapshot
 	await bat.fly_to(to_preview.get_global_rect().get_center(), BAT_FLY_DURATION)
-	await bat.disappear()
+	await bat.disappear(BAT_SMOKE_SCALE)
 	_set_preview_player_visible(to_index, true)
 
 

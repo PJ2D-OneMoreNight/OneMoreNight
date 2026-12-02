@@ -1,6 +1,6 @@
 class_name Bat extends Node2D
 
-## Size the smoke cloud grows to, relative to the bat's own scale.
+## Default size the smoke cloud grows to, relative to the bat's own scale.
 const SMOKE_SCALE: float = 0.4
 ## Time the smoke takes to reach its full size. Anything swapped under the smoke should happen after this.
 const SMOKE_GROW_TIME: float = 0.2
@@ -12,8 +12,8 @@ const SMOKE_FADE_TIME: float = 0.8
 signal move_ended
 
 
-## Moves to [param pos].
-func move_to(pos: Vector2):
+## Moves to [param pos]. [param smoke_scale] is how big the smoke cloud grows, relative to the bat.
+func move_to(pos: Vector2, smoke_scale: float = SMOKE_SCALE):
 	sprite.play("default")
 	var subtween: Tween = create_tween()
 	for i in range(4):
@@ -30,7 +30,7 @@ func move_to(pos: Vector2):
 	await tween.finished
 
 	sprite.visible = false
-	var smoke_tween := _puff()
+	var smoke_tween := _puff(smoke_scale)
 	smoke_tween.tween_callback(
 		func ():
 			move_ended.emit()
@@ -40,12 +40,13 @@ func move_to(pos: Vector2):
 
 ## Turns into a bat at [param pos] (global position) with a puff of smoke.
 ## Returns once the smoke is at its biggest and the bat is showing.
-func appear_at(pos: Vector2) -> void:
+## [param smoke_scale] is how big the smoke cloud grows, relative to the bat.
+func appear_at(pos: Vector2, smoke_scale: float = SMOKE_SCALE) -> void:
 	global_position = pos
 	sprite.visible = false
 	show()
 	# The bat flies off right after, so the smoke must stay behind instead of following it.
-	_puff(true)
+	_puff(smoke_scale, true)
 	await get_tree().create_timer(SMOKE_GROW_TIME).timeout
 	sprite.visible = true
 	sprite.play("default")
@@ -60,19 +61,21 @@ func fly_to(pos: Vector2, duration: float) -> void:
 
 ## Turns back from a bat with a puff of smoke where it is.
 ## Returns once the smoke is at its biggest and the bat is gone. The smoke then fades out by itself.
-func disappear() -> void:
-	_puff()
+## [param smoke_scale] is how big the smoke cloud grows, relative to the bat.
+func disappear(smoke_scale: float = SMOKE_SCALE) -> void:
+	_puff(smoke_scale)
 	await get_tree().create_timer(SMOKE_GROW_TIME).timeout
 	sprite.visible = false
 	sprite.stop()
 
 
 ## Shows a cloud of smoke on the bat that quickly grows and then fades out.
+## [param smoke_scale] is how big the smoke grows, relative to the bat.
 ## [param stay_behind] leaves the smoke where it was puffed instead of following the bat when it moves.
-func _puff(stay_behind: bool = false) -> Tween:
+func _puff(smoke_scale: float = SMOKE_SCALE, stay_behind: bool = false) -> Tween:
 	# Set top_level before placing the smoke: Godot does not keep the global transform when it changes.
 	smoke_cloud.top_level = stay_behind
-	var target_scale := Vector2.ONE * SMOKE_SCALE
+	var target_scale := Vector2.ONE * smoke_scale
 	if stay_behind:
 		# Top level smoke ignores the bat's transform, so it takes the bat's global position and scale itself.
 		smoke_cloud.global_position = global_position
