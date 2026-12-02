@@ -1,16 +1,41 @@
 [gd_scene format=3 uid="uid://cn6a2dea45dex"]
 
-[ext_resource type="Texture2D" uid="uid://b0fjqvl2uimei" path="res://icon.svg" id="1_xcf38"]
 [ext_resource type="Script" uid="uid://b72y0fpoge7no" path="res://src/player/bat.gd" id="1_ycnif"]
-[ext_resource type="Texture2D" uid="uid://xnrhue80n1md" path="res://assets/bat/bat.png" id="2_7j2w1"]
+[ext_resource type="Texture2D" uid="uid://bcbekluqbs31a" path="res://assets/bat/bat_animation/bat1.png" id="2_m4et0"]
+[ext_resource type="Texture2D" uid="uid://dhva6a784pfrd" path="res://assets/bat/bat_animation/bat2.png" id="3_76kfp"]
+[ext_resource type="Texture2D" uid="uid://bmmqsohkunhmh" path="res://assets/bat/bat_animation/bat3.png" id="4_wqgxg"]
+[ext_resource type="Texture2D" uid="uid://c883rxi31jrhe" path="res://assets/bat/bat_animation/bat4.png" id="5_cvkgq"]
+[ext_resource type="Texture2D" uid="uid://bxqkdamd8tidt" path="res://assets/bat/smoke.png" id="6_m4et0"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_nlwiv"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_m4et0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_76kfp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_wqgxg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_cvkgq")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 15.0
+}]
 
 [node name="Bat" type="Node2D" unique_id=393911270]
 script = ExtResource("1_ycnif")
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=616263876]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1183108659]
 scale = Vector2(0.1, 0.1)
-texture = ExtResource("2_7j2w1")
+sprite_frames = SubResource("SpriteFrames_nlwiv")
+offset = Vector2(40.5, -109.065)
 
 [node name="SmokeCloud" type="Sprite2D" parent="." unique_id=521485691]
 visible = false
-texture = ExtResource("1_xcf38")
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("6_m4et0")
