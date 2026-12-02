@@ -90,6 +90,7 @@ var is_dragging_placed_item := false
 var drag_original_cell := Vector2i.ZERO
 var drag_original_rotation := 0
 
+signal passed_threshold
 
 func _ready() -> void:
 	placement_style = SettingsManager.get_control_method()
@@ -115,6 +116,7 @@ func _ready() -> void:
 	running_hud.next_level_pressed.connect(_on_next_level_button_pressed)
 	running_hud.restart_pressed.connect(_on_restart_button_pressed)
 	running_hud.opened_options.connect(open_options)
+	passed_threshold.connect(running_hud.on_threshold_passed)
 	if sandbox_mode:
 		running_hud.next_level_button.hide()
 
@@ -578,6 +580,7 @@ func _on_player_took_damage(damage: float) -> void:
 	var old_rank := running_hud.damage_label.text
 	running_hud.set_damage(damage, damage_target)
 	if damage > 0.0 and running_hud.damage_label.text != old_rank:
+		passed_threshold.emit()
 		SFX_PITCH.play_sfx(threshold_scream_audio)
 		blur_screen_medium()
 	var reached_threshold := damage >= damage_target
