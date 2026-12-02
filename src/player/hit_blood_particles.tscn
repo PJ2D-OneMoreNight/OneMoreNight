@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://1nbb42jahdfs"]
+
+[ext_resource type="Texture2D" uid="uid://dw08vpoerpf8b" path="res://assets/particles/blood_drop.png" id="1_uextk"]
+[ext_resource type="Material" uid="uid://c3c2w4i0kqk13" path="res://resources/particles/blood_particles.tres" id="2_wjmfn"]
+
+[node name="HitBloodParticles" type="GPUParticles2D" unique_id=101027193]
+z_index = 40
+emitting = false
+texture = ExtResource("1_uextk")
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+process_material = ExtResource("2_wjmfn")

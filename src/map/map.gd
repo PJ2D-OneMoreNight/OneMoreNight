@@ -6,19 +6,101 @@ const CELL_SIZE: float = 32.0
 var occupancy: Dictionary[Vector2i, Item] = {} ## Maps map coordinates with items (for simpler collision)
 var placed_items: Array[Item] = [] ## All the items currently placed
 
-@export var hide_on_start: bool = true ## Debugging: Disable this to show the body at runtime
+@export var hide_on_start: bool = true ## Hides the grid when the level starts
+@export var show_atlas: bool = false ## Debugging: Disable this to show the body at runtime
+var outline_color: Color = Color(0.79417425, 0.6080301, 0.50956357, 0.65800005)
+var bad_outline_color: Color = Color("ff000099")
+var outline_visible: bool = false
 
 func _ready() -> void:
-	if hide_on_start:
+	hide_outline()
+	if show_atlas:
+		show_body()
+	else:
 		hide_body()
+	_place_starting_player()
+	for child in get_children():
+		if child is Item:
+			child.hide_placement_outline()
+
+func _place_starting_player() -> void:
+	var starting_player: Player = null
+	for child in get_children():
+		if child is Player:
+			if starting_player != null:
+				push_error("Map: only one starting player is allowed.")
+				child.queue_free()
+				continue
+			starting_player = child
+
+	if starting_player == null:
+		push_error("Map: no starting player is present in the map scene.")
+		return
+
+	starting_player.deactivate()
+	var placement := _find_starting_player_placement(starting_player)
+	if placement.is_empty():
+		push_error("Map: could not find a valid starting position for the player.")
+		return
+	if not place_item(starting_player, placement["cell"], placement["rotation"]):
+		push_error("Map: could not place the starting player.")
+
+func _find_starting_player_placement(player: Player) -> Dictionary:
+	var used_rect := get_used_rect()
+	var player_size := Vector2i(player.grid_shape[0].size(), player.grid_shape.size())
+	var last_origin := used_rect.end - player_size
+	if last_origin.x < used_rect.position.x or last_origin.y < used_rect.position.y:
+		return {}
+
+	var centering_offset := used_rect.size - player_size
+	var ideal_origin := used_rect.position + Vector2i(
+		floori(float(centering_offset.x) / 2.0),
+		floori(float(centering_offset.y) / 2.0)
+	)
+	var best_cell := Vector2i.ZERO
+	var best_distance := INF
+	for y in range(used_rect.position.y, last_origin.y + 1):
+		for x in range(used_rect.position.x, last_origin.x + 1):
+			var candidate := Vector2i(x, y)
+			if not can_place_item(player, candidate, player.rotated):
+				continue
+			var distance := candidate.distance_squared_to(ideal_origin)
+			if distance < best_distance:
+				best_cell = candidate
+				best_distance = distance
+
+	if best_distance == INF:
+		return {}
+	return {"cell": best_cell, "rotation": player.rotated}
+
+func hide_outline():
+	outline_visible = false
+	var c: Color = outline_color
+	c.a = 0
+	material.set_shader_parameter("line_color", c)
+	
+	c = bad_outline_color
+	c.a = 0
+	material.set_shader_parameter("bad_line_color", c)
+	material.set_shader_parameter("bad_fill_color", c)
+
+func show_outline():
+	if outline_visible:
+		return
+	outline_visible = true
+	material.set_shader_parameter("line_color", outline_color)
+	material.set_shader_parameter("bad_line_color", bad_outline_color)
+	material.set_shader_parameter("bad_fill_color", bad_outline_color)
 
 ## Hides ONLY the map body
 func hide_body():
-	self_modulate.a = 0
+	material.set_shader_parameter("show_tile_art", false)
+	#self_modulate.a = 0
 
 ## Shows ONLY the map body
 func show_body():
-	self_modulate.a = 1 
+	material.set_shader_parameter("show_tile_art", true)
+	#self_modulate.a = 1
 
 func get_tile_at(cell: Vector2i) -> MapTile:
 	return MapTile.get_tile(get_cell_atlas_coords(cell))
@@ -214,6 +296,12 @@ func find_next_valid_rotation(item: Item) -> int:
 	return item.rotated
 
 func place_item(item: Item, cell: Vector2i, target_rotation: int) -> bool:
+	if item is Player:
+		for child in get_children():
+			if child is Player and child != item and not child.is_queued_for_deletion():
+				push_error("Map: cannot place more than one player.")
+				return false
+
 	var shape: Array = item.get_grid_shape_for_rotation(target_rotation)
 	if not can_place_item(item, cell, target_rotation, shape):
 		return false
@@ -280,14 +368,10 @@ func remove_item(item: Item) -> void:
 
 func clear_placed_items() -> void:
 	var items := placed_items.duplicate()
-	placed_items.clear()
-	occupancy.clear()
 	for item in items:
-		if is_instance_valid(item):
-			var cb := _on_placed_item_tree_exiting.bind(item)
-			if item.tree_exiting.is_connected(cb):
-				item.tree_exiting.disconnect(cb)
-			item.queue_free()
+		if is_instance_valid(item) and item is Player:
+			continue
+		remove_item(item)
 
 func get_item_at(world_position: Vector2) -> Item:
 	var cell := world_to_cell(world_position)
