@@ -9,7 +9,7 @@
 [ext_resource type="Material" uid="uid://xccixanhnamd" path="res://resources/particles/jumper_smoke_particle_center.tres" id="7_p1bk7"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nlwiv"]
-size = Vector2(142, 64)
+size = Vector2(152, 64)
 
 [node name="Jumper" type="Node2D" unique_id=1027708780]
 script = ExtResource("1_cbhfw")
@@ -24,17 +24,16 @@ metadata/_edit_horizontal_guides_ = [96.0]
 metadata/_edit_vertical_guides_ = [80.0]
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=597387693]
-position = Vector2(80, 90)
+position = Vector2(80, 97)
 scale = Vector2(0.2, 0.2)
 texture = ExtResource("3_m8y2n")
 offset = Vector2(-18.36, -160)
 
 [node name="TriggerArea" type="Area2D" parent="." unique_id=333124394]
-visible = false
 collision_layer = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="TriggerArea" unique_id=1235794078]
-position = Vector2(81, 60)
+position = Vector2(81, 62)
 shape = SubResource("RectangleShape2D_nlwiv")
 
 [node name="CooldownTimer" type="Timer" parent="." unique_id=1894272292]
