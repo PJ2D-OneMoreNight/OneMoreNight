@@ -7,9 +7,13 @@ const RANK_THRESHOLD_MULTIPLIER: float = 1.15
 const BASE_DAMAGE_MULTIPLIERS: Array[float] = [2.0, 1.7, 1.5, 1.2]
 
 var score: float = 0.0
+## Blood spent this run on bloodied items. The blood the player has is the
+## score minus this (see [method get_blood]).
+var blood_spent: float = 0.0
 var highscores: Array[float] = []
 var damage_multipliers: Array[float] = BASE_DAMAGE_MULTIPLIERS.duplicate()
 var _level_start_score: float = 0.0
+var _level_start_blood_spent: float = 0.0
 var _level_start_highscores: Array[float] = []
 
 func _ready() -> void:
@@ -72,20 +76,37 @@ func get_rank(damage_or_score: float, target: float = -1.0) -> String:
 	return get_rank_for_score(damage_or_score, target)
 
 
+## Blood the player has to buy bloodied items: the run's score minus what was already spent.
+func get_blood() -> int:
+	return maxi(floori(score - blood_spent), 0)
+
+
+## Spends [param amount] blood. Returns false (and spends nothing) if there is not enough.
+func spend_blood(amount: int) -> bool:
+	if amount < 0 or amount > get_blood():
+		return false
+	blood_spent += amount
+	return true
+
+
 func start_new_run() -> void:
 	score = 0.0
+	blood_spent = 0.0
 	damage_multipliers = BASE_DAMAGE_MULTIPLIERS.duplicate()
 	_level_start_score = 0.0
+	_level_start_blood_spent = 0.0
 	_level_start_highscores = highscores.duplicate()
 
 
 func start_level() -> void:
 	_level_start_score = score
+	_level_start_blood_spent = blood_spent
 	_level_start_highscores = highscores.duplicate()
 
 
 func reset_current_level() -> void:
 	score = _level_start_score
+	blood_spent = _level_start_blood_spent
 	highscores = _level_start_highscores.duplicate()
 
 
@@ -95,6 +116,7 @@ func finish_game() -> void:
 		highscores.sort_custom(func(a: float, b: float) -> bool: return a > b)
 		_save_highscores()
 	score = 0.0
+	blood_spent = 0.0
 
 
 func _load_highscores() -> void:
