@@ -10,7 +10,7 @@ const BAR_FILL_BOTTOM_PX: float = 50.0
 const MAX_SECTIONS: int = 16
 
 @onready var settings_button: Button = $VBoxContainer/TopBar/SettingsButton
-@onready var damage_label: Label = $VBoxContainer/TopBar/ScoreSection/DamageLabel
+@onready var damage_label: Label = $VBoxContainer/TopBar/ScoreSection/HBoxContainer/DamageLabel
 @onready var damage_progress_bar: TextureProgressBar = $VBoxContainer/ContentMargin/ContentVBox/ProgressSection/DamageProgressBar
 @onready var next_level_button: Button = $VBoxContainer/ActionsRow/NextLevelButton
 @onready var restart_button: Button = $VBoxContainer/ActionsRow/RestartButton
@@ -36,12 +36,43 @@ func _on_next_level_button_pressed() -> void:
 func _on_restart_button_pressed() -> void:
 	restart_pressed.emit()
 
+func on_threshold_passed() -> void:
+	var scale_tween: Tween = create_tween()
+	scale_tween.tween_property(damage_label, "offset_transform_scale", Vector2(2.5, 2.5), 0.1)
+	scale_tween.tween_property(damage_label, "offset_transform_scale", Vector2.ONE, 0.2)
+	
+	var rotation_tween: Tween = create_tween()
+	rotation_tween.tween_property(damage_label, "offset_transform_rotation", deg_to_rad([-20, -15, 15, 20].pick_random()), 0.1).set_trans(Tween.TRANS_EXPO)
+	rotation_tween.tween_property(damage_label, "offset_transform_rotation", 0, 0.2).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_IN_OUT)
+	
+	
+	var tween: Tween = create_tween()
+	tween.tween_subtween(scale_tween)
+	tween.set_parallel()
+	tween.tween_subtween(rotation_tween)
+
+func _get_color_for_rank(rank: String) -> Color:
+	match rank:
+		"S":
+			return Color.RED
+		"A":
+			return Color.ORANGE_RED
+		"B":
+			return Color.DARK_ORANGE
+		"C":
+			return Color.ORANGE
+		"D":
+			return Color.YELLOW
+		_:
+			return Color.WHITE
+
 func set_damage(damage: float, target: float) -> void:
 	var rank := DamageManager.get_rank(damage, target)
 	var rank_index := DamageManager.RANKS.find(rank)
 	var thresholds := DamageManager.get_rank_thresholds_for_target(target)
 	var last_index := DamageManager.RANKS.size() - 1
-	damage_label.text = "Rank: %s" % [rank]
+	damage_label.text = "%s" % [rank]
+	damage_label.add_theme_color_override("font_color", _get_color_for_rank(rank))
 
 	# Work in texture pixels so the borders do not count as fill.
 	var s_threshold := thresholds[last_index]
