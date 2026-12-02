@@ -63,9 +63,11 @@ func _on_trigger_area_body_entered(body: Node2D) -> void:
 	tween.tween_property(sprite, "scale", Vector2(0.2, 0.2), 0.15).set_trans(Tween.TRANS_LINEAR).set_ease(Tween.EASE_IN_OUT)
 
 func _spawn_smoke_particles() -> void:
-	smoke_particles_left.restart()
-	smoke_particles_center.restart()
-	smoke_particles_right.restart()
+	for template in [smoke_particles_left, smoke_particles_center, smoke_particles_right]:
+		var particles: GPUParticles2D = template.duplicate()
+		add_child(particles)
+		particles.finished.connect(particles.queue_free)
+		particles.emitting = true
 
 func _on_cooldown_timer_timeout() -> void:
 	armed = true
