@@ -47,13 +47,9 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Header" type="Label" parent="Panel/Margin/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.8, 0.45, 1)
-theme_override_font_sizes/font_size = 16
-text = "Achievement unlocked!"
-
 [node name="AchievementCard" parent="Panel/Margin/VBox" instance=ExtResource("2_card")]
 layout_mode = 2
 room_size = Vector2(100, 72)
 rank_font_size = 40
+wrap_text = false
+header_text = "Achievement unlocked!"

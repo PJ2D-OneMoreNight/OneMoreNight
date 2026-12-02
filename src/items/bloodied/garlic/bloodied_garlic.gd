@@ -131,7 +131,10 @@ func _explode(bodies: Array[Node2D]) -> void:
 	# Breaking it plays the explosion sound and animation (see _on_broken).
 	lose_durability(1, false)
 
+## Same as the regular garlic, with a bigger explosion.
 func _on_broken() -> void:
+	# Breaking greys the item out (see Item.lose_durability): the explosion shows in full color.
+	modulate = Color(1, 1, 1, 1)
 	SFX_PITCH.play_sfx_2d(explosion_audio)
 	icon.show()
 	icon.play(&"explode")
@@ -141,7 +144,7 @@ func _on_broken() -> void:
 	tween.tween_property(
 		explosion, "scale", Vector2.ONE * explosion_sprite_scale, explosion_duration
 	)
-	tween.tween_property(explosion, "modulate", Color.TRANSPARENT, explosion_duration)
+	tween.tween_property(self, "modulate", Color.TRANSPARENT, explosion_duration).set_delay(0.1).set_ease(Tween.EASE_IN_OUT)
 	tween.set_parallel(false)
 	tween.tween_callback(_free_after_explosion)
 

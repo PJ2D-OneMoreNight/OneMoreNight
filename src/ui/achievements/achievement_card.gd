@@ -16,7 +16,12 @@ const LOCKED_TEXT_MODULATE: Color = Color(0.6, 0.6, 0.6)
 ## Size of the room picture.
 @export var room_size: Vector2 = Vector2(100, 72)
 @export var rank_font_size: int = 40
+## When false, the text never wraps and its length sets the width of the card.
+@export var wrap_text: bool = true
+## Small line shown above the title (for example "Achievement unlocked!"). Hidden when empty.
+@export var header_text: String = ""
 
+@onready var header_label: Label = $Text/Header
 @onready var title_label: Label = $Text/Title
 @onready var description_label: Label = $Text/Description
 @onready var room: TextureRect = $RoomBox/Room
@@ -27,6 +32,12 @@ const LOCKED_TEXT_MODULATE: Color = Color(0.6, 0.6, 0.6)
 func _ready() -> void:
 	room.custom_minimum_size = room_size
 	rank_label.add_theme_font_size_override("font_size", rank_font_size)
+	header_label.text = header_text
+	header_label.visible = not header_text.is_empty()
+	if not wrap_text:
+		for label: Label in [title_label, description_label]:
+			label.autowrap_mode = TextServer.AUTOWRAP_OFF
+			label.custom_minimum_size.x = 0.0
 
 
 ## Fills the card with [param achievement] (see [constant AchievementManager.ACHIEVEMENTS]).

@@ -30,6 +30,7 @@ func _on_trigger_area_body_entered(body: Node2D) -> void:
 		part.linear_velocity *= 0
 		part.apply_central_impulse(part.mass * direction * force * part.gravity_scale)
 
+	_spawn_smoke_particles()
 	lose_durability()
 	armed = false
 	cooldown_timer.start()
