@@ -46,7 +46,7 @@ bus = &"sfx_jumper"
 
 [node name="SmokeParticlesLeft" type="GPUParticles2D" parent="." unique_id=1436025445]
 material = ExtResource("4_p1bk7")
-position = Vector2(0, 80)
+position = Vector2(0, 91)
 rotation = -3.1415925
 emitting = false
 amount = 13
@@ -58,7 +58,7 @@ process_material = ExtResource("6_ybpef")
 
 [node name="SmokeParticlesCenter" type="GPUParticles2D" parent="." unique_id=1407728913]
 material = ExtResource("4_p1bk7")
-position = Vector2(80, 80)
+position = Vector2(80, 91)
 emitting = false
 amount = 13
 texture = ExtResource("5_327wx")
@@ -69,7 +69,7 @@ process_material = ExtResource("7_p1bk7")
 
 [node name="SmokeParticlesRight" type="GPUParticles2D" parent="." unique_id=1575741850]
 material = ExtResource("4_p1bk7")
-position = Vector2(159, 80)
+position = Vector2(159, 91)
 emitting = false
 amount = 13
 texture = ExtResource("5_327wx")
