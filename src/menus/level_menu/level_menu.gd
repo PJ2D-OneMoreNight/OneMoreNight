@@ -122,6 +122,7 @@ func _ready() -> void:
 
 	# Item swap callbacks
 	item_change_menu.finished.connect(_on_item_change_finished)
+	inventory.bloodied_swapped.connect(_on_bloodied_swapped)
 
 	# Initialize debug overlay with self reference for inspection
 	debug_ui.setup(self)
@@ -228,6 +229,7 @@ func _open_item_swap() -> void:
 	placement_hud.disable()
 	item_change_menu.open()
 	item_change_layer.show()
+	inventory.set_bloodied_swap_visible(true)
 
 func increase_damage_multipliers(val: float):
 	for i in range(len(DamageManager.damage_multipliers)):
@@ -266,6 +268,7 @@ func _complete_level() -> void:
 ## The player swapped an item or skipped: hand control back for item placement.
 func _on_item_change_finished(swapped_item: bool) -> void:
 	item_change_layer.hide()
+	inventory.set_bloodied_swap_visible(false)
 	if swapped_item:
 		increase_damage_multipliers(0.1)
 		# Rebuild the inventory so the new item and the new multipliers are used.
@@ -273,6 +276,19 @@ func _on_item_change_finished(swapped_item: bool) -> void:
 	placement_hud.enable()
 	_update_action_buttons()
 	is_transitioning = false
+
+
+## An item on the shelf was turned bloodied (or back to normal): it keeps the slot's multiplier.
+func _on_bloodied_swapped(old_scene: PackedScene, new_scene: PackedScene) -> void:
+	if item_base_multipliers.has(old_scene.resource_path):
+		var base_mult: float = item_base_multipliers[old_scene.resource_path]
+		item_base_multipliers[new_scene.resource_path] = base_mult
+		var template := new_scene.instantiate() as Item
+		if template != null:
+			item_base_multipliers[template.get_script()] = base_mult
+			template.free()
+	_connect_item_spawners()
+	_update_item_multipliers()
 
 
 ## Returns a picture of the screen area that the level occupies.

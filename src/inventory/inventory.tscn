@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://d4cut07s3id4y" path="res://assets/UI/button2.png" id="5_qjasg"]
 [ext_resource type="Script" path="res://src/inventory/blood_counter.gd" id="6_blood"]
 [ext_resource type="Texture2D" uid="uid://bunt2bit34f4n" path="res://assets/blood/blood_drop.png" id="7_drop"]
+[ext_resource type="PackedScene" path="res://src/inventory/bloodied_swap_button.tscn" id="8_swap"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ay6nh"]
 content_margin_left = 5.0
@@ -157,6 +158,18 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 metadata/_edit_use_anchors_ = true
+
+[node name="BloodiedSwapButton" parent="MarginContainer/Shelves/Shelf" instance=ExtResource("8_swap")]
+layout_mode = 1
+
+[node name="BloodiedSwapButton" parent="MarginContainer/Shelves/Shelf2" instance=ExtResource("8_swap")]
+layout_mode = 1
+
+[node name="BloodiedSwapButton" parent="MarginContainer/Shelves/Shelf3" instance=ExtResource("8_swap")]
+layout_mode = 1
+
+[node name="BloodiedSwapButton" parent="MarginContainer/Shelves/Shelf4" instance=ExtResource("8_swap")]
+layout_mode = 1
 
 [node name="BottomShelf" type="Control" parent="MarginContainer/Shelves" unique_id=1489649913]
 layout_mode = 1
