@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cnl54no1aed1h"]
 
-[ext_resource type="Script" uid="uid://b7uhqu6fo2nwc" path="res://src/menus/options_menu.gd" id="1_cmhff"]
+[ext_resource type="Script" uid="uid://b7uhqu6fo2nwc" path="res://src/menus/options/options_menu.gd" id="1_cmhff"]
 [ext_resource type="PackedScene" uid="uid://bl81kmd4mf5h3" path="res://src/ui/settings_overlay.tscn" id="2_lgr3h"]
 
 [node name="OptionsMenu" type="ColorRect" unique_id=1790215403 groups=["ui_click"]]
