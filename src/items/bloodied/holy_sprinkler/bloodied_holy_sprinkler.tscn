@@ -2,17 +2,14 @@
 
 [ext_resource type="PackedScene" uid="uid://d4dxk63mw6na7" path="res://src/items/holy_sprinkler/holy_sprinkler.tscn" id="1_base"]
 [ext_resource type="Script" path="res://src/items/bloodied/holy_sprinkler/bloodied_holy_sprinkler.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://d2dgbia8xblry" path="res://assets/items/bloodied/holy_sprinkler_front.png" id="3_front"]
+[ext_resource type="Texture2D" path="res://assets/items/bloodied/holy_sprinkler.png" id="4_icon"]
 
 [node name="BloodiedHolySprinkler" instance=ExtResource("1_base")]
 script = ExtResource("2_script")
 max_durability = 40
-description = "A blessed apparatus with a bigger reservoir, its water tainted with blood. Once it starts pouring, it won't stop until it runs dry."
-
-[node name="BackSprite" parent="."]
-modulate = Color(1, 0.55, 0.55, 1)
+icon_texture = ExtResource("4_icon")
+description = "A blood-stained blessed apparatus with a bigger reservoir. Once it starts pouring, it won't stop until it runs dry."
 
 [node name="FrontSprite" parent="."]
-modulate = Color(1, 0.55, 0.55, 1)
-
-[node name="WaterParticles" parent="Spray"]
-modulate = Color(1, 0.45, 0.45, 1)
+texture = ExtResource("3_front")

@@ -2,10 +2,12 @@
 
 [ext_resource type="PackedScene" uid="uid://cs0ug61rcaopl" path="res://src/items/silver_mace/silver_mace.tscn" id="1_base"]
 [ext_resource type="Script" path="res://src/items/bloodied/silver_mace/bloodied_silver_mace.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://b0nidy02agoao" path="res://assets/items/bloodied/silver_mace.png" id="3_art"]
 
 [node name="BloodiedSilverMace" instance=ExtResource("1_base")]
 script = ExtResource("2_script")
+icon_texture = ExtResource("3_art")
 description = "A bloodied silver mace, swung with intent. A blow to the head hurts twice as much, while my legs barely feel it."
 
 [node name="Sprite2D" parent="DamageBody"]
-modulate = Color(1, 0.55, 0.55, 1)
+texture = ExtResource("3_art")

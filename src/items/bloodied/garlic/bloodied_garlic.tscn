@@ -2,6 +2,46 @@
 
 [ext_resource type="PackedScene" uid="uid://b1ijt83j2dknk" path="res://src/items/garlic/garlic.tscn" id="1_base"]
 [ext_resource type="Script" path="res://src/items/bloodied/garlic/bloodied_garlic.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://b313dw60x1gte" path="res://assets/items/bloodied/garlic_bomb.png" id="3_art"]
+[ext_resource type="Texture2D" uid="uid://b3375hh7wkavv" path="res://assets/items/garlic_bomb/frame0001.png" id="4_frame1"]
+[ext_resource type="Texture2D" uid="uid://c4kr0cu8dgorx" path="res://assets/items/garlic_bomb/frame0002.png" id="5_frame2"]
+[ext_resource type="Texture2D" uid="uid://cu1n6c45cgh4d" path="res://assets/items/garlic_bomb/frame0003.png" id="6_frame3"]
+[ext_resource type="Texture2D" uid="uid://bqmq6bydjys78" path="res://assets/items/garlic_bomb/frame0004.png" id="7_frame4"]
+[ext_resource type="Texture2D" uid="uid://cn7olkxetm1es" path="res://assets/items/garlic_bomb/frame0005.png" id="8_frame5"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_bloodied"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_art")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_frame1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_frame2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_frame3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_frame4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_frame5")
+}],
+"loop": 0,
+"name": &"explode",
+"speed": 60.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_art")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_explosion"]
 radius = 110.0
@@ -11,10 +51,11 @@ radius = 25.0
 
 [node name="BloodiedGarlic" instance=ExtResource("1_base")]
 script = ExtResource("2_script")
+icon_texture = ExtResource("3_art")
 description = "A garlic bomb soaked in blood. It takes a few heartbeats to go off, but when it does, even I feel it."
 
 [node name="Icon" parent="."]
-modulate = Color(1, 0.55, 0.55, 1)
+sprite_frames = SubResource("SpriteFrames_bloodied")
 
 [node name="CollisionShape2D" parent="TriggerArea"]
 shape = SubResource("CircleShape2D_trigger")

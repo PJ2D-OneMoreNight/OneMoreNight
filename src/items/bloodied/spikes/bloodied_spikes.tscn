@@ -2,10 +2,76 @@
 
 [ext_resource type="PackedScene" uid="uid://b0ssx4erca13o" path="res://src/items/spikes/spikes.tscn" id="1_base"]
 [ext_resource type="Script" path="res://src/items/bloodied/spikes/bloodied_spikes.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://ccckatfbmtqsn" path="res://assets/items/bloodied/wooden_stake/wooden_stake.png" id="3_icon"]
+[ext_resource type="Texture2D" uid="uid://bis6ga1fis517" path="res://assets/items/bloodied/wooden_stake/frame0000.png" id="f0"]
+[ext_resource type="Texture2D" uid="uid://dew016gbn2fu6" path="res://assets/items/bloodied/wooden_stake/frame0001.png" id="f1"]
+[ext_resource type="Texture2D" uid="uid://ci6rucv2ugkxf" path="res://assets/items/bloodied/wooden_stake/frame0002.png" id="f2"]
+[ext_resource type="Texture2D" uid="uid://cvqmpm50iv4xg" path="res://assets/items/bloodied/wooden_stake/frame0003.png" id="f3"]
+[ext_resource type="Texture2D" uid="uid://bb4noi0g7fqe6" path="res://assets/items/bloodied/wooden_stake/frame0004.png" id="f4"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_bloodied"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("f0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f4")
+}],
+"loop": 0,
+"name": &"extend",
+"speed": 24.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("f4")
+}],
+"loop": 0,
+"name": &"extended",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("f4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("f0")
+}],
+"loop": 0,
+"name": &"retract",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("f0")
+}],
+"loop": 0,
+"name": &"retracted",
+"speed": 5.0
+}]
 
 [node name="BloodiedSpikes" instance=ExtResource("1_base")]
 script = ExtResource("2_script")
+icon_texture = ExtResource("3_icon")
 description = "Bloodied stakes that no longer hold me down. They strike once, hard, and throw me right back out."
 
 [node name="AnimatedSprite2D" parent="."]
-modulate = Color(1, 0.55, 0.55, 1)
+sprite_frames = SubResource("SpriteFrames_bloodied")
