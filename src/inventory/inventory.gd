@@ -18,6 +18,20 @@ const ITEMS_PER_INVENTORY: int = 4
 
 @export var map: Map
 
+func enable():
+	start_button.disabled = false
+	clear_grid_button.disabled = false
+	
+	for spawner in get_item_spawners():
+		spawner.disabled = false
+
+func disable():
+	start_button.disabled = true
+	clear_grid_button.disabled = true
+	
+	for spawner in get_item_spawners():
+		spawner.disabled = true
+
 func populate(item_pool: Array[PackedScene]) -> void:
 	if map == null:
 		push_error("Inventory: map is not assigned.")
@@ -46,6 +60,12 @@ func populate(item_pool: Array[PackedScene]) -> void:
 		spawner.map = map
 		shelf_slots[index].add_child(spawner)
 		spawner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+## Removes every spawner from the shelves so the inventory can be populated again.
+func clear_item_spawners() -> void:
+	for spawner in get_item_spawners():
+		spawner.get_parent().remove_child(spawner)
+		spawner.queue_free()
 
 func get_item_spawners() -> Array[ItemSpawner]:
 	var spawners: Array[ItemSpawner] = []

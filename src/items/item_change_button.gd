@@ -113,7 +113,7 @@ func _update_rope() -> void:
 	var item_rope_global := item.to_global(item.rope_point)
 
 	if not _rope_anchor_set:
-		_rope_anchor_global = Vector2(item_rope_global.x + 112, -20) # +112 is just a magic number from hell because the rope doesn't want to be aligned in the x axis for some ungodly reason
+		_rope_anchor_global = Vector2(item_rope_global.x, -20)
 		_rope_anchor_set = true
 
 	var dynamic_point := to_local(item_rope_global)

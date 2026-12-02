@@ -114,9 +114,24 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_override_styles/panel = SubResource("StyleBoxTexture_bbrdl")
 
-[node name="DamageLabel" type="Label" parent="VBoxContainer/TopBar/ScoreSection" unique_id=37399956]
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/TopBar/ScoreSection" unique_id=1130053218]
 layout_mode = 2
-text = "Rank: F"
+size_flags_horizontal = 4
+theme_override_constants/separation = 12
+
+[node name="RankColonLabel" type="Label" parent="VBoxContainer/TopBar/ScoreSection/HBoxContainer" unique_id=37399956]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Rank:"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DamageLabel" type="Label" parent="VBoxContainer/TopBar/ScoreSection/HBoxContainer" unique_id=150363268]
+layout_mode = 2
+offset_transform_enabled = true
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "F"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -182,20 +197,19 @@ stretch_mode = 2
 
 [node name="FullMeterParticlesA" type="Node2D" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection" unique_id=1937302247]
 visible = false
-position = Vector2(-1010, -178)
+position = Vector2(109.42, 178.45)
 
 [node name="FullMeterBloodParticles2" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection/FullMeterParticlesA" unique_id=1179940223 instance=ExtResource("5_560m1")]
-position = Vector2(1033, 280)
+position = Vector2(-101.63, 0)
 
 [node name="FullMeterBloodParticles3" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection/FullMeterParticlesA" unique_id=1057198493 instance=ExtResource("5_560m1")]
-position = Vector2(1205, 281)
+position = Vector2(102.34, 0)
 
 [node name="FullMeterParticlesS" type="Node2D" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection" unique_id=1243796022]
 visible = false
-position = Vector2(-1010, -178)
+position = Vector2(109.985, 73.645)
 
 [node name="FullMeterBloodParticles" parent="VBoxContainer/ContentMargin/ContentVBox/ProgressSection/FullMeterParticlesS" unique_id=232879167 instance=ExtResource("5_560m1")]
-position = Vector2(1119, 197)
 
 [node name="ActionsRow" type="HBoxContainer" parent="VBoxContainer" unique_id=1992016984]
 layout_mode = 2
