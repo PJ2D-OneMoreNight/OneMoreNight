@@ -5,6 +5,9 @@
 [ext_resource type="Script" uid="uid://cfly3n817koxe" path="res://src/items/silver_mace/speed_trail.gd" id="3_cvyd6"]
 [ext_resource type="AudioStream" uid="uid://d1bvj27qpy77p" path="res://assets/sound_effects/silver_mace.wav" id="3_silver_mace"]
 
+[sub_resource type="Gradient" id="Gradient_w8b8l"]
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1)
+
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_cb5bf"]
 radius = 38.100006
 height = 138.06999
@@ -31,18 +34,24 @@ metadata/_edit_vertical_guides_ = [160.0]
 
 [node name="Line2D" type="Line2D" parent="." unique_id=1424021081 node_paths=PackedStringArray("target")]
 width = 3.0
+gradient = SubResource("Gradient_w8b8l")
 script = ExtResource("3_cvyd6")
 target = NodePath("../DamageBody/Node2D")
+lifetime = 0.1
 
 [node name="Line2D2" type="Line2D" parent="." unique_id=468679295 node_paths=PackedStringArray("target")]
 width = 3.0
+gradient = SubResource("Gradient_w8b8l")
 script = ExtResource("3_cvyd6")
 target = NodePath("../DamageBody/Node2D2")
+lifetime = 0.1
 
 [node name="Line2D3" type="Line2D" parent="." unique_id=1845458231 node_paths=PackedStringArray("target")]
 width = 3.0
+gradient = SubResource("Gradient_w8b8l")
 script = ExtResource("3_cvyd6")
 target = NodePath("../DamageBody/Node2D3")
+lifetime = 0.1
 
 [node name="DamageBody" type="AnimatableBody2D" parent="." unique_id=1208716692]
 position = Vector2(80, 80)
