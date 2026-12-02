@@ -130,7 +130,6 @@ func _on_broken() -> void:
 	_overlapping_parts.clear()
 	timer.stop()
 	sprite.play(&"retracted")
-	modulate = Color(0.6, 0.6, 0.6, 0.8)
 	trigger_area.set_deferred("monitoring", false)
 
 func _on_trigger_area_body_entered(body: Node2D) -> void:

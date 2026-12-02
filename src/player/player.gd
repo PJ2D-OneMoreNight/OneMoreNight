@@ -3,9 +3,9 @@ class_name Player extends Item
 const HIT_BLOOD_PARTICLES = preload("res://src/player/hit_blood_particles.tscn")
 const BLOOD_SPATTER = preload("res://src/player/blood_spatter.tscn")
 
-@onready var bat: Node2D = $Bat
+@onready var bat: Bat = $Bat
 @onready var head: PlayerPart = $BodyParts/Head
-@onready var body_upper: PlayerPart = $BodyParts/BodyUpper
+@onready var body_lower: PlayerPart = $BodyParts/BodyLower
 @onready var body_parts: Node2D = $BodyParts
 
 var is_active: bool = false
@@ -69,7 +69,7 @@ func get_body_parts() -> Array[PlayerPart]:
 	return res
 
 func _on_activate() -> void:
-	is_active = true
+	is_active = false
 	z_index = 100
 	
 	_start_enter_animation()
@@ -86,9 +86,10 @@ func _start_enter_animation() -> void:
 	body_parts.hide()
 	bat.show()
 	
-	bat.move_to(body_upper.position)
+	bat.move_to(body_lower.position)
 
 func _on_bat_move_ended() -> void:
+	is_active = true
 	_on_enter_animation_ended()
 
 func _on_enter_animation_ended() -> void:
@@ -245,8 +246,6 @@ func _process(_delta: float) -> void:
 		debug_velocity_overlay.queue_redraw()
 
 func _physics_process(_delta: float) -> void:
-	
-	
 	for body_part in get_body_parts():
 		_last_body_velocities[body_part] = body_part.linear_velocity
 

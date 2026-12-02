@@ -9,6 +9,20 @@ const PLAYER_IDLE_TIMEOUT: float = 5.0
 const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
 const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 
+## Camera shake presets: maximum offset in pixels and duration in seconds.
+const SHAKE_SMALL_STRENGTH: float = 4.0
+const SHAKE_SMALL_DURATION: float = 0.2
+const SHAKE_MEDIUM_STRENGTH: float = 10.0
+const SHAKE_MEDIUM_DURATION: float = 0.35
+const SHAKE_LARGE_STRENGTH: float = 14.0
+const SHAKE_LARGE_DURATION: float = 0.4
+## Blur radius (in pixels) per pixel of shake offset strength.
+const SHAKE_BLUR_PER_STRENGTH: float = 0.5
+## Fraction of a screen blur's duration spent fading in; the rest fades out.
+const BLUR_FADE_IN_FRACTION: float = 0.2
+## Fraction of the grayscale effect's intensity related to the blurring
+const GRAYSCALE_BLUR_FRACTION: float = 0.4
+
 ## How the player places items on the map.
 ## CLASSIC: click a spawner to equip an item (multi-placement, click-to-select, etc).
 ## DRAG_AND_DROP: press on a spawner or placed item, drag it, release to drop it.
@@ -35,6 +49,19 @@ var inventory: Inventory
 @onready var item_change_layer: CanvasLayer = $ItemChangeLayer
 @onready var item_change_menu: ItemChangeMenu = $ItemChangeLayer/ItemChangeMenu
 @onready var level_advance_menu: LevelAdvanceMenu = $LevelAdvanceLayer/LevelAdvanceMenu
+@onready var camera: Camera2D = $Camera
+@onready var shake_blur_layer: CanvasLayer = $ShakeBlurLayer
+@onready var shake_blur_material: ShaderMaterial = $ShakeBlurLayer/ShakeBlur.material
+
+# Camera shake state
+var shake_strength: float = 0.0
+var shake_duration: float = 0.0
+var shake_time_left: float = 0.0
+
+# Screen blur state (driven by camera shakes or triggered on its own)
+var blur_radius: float = 0.0
+var blur_duration: float = 0.0
+var blur_time_left: float = 0.0
 
 # Draging and Selection variables
 
@@ -63,6 +90,7 @@ var is_dragging_placed_item := false
 var drag_original_cell := Vector2i.ZERO
 var drag_original_rotation := 0
 
+signal passed_threshold
 
 func _ready() -> void:
 	placement_style = SettingsManager.get_control_method()
@@ -88,6 +116,7 @@ func _ready() -> void:
 	running_hud.next_level_pressed.connect(_on_next_level_button_pressed)
 	running_hud.restart_pressed.connect(_on_restart_button_pressed)
 	running_hud.opened_options.connect(open_options)
+	passed_threshold.connect(running_hud.on_threshold_passed)
 	if sandbox_mode:
 		running_hud.next_level_button.hide()
 
@@ -274,7 +303,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			open_options()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_update_camera_shake(delta)
+	_update_screen_blur(delta)
+
 	if get_tree().paused:
 		return
 
@@ -302,7 +334,19 @@ func _load_level_instance() -> bool:
 		push_error("LevelMenu: current level scene does not contain a Map.")
 		instance.queue_free()
 		return false
+	_connect_chandelier_signals(instance)
 	return true
+
+## Shakes the camera hard whenever a chandelier in the level is destroyed.
+func _connect_chandelier_signals(level_instance: Node) -> void:
+	for prop in get_tree().get_nodes_in_group(&"props"):
+		if level_instance.is_ancestor_of(prop):
+			_connect_prop_signals(prop)
+
+## Hooks LevelMenu reactions to a prop. Called on level load and whenever a prop is re-instanced.
+func _connect_prop_signals(prop: Node) -> void:
+	if prop is Chandelier and not prop.broken.is_connected(shake_camera_large):
+		prop.broken.connect(shake_camera_large)
 
 ## Connects damage signals from any Player already in the map.
 func _connect_player_damage_signals() -> void:
@@ -536,7 +580,9 @@ func _on_player_took_damage(damage: float) -> void:
 	var old_rank := running_hud.damage_label.text
 	running_hud.set_damage(damage, damage_target)
 	if damage > 0.0 and running_hud.damage_label.text != old_rank:
+		passed_threshold.emit()
 		SFX_PITCH.play_sfx(threshold_scream_audio)
+		blur_screen_medium()
 	var reached_threshold := damage >= damage_target
 	level_completed = reached_threshold
 	running_hud.set_next_level_disabled(not level_completed)
@@ -696,17 +742,16 @@ func _get_running_player() -> Player:
 
 ## Determines if all parts of the player's ragdoll are moving slower than the idle speed threshold.
 func _is_player_stationary(player: Player) -> bool:
-	var found_body_part := false
-	for child in player.get_children():
-		if child is RigidBody2D:
-			found_body_part = true
-			var body_part := child as RigidBody2D
-			if (
-				absf(body_part.linear_velocity.x) >= PLAYER_IDLE_LINEAR_SPEED
-				or absf(body_part.linear_velocity.y) >= PLAYER_IDLE_LINEAR_SPEED
-			):
-				return false
-	return found_body_part
+	var body_parts := player.get_body_parts()
+	if body_parts.is_empty():
+		return false
+	for body_part in body_parts:
+		if (
+			absf(body_part.linear_velocity.x) >= PLAYER_IDLE_LINEAR_SPEED
+			or absf(body_part.linear_velocity.y) >= PLAYER_IDLE_LINEAR_SPEED
+		):
+			return false
+	return true
 
 func _handle_player_idle_timeout() -> void:
 	idle_timeout_in_progress = true
@@ -1004,6 +1049,7 @@ func _restart_prop_scene(prop: Node2D) -> void:
 	prop.queue_free()
 	parent.add_child(replacement)
 	parent.move_child(replacement, sibling_index)
+	_connect_prop_signals(replacement)
 
 
 func open_options():
@@ -1020,3 +1066,91 @@ func back_to_main_menu():
 	var error := get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
 	if error != OK:
 		push_error("LevelMenu: could not open the main menu (error %d)." % error)
+
+
+#region Camera shake
+
+func shake_camera_small() -> void:
+	shake_camera(SHAKE_SMALL_STRENGTH, SHAKE_SMALL_DURATION)
+
+func shake_camera_medium() -> void:
+	shake_camera(SHAKE_MEDIUM_STRENGTH, SHAKE_MEDIUM_DURATION)
+
+func shake_camera_large() -> void:
+	shake_camera(SHAKE_LARGE_STRENGTH, SHAKE_LARGE_DURATION)
+
+## Starts a camera shake, with a blur proportional to its strength.
+## A weaker shake never overrides a stronger one still in progress.
+func shake_camera(strength: float, duration: float) -> void:
+	blur_screen(strength * SHAKE_BLUR_PER_STRENGTH, duration)
+	if strength < _current_shake_strength():
+		return
+	shake_strength = strength
+	shake_duration = duration
+	shake_time_left = duration
+
+func _current_shake_strength() -> float:
+	if shake_time_left <= 0.0 or shake_duration <= 0.0:
+		return 0.0
+	return shake_strength * (shake_time_left / shake_duration)
+
+func _update_camera_shake(delta: float) -> void:
+	if shake_time_left <= 0.0:
+		return
+	shake_time_left = maxf(shake_time_left - delta, 0.0)
+	var strength := _current_shake_strength()
+	camera.offset = Vector2(randf_range(-strength, strength), randf_range(-strength, strength))
+
+#endregion
+
+#region Screen blur
+
+## Blur-only presets, matching the blur each camera shake preset produces.
+func blur_screen_small() -> void:
+	blur_screen(SHAKE_SMALL_STRENGTH * SHAKE_BLUR_PER_STRENGTH, SHAKE_SMALL_DURATION)
+
+func blur_screen_medium() -> void:
+	blur_screen(SHAKE_MEDIUM_STRENGTH * SHAKE_BLUR_PER_STRENGTH, SHAKE_MEDIUM_DURATION)
+
+func blur_screen_large() -> void:
+	blur_screen(SHAKE_LARGE_STRENGTH * SHAKE_BLUR_PER_STRENGTH, SHAKE_LARGE_DURATION)
+
+## Blurs the screen without moving the camera. The blur and a grayscale filter fade in
+## together, then fade back out over the rest of `duration`.
+## A weaker blur never overrides a stronger one still in progress.
+func blur_screen(radius: float, duration: float) -> void:
+	# While fading in, compare against the peak so a stronger blur isn't cut short.
+	var current_radius := blur_radius if _is_blur_fading_in() else _current_blur_radius()
+	if radius < current_radius:
+		return
+	blur_radius = radius
+	blur_duration = duration
+	blur_time_left = duration
+
+func _is_blur_fading_in() -> bool:
+	if blur_time_left <= 0.0 or blur_duration <= 0.0:
+		return false
+	return 1.0 - blur_time_left / blur_duration < BLUR_FADE_IN_FRACTION
+
+## Blur strength envelope from 0 to 1: rises during the fade-in, then falls to 0.
+func _current_blur_intensity() -> float:
+	if blur_time_left <= 0.0 or blur_duration <= 0.0:
+		return 0.0
+	var progress := 1.0 - blur_time_left / blur_duration
+	if progress < BLUR_FADE_IN_FRACTION:
+		return progress / BLUR_FADE_IN_FRACTION
+	return (1.0 - progress) / (1.0 - BLUR_FADE_IN_FRACTION)
+
+func _current_blur_radius() -> float:
+	return blur_radius * _current_blur_intensity()
+
+func _update_screen_blur(delta: float) -> void:
+	if blur_time_left <= 0.0:
+		return
+	blur_time_left = maxf(blur_time_left - delta, 0.0)
+	var intensity := _current_blur_intensity()
+	shake_blur_material.set_shader_parameter(&"blur_radius", blur_radius * intensity)
+	shake_blur_material.set_shader_parameter(&"grayscale_amount", intensity * GRAYSCALE_BLUR_FRACTION)
+	shake_blur_layer.visible = intensity > 0.0
+
+#endregion
