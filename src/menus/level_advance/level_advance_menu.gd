@@ -11,8 +11,11 @@ const PREVIEW_CARD_SIZE: Vector2 = Vector2(250, 180)
 const ZOOM_DURATION: float = 0.7
 const CURRENT_COLOR: Color = Color(1.0, 0.8, 0.45)
 const OTHER_COLOR: Color = Color(0.35, 0.3, 0.3)
+const BAT_FLY_DURATION: float = 1.0
 
-## One entry per level: { "panel": PanelContainer, "preview": TextureRect, "state_label": Label }
+## One entry per level:
+## { "panel": PanelContainer, "preview": TextureRect, "state_label": Label,
+##   "viewport": SubViewport, "player": Player (null if the level has none) }
 var _cards: Array[Dictionary] = []
 var _zoom_rect: TextureRect
 
@@ -22,6 +25,7 @@ var _zoom_rect: TextureRect
 @onready var score_label: Label = $CenterContainer/Panel/Margin/VBox/ScoreLabel
 @onready var level_previews: HBoxContainer = $CenterContainer/Panel/Margin/VBox/LevelPreviews
 @onready var advance_button: Button = $CenterContainer/Panel/Margin/VBox/AdvanceButton
+@onready var bat: Bat = $Bat
 
 ## Builds the level cards and shows the menu on the level currently selected in [LevelManager].
 func open() -> void:
@@ -58,8 +62,8 @@ func zoom_in() -> void:
 	await tween.finished
 
 
-## Shows the menu and shrinks [param snapshot] (a picture of the finished level) into the card of the
-## level currently selected in [LevelManager].
+## Shows the menu and shrinks [param snapshot] (a picture of the finished level, player included) into
+## the card of the level currently selected in [LevelManager].
 func zoom_out(snapshot: Texture2D) -> void:
 	advance_button.disabled = true
 	background.modulate.a = 0.0
@@ -87,9 +91,27 @@ func zoom_out(snapshot: Texture2D) -> void:
 	_free_zoom_rect()
 
 
+## The player turns into a bat in the middle of the card of the finished level ([param from_index]),
+## flies to the card of the level currently selected in [LevelManager] and turns back there.
+## [param empty_snapshot] is the finished level without the player, shown once the bat appears.
+## The advance button stays disabled until the bat has arrived.
+func play_bat_transition(from_index: int, empty_snapshot: Texture2D) -> void:
+	advance_button.disabled = true
+	var to_index := LevelManager.current_level_index
+	var from_preview: TextureRect = _cards[from_index]["preview"]
+	var to_preview: TextureRect = _cards[to_index]["preview"]
+
+	await bat.appear_at(from_preview.get_global_rect().get_center())
+	from_preview.texture = empty_snapshot
+	await bat.fly_to(to_preview.get_global_rect().get_center(), BAT_FLY_DURATION)
+	await bat.disappear()
+	_set_preview_player_visible(to_index, true)
+
+
 ## Hides the menu completely.
 func close() -> void:
 	_free_zoom_rect()
+	bat.hide()
 	hide()
 	_reset_visuals()
 
@@ -149,6 +171,10 @@ func _create_preview_card(level_index: int) -> Dictionary:
 	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	preview.stretch_mode = TextureRect.STRETCH_SCALE
 	var viewport := _create_preview_viewport(LevelManager.LEVEL_SCENES[level_index])
+	# The player only shows up in the current level. The others get it when the bat flies in.
+	var player := _find_player(viewport)
+	if player != null:
+		player.visible = level_index == LevelManager.current_level_index
 	preview.add_child(viewport)
 	preview.texture = viewport.get_texture()
 	box.add_child(preview)
@@ -164,7 +190,33 @@ func _create_preview_card(level_index: int) -> Dictionary:
 	state_label.add_theme_font_size_override("font_size", 16)
 	box.add_child(state_label)
 
-	return {"panel": panel, "preview": preview, "state_label": state_label}
+	return {
+		"panel": panel,
+		"preview": preview,
+		"state_label": state_label,
+		"viewport": viewport,
+		"player": player,
+	}
+
+
+## Shows or hides the player in the preview of [param level_index] and draws the preview again.
+func _set_preview_player_visible(level_index: int, shown: bool) -> void:
+	var player: Player = _cards[level_index]["player"]
+	if player == null:
+		return
+	player.visible = shown
+	var viewport: SubViewport = _cards[level_index]["viewport"]
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+func _find_player(node: Node) -> Player:
+	if node is Player:
+		return node
+	for child in node.get_children():
+		var player := _find_player(child)
+		if player != null:
+			return player
+	return null
 
 
 ## Updates the border, dimming and caption of every card to match the current level.

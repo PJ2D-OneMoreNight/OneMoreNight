@@ -241,22 +241,28 @@ func _complete_level() -> void:
 		return
 	is_transitioning = true
 
-	# Hide the player and the UI, then take a picture of what is left of the level.
-	for item in map.placed_items:
-		if is_instance_valid(item) and item is Player:
-			item.hide()
+	# Hide the UI and take a picture of the level with the player, then another one without it.
+	# The card shows the first one until the player turns into a bat and flies to the next level.
 	running_hud.hide()
 	placement_hud.show()
 	placement_hud.disable()
 	map.hide_outline()
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	var snapshot := _capture_level_snapshot()
+	var snapshot_with_player := _capture_level_snapshot()
+	for item in map.placed_items:
+		if is_instance_valid(item) and item is Player:
+			item.hide()
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var snapshot_without_player := _capture_level_snapshot()
 
+	var finished_level_index := LevelManager.current_level_index
 	_unload_level()
-	await level_advance_menu.zoom_out(snapshot)
-	await get_tree().create_timer(0.5).timeout
-	if not LevelManager.advance_to_next_level():
+	await level_advance_menu.zoom_out(snapshot_with_player)
+	if LevelManager.advance_to_next_level():
+		await level_advance_menu.play_bat_transition(finished_level_index, snapshot_without_player)
+	else:
 		push_error("LevelMenu: could not advance to the next level.")
 	item_swap_pending = true
 	level_advance_menu.show_current_level()

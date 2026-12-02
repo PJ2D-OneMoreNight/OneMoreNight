@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://jeyykl6h82f8"]
 
 [ext_resource type="Script" uid="uid://dog2fffa0s1mx" path="res://src/menus/level_advance/level_advance_menu.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://cn6a2dea45dex" path="res://src/player/bat.tscn" id="2_bat"]
 
 [node name="LevelAdvanceMenu" type="Control" unique_id=658473948 groups=["ui_click"]]
 layout_mode = 3
@@ -66,5 +67,10 @@ custom_minimum_size = Vector2(240, 56)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Start"
+
+[node name="Bat" parent="." unique_id=1269744119 instance=ExtResource("2_bat")]
+visible = false
+z_index = 10
+scale = Vector2(0.5, 0.5)
 
 [connection signal="pressed" from="CenterContainer/Panel/Margin/VBox/AdvanceButton" to="." method="_on_advance_button_pressed"]
