@@ -55,7 +55,7 @@ func setup(achievement: Dictionary, unlocked: bool) -> void:
 
 	if unlocked:
 		var rank: String = achievement.get("rank", "")
-		rank_label.text = rank
+		rank_label.text = rank if not rank.is_empty() else achievement.get("badge", "")
 		rank_label.add_theme_color_override("font_color", RANK_COLORS.get(rank, DEFAULT_RANK_COLOR))
 		room.modulate = Color.WHITE
 		text_box.modulate = Color.WHITE

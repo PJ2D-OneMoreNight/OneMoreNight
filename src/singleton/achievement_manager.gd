@@ -18,8 +18,10 @@ const POPUP_LAYER: int = 100
 ## [br]- Optional [code]level_number[/code] and [code]rank[/code]: unlocked by
 ## reaching that rank (or a higher one) in that level. The card then shows the
 ## room with the rank in front of it.
+## [br]- Optional [code]total_score[/code]: unlocked by reaching that total score in a run.
 ## [br]- Optional [code]image[/code]: path of a picture to show in the card's box
 ## instead of a room (for achievements that are not from a level).
+## [br]- Optional [code]badge[/code]: text shown in front of the picture when there is no rank.
 const ACHIEVEMENTS: Array[Dictionary] = [
 	{
 		"id": "level_1_rank_a",
@@ -68,6 +70,14 @@ const ACHIEVEMENTS: Array[Dictionary] = [
 		"title": "One More Night",
 		"description": "Complete the game.",
 		"image": "res://assets/UI/main_menu.png",
+	},
+	{
+		"id": "total_score_10000",
+		"title": "Ultimate Master",
+		"description": "Reach a total score of 10000 in a single run.",
+		"total_score": 10000.0,
+		"image": "res://assets/blood/blood_drop.png",
+		"badge": "10K",
 	},
 ]
 
@@ -129,6 +139,13 @@ func report_rank(level_number: int, rank: String) -> void:
 		if achievement.get("level_number", -1) != level_number or not achievement.has("rank"):
 			continue
 		if rank_index >= DamageManager.RANKS.find(achievement["rank"]):
+			_unlock(achievement)
+
+
+## Unlocks every achievement whose total score [param total_score] reaches.
+func report_total_score(total_score: float) -> void:
+	for achievement in ACHIEVEMENTS:
+		if achievement.has("total_score") and total_score >= achievement["total_score"]:
 			_unlock(achievement)
 
 

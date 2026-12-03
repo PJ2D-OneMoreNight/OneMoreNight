@@ -604,6 +604,7 @@ func _on_player_took_damage(damage: float) -> void:
 		AchievementManager.report_rank(
 			LevelManager.current_level_number, DamageManager.get_rank(damage, damage_target)
 		)
+		AchievementManager.report_total_score(DamageManager.score)
 	var reached_threshold := damage >= damage_target
 	level_completed = reached_threshold
 	running_hud.set_next_level_disabled(not level_completed)
