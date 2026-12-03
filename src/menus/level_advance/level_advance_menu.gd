@@ -8,7 +8,7 @@ const PREVIEW_CARD_SIZE: Vector2 = Vector2(250, 180)
 const ZOOM_DURATION: float = 0.7
 const CURRENT_COLOR: Color = Color(1.0, 0.8, 0.45)
 const OTHER_COLOR: Color = Color(0.35, 0.3, 0.3)
-const BAT_FLY_DURATION: float = 1.0
+const BAT_FLY_DURATION: float = 2.0
 ## The bat is tiny on the cards, so its smoke is made bigger than usual to read well.
 const BAT_SMOKE_SCALE: float = Bat.SMOKE_SCALE * 2.0
 
@@ -24,16 +24,29 @@ signal _step_finished
 var _step_id: int = 0
 ## Called when the player clicks to skip the step in progress. Invalid while nothing can be skipped.
 var _skip_step: Callable = Callable()
+## True while the menu music is paused for the transit music.
+var _paused_menu_music: bool = false
+## True once the player clicked to skip ahead. The rest of the transition is skipped as well.
+var _skipped: bool = false
 
+## How many seconds before the transit music ends the next level starts zooming in.
+## The default makes the zoom end together with the music.
+@export var zoom_in_music_lead: float = ZOOM_DURATION + 0.4
+## How many seconds the transit music takes to fade out when the player skips ahead.
+@export var skip_music_fade_time: float = ZOOM_DURATION
+ 
 @onready var background: ColorRect = $Background
 @onready var outer_margin: MarginContainer = $OuterMargin
 @onready var title_label: Label = $OuterMargin/Panel/InnerMargin/VBoxContainer/VBox/Title
 @onready var score_label: Label = $OuterMargin/Panel/InnerMargin/VBoxContainer/VBox/ScoreLabel
 @onready var level_previews: HBoxContainer = $OuterMargin/Panel/InnerMargin/VBoxContainer/LevelPreviews
 @onready var bat: Bat = $Bat
+@onready var transit_music: AudioStreamPlayer = $TransitMusic
+@onready var _transit_music_db: float = transit_music.volume_db
 
 ## Builds the cards of the level currently selected in [LevelManager] and the next one, and shows the menu.
 func open() -> void:
+	_skipped = false
 	_build_level_previews(LevelManager.current_level_index)
 	_reset_visuals()
 	show()
@@ -54,6 +67,14 @@ func zoom_in() -> void:
 	var preview: TextureRect = _cards[LevelManager.current_level_index]["preview"]
 	_zoom_rect = _create_zoom_rect(preview.texture, preview.get_global_rect())
 
+	# The transit music normally plays to its end. If the player skipped ahead, it fades out instead.
+	if not transit_music.playing:
+		_stop_transit_music()
+	elif _skipped:
+		_fade_out_transit_music()
+	else:
+		transit_music.finished.connect(_stop_transit_music, CONNECT_ONE_SHOT)
+
 	var tween := _create_zoom_tween()
 	tween.tween_property(_zoom_rect, "global_position", LEVEL_RECT.position, ZOOM_DURATION)
 	tween.tween_property(_zoom_rect, "size", LEVEL_RECT.size, ZOOM_DURATION)
@@ -65,6 +86,8 @@ func zoom_in() -> void:
 ## Shows the menu with the level currently selected in [LevelManager] on the left and the next one on
 ## the right, and shrinks [param snapshot] (a picture of the finished level, player included) into the left card.
 func zoom_out(snapshot: Texture2D) -> void:
+	_skipped = false
+	_play_transit_music()
 	background.modulate.a = 0.0
 	outer_margin.modulate.a = 0.0
 	var finished_index := LevelManager.current_level_index
@@ -112,11 +135,19 @@ func play_bat_transition(from_index: int, empty_snapshot: Texture2D) -> void:
 
 
 ## Waits [param seconds], not counting the time the game is paused (e.g. in the options menu).
-## Returns early if the player clicks.
+## Returns early if the player clicks, or right away if they already skipped ahead.
 func wait(seconds: float) -> void:
+	if _skipped:
+		return
 	var step := _begin_step(Callable())
 	get_tree().create_timer(seconds, false).timeout.connect(_end_step.bind(step))
 	await _step_finished
+
+
+## Waits until the transit music is [member zoom_in_music_lead] seconds from its end.
+## Returns early if the player clicks, or right away if they already skipped ahead.
+func wait_for_transit_music() -> void:
+	await wait(maxf(_transit_music_time_left() - zoom_in_music_lead, 0.0))
 
 
 func _animate_bat(step: int, from_index: int, to_index: int, empty_snapshot: Texture2D, finish: Callable) -> void:
@@ -142,6 +173,7 @@ func _begin_step(on_skip: Callable) -> int:
 	_step_id += 1
 	var step := _step_id
 	_skip_step = func() -> void:
+		_skipped = true
 		if on_skip.is_valid():
 			on_skip.call()
 		_end_step(step)
@@ -167,6 +199,50 @@ func _input(event: InputEvent) -> void:
 	if mouse_event != null and mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_LEFT:
 		get_viewport().set_input_as_handled()
 		_skip_step.call()
+
+
+## Pauses the menu music and plays the transit music from the start.
+func _play_transit_music() -> void:
+	if MenuMusic.playing and not MenuMusic.stream_paused:
+		MenuMusic.stream_paused = true
+		_paused_menu_music = true
+	transit_music.volume_db = _transit_music_db
+	transit_music.play()
+
+
+## Seconds left of the transit music, or 0 if it is not playing.
+func _transit_music_time_left() -> float:
+	if not transit_music.playing:
+		return 0.0
+	return transit_music.stream.get_length() - transit_music.get_playback_position()
+
+
+## Fades the transit music out over [member skip_music_fade_time], then stops it.
+## Runs on its own, so a long fade does not hold up the zoom.
+func _fade_out_transit_music() -> void:
+	var fade := create_tween()
+	fade.tween_method(_set_transit_music_loudness, 1.0, 0.0, skip_music_fade_time)
+	fade.finished.connect(_stop_transit_music)
+
+
+## [param loudness] goes from 1 (normal volume) to 0 (silent). Fading this evenly sounds smooth,
+## while fading the decibels evenly makes the music almost silent within the first moments.
+func _set_transit_music_loudness(loudness: float) -> void:
+	transit_music.volume_db = _transit_music_db + linear_to_db(maxf(loudness, 0.001))
+
+
+## Stops the transit music and lets the menu music carry on where it was paused.
+func _stop_transit_music() -> void:
+	transit_music.stop()
+	transit_music.volume_db = _transit_music_db
+	if _paused_menu_music:
+		MenuMusic.stream_paused = false
+		_paused_menu_music = false
+
+
+func _exit_tree() -> void:
+	# Leaving the game mid-transition (e.g. giving up from the options menu) must not leave the menu music paused.
+	_stop_transit_music()
 
 
 ## Hides the menu completely.

@@ -8,8 +8,6 @@ const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu/main_menu.tscn"
 const PLAYER_IDLE_TIMEOUT: float = 5.0
 ## Seconds the level advance menu shows the first level before zooming into it. A click skips it.
 const FIRST_LEVEL_ZOOM_DELAY: float = 2.0
-## Seconds after the bat reaches the next level before zooming into it. A click skips it.
-const NEXT_LEVEL_ZOOM_DELAY: float = 1.0
 const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
 const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 
@@ -239,7 +237,8 @@ func increase_damage_multipliers(val: float):
 		DamageManager.damage_multipliers[i] += val
 	
 
-## The level is done: zoom it out into the advance menu, fly the bat to the next level and zoom into it.
+## The level is done: zoom it out into the advance menu, fly the bat to the next level and zoom into it
+## as the transit music ends.
 ## The item swap follows once the next level has zoomed in.
 func _complete_level() -> void:
 	if is_transitioning:
@@ -271,7 +270,8 @@ func _complete_level() -> void:
 		push_error("LevelMenu: could not advance to the next level.")
 	item_swap_pending = true
 	level_advance_menu.show_current_level()
-	await level_advance_menu.wait(NEXT_LEVEL_ZOOM_DELAY)
+	# Zooms in as the transit music ends. A click skips ahead.
+	await level_advance_menu.wait_for_transit_music()
 	await _zoom_into_current_level()
 
 

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dog2fffa0s1mx" path="res://src/menus/level_advance/level_advance_menu.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://cn6a2dea45dex" path="res://src/player/bat.tscn" id="2_bat"]
+[ext_resource type="AudioStream" uid="uid://bfxkdeuqkxiya" path="res://assets/music/transit_level.mp3" id="3_transit"]
 
 [node name="LevelAdvanceMenu" type="Control" unique_id=658473948 groups=["ui_click"]]
 layout_mode = 3
@@ -14,7 +15,6 @@ grow_vertical = 2
 script = ExtResource("1_script")
 
 [node name="Background" type="ColorRect" parent="." unique_id=1705362600]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -64,10 +64,15 @@ horizontal_alignment = 1
 
 [node name="LevelPreviews" type="HBoxContainer" parent="OuterMargin/Panel/InnerMargin/VBoxContainer" unique_id=1407991427]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 100
 alignment = 1
 
 [node name="Bat" parent="." unique_id=1269744119 instance=ExtResource("2_bat")]
 visible = false
 z_index = 10
 scale = Vector2(0.5, 0.5)
+
+[node name="TransitMusic" type="AudioStreamPlayer" parent="." unique_id=1689163527]
+process_mode = 1
+stream = ExtResource("3_transit")
+bus = &"music"
