@@ -5,7 +5,7 @@ const BLOOD_SPATTER = preload("res://src/player/blood_spatter.tscn")
 
 @onready var bat: Bat = $Bat
 @onready var head: PlayerPart = $BodyParts/Head
-@onready var body_upper: PlayerPart = $BodyParts/BodyUpper
+@onready var body_lower: PlayerPart = $BodyParts/BodyLower
 @onready var body_parts: Node2D = $BodyParts
 
 var is_active: bool = false
@@ -86,7 +86,7 @@ func _start_enter_animation() -> void:
 	body_parts.hide()
 	bat.show()
 	
-	bat.move_to(body_upper.position)
+	bat.move_to(body_lower.position)
 
 func _on_bat_move_ended() -> void:
 	is_active = true
