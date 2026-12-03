@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://jeyykl6h82f8"]
 
+[ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="1_e7qek"]
 [ext_resource type="Script" uid="uid://dog2fffa0s1mx" path="res://src/menus/level_advance/level_advance_menu.gd" id="1_script"]
 
 [node name="LevelAdvanceMenu" type="Control" unique_id=658473948 groups=["ui_click"]]
@@ -10,6 +11,7 @@ anchor_bottom = 1.0
 offset_right = -330.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_e7qek")
 script = ExtResource("1_script")
 
 [node name="Background" type="ColorRect" parent="." unique_id=1705362600]

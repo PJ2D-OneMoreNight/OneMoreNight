@@ -1,8 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dv5y7hlg428q4"]
 
-[ext_resource type="Script" path="res://src/ui/tutorial_overlay.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="1_s10v4"]
+[ext_resource type="Script" uid="uid://joyyldkt8iaw" path="res://src/ui/tutorial_overlay.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://bpmdk81fnec17" path="res://assets/UI/scoreboard.png" id="2_scoreboard"]
-[ext_resource type="PackedScene" path="res://src/ui/tutorial/instructions_tutorial.tscn" id="3_instructions"]
+[ext_resource type="PackedScene" uid="uid://blr21b48cxu3g" path="res://src/ui/tutorial/instructions_tutorial.tscn" id="3_instructions"]
 [ext_resource type="PackedScene" path="res://src/ui/tutorial/items_tutorial.tscn" id="4_items"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_scoreboard"]
@@ -17,9 +18,8 @@ texture_margin_right = 40.0
 texture_margin_bottom = 40.0
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_sections"]
-allow_unpress = false
 
-[node name="TutorialOverlay" type="Control" groups=["ui_click"]]
+[node name="TutorialOverlay" type="Control" unique_id=1243530979 groups=["ui_click"]]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -27,9 +27,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_s10v4")
 script = ExtResource("1_script")
 
-[node name="Backdrop" type="ColorRect" parent="."]
+[node name="Backdrop" type="ColorRect" parent="." unique_id=78187251]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -38,7 +39,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.65)
 
-[node name="Panel" type="PanelContainer" parent="."]
+[node name="Panel" type="PanelContainer" parent="." unique_id=1710185381]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -51,22 +52,22 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_scoreboard")
 
-[node name="Margin" type="MarginContainer" parent="Panel"]
+[node name="Margin" type="MarginContainer" parent="Panel" unique_id=1574691379]
 layout_mode = 2
 theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 8
 
-[node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin" unique_id=2118513556]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Header" type="HBoxContainer" parent="Panel/Margin/VBox"]
+[node name="Header" type="HBoxContainer" parent="Panel/Margin/VBox" unique_id=803837494]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="InstructionsTab" type="Button" parent="Panel/Margin/VBox/Header"]
+[node name="InstructionsTab" type="Button" parent="Panel/Margin/VBox/Header" unique_id=1356041139]
 custom_minimum_size = Vector2(170, 42)
 layout_mode = 2
 toggle_mode = true
@@ -74,29 +75,29 @@ button_pressed = true
 button_group = SubResource("ButtonGroup_sections")
 text = "Instructions"
 
-[node name="ItemsTab" type="Button" parent="Panel/Margin/VBox/Header"]
+[node name="ItemsTab" type="Button" parent="Panel/Margin/VBox/Header" unique_id=216361964]
 custom_minimum_size = Vector2(170, 42)
 layout_mode = 2
 toggle_mode = true
 button_group = SubResource("ButtonGroup_sections")
 text = "Items"
 
-[node name="Spacer" type="Control" parent="Panel/Margin/VBox/Header"]
+[node name="Spacer" type="Control" parent="Panel/Margin/VBox/Header" unique_id=1594115917]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="CloseButton" type="Button" parent="Panel/Margin/VBox/Header"]
+[node name="CloseButton" type="Button" parent="Panel/Margin/VBox/Header" unique_id=1264164324]
 custom_minimum_size = Vector2(42, 42)
 layout_mode = 2
 text = "X"
 
-[node name="Sections" type="Control" parent="Panel/Margin/VBox"]
+[node name="Sections" type="Control" parent="Panel/Margin/VBox" unique_id=677632108]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="InstructionsTutorial" parent="Panel/Margin/VBox/Sections" instance=ExtResource("3_instructions")]
+[node name="InstructionsTutorial" parent="Panel/Margin/VBox/Sections" unique_id=1022627132 instance=ExtResource("3_instructions")]
 layout_mode = 1
 
-[node name="ItemsTutorial" parent="Panel/Margin/VBox/Sections" instance=ExtResource("4_items")]
+[node name="ItemsTutorial" parent="Panel/Margin/VBox/Sections" unique_id=1776570660 instance=ExtResource("4_items")]
 visible = false
 layout_mode = 1

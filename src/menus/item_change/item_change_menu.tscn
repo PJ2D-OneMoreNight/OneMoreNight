@@ -1,6 +1,16 @@
 [gd_scene format=3 uid="uid://bwtrqlgi7iw7t"]
 
 [ext_resource type="Script" uid="uid://cw764bc0nmk8b" path="res://src/menus/item_change/item_change_menu.gd" id="1_menu"]
+[ext_resource type="Theme" uid="uid://04oedkcg1l0j" path="res://resources/themes/ui_theme_medium.tres" id="1_vxslb"]
+[ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="3_koqbr"]
+[ext_resource type="FontFile" uid="uid://deu53qwojuva5" path="res://assets/fonts/ZenKakuGothicNew-Black.ttf" id="4_sfr4o"]
+
+[sub_resource type="FontVariation" id="FontVariation_l0l1h"]
+base_font = ExtResource("4_sfr4o")
+variation_opentype = {
+2003265652: 500
+}
+variation_transform = Transform2D(1, 0.25, 0, 1, 0, 0)
 
 [node name="ItemChangeMenu" type="Control" unique_id=707771814]
 layout_mode = 3
@@ -10,6 +20,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme = ExtResource("1_vxslb")
 script = ExtResource("1_menu")
 metadata/_edit_vertical_guides_ = [638.0, 230.0, 1050.0, 2064.0]
 
@@ -58,6 +69,8 @@ mouse_filter = 2
 
 [node name="Title" type="RichTextLabel" parent="CenterContainer/Panel/Margin/VBox" unique_id=1916233296]
 layout_mode = 2
+theme = ExtResource("3_koqbr")
+theme_override_fonts/italics_font = SubResource("FontVariation_l0l1h")
 theme_override_font_sizes/normal_font_size = 30
 theme_override_font_sizes/bold_font_size = 30
 theme_override_font_sizes/bold_italics_font_size = 30
