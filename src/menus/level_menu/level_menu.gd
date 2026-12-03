@@ -6,6 +6,10 @@ const WIN_SCENE_PATH: String = "res://src/menus/win/win_menu.tscn"
 const LOSE_SCENE_PATH: String = "res://src/menus/lose/lose_menu.tscn"
 const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu/main_menu.tscn"
 const PLAYER_IDLE_TIMEOUT: float = 5.0
+## Seconds the level advance menu shows the first level before zooming into it.
+const FIRST_LEVEL_ZOOM_DELAY: float = 2.0
+## Seconds after the bat reaches the next level before zooming into it.
+const NEXT_LEVEL_ZOOM_DELAY: float = 1.0
 const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
 const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 
@@ -132,8 +136,10 @@ func _ready() -> void:
 
 	# This scene is never reloaded between levels. The level advance menu and the levels
 	# take turns on screen, and the menu moves LevelManager forward after each completed level.
-	level_advance_menu.advance_pressed.connect(_on_advance_pressed)
+	is_transitioning = true
 	level_advance_menu.open()
+	await _wait_unpaused(FIRST_LEVEL_ZOOM_DELAY)
+	await _zoom_into_current_level()
 
 
 ## Sets up the level selected in LevelManager: instantiates it, resets the per-level state and
@@ -200,9 +206,8 @@ func _unload_level() -> void:
 
 
 ## Zooms the level advance menu into the level that is now selected in LevelManager.
-func _on_advance_pressed() -> void:
-	if is_transitioning:
-		return
+## Gameplay input stays blocked until the level is ready to be played.
+func _zoom_into_current_level() -> void:
 	is_transitioning = true
 	await level_advance_menu.zoom_in()
 	if not _start_level():
@@ -234,8 +239,8 @@ func increase_damage_multipliers(val: float):
 		DamageManager.damage_multipliers[i] += val
 	
 
-## The level is done: zoom it out into the advance menu and move on to the next level.
-## The item swap follows once the player clicks advance and the next level has zoomed in.
+## The level is done: zoom it out into the advance menu, fly the bat to the next level and zoom into it.
+## The item swap follows once the next level has zoomed in.
 func _complete_level() -> void:
 	if is_transitioning:
 		return
@@ -266,7 +271,13 @@ func _complete_level() -> void:
 		push_error("LevelMenu: could not advance to the next level.")
 	item_swap_pending = true
 	level_advance_menu.show_current_level()
-	is_transitioning = false
+	await _wait_unpaused(NEXT_LEVEL_ZOOM_DELAY)
+	await _zoom_into_current_level()
+
+
+## Waits [param seconds], not counting the time the game is paused (e.g. in the options menu).
+func _wait_unpaused(seconds: float) -> void:
+	await get_tree().create_timer(seconds, false).timeout
 
 
 ## The player swapped an item or skipped: hand control back for item placement.

@@ -1,9 +1,6 @@
 class_name LevelAdvanceMenu
 extends Control
 
-## Emitted when the player presses the button to move on to the level being shown.
-signal advance_pressed
-
 ## Area of the screen (in viewport coordinates) that the playable level occupies.
 ## Previews are rendered at this size, so zooming a preview to this rect matches the real level.
 const LEVEL_RECT: Rect2 = Rect2(0.0, 0.0, 1000.0, 720.0)
@@ -15,44 +12,38 @@ const BAT_FLY_DURATION: float = 1.0
 ## The bat is tiny on the cards, so its smoke is made bigger than usual to read well.
 const BAT_SMOKE_SCALE: float = Bat.SMOKE_SCALE * 2.0
 
-## One entry per level:
+## The cards on screen (a level and the one after it), keyed by level index:
 ## { "panel": PanelContainer, "preview": TextureRect, "state_label": Label,
-##   "viewport": SubViewport, "player": Player (null if the level has none) }
-var _cards: Array[Dictionary] = []
+##   "viewport": SubViewport (null for a snapshot), "player": Player (null if not shown in a viewport) }
+var _cards: Dictionary[int, Dictionary] = {}
 var _zoom_rect: TextureRect
 
 @onready var background: ColorRect = $Background
-@onready var center_container: CenterContainer = $CenterContainer
-@onready var title_label: Label = $CenterContainer/Panel/Margin/VBox/Title
-@onready var score_label: Label = $CenterContainer/Panel/Margin/VBox/ScoreLabel
-@onready var level_previews: HBoxContainer = $CenterContainer/Panel/Margin/VBox/LevelPreviews
-@onready var advance_button: Button = $CenterContainer/Panel/Margin/VBox/AdvanceButton
+@onready var outer_margin: MarginContainer = $OuterMargin
+@onready var title_label: Label = $OuterMargin/Panel/InnerMargin/VBoxContainer/VBox/Title
+@onready var score_label: Label = $OuterMargin/Panel/InnerMargin/VBoxContainer/VBox/ScoreLabel
+@onready var level_previews: HBoxContainer = $OuterMargin/Panel/InnerMargin/VBoxContainer/LevelPreviews
 @onready var bat: Bat = $Bat
 
-## Builds the level cards and shows the menu on the level currently selected in [LevelManager].
+## Builds the cards of the level currently selected in [LevelManager] and the next one, and shows the menu.
 func open() -> void:
-	_build_level_previews()
+	_build_level_previews(LevelManager.current_level_index)
 	_reset_visuals()
 	show()
 	show_current_level()
 
 
-## Highlights the level currently selected in [LevelManager] and enables the advance button.
+## Updates the title, score and cards to the level currently selected in [LevelManager].
 func show_current_level() -> void:
 	var level_number := LevelManager.current_level_number
-	var is_first_level := level_number == 1
 	title_label.text = "Level %d" % level_number
 	score_label.text = "Total score: %.1f" % DamageManager.score
-	advance_button.text = "Start" if is_first_level else "Next level"
-	advance_button.disabled = false
 	_refresh_card_states()
-	advance_button.grab_focus()
 
 
 ## Zooms the current level's preview up to the size of the real level. The zoomed preview stays on
 ## screen afterwards so the caller can load the real level underneath it. Call [method close] after.
 func zoom_in() -> void:
-	advance_button.disabled = true
 	var preview: TextureRect = _cards[LevelManager.current_level_index]["preview"]
 	_zoom_rect = _create_zoom_rect(preview.texture, preview.get_global_rect())
 
@@ -60,16 +51,20 @@ func zoom_in() -> void:
 	tween.tween_property(_zoom_rect, "global_position", LEVEL_RECT.position, ZOOM_DURATION)
 	tween.tween_property(_zoom_rect, "size", LEVEL_RECT.size, ZOOM_DURATION)
 	tween.tween_property(background, "modulate:a", 0.0, ZOOM_DURATION)
-	tween.tween_property(center_container, "modulate:a", 0.0, ZOOM_DURATION)
+	tween.tween_property(outer_margin, "modulate:a", 0.0, ZOOM_DURATION)
 	await tween.finished
 
 
-## Shows the menu and shrinks [param snapshot] (a picture of the finished level, player included) into
-## the card of the level currently selected in [LevelManager].
+## Shows the menu with the level currently selected in [LevelManager] on the left and the next one on
+## the right, and shrinks [param snapshot] (a picture of the finished level, player included) into the left card.
 func zoom_out(snapshot: Texture2D) -> void:
-	advance_button.disabled = true
 	background.modulate.a = 0.0
-	center_container.modulate.a = 0.0
+	outer_margin.modulate.a = 0.0
+	var finished_index := LevelManager.current_level_index
+	_build_level_previews(finished_index, snapshot)
+	var preview: TextureRect = _cards[finished_index]["preview"]
+	# The zoomed snapshot lands on the card, so the card itself only shows up once the zoom is done.
+	preview.self_modulate.a = 0.0
 	show()
 	_refresh_card_states()
 	title_label.text = "Level %d" % LevelManager.current_level_number
@@ -77,7 +72,6 @@ func zoom_out(snapshot: Texture2D) -> void:
 	# Wait for the containers to lay out the cards before reading their positions.
 	await get_tree().process_frame
 
-	var preview: TextureRect = _cards[LevelManager.current_level_index]["preview"]
 	_zoom_rect = _create_zoom_rect(snapshot, LEVEL_RECT)
 	var target := preview.get_global_rect()
 
@@ -85,20 +79,18 @@ func zoom_out(snapshot: Texture2D) -> void:
 	tween.tween_property(_zoom_rect, "global_position", target.position, ZOOM_DURATION)
 	tween.tween_property(_zoom_rect, "size", target.size, ZOOM_DURATION)
 	tween.tween_property(background, "modulate:a", 1.0, ZOOM_DURATION)
-	tween.tween_property(center_container, "modulate:a", 1.0, ZOOM_DURATION)
+	tween.tween_property(outer_margin, "modulate:a", 1.0, ZOOM_DURATION)
 	await tween.finished
 
-	# The card keeps showing the finished level (with its placed items) from now on.
-	preview.texture = snapshot
+	preview.self_modulate.a = 1.0
 	_free_zoom_rect()
 
 
 ## The player turns into a bat in the middle of the card of the finished level ([param from_index]),
 ## flies to the card of the level currently selected in [LevelManager] and turns back there.
 ## [param empty_snapshot] is the finished level without the player, shown once the bat appears.
-## The advance button stays disabled until the bat has arrived.
+## Returns once the bat has turned back on the next card.
 func play_bat_transition(from_index: int, empty_snapshot: Texture2D) -> void:
-	advance_button.disabled = true
 	var to_index := LevelManager.current_level_index
 	var from_preview: TextureRect = _cards[from_index]["preview"]
 	var to_preview: TextureRect = _cards[to_index]["preview"]
@@ -120,7 +112,7 @@ func close() -> void:
 
 func _reset_visuals() -> void:
 	background.modulate.a = 1.0
-	center_container.modulate.a = 1.0
+	outer_margin.modulate.a = 1.0
 
 
 func _create_zoom_tween() -> Tween:
@@ -148,20 +140,27 @@ func _free_zoom_rect() -> void:
 	_zoom_rect = null
 
 
-## Creates one preview card per level, in the order defined by [LevelManager].
-func _build_level_previews() -> void:
+## Replaces the cards with the one of [param level_index] on the left and the next level (if any) on
+## the right. [param snapshot], if given, is shown on the left card instead of a fresh preview of the level.
+func _build_level_previews(level_index: int, snapshot: Texture2D = null) -> void:
 	_cards.clear()
 	for child in level_previews.get_children():
 		level_previews.remove_child(child)
 		child.queue_free()
 
-	for index in LevelManager.LEVEL_SCENES.size():
-		var card := _create_preview_card(index)
-		_cards.append(card)
-		level_previews.add_child(card["panel"])
+	_add_preview_card(level_index, snapshot)
+	if level_index + 1 < LevelManager.LEVEL_SCENES.size():
+		_add_preview_card(level_index + 1)
 
 
-func _create_preview_card(level_index: int) -> Dictionary:
+func _add_preview_card(level_index: int, snapshot: Texture2D = null) -> void:
+	var card := _create_preview_card(level_index, snapshot)
+	_cards[level_index] = card
+	level_previews.add_child(card["panel"])
+
+
+## Creates the card of [param level_index], showing [param snapshot] if given or else a preview of the level.
+func _create_preview_card(level_index: int, snapshot: Texture2D = null) -> Dictionary:
 	var panel := PanelContainer.new()
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
@@ -172,13 +171,18 @@ func _create_preview_card(level_index: int) -> Dictionary:
 	preview.custom_minimum_size = PREVIEW_CARD_SIZE
 	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	preview.stretch_mode = TextureRect.STRETCH_SCALE
-	var viewport := _create_preview_viewport(LevelManager.LEVEL_SCENES[level_index])
-	# The player only shows up in the current level. The others get it when the bat flies in.
-	var player := _find_player(viewport)
-	if player != null:
-		player.visible = level_index == LevelManager.current_level_index
-	preview.add_child(viewport)
-	preview.texture = viewport.get_texture()
+	var viewport: SubViewport = null
+	var player: Player = null
+	if snapshot != null:
+		preview.texture = snapshot
+	else:
+		viewport = _create_preview_viewport(LevelManager.LEVEL_SCENES[level_index])
+		# The player only shows up in the current level. The next one gets it when the bat flies in.
+		player = _find_player(viewport)
+		if player != null:
+			player.visible = level_index == LevelManager.current_level_index
+		preview.add_child(viewport)
+		preview.texture = viewport.get_texture()
 	box.add_child(preview)
 
 	var name_label := Label.new()
@@ -223,7 +227,7 @@ func _find_player(node: Node) -> Player:
 
 ## Updates the border, dimming and caption of every card to match the current level.
 func _refresh_card_states() -> void:
-	for index in _cards.size():
+	for index in _cards:
 		var is_current := index == LevelManager.current_level_index
 		var is_completed := index < LevelManager.current_level_index
 		var panel: PanelContainer = _cards[index]["panel"]
@@ -266,7 +270,3 @@ func _remove_from_props_group(node: Node) -> void:
 		node.remove_from_group("props")
 	for child in node.get_children():
 		_remove_from_props_group(child)
-
-
-func _on_advance_button_pressed() -> void:
-	advance_pressed.emit()
