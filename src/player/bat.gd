@@ -11,6 +11,10 @@ const SMOKE_FADE_TIME: float = 0.8
 
 signal move_ended
 
+## Tweens started by [method fly_to] and [method _puff], so [method stop] can cut them short.
+var _fly_tween: Tween
+var _smoke_tween: Tween
+
 
 ## Moves to [param pos]. [param smoke_scale] is how big the smoke cloud grows, relative to the bat.
 func move_to(pos: Vector2, smoke_scale: float = SMOKE_SCALE):
@@ -54,9 +58,9 @@ func appear_at(pos: Vector2, smoke_scale: float = SMOKE_SCALE) -> void:
 
 ## Flies in a straight line to [param pos] (global position). Returns once the bat has arrived.
 func fly_to(pos: Vector2, duration: float) -> void:
-	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(self, "global_position", pos, duration)
-	await tween.finished
+	_fly_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_fly_tween.tween_property(self, "global_position", pos, duration)
+	await _fly_tween.finished
 
 
 ## Turns back from a bat with a puff of smoke where it is.
@@ -67,6 +71,18 @@ func disappear(smoke_scale: float = SMOKE_SCALE) -> void:
 	await get_tree().create_timer(SMOKE_GROW_TIME).timeout
 	sprite.visible = false
 	sprite.stop()
+
+
+## Cuts the bat's animation short and hides it with its smoke.
+## A [method fly_to] in progress never returns afterwards, so callers must not wait on it after this.
+func stop() -> void:
+	for tween in [_fly_tween, _smoke_tween]:
+		if tween != null and tween.is_valid():
+			tween.kill()
+	sprite.stop()
+	sprite.visible = false
+	smoke_cloud.visible = false
+	hide()
 
 
 ## Shows a cloud of smoke on the bat that quickly grows and then fades out.
@@ -90,11 +106,11 @@ func _puff(smoke_scale: float = SMOKE_SCALE, stay_behind: bool = false) -> Tween
 	smoke_cloud.visible = true
 	smoke_cloud.scale = Vector2.ZERO
 	smoke_cloud.modulate.a = 1
-	var tween: Tween = create_tween()
-	tween.tween_property(smoke_cloud, "scale", target_scale, SMOKE_GROW_TIME).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CIRC)
-	tween.set_parallel(true)
-	tween.tween_property(smoke_cloud, "modulate:a", 0, SMOKE_FADE_TIME).set_ease(Tween.EASE_IN_OUT).set_delay(SMOKE_GROW_TIME)
-	return tween
+	_smoke_tween = create_tween()
+	_smoke_tween.tween_property(smoke_cloud, "scale", target_scale, SMOKE_GROW_TIME).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CIRC)
+	_smoke_tween.set_parallel(true)
+	_smoke_tween.tween_property(smoke_cloud, "modulate:a", 0, SMOKE_FADE_TIME).set_ease(Tween.EASE_IN_OUT).set_delay(SMOKE_GROW_TIME)
+	return _smoke_tween
 
 
 ## Returns the z index the bat is actually drawn at, adding up its parents' while they are relative.

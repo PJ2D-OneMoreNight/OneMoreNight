@@ -18,6 +18,13 @@ const BAT_SMOKE_SCALE: float = Bat.SMOKE_SCALE * 2.0
 var _cards: Dictionary[int, Dictionary] = {}
 var _zoom_rect: TextureRect
 
+## Emitted when the skippable step in progress ends, either by itself or by a click.
+signal _step_finished
+## Counts the skippable steps, so a step that was skipped can tell it is no longer the one running.
+var _step_id: int = 0
+## Called when the player clicks to skip the step in progress. Invalid while nothing can be skipped.
+var _skip_step: Callable = Callable()
+
 @onready var background: ColorRect = $Background
 @onready var outer_margin: MarginContainer = $OuterMargin
 @onready var title_label: Label = $OuterMargin/Panel/InnerMargin/VBoxContainer/VBox/Title
@@ -89,17 +96,77 @@ func zoom_out(snapshot: Texture2D) -> void:
 ## The player turns into a bat in the middle of the card of the finished level ([param from_index]),
 ## flies to the card of the level currently selected in [LevelManager] and turns back there.
 ## [param empty_snapshot] is the finished level without the player, shown once the bat appears.
-## Returns once the bat has turned back on the next card.
+## Returns once the bat has turned back on the next card, or right away if the player clicks.
 func play_bat_transition(from_index: int, empty_snapshot: Texture2D) -> void:
 	var to_index := LevelManager.current_level_index
 	var from_preview: TextureRect = _cards[from_index]["preview"]
-	var to_preview: TextureRect = _cards[to_index]["preview"]
+	var finish := func() -> void:
+		from_preview.texture = empty_snapshot
+		_set_preview_player_visible(to_index, true)
+	var step := _begin_step(func() -> void:
+		bat.stop()
+		finish.call()
+	)
+	_animate_bat(step, from_index, to_index, empty_snapshot, finish)
+	await _step_finished
 
+
+## Waits [param seconds], not counting the time the game is paused (e.g. in the options menu).
+## Returns early if the player clicks.
+func wait(seconds: float) -> void:
+	var step := _begin_step(Callable())
+	get_tree().create_timer(seconds, false).timeout.connect(_end_step.bind(step))
+	await _step_finished
+
+
+func _animate_bat(step: int, from_index: int, to_index: int, empty_snapshot: Texture2D, finish: Callable) -> void:
+	var from_preview: TextureRect = _cards[from_index]["preview"]
+	var to_preview: TextureRect = _cards[to_index]["preview"]
 	await bat.appear_at(from_preview.get_global_rect().get_center(), BAT_SMOKE_SCALE)
+	if not _is_step_running(step):
+		return
 	from_preview.texture = empty_snapshot
 	await bat.fly_to(to_preview.get_global_rect().get_center(), BAT_FLY_DURATION)
+	if not _is_step_running(step):
+		return
 	await bat.disappear(BAT_SMOKE_SCALE)
-	_set_preview_player_visible(to_index, true)
+	if not _is_step_running(step):
+		return
+	finish.call()
+	_end_step(step)
+
+
+## Starts a step the player can skip with a click. [param on_skip] runs if they do, before the step ends.
+## Returns the step's id, to pass to [method _end_step] and [method _is_step_running].
+func _begin_step(on_skip: Callable) -> int:
+	_step_id += 1
+	var step := _step_id
+	_skip_step = func() -> void:
+		if on_skip.is_valid():
+			on_skip.call()
+		_end_step(step)
+	return step
+
+
+func _is_step_running(step: int) -> bool:
+	return step == _step_id and _skip_step.is_valid()
+
+
+## Ends [param step] if it is still running, letting whoever waits on it carry on.
+func _end_step(step: int) -> void:
+	if not _is_step_running(step):
+		return
+	_skip_step = Callable()
+	_step_finished.emit()
+
+
+func _input(event: InputEvent) -> void:
+	if not _skip_step.is_valid() or get_tree().paused:
+		return
+	var mouse_event := event as InputEventMouseButton
+	if mouse_event != null and mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_LEFT:
+		get_viewport().set_input_as_handled()
+		_skip_step.call()
 
 
 ## Hides the menu completely.

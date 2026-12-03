@@ -6,9 +6,9 @@ const WIN_SCENE_PATH: String = "res://src/menus/win/win_menu.tscn"
 const LOSE_SCENE_PATH: String = "res://src/menus/lose/lose_menu.tscn"
 const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu/main_menu.tscn"
 const PLAYER_IDLE_TIMEOUT: float = 5.0
-## Seconds the level advance menu shows the first level before zooming into it.
+## Seconds the level advance menu shows the first level before zooming into it. A click skips it.
 const FIRST_LEVEL_ZOOM_DELAY: float = 2.0
-## Seconds after the bat reaches the next level before zooming into it.
+## Seconds after the bat reaches the next level before zooming into it. A click skips it.
 const NEXT_LEVEL_ZOOM_DELAY: float = 1.0
 const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
 const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
@@ -138,7 +138,7 @@ func _ready() -> void:
 	# take turns on screen, and the menu moves LevelManager forward after each completed level.
 	is_transitioning = true
 	level_advance_menu.open()
-	await _wait_unpaused(FIRST_LEVEL_ZOOM_DELAY)
+	await level_advance_menu.wait(FIRST_LEVEL_ZOOM_DELAY)
 	await _zoom_into_current_level()
 
 
@@ -271,13 +271,8 @@ func _complete_level() -> void:
 		push_error("LevelMenu: could not advance to the next level.")
 	item_swap_pending = true
 	level_advance_menu.show_current_level()
-	await _wait_unpaused(NEXT_LEVEL_ZOOM_DELAY)
+	await level_advance_menu.wait(NEXT_LEVEL_ZOOM_DELAY)
 	await _zoom_into_current_level()
-
-
-## Waits [param seconds], not counting the time the game is paused (e.g. in the options menu).
-func _wait_unpaused(seconds: float) -> void:
-	await get_tree().create_timer(seconds, false).timeout
 
 
 ## The player swapped an item or skipped: hand control back for item placement.
