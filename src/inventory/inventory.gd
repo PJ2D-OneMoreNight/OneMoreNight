@@ -32,10 +32,9 @@ func disable():
 	for spawner in get_item_spawners():
 		spawner.disabled = true
 
+## Fills the shelves with [param item_pool]. Works without a [member map] too (e.g. before the first
+## level loads); the spawners then get theirs once one is assigned to them.
 func populate(item_pool: Array[PackedScene]) -> void:
-	if map == null:
-		push_error("Inventory: map is not assigned.")
-		return
 	var shelf_slots := _get_shelf_slots()
 	if item_pool.size() > shelf_slots.size():
 		push_error("Inventory: item list cannot contain more than %d scenes." % shelf_slots.size())

@@ -135,6 +135,10 @@ func _ready() -> void:
 	# This scene is never reloaded between levels. The level advance menu and the levels
 	# take turns on screen, and the menu moves LevelManager forward after each completed level.
 	is_transitioning = true
+	# Fill the inventory now so it is not empty while the menu shows the first level. It stays
+	# disabled until the level is loaded, and _start_level keeps the multipliers picked here.
+	_populate_inventory(true)
+	placement_hud.disable()
 	level_advance_menu.open()
 	await level_advance_menu.wait(FIRST_LEVEL_ZOOM_DELAY)
 	await _zoom_into_current_level()
@@ -495,6 +499,8 @@ func _on_start() -> void:
 
 ## Checks whether a Player item is currently placed on the map.
 func _has_player() -> bool:
+	if map == null:
+		return false
 	for item in map.placed_items:
 		if is_instance_valid(item) and item is Player:
 			return true
@@ -533,8 +539,10 @@ func _initialize_item_base_multipliers(reshuffle: bool = true) -> void:
 				base_mult = item.base_multiplier
 			item.base_multiplier = base_mult
 
+## Updates the multiplier of every placed item and inventory spawner. Without a map (before the first
+## level loads) only the spawners are updated, showing their base multipliers.
 func _update_item_multipliers() -> void:
-	if inventory == null or map == null:
+	if inventory == null:
 		return
 
 	for spawner in inventory.get_item_spawners():
@@ -548,7 +556,10 @@ func _update_item_multipliers() -> void:
 		var base_mult: float = item_base_multipliers.get(scene_key, template.base_multiplier)
 
 		var items: Array[Item] = []
-		for item in map.placed_items:
+		var placed_items: Array[Item] = []
+		if map != null:
+			placed_items = map.placed_items
+		for item in placed_items:
 			if is_instance_valid(item) and not (item is Player):
 				if item.scene_file_path == scene_key or item.get_script() == template.get_script():
 					item.base_multiplier = base_mult
