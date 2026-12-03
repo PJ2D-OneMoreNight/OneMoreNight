@@ -2,7 +2,7 @@
 
 [ext_resource type="Theme" uid="uid://04oedkcg1l0j" path="res://resources/themes/ui_theme_medium.tres" id="1_1f1pm"]
 [ext_resource type="Script" uid="uid://b7uhqu6fo2nwc" path="res://src/menus/options/options_menu.gd" id="1_cmhff"]
-[ext_resource type="PackedScene" uid="uid://bl81kmd4mf5h3" path="res://src/ui/settings_overlay.tscn" id="2_lgr3h"]
+[ext_resource type="PackedScene" uid="uid://bl81kmd4mf5h3" path="res://src/ui/settings_overlay/settings_overlay.tscn" id="2_lgr3h"]
 
 [node name="OptionsMenu" type="ColorRect" unique_id=1790215403 groups=["ui_click"]]
 custom_minimum_size = Vector2(1280, 720)

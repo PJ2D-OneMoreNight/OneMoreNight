@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://dv5y7hlg428q4"]
 
 [ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="1_s10v4"]
-[ext_resource type="Script" uid="uid://joyyldkt8iaw" path="res://src/ui/tutorial_overlay.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://joyyldkt8iaw" path="res://src/ui/tutorial/tutorial_overlay.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://bpmdk81fnec17" path="res://assets/UI/scoreboard.png" id="2_scoreboard"]
 [ext_resource type="PackedScene" uid="uid://blr21b48cxu3g" path="res://src/ui/tutorial/instructions_tutorial.tscn" id="3_instructions"]
-[ext_resource type="PackedScene" path="res://src/ui/tutorial/items_tutorial.tscn" id="4_items"]
+[ext_resource type="PackedScene" uid="uid://cqvkkku6xqhfr" path="res://src/ui/tutorial/items_tutorial.tscn" id="4_items"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_scoreboard"]
 content_margin_left = 44.0

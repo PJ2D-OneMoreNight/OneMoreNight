@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" uid="uid://cha3qfds2e806" path="res://src/menus/main_menu/main_menu.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="1_tg0vl"]
-[ext_resource type="PackedScene" path="res://src/ui/highscores_overlay.tscn" id="2_highscores"]
-[ext_resource type="PackedScene" uid="uid://bl81kmd4mf5h3" path="res://src/ui/settings_overlay.tscn" id="3_settings"]
+[ext_resource type="PackedScene" path="res://src/ui/highscores_overlay/highscores_overlay.tscn" id="2_highscores"]
+[ext_resource type="PackedScene" uid="uid://bl81kmd4mf5h3" path="res://src/ui/settings_overlay/settings_overlay.tscn" id="3_settings"]
 [ext_resource type="Texture2D" uid="uid://d1xmrvvk6al42" path="res://assets/UI/button_config.png" id="4_config"]
-[ext_resource type="PackedScene" path="res://src/ui/achievements_overlay.tscn" id="6_achievements"]
-[ext_resource type="PackedScene" uid="uid://dv5y7hlg428q4" path="res://src/ui/tutorial_overlay.tscn" id="7_tutorial"]
+[ext_resource type="PackedScene" uid="uid://bexr6acrftqov" path="res://src/ui/achievements/achievements_overlay.tscn" id="6_achievements"]
+[ext_resource type="PackedScene" uid="uid://dv5y7hlg428q4" path="res://src/ui/tutorial/tutorial_overlay.tscn" id="7_tutorial"]
 [ext_resource type="Texture2D" uid="uid://cl0n1ewfuhxak" path="res://assets/UI/main_menu.png" id="bg_tex"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_normal"]

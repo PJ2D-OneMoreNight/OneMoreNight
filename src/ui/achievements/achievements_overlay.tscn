@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bexr6acrftqov"]
 
-[ext_resource type="Script" path="res://src/ui/achievements_overlay.gd" id="1_overlay"]
+[ext_resource type="Script" uid="uid://c1aqv0d7qlp16" path="res://src/ui/achievements/achievements_overlay.gd" id="1_overlay"]
 
-[node name="AchievementsOverlay" type="Control" groups=["ui_click"]]
+[node name="AchievementsOverlay" type="Control" unique_id=61286298 groups=["ui_click"]]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -12,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_overlay")
 
-[node name="Backdrop" type="ColorRect" parent="."]
+[node name="Backdrop" type="ColorRect" parent="." unique_id=2122650077]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -21,7 +21,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.65)
 
-[node name="Panel" type="PanelContainer" parent="."]
+[node name="Panel" type="PanelContainer" parent="." unique_id=338285321]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.15
@@ -31,38 +31,38 @@ anchor_bottom = 0.92
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Margin" type="MarginContainer" parent="Panel"]
+[node name="Margin" type="MarginContainer" parent="Panel" unique_id=1631425604]
 layout_mode = 2
 theme_override_constants/margin_left = 28
 theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 28
 theme_override_constants/margin_bottom = 24
 
-[node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin" unique_id=412326070]
 layout_mode = 2
 theme_override_constants/separation = 18
 
-[node name="Header" type="HBoxContainer" parent="Panel/Margin/VBox"]
+[node name="Header" type="HBoxContainer" parent="Panel/Margin/VBox" unique_id=564027317]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Panel/Margin/VBox/Header"]
+[node name="Title" type="Label" parent="Panel/Margin/VBox/Header" unique_id=1176848986]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 28
 text = "ACHIEVEMENTS"
 vertical_alignment = 1
 
-[node name="CloseButton" type="Button" parent="Panel/Margin/VBox/Header"]
+[node name="CloseButton" type="Button" parent="Panel/Margin/VBox/Header" unique_id=308939037]
 custom_minimum_size = Vector2(42, 42)
 layout_mode = 2
 text = "X"
 
-[node name="Scroll" type="ScrollContainer" parent="Panel/Margin/VBox"]
+[node name="Scroll" type="ScrollContainer" parent="Panel/Margin/VBox" unique_id=312905053]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="AchievementList" type="VBoxContainer" parent="Panel/Margin/VBox/Scroll"]
+[node name="AchievementList" type="VBoxContainer" parent="Panel/Margin/VBox/Scroll" unique_id=1283401325]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 18
