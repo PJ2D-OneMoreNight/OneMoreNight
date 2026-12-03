@@ -7,6 +7,7 @@ extends TextureRect
 @onready var _bottom_shelf: Control = $MarginContainer/Shelves/BottomShelf
 
 const ITEM_SPAWNER_SCENE = preload("res://src/items/item_spawner.tscn")
+const BLOODIED_SWAP_BUTTON_SCRIPT: Script = preload("res://src/inventory/bloodied_swap_button.gd")
 const SHELF_SLOT_PATHS: Array[NodePath] = [
 	^"MarginContainer/Shelves/Shelf",
 	^"MarginContainer/Shelves/Shelf2",
@@ -17,6 +18,18 @@ const SHELF_SLOT_PATHS: Array[NodePath] = [
 const ITEMS_PER_INVENTORY: int = 4
 
 @export var map: Map
+
+## Emitted when an item on the shelf was turned into its other version (normal <-> bloodied).
+signal bloodied_swapped(old_scene: PackedScene, new_scene: PackedScene)
+
+var _bloodied_swap_visible := false
+
+
+func _ready() -> void:
+	for shelf_slot in _get_shelf_slots():
+		var button := _get_swap_button(shelf_slot)
+		if button != null:
+			button.pressed.connect(_on_swap_button_pressed.bind(shelf_slot))
 
 func enable():
 	start_button.disabled = false
@@ -58,7 +71,10 @@ func populate(item_pool: Array[PackedScene]) -> void:
 		spawner.item_scene = item_scene
 		spawner.map = map
 		shelf_slots[index].add_child(spawner)
+		# Keep the spawner below the swap button so the button gets the clicks.
+		shelf_slots[index].move_child(spawner, 0)
 		spawner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_refresh_swap_buttons()
 
 ## Removes every spawner from the shelves so the inventory can be populated again.
 func clear_item_spawners() -> void:
@@ -96,7 +112,55 @@ func replace_item(old_spawner: ItemSpawner, replacement_scene: PackedScene) -> I
 	shelf_slot.add_child(new_spawner)
 	shelf_slot.move_child(new_spawner, old_index)
 	new_spawner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_refresh_swap_buttons()
 	return new_spawner
+
+
+## Shows or hides the buttons that turn the shelf items bloodied (or back to normal).
+func set_bloodied_swap_visible(value: bool) -> void:
+	_bloodied_swap_visible = value
+	_refresh_swap_buttons()
+
+
+func _refresh_swap_buttons() -> void:
+	for shelf_slot in _get_shelf_slots():
+		var button := _get_swap_button(shelf_slot)
+		if button == null:
+			continue
+		var spawner := _get_slot_spawner(shelf_slot)
+		if _bloodied_swap_visible and spawner != null:
+			button.call(&"refresh", spawner.item_scene)
+		else:
+			button.hide()
+
+
+func _on_swap_button_pressed(shelf_slot: Control) -> void:
+	var spawner := _get_slot_spawner(shelf_slot)
+	if spawner == null:
+		return
+	var index := get_item_spawners().find(spawner)
+	var old_scene := spawner.item_scene
+	var new_scene := ItemsManager.toggle_bloodied(index)
+	if new_scene == null:
+		return
+	var new_spawner := replace_item(spawner, new_scene)
+	new_spawner.disabled = spawner.disabled
+	bloodied_swapped.emit(old_scene, new_scene)
+
+
+## The [BloodiedSwapButton] of [param shelf_slot], or null.
+func _get_swap_button(shelf_slot: Control) -> Button:
+	for child in shelf_slot.get_children():
+		if child.get_script() == BLOODIED_SWAP_BUTTON_SCRIPT:
+			return child
+	return null
+
+
+func _get_slot_spawner(shelf_slot: Control) -> ItemSpawner:
+	for child in shelf_slot.get_children():
+		if child is ItemSpawner and not child.is_queued_for_deletion():
+			return child
+	return null
 
 ## Returns the ItemSpawner currently hovered by the mouse, or null if none.
 func get_hovered_spawner() -> ItemSpawner:

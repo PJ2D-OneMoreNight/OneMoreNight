@@ -7,6 +7,7 @@ class_name DebugOverlay extends CanvasLayer
 @onready var physics_speed_label: Label = $MarginContainer/VBoxContainer/PhysicsSpeedLabel
 @onready var physics_speed_slider: HSlider = $MarginContainer/VBoxContainer/PhysicsSpeedSlider
 @onready var player_body_info_label: Label = $MarginContainer/VBoxContainer/PlayerBodyInfoLabel
+@onready var blood_label: Label = $MarginContainer/VBoxContainer/BloodLabel
 
 var level_menu: LevelMenu = null
 var is_physics_paused: bool = false
@@ -32,6 +33,7 @@ func _input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if DebugManager.debug_mode:
 		update_fps_display()
+		blood_label.text = "Blood: %d" % DamageManager.get_blood()
 		update_player_info(_get_player())
 
 func _physics_process(_delta: float) -> void:
