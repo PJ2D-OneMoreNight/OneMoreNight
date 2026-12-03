@@ -1,12 +1,10 @@
 extends Control
 ## Lists every achievement (unlocked or not) each time the overlay is opened, in
-## list order. Two per row, or one per row on mobile and on narrow screens.
+## list order. Two per row on PC, one per row on mobile.
 
 const CARD_SCENE: PackedScene = preload("res://src/ui/achievements/achievement_card.tscn")
 
 @export var achievements_per_row: int = 2
-## Narrowest a card can be before the list falls back to one achievement per row.
-@export var min_card_width: float = 420.0
 ## Space between the achievements of a row.
 @export var row_separation: int = 32
 ## Space between the panel and the sides of the screen on mobile (fraction of the
@@ -16,7 +14,6 @@ const CARD_SCENE: PackedScene = preload("res://src/ui/achievements/achievement_c
 
 @onready var title_label: Label = $Panel/Margin/VBox/Header/Title
 @onready var panel: PanelContainer = $Panel
-@onready var scroll: ScrollContainer = $Panel/Margin/VBox/Scroll
 @onready var achievement_list: VBoxContainer = $Panel/Margin/VBox/Scroll/AchievementList
 
 var _cards: Array[Control] = []
@@ -25,7 +22,6 @@ var _columns: int = 0
 
 func _ready() -> void:
 	visibility_changed.connect(_on_visibility_changed)
-	scroll.resized.connect(_arrange_cards)
 	if is_mobile():
 		panel.anchor_left = mobile_side_margin
 		panel.anchor_right = 1.0 - mobile_side_margin
@@ -61,14 +57,9 @@ func _populate() -> void:
 	]
 
 
-## How many achievements fit in a row right now.
+## How many achievements go in each row.
 func _get_columns() -> int:
-	if is_mobile():
-		return 1
-	var columns := maxi(achievements_per_row, 1)
-	while columns > 1 and (scroll.size.x - row_separation * (columns - 1)) / columns < min_card_width:
-		columns -= 1
-	return columns
+	return 1 if is_mobile() else maxi(achievements_per_row, 1)
 
 
 ## Puts the cards in rows, in list order, each taking an equal part of its row

@@ -242,6 +242,7 @@ func _complete_level() -> void:
 	if is_transitioning:
 		return
 	is_transitioning = true
+	DamageManager.pay_level_threshold(LevelManager.current_level_number)
 
 	# Hide the player and the UI, then take a picture of what is left of the level.
 	for item in map.placed_items:

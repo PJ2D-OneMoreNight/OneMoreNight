@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/inventory/bloodied_swap_button.gd" id="1_button"]
-[ext_resource type="Texture2D" uid="uid://bunt2bit34f4n" path="res://assets/blood/blood_drop.png" id="2_drop"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_normal"]
 content_margin_left = 6.0
@@ -66,9 +65,6 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_normal")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_disabled")
 theme_override_styles/focus = SubResource("StyleBoxFlat_normal")
-text = "1000"
-icon_alignment = 2
-expand_icon = true
+text = "Bloodied"
 script = ExtResource("1_button")
-blood_icon = ExtResource("2_drop")
 metadata/_edit_use_anchors_ = true

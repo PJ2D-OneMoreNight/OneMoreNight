@@ -92,6 +92,11 @@ func spend_blood(amount: int) -> bool:
 	return true
 
 
+## Passing a level costs its damage threshold in blood.
+func pay_level_threshold(level_number: int) -> void:
+	blood = maxf(blood - get_threshold_for_level(level_number), 0.0)
+
+
 func start_new_run() -> void:
 	score = 0.0
 	blood = 0.0
