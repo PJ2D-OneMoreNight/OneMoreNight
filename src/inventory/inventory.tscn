@@ -91,6 +91,9 @@ grow_vertical = 2
 mouse_filter = 2
 metadata/_edit_use_anchors_ = true
 
+[node name="BloodiedSwapButton" parent="MarginContainer/Shelves/Shelf" unique_id=161747340 instance=ExtResource("8_swap")]
+layout_mode = 1
+
 [node name="Shelf2" type="Control" parent="MarginContainer/Shelves" unique_id=1671817681]
 layout_mode = 1
 anchor_left = 0.034843206
@@ -101,6 +104,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 metadata/_edit_use_anchors_ = true
+
+[node name="BloodiedSwapButton" parent="MarginContainer/Shelves/Shelf2" unique_id=1622052442 instance=ExtResource("8_swap")]
+layout_mode = 1
 
 [node name="Shelf3" type="Control" parent="MarginContainer/Shelves" unique_id=1778090279]
 layout_mode = 1
@@ -113,6 +119,9 @@ grow_vertical = 2
 mouse_filter = 2
 metadata/_edit_use_anchors_ = true
 
+[node name="BloodiedSwapButton" parent="MarginContainer/Shelves/Shelf3" unique_id=1668322423 instance=ExtResource("8_swap")]
+layout_mode = 1
+
 [node name="Shelf4" type="Control" parent="MarginContainer/Shelves" unique_id=2029309736]
 layout_mode = 1
 anchor_left = 0.031358887
@@ -124,16 +133,7 @@ grow_vertical = 2
 mouse_filter = 2
 metadata/_edit_use_anchors_ = true
 
-[node name="BloodiedSwapButton" parent="MarginContainer/Shelves/Shelf" instance=ExtResource("8_swap")]
-layout_mode = 1
-
-[node name="BloodiedSwapButton" parent="MarginContainer/Shelves/Shelf2" instance=ExtResource("8_swap")]
-layout_mode = 1
-
-[node name="BloodiedSwapButton" parent="MarginContainer/Shelves/Shelf3" instance=ExtResource("8_swap")]
-layout_mode = 1
-
-[node name="BloodiedSwapButton" parent="MarginContainer/Shelves/Shelf4" instance=ExtResource("8_swap")]
+[node name="BloodiedSwapButton" parent="MarginContainer/Shelves/Shelf4" unique_id=879002702 instance=ExtResource("8_swap")]
 layout_mode = 1
 
 [node name="BottomShelf" type="Control" parent="MarginContainer/Shelves" unique_id=1489649913]
@@ -170,18 +170,18 @@ metadata/_edit_use_anchors_ = true
 [node name="ClearGridButton" type="Button" parent="MarginContainer/Shelves/BottomShelf" unique_id=1969735807]
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.477551
+anchor_left = 0.46530613
 anchor_top = -0.019607956
-anchor_right = 0.99591833
+anchor_right = 1.0000001
 anchor_bottom = 1.0
 size_flags_vertical = 8
 theme_override_constants/h_separation = 4
 theme_override_constants/icon_max_width = 40
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 25
 theme_override_styles/normal = SubResource("StyleBoxTexture_ubvnt")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_mxio5")
 theme_override_styles/hover = SubResource("StyleBoxTexture_18raf")
-text = "Clean grid"
+text = "Clean"
 icon = ExtResource("4_qjasg")
 alignment = 2
 autowrap_mode = 2
