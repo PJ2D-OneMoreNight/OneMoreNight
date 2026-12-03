@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/achievements/achievement_card.gd" id="1_card"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_room"]
+
+[node name="AchievementCard" type="HBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 12
+script = ExtResource("1_card")
+
+[node name="RoomBox" type="PanelContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_room")
+
+[node name="Room" type="TextureRect" parent="RoomBox"]
+custom_minimum_size = Vector2(100, 72)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RankLabel" type="Label" parent="RoomBox"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 40
+text = "A"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Text" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Header" type="Label" parent="Text"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.45, 1)
+theme_override_font_sizes/font_size = 14
+text = "Achievement unlocked!"
+
+[node name="Title" type="Label" parent="Text"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "A Rough Welcome"
+autowrap_mode = 2
+
+[node name="Description" type="Label" parent="Text"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.74, 0.74, 1)
+theme_override_font_sizes/font_size = 14
+text = "Reach rank A or higher in the Entrance Hall."
+autowrap_mode = 2
