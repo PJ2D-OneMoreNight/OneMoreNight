@@ -291,6 +291,7 @@ func _complete_level() -> void:
 func _on_item_change_finished(swapped_item: bool) -> void:
 	item_change_layer.hide()
 	inventory.set_bloodied_swap_visible(false)
+	ItemsManager.confirm_bloodied_purchases()
 	inventory.set_tooltips_enabled(true)
 	if swapped_item:
 		increase_damage_multipliers(0.1)

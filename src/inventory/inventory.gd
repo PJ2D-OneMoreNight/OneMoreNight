@@ -5,9 +5,14 @@ extends TextureRect
 @onready var start_button: Button = $MarginContainer/Shelves/BottomShelf/StartButton
 @onready var clear_grid_button: Button = $MarginContainer/Shelves/BottomShelf/ClearGridButton
 @onready var _bottom_shelf: Control = $MarginContainer/Shelves/BottomShelf
+## Played when an item is turned bloodied.
+@onready var bloodied_sound: AudioStreamPlayer = $BloodiedSound
+## Played when an item is cleaned back to normal.
+@onready var clean_sound: AudioStreamPlayer = $CleanSound
 
 const ITEM_SPAWNER_SCENE = preload("res://src/items/item_spawner.tscn")
 const BLOODIED_SWAP_BUTTON_SCRIPT: Script = preload("res://src/inventory/bloodied_swap_button.gd")
+const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 const SHELF_SLOT_PATHS: Array[NodePath] = [
 	^"MarginContainer/Shelves/Shelf",
 	^"MarginContainer/Shelves/Shelf2",
@@ -22,7 +27,32 @@ const ITEMS_PER_INVENTORY: int = 4
 ## Emitted when an item on the shelf was turned into its other version (normal <-> bloodied).
 signal bloodied_swapped(old_scene: PackedScene, new_scene: PackedScene)
 
+## Seconds a bloodied / normal button stays locked after it is pressed (each shelf on its own).
+@export var swap_cooldown: float = 0.4
+
+@export_group("Bloodied Swap Animations")
+## How many blood bursts (the same ones Eadgyth bleeds when hit) splash over an item turned bloodied.
+@export var blood_burst_count: int = 3
+@export var blood_burst_scale: float = 1.5
+## Colour the item flashes when it turns bloodied, fading back to normal.
+@export var blood_flash_color: Color = Color(1.0, 0.35, 0.35)
+@export var blood_flash_duration: float = 0.5
+## Picture scrubbed over an item cleaned back to normal.
+@export var clean_texture: Texture2D
+## Size of the cleaning picture, as a fraction of the shelf's height.
+@export var clean_size_ratio: float = 0.9
+## How many times it scrubs back and forth.
+@export var clean_scrubs: int = 3
+@export var clean_scrub_duration: float = 0.12
+## How far it scrubs to each side, as a fraction of the shelf's width.
+@export var clean_scrub_distance: float = 0.25
+## How much it tilts while scrubbing, in degrees.
+@export var clean_scrub_tilt: float = 15.0
+@export_group("")
+
 var _bloodied_swap_visible := false
+## Shelf slots whose swap button is cooling down.
+var _cooldown_slots: Array[Control] = []
 ## Whether the item spawners react to the player. Spawners added later follow it too.
 var _spawners_enabled := true
 ## Whether hovering the item spawners shows their tooltip. Spawners added later follow it too.
@@ -146,14 +176,14 @@ func _refresh_swap_buttons() -> void:
 			continue
 		var spawner := _get_slot_spawner(shelf_slot)
 		if _bloodied_swap_visible and spawner != null:
-			button.call(&"refresh", spawner.item_scene)
+			button.call(&"refresh", spawner.item_scene, _cooldown_slots.has(shelf_slot))
 		else:
 			button.hide()
 
 
 func _on_swap_button_pressed(shelf_slot: Control) -> void:
 	var spawner := _get_slot_spawner(shelf_slot)
-	if spawner == null:
+	if spawner == null or _cooldown_slots.has(shelf_slot):
 		return
 	var index := get_item_spawners().find(spawner)
 	var old_scene := spawner.item_scene
@@ -162,7 +192,82 @@ func _on_swap_button_pressed(shelf_slot: Control) -> void:
 		return
 	var new_spawner := replace_item(spawner, new_scene)
 	new_spawner.disabled = spawner.disabled
+	if ItemsManager.is_bloodied(new_scene):
+		_play_blood_animation(shelf_slot, new_spawner)
+	else:
+		_play_clean_animation(shelf_slot, new_spawner)
 	bloodied_swapped.emit(old_scene, new_scene)
+	_start_swap_cooldown(shelf_slot)
+
+
+## Locks the bloodied / normal button of [param shelf_slot] for [member swap_cooldown] seconds.
+func _start_swap_cooldown(shelf_slot: Control) -> void:
+	if swap_cooldown <= 0.0:
+		return
+	_cooldown_slots.append(shelf_slot)
+	_refresh_swap_buttons()
+	# Real seconds, even if the game is in slow motion.
+	await get_tree().create_timer(swap_cooldown, true, false, true).timeout
+	_cooldown_slots.erase(shelf_slot)
+	if is_inside_tree():
+		_refresh_swap_buttons()
+
+
+## Splashes blood over [param shelf_slot] (like when Eadgyth is hit) and flashes the item red.
+func _play_blood_animation(shelf_slot: Control, spawner: ItemSpawner) -> void:
+	SFX_PITCH.play_sfx(bloodied_sound)
+	var rect := shelf_slot.get_global_rect()
+	var spread := rect.size * 0.2
+	for i in blood_burst_count:
+		var particle: GPUParticles2D = BloodManager.spawn_hit_blood_particle()
+		add_child(particle)
+		particle.global_position = rect.get_center() + Vector2(
+			randf_range(-spread.x, spread.x), randf_range(-spread.y, spread.y)
+		)
+		particle.scale = Vector2.ONE * blood_burst_scale
+		particle.emitting = true
+
+	spawner.modulate = blood_flash_color
+	create_tween().tween_property(spawner, "modulate", Color.WHITE, blood_flash_duration)
+
+
+## Scrubs a big [member clean_texture] back and forth over [param shelf_slot] while the item clears up.
+func _play_clean_animation(shelf_slot: Control, spawner: ItemSpawner) -> void:
+	SFX_PITCH.play_sfx(clean_sound)
+	if clean_texture == null:
+		return
+	var rect := shelf_slot.get_global_rect()
+	var side := rect.size.y * clean_size_ratio
+	var cleaner := TextureRect.new()
+	cleaner.texture = clean_texture
+	cleaner.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	cleaner.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	cleaner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cleaner.size = Vector2(side, side)
+	cleaner.pivot_offset = cleaner.size * 0.5
+	cleaner.modulate = Color.TRANSPARENT
+	add_child(cleaner)
+	var center_x := rect.get_center().x - side * 0.5
+	cleaner.global_position = rect.get_center() - cleaner.size * 0.5
+	var distance := rect.size.x * clean_scrub_distance
+	var tilt := deg_to_rad(clean_scrub_tilt)
+	var scrub_time := clean_scrub_duration * (clean_scrubs * 2 + 1)
+
+	spawner.modulate = Color(0.6, 0.55, 0.55)
+	create_tween().tween_property(spawner, "modulate", Color.WHITE, scrub_time + 0.1)
+
+	var tween := create_tween()
+	tween.tween_property(cleaner, "modulate", Color.WHITE, 0.1)
+	for i in clean_scrubs:
+		tween.tween_property(cleaner, "global_position:x", center_x + distance, clean_scrub_duration).set_trans(Tween.TRANS_SINE)
+		tween.parallel().tween_property(cleaner, "rotation", tilt, clean_scrub_duration)
+		tween.tween_property(cleaner, "global_position:x", center_x - distance, clean_scrub_duration).set_trans(Tween.TRANS_SINE)
+		tween.parallel().tween_property(cleaner, "rotation", -tilt, clean_scrub_duration)
+	tween.tween_property(cleaner, "global_position:x", center_x, clean_scrub_duration).set_trans(Tween.TRANS_SINE)
+	tween.parallel().tween_property(cleaner, "rotation", 0.0, clean_scrub_duration)
+	tween.tween_property(cleaner, "modulate", Color.TRANSPARENT, 0.2)
+	tween.parallel().tween_property(cleaner, "scale", Vector2.ONE * 1.2, 0.2)
+	tween.tween_callback(cleaner.queue_free)
 
 
 ## The [BloodiedSwapButton] of [param shelf_slot], or null.

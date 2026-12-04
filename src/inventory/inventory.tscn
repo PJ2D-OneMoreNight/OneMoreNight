@@ -8,6 +8,9 @@
 [ext_resource type="Texture2D" uid="uid://dejobs6hbu3c0" path="res://assets/UI/start_icon.png" id="6_mxio5"]
 [ext_resource type="Texture2D" uid="uid://b3gsppkq8qa0n" path="res://assets/UI/reset_icon.png" id="8_mxio5"]
 [ext_resource type="PackedScene" path="res://src/inventory/bloodied_swap_button.tscn" id="8_swap"]
+[ext_resource type="Texture2D" path="res://assets/UI/clean.png" id="9_clean"]
+[ext_resource type="AudioStream" uid="uid://gn3b1q5wrgwa" path="res://assets/sound_effects/blood_splatter.wav" id="10_blood_sfx"]
+[ext_resource type="AudioStream" uid="uid://dp06l463xl0jb" path="res://assets/sound_effects/clean.wav" id="11_clean_sfx"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ay6nh"]
 content_margin_left = 5.0
@@ -87,6 +90,7 @@ size_flags_vertical = 4
 theme = ExtResource("1_1lk66")
 texture = ExtResource("3_ubvnt")
 script = ExtResource("1_inventory")
+clean_texture = ExtResource("9_clean")
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=736686379]
 layout_mode = 1
@@ -210,3 +214,13 @@ alignment = 2
 autowrap_mode = 2
 expand_icon = true
 metadata/_edit_use_anchors_ = true
+
+[node name="BloodiedSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("10_blood_sfx")
+bus = &"interface_bloodied"
+max_polyphony = 4
+
+[node name="CleanSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("11_clean_sfx")
+bus = &"interface_clean"
+max_polyphony = 4
