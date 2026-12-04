@@ -33,8 +33,23 @@ var _skipped: bool = false
 ## How many seconds before the transit music ends the next level starts zooming in.
 ## The default makes the zoom end together with the music.
 @export var zoom_in_music_lead: float = ZOOM_DURATION + 0.4
-## How many seconds the transit music takes to fade out when the player skips ahead.
-@export var skip_music_fade_time: float = ZOOM_DURATION
+## The menu music and the transit music always cross-fade: one fades out while the other fades in,
+## over the same time, so there is never a silent gap between them.
+## Seconds of the cross-fade when the transit music starts.
+@export var transit_fade_in_time: float = 0.8
+## Seconds of the cross-fade at the end of the transit music, when nobody skips.
+@export var transit_fade_out_time: float = 2.5
+## Seconds of the cross-fade when the player skips ahead.
+@export var skip_music_fade_time: float = 1.5
+
+## Counts the times the transit music started, so a fade planned for an old one can tell.
+var _transit_play_id: int = 0
+## How loud the transit music is right now, from 0 (silent) to 1 (normal volume).
+var _transit_loudness: float = 1.0
+var _transit_fade: Tween
+var _menu_music_fade: Tween
+## The menu music's own volume, so it comes back to it after fading.
+var _menu_music_db: float = 0.0
  
 @onready var background: ColorRect = $Background
 @onready var outer_margin: MarginContainer = $OuterMargin
@@ -84,9 +99,9 @@ func zoom_in() -> void:
 	if not transit_music.playing:
 		_stop_transit_music()
 	elif _skipped:
-		_fade_out_transit_music()
+		_fade_out_transit_music(skip_music_fade_time)
 	else:
-		transit_music.finished.connect(_stop_transit_music, CONNECT_ONE_SHOT)
+		_fade_out_transit_music_at_end()
 
 	var tween := _create_zoom_tween()
 	var level_rect := get_level_screen_rect(get_viewport())
@@ -215,13 +230,20 @@ func _input(event: InputEvent) -> void:
 		_skip_step.call()
 
 
-## Pauses the menu music and plays the transit music from the start.
+## Plays the transit music from the start, cross-fading from the menu music (which is paused once silent).
 func _play_transit_music() -> void:
+	_transit_play_id += 1
 	if MenuMusic.playing and not MenuMusic.stream_paused:
-		MenuMusic.stream_paused = true
 		_paused_menu_music = true
-	transit_music.volume_db = _transit_music_db
+		# While it is still fading back in, its volume is not its own one yet.
+		if _menu_music_fade == null or not _menu_music_fade.is_running():
+			_menu_music_db = MenuMusic.volume_db
+		_fade_menu_music(0.0, transit_fade_in_time).finished.connect(
+			func() -> void: MenuMusic.stream_paused = true
+		)
+	_set_transit_music_loudness(0.0)
 	transit_music.play()
+	_fade_transit_music(1.0, transit_fade_in_time)
 
 
 ## Seconds left of the transit music, or 0 if it is not playing.
@@ -231,32 +253,84 @@ func _transit_music_time_left() -> float:
 	return transit_music.stream.get_length() - transit_music.get_playback_position()
 
 
-## Fades the transit music out over [member skip_music_fade_time], then stops it.
-## Runs on its own, so a long fade does not hold up the zoom.
-func _fade_out_transit_music() -> void:
-	var fade := create_tween()
-	fade.tween_method(_set_transit_music_loudness, 1.0, 0.0, skip_music_fade_time)
-	fade.finished.connect(_stop_transit_music)
+## Waits until the transit music is [member transit_fade_out_time] seconds from its end, then cross-fades out.
+func _fade_out_transit_music_at_end() -> void:
+	var play_id := _transit_play_id
+	await get_tree().create_timer(maxf(_transit_music_time_left() - transit_fade_out_time, 0.0), false).timeout
+	if play_id == _transit_play_id and transit_music.playing:
+		_fade_out_transit_music(minf(transit_fade_out_time, _transit_music_time_left()))
+
+
+## Cross-fades from the transit music back to the menu music over [param duration] seconds,
+## then stops the transit music. Runs on its own, so a long fade does not hold up the zoom.
+func _fade_out_transit_music(duration: float) -> void:
+	_resume_menu_music(duration)
+	_fade_transit_music(0.0, duration).finished.connect(_stop_transit_music)
+
+
+## Fades the transit music to [param target_loudness] (1 = normal volume, 0 = silent).
+func _fade_transit_music(target_loudness: float, duration: float) -> Tween:
+	if _transit_fade != null:
+		_transit_fade.kill()
+	_transit_fade = _create_fade_tween(target_loudness > _transit_loudness)
+	_transit_fade.tween_method(_set_transit_music_loudness, _transit_loudness, target_loudness, maxf(duration, 0.01))
+	return _transit_fade
 
 
 ## [param loudness] goes from 1 (normal volume) to 0 (silent). Fading this evenly sounds smooth,
 ## while fading the decibels evenly makes the music almost silent within the first moments.
 func _set_transit_music_loudness(loudness: float) -> void:
+	_transit_loudness = loudness
 	transit_music.volume_db = _transit_music_db + linear_to_db(maxf(loudness, 0.001))
 
 
-## Stops the transit music and lets the menu music carry on where it was paused.
-func _stop_transit_music() -> void:
+## Fades the menu music to [param target_loudness] (1 = its own volume) over [param duration] seconds.
+func _fade_menu_music(target_loudness: float, duration: float) -> Tween:
+	if _menu_music_fade != null:
+		_menu_music_fade.kill()
+	var start_loudness := db_to_linear(MenuMusic.volume_db - _menu_music_db)
+	_menu_music_fade = _create_fade_tween(target_loudness > start_loudness)
+	_menu_music_fade.tween_method(
+		func(loudness: float) -> void: MenuMusic.volume_db = _menu_music_db + linear_to_db(maxf(loudness, 0.001)),
+		start_loudness, target_loudness, maxf(duration, 0.01)
+	)
+	return _menu_music_fade
+
+
+## Curves that keep the total loudness steady while one music fades in and the other fades out.
+func _create_fade_tween(fading_in: bool) -> Tween:
+	return create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT if fading_in else Tween.EASE_IN)
+
+
+## Unpauses the menu music where it stopped and fades it back in over [param duration] seconds.
+## A [param duration] of 0 brings it back at once.
+func _resume_menu_music(duration: float) -> void:
+	if not _paused_menu_music:
+		return
+	_paused_menu_music = false
+	if _menu_music_fade != null:
+		_menu_music_fade.kill()
+	MenuMusic.stream_paused = false
+	if duration <= 0.0:
+		MenuMusic.volume_db = _menu_music_db
+		return
+	_fade_menu_music(1.0, duration)
+
+
+## Stops the transit music. If the menu music was not brought back yet, it comes back too:
+## fading in, or at once with [param instant] (for when this menu is leaving the tree).
+func _stop_transit_music(instant: bool = false) -> void:
+	_transit_play_id += 1
+	if _transit_fade != null:
+		_transit_fade.kill()
 	transit_music.stop()
-	transit_music.volume_db = _transit_music_db
-	if _paused_menu_music:
-		MenuMusic.stream_paused = false
-		_paused_menu_music = false
+	_set_transit_music_loudness(1.0)
+	_resume_menu_music(0.0 if instant else skip_music_fade_time)
 
 
 func _exit_tree() -> void:
 	# Leaving the game mid-transition (e.g. giving up from the options menu) must not leave the menu music paused.
-	_stop_transit_music()
+	_stop_transit_music(true)
 
 
 ## Hides the menu completely.

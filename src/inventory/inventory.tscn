@@ -217,10 +217,10 @@ metadata/_edit_use_anchors_ = true
 
 [node name="BloodiedSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("10_blood_sfx")
-bus = &"interface"
+bus = &"interface_bloodied"
 max_polyphony = 4
 
 [node name="CleanSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("11_clean_sfx")
-bus = &"interface"
+bus = &"interface_clean"
 max_polyphony = 4
