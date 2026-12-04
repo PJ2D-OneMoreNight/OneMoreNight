@@ -6,6 +6,8 @@ const WIN_SCENE_PATH: String = "res://src/menus/win/win_menu.tscn"
 const LOSE_SCENE_PATH: String = "res://src/menus/lose/lose_menu.tscn"
 const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu/main_menu.tscn"
 const PLAYER_IDLE_TIMEOUT: float = 5.0
+## Seconds the level advance menu shows the first level before zooming into it. A click skips it.
+const FIRST_LEVEL_ZOOM_DELAY: float = 2.0
 const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
 const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 
@@ -128,13 +130,21 @@ func _ready() -> void:
 	debug_ui.setup(self)
 
 	if sandbox_mode:
-		_start_level()
+		if _start_level():
+			placement_hud.enable()
+			_update_action_buttons()
 		return
 
 	# This scene is never reloaded between levels. The level advance menu and the levels
 	# take turns on screen, and the menu moves LevelManager forward after each completed level.
-	level_advance_menu.advance_pressed.connect(_on_advance_pressed)
+	is_transitioning = true
+	# Fill the inventory now so it is not empty while the menu shows the first level. It stays
+	# disabled until the level is loaded, and _start_level keeps the multipliers picked here.
+	_populate_inventory(true)
+	placement_hud.disable()
 	level_advance_menu.open()
+	await level_advance_menu.wait(FIRST_LEVEL_ZOOM_DELAY)
+	await _zoom_into_current_level()
 
 
 ## Sets up the level selected in LevelManager: instantiates it, resets the per-level state and
@@ -201,18 +211,14 @@ func _unload_level() -> void:
 
 
 ## Zooms the level advance menu into the level that is now selected in LevelManager.
-func _on_advance_pressed() -> void:
-	if is_transitioning:
-		return
+## Gameplay input stays blocked until the level is ready to be played.
+func _zoom_into_current_level() -> void:
 	is_transitioning = true
 	await level_advance_menu.zoom_in()
 	if not _start_level():
 		level_advance_menu.show_current_level()
 		is_transitioning = false
 		return
-	# _start_level enables the placement HUD. Undo that before the next draw so it never shows enabled.
-	if item_swap_pending:
-		placement_hud.disable()
 	# Let the real level draw once underneath the zoomed preview before the menu goes away.
 	await get_tree().process_frame
 	level_advance_menu.close()
@@ -221,12 +227,18 @@ func _on_advance_pressed() -> void:
 		item_swap_pending = false
 		_open_item_swap()
 	else:
+		_enable_placement()
 		is_transitioning = false
 
 
 ## Shows the swap menu over the freshly loaded level, with the inventory as the drop target.
 func _open_item_swap() -> void:
 	placement_hud.disable()
+	# The spawners are the drop targets of the swap, so they stay on (clicking them spawns nothing
+	# while transitioning). The Start / Clear Grid buttons stay off.
+	inventory.set_spawners_enabled(true)
+	# The tooltips only show in the level itself, not over the swap menu.
+	inventory.set_tooltips_enabled(false)
 	item_change_menu.open()
 	item_change_layer.show()
 	inventory.set_bloodied_swap_visible(true)
@@ -236,47 +248,63 @@ func increase_damage_multipliers(val: float):
 		DamageManager.damage_multipliers[i] += val
 	
 
-## The level is done: zoom it out into the advance menu and move on to the next level.
-## The item swap follows once the player clicks advance and the next level has zoomed in.
+## The level is done: zoom it out into the advance menu, fly the bat to the next level and zoom into it
+## as the transit music ends.
+## The item swap follows once the next level has zoomed in.
 func _complete_level() -> void:
 	if is_transitioning:
 		return
 	is_transitioning = true
 	DamageManager.pay_level_threshold(LevelManager.current_level_number)
 
-	# Hide the player and the UI, then take a picture of what is left of the level.
-	for item in map.placed_items:
-		if is_instance_valid(item) and item is Player:
-			item.hide()
+	# Hide the UI and take a picture of the level with the player, then another one without it.
+	# The card shows the first one until the player turns into a bat and flies to the next level.
 	running_hud.hide()
 	placement_hud.show()
 	placement_hud.disable()
 	map.hide_outline()
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	var snapshot := _capture_level_snapshot()
+	var snapshot_with_player := _capture_level_snapshot()
+	for item in map.placed_items:
+		if is_instance_valid(item) and item is Player:
+			item.hide()
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var snapshot_without_player := _capture_level_snapshot()
 
+	var finished_level_index := LevelManager.current_level_index
 	_unload_level()
-	await level_advance_menu.zoom_out(snapshot)
-	await get_tree().create_timer(0.5).timeout
-	if not LevelManager.advance_to_next_level():
+	await level_advance_menu.zoom_out(snapshot_with_player)
+	if LevelManager.advance_to_next_level():
+		await level_advance_menu.play_bat_transition(finished_level_index, snapshot_without_player)
+	else:
 		push_error("LevelMenu: could not advance to the next level.")
 	item_swap_pending = true
 	level_advance_menu.show_current_level()
-	is_transitioning = false
+	# Zooms in as the transit music ends. A click skips ahead.
+	await level_advance_menu.wait_for_transit_music()
+	await _zoom_into_current_level()
 
 
 ## The player swapped an item or skipped: hand control back for item placement.
 func _on_item_change_finished(swapped_item: bool) -> void:
 	item_change_layer.hide()
 	inventory.set_bloodied_swap_visible(false)
+	inventory.set_tooltips_enabled(true)
 	if swapped_item:
 		increase_damage_multipliers(0.1)
 		# Rebuild the inventory so the new item and the new multipliers are used.
 		_populate_inventory(true)
+	_enable_placement()
+	is_transitioning = false
+
+
+## Hands the inventory to the player for the placement phase. The item spawners are only on then
+## and while swapping items.
+func _enable_placement() -> void:
 	placement_hud.enable()
 	_update_action_buttons()
-	is_transitioning = false
 
 
 ## An item on the shelf was turned bloodied (or back to normal): it keeps the slot's multiplier.
@@ -296,7 +324,11 @@ func _on_bloodied_swapped(old_scene: PackedScene, new_scene: PackedScene) -> voi
 func _capture_level_snapshot() -> Texture2D:
 	var image := get_viewport().get_texture().get_image()
 	var pixels_per_unit := float(image.get_width()) / get_viewport_rect().size.x
-	var region := Rect2i(Vector2i.ZERO, Vector2i((LevelAdvanceMenu.LEVEL_RECT.size * pixels_per_unit).round()))
+	var level_rect := LevelAdvanceMenu.get_level_screen_rect(get_viewport())
+	var region := Rect2i(
+		Vector2i((level_rect.position * pixels_per_unit).round()),
+		Vector2i((level_rect.size * pixels_per_unit).round())
+	)
 	region = region.intersection(Rect2i(Vector2i.ZERO, image.get_size()))
 	return ImageTexture.create_from_image(image.get_region(region))
 
@@ -470,6 +502,7 @@ func start() -> void:
 	idle_timeout_in_progress = false
 	_deselect_item()
 	placement_hud.hide()
+	placement_hud.disable()
 	running_hud.show()
 	_on_player_took_damage(0.0)
 
@@ -500,6 +533,8 @@ func _on_start() -> void:
 
 ## Checks whether a Player item is currently placed on the map.
 func _has_player() -> bool:
+	if map == null:
+		return false
 	for item in map.placed_items:
 		if is_instance_valid(item) and item is Player:
 			return true
@@ -538,8 +573,10 @@ func _initialize_item_base_multipliers(reshuffle: bool = true) -> void:
 				base_mult = item.base_multiplier
 			item.base_multiplier = base_mult
 
+## Updates the multiplier of every placed item and inventory spawner. Without a map (before the first
+## level loads) only the spawners are updated, showing their base multipliers.
 func _update_item_multipliers() -> void:
-	if inventory == null or map == null:
+	if inventory == null:
 		return
 
 	for spawner in inventory.get_item_spawners():
@@ -553,7 +590,10 @@ func _update_item_multipliers() -> void:
 		var base_mult: float = item_base_multipliers.get(scene_key, template.base_multiplier)
 
 		var items: Array[Item] = []
-		for item in map.placed_items:
+		var placed_items: Array[Item] = []
+		if map != null:
+			placed_items = map.placed_items
+		for item in placed_items:
 			if is_instance_valid(item) and not (item is Player):
 				if item.scene_file_path == scene_key or item.get_script() == template.get_script():
 					item.base_multiplier = base_mult
@@ -1044,7 +1084,7 @@ func _restore_pre_run_placement() -> void:
 	_on_player_took_damage(0.0)
 	running_hud.hide()
 	placement_hud.show()
-	_update_action_buttons()
+	_enable_placement()
 
 func _restart_prop_scene(prop: Node2D) -> void:
 	var parent := prop.get_parent()

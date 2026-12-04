@@ -100,7 +100,7 @@ func set_next_level_disabled(disabled: bool) -> void:
 	next_level_button.disabled = disabled
 
 func set_restarts_remaining(remaining: int) -> void:
-	restart_button.text = "Restart (%d)" % remaining if remaining > 0 else "Give up"
+	restart_button.text = "Restart\n(%d)" % remaining if remaining > 0 else "Give up"
 
 func set_next_level_text(text: String) -> void:
 	next_level_button.text = text

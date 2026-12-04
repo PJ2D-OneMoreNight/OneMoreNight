@@ -12,6 +12,10 @@ signal item_spawned(item: Item, scene: PackedScene, spawner: ItemSpawner)
 
 var single_instance_item: Item
 var _outline_material: Material
+## Whether the spawner reacts to the player at all (click, hover outline and tooltip). Set by [Inventory].
+var enabled: bool = true
+## Whether hovering shows the tooltip (while [member enabled]). Set by [Inventory].
+var tooltip_enabled: bool = true
 
 func _ready() -> void:
 	item_tooltip.item_scene = item_scene
@@ -86,12 +90,39 @@ func get_multiplier_color(mult: float) -> Color:
 func _on_single_instance_item_exiting(item: Item) -> void:
 	if single_instance_item == item:
 		single_instance_item = null
-		disabled = false
+		disabled = not enabled
+
+## Turns the spawner on or off. While off it cannot be clicked and shows no outline or tooltip.
+func set_enabled(value: bool) -> void:
+	enabled = value
+	disabled = not enabled or is_instance_valid(single_instance_item)
+	if not enabled:
+		_hide_hover_effects()
+	elif is_hovered():
+		_on_mouse_entered()
+
+## Turns the tooltip on or off, without changing anything else about the spawner.
+func set_tooltip_enabled(value: bool) -> void:
+	tooltip_enabled = value
+	if not tooltip_enabled:
+		_hide_tooltip()
+	elif enabled and is_hovered():
+		item_tooltip.appear()
 
 func _on_mouse_entered() -> void:
+	if not enabled:
+		return
 	material = _outline_material
-	item_tooltip.appear()
+	if tooltip_enabled:
+		item_tooltip.appear()
 
 func _on_mouse_exited() -> void:
+	_hide_hover_effects()
+
+func _hide_hover_effects() -> void:
 	material = null
-	item_tooltip.disappear()
+	_hide_tooltip()
+
+func _hide_tooltip() -> void:
+	if item_tooltip.visible and item_tooltip.modulate.a > 0.0:
+		item_tooltip.disappear()

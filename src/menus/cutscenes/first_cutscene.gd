@@ -13,6 +13,8 @@ const NEXT_SCENE_FADE_IN_DURATION: float = 1.0
 const PAPER_SCROLL_SPEED: float = 40.0
 ## Pixels per second the red background scrolls to the left (same as in the levels).
 const BACKGROUND_SCROLL_SPEED: float = 200.0
+## Aspect ratio the paper was laid out for (the project's 1280x720 viewport).
+const DESIGN_ASPECT: float = 16.0 / 9.0
 ## Same scale used by the level background sprites.
 const BACKGROUND_SCALE: Vector2 = Vector2(3.6, 2.6)
 ## How many dB the menu music is lowered during the cutscene.
@@ -78,10 +80,13 @@ func _layout() -> void:
 	)
 	background.position.y = 0.0
 
-	# Paper: always fills the full screen width, keeping its aspect ratio.
+	# Paper: as wide as a 16:9 screen of the same height (the full width on 16:9 or taller screens),
+	# centered and keeping its aspect ratio, so wider screens show the same part of it with the red
+	# background on the sides instead of zooming in.
 	var paper_size := Vector2(paper.texture.get_size())
-	paper.size = Vector2(screen_size.x, screen_size.x * paper_size.y / paper_size.x)
-	paper.position.x = 0.0
+	var paper_width := minf(screen_size.x, screen_size.y * DESIGN_ASPECT)
+	paper.size = Vector2(paper_width, paper_width * paper_size.y / paper_size.x)
+	paper.position.x = (screen_size.x - paper_width) / 2.0
 
 
 func _animate_cutscene() -> void:

@@ -35,6 +35,18 @@ func _ready() -> void:
 	settings_overlay.closed.connect(settings_overlay.hide)
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	# Esc closes the open overlay. Overlays opened from the main menu never stack,
+	# so closing the topmost visible one is enough.
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	for overlay: Control in [settings_overlay, tutorial_overlay, achievements_overlay, highscores_overlay]:
+		if overlay.visible:
+			overlay.hide()
+			get_viewport().set_input_as_handled()
+			return
+
+
 func _populate_highscores() -> void:
 	var scores: Array[float] = DamageManager.highscores.duplicate()
 	scores.sort_custom(func(a: float, b: float) -> bool: return a > b)
