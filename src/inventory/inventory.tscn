@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://dejobs6hbu3c0" path="res://assets/UI/start_icon.png" id="6_mxio5"]
 [ext_resource type="Texture2D" uid="uid://b3gsppkq8qa0n" path="res://assets/UI/reset_icon.png" id="8_mxio5"]
 [ext_resource type="PackedScene" path="res://src/inventory/bloodied_swap_button.tscn" id="8_swap"]
+[ext_resource type="Texture2D" path="res://assets/UI/clean.png" id="9_clean"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ay6nh"]
 content_margin_left = 5.0
@@ -87,6 +88,7 @@ size_flags_vertical = 4
 theme = ExtResource("1_1lk66")
 texture = ExtResource("3_ubvnt")
 script = ExtResource("1_inventory")
+clean_texture = ExtResource("9_clean")
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=736686379]
 layout_mode = 1

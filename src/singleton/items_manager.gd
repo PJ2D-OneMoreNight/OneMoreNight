@@ -57,8 +57,15 @@ func get_toggled_version(item_scene: PackedScene) -> PackedScene:
 	return get_normal_version(item_scene) if is_bloodied(item_scene) else get_bloodied_version(item_scene)
 
 
+## Bloodied items bought in the swap menu that is open now (bloodied scene paths).
+## Until [method confirm_bloodied_purchases] is called, cleaning one of them back
+## to normal gives the blood back, so a misclick can be undone.
+var _pending_purchases: Array[String] = []
+
+
 ## Turns the item in inventory slot [param index] into its other version (normal <-> bloodied).
-## Turning it bloodied costs [constant BLOODIED_SWAP_COST] blood; going back is free.
+## Turning it bloodied costs [constant BLOODIED_SWAP_COST] blood; going back is free,
+## and gives the blood back if the item was bought in this same swap menu.
 ## Returns the new scene, or null if it could not be swapped.
 func toggle_bloodied(index: int) -> PackedScene:
 	if index < 0 or index >= item_scenes.size():
@@ -68,14 +75,38 @@ func toggle_bloodied(index: int) -> PackedScene:
 	var replacement := get_toggled_version(current)
 	if replacement == null:
 		return null
-	if not is_bloodied(current) and not DamageManager.spend_blood(BLOODIED_SWAP_COST):
-		return null
+	if is_bloodied(current):
+		_refund_pending_purchase(current)
+	else:
+		if not DamageManager.spend_blood(BLOODIED_SWAP_COST):
+			return null
+		_pending_purchases.append(replacement.resource_path)
 	item_scenes[index] = replacement
 	return replacement
 
 
+## Puts [param item_scene] in inventory slot [param index]. If the item that was
+## there was bought in this swap menu, its blood is given back.
+func set_item_scene(index: int, item_scene: PackedScene) -> void:
+	_refund_pending_purchase(item_scenes[index])
+	item_scenes[index] = item_scene
+
+
+## Makes the purchases of the swap menu final: the blood is not given back anymore.
+## Called when the swap menu closes and the level is about to be played.
+func confirm_bloodied_purchases() -> void:
+	_pending_purchases.clear()
+
+
+func _refund_pending_purchase(item_scene: PackedScene) -> void:
+	if item_scene != null and _pending_purchases.has(item_scene.resource_path):
+		_pending_purchases.erase(item_scene.resource_path)
+		DamageManager.refund_blood(BLOODIED_SWAP_COST)
+
+
 func randomize_inventory(size: int = INVENTORY_DEFAULT_SIZE) -> void:
 	item_scenes = get_random_item_scenes([], size)
+	_pending_purchases.clear()
 
 ## Returns an array of [param amount] item scenes, excluding the scenes in [param excluded_scenes].
 func get_random_item_scenes(excluded_scenes: Array[PackedScene], amount: int) -> Array[PackedScene]:

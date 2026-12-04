@@ -92,6 +92,14 @@ func spend_blood(amount: int) -> bool:
 	return true
 
 
+## Gives back [param amount] blood spent with [method spend_blood] (an undone purchase).
+func refund_blood(amount: int) -> void:
+	if amount <= 0:
+		return
+	blood += amount
+	_level_start_blood += amount
+
+
 ## Passing a level costs its damage threshold in blood.
 func pay_level_threshold(level_number: int) -> void:
 	blood = maxf(blood - get_threshold_for_level(level_number), 0.0)
