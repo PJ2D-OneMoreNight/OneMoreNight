@@ -37,7 +37,7 @@ position = Vector2(81, 62)
 shape = SubResource("RectangleShape2D_nlwiv")
 
 [node name="CooldownTimer" type="Timer" parent="." unique_id=1894272292]
-wait_time = 0.5
+wait_time = 0.1
 one_shot = true
 
 [node name="JumperAudio" type="AudioStreamPlayer2D" parent="." unique_id=461004839]
