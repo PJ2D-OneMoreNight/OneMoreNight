@@ -81,13 +81,6 @@ layer = 4
 visible = false
 
 [node name="ItemChangeMenu" parent="ItemChangeLayer" unique_id=1998260706 instance=ExtResource("7_gja60")]
-anchors_preset = 0
-anchor_right = 0.0
-anchor_bottom = 0.0
-offset_right = 994.0
-offset_bottom = 721.0
-grow_horizontal = 1
-grow_vertical = 1
 size_flags_vertical = 4
 
 [node name="ShakeBlurLayer" type="CanvasLayer" parent="." unique_id=893319813]

@@ -1,8 +1,9 @@
 class_name LevelAdvanceMenu
 extends Control
 
-## Area of the screen (in viewport coordinates) that the playable level occupies.
+## Area that the playable level occupies, in the 1280x720 design viewport.
 ## Previews are rendered at this size, so zooming a preview to this rect matches the real level.
+## On screens with another aspect ratio use [method get_level_screen_rect] for its position on screen.
 const LEVEL_RECT: Rect2 = Rect2(0.0, 0.0, 1000.0, 720.0)
 const PREVIEW_CARD_SIZE: Vector2 = Vector2(250, 180)
 const ZOOM_DURATION: float = 0.7
@@ -44,6 +45,18 @@ var _skipped: bool = false
 @onready var transit_music: AudioStreamPlayer = $TransitMusic
 @onready var _transit_music_db: float = transit_music.volume_db
 
+## Where the level is on screen (in viewport coordinates). The camera keeps the 1280x720 design
+## area centered, so screens wider or taller than 16:9 show extra background around it and the
+## level moves by half of that extra space.
+static func get_level_screen_rect(viewport: Viewport) -> Rect2:
+	var design_size := Vector2(
+		ProjectSettings.get_setting("display/window/size/viewport_width"),
+		ProjectSettings.get_setting("display/window/size/viewport_height")
+	)
+	var extra_space := viewport.get_visible_rect().size - design_size
+	return Rect2(LEVEL_RECT.position + extra_space / 2.0, LEVEL_RECT.size)
+
+
 ## Builds the cards of the level currently selected in [LevelManager] and the next one, and shows the menu.
 func open() -> void:
 	_skipped = false
@@ -76,8 +89,9 @@ func zoom_in() -> void:
 		transit_music.finished.connect(_stop_transit_music, CONNECT_ONE_SHOT)
 
 	var tween := _create_zoom_tween()
-	tween.tween_property(_zoom_rect, "global_position", LEVEL_RECT.position, ZOOM_DURATION)
-	tween.tween_property(_zoom_rect, "size", LEVEL_RECT.size, ZOOM_DURATION)
+	var level_rect := get_level_screen_rect(get_viewport())
+	tween.tween_property(_zoom_rect, "global_position", level_rect.position, ZOOM_DURATION)
+	tween.tween_property(_zoom_rect, "size", level_rect.size, ZOOM_DURATION)
 	tween.tween_property(background, "modulate:a", 0.0, ZOOM_DURATION)
 	tween.tween_property(outer_margin, "modulate:a", 0.0, ZOOM_DURATION)
 	await tween.finished
@@ -102,7 +116,7 @@ func zoom_out(snapshot: Texture2D) -> void:
 	# Wait for the containers to lay out the cards before reading their positions.
 	await get_tree().process_frame
 
-	_zoom_rect = _create_zoom_rect(snapshot, LEVEL_RECT)
+	_zoom_rect = _create_zoom_rect(snapshot, get_level_screen_rect(get_viewport()))
 	var target := preview.get_global_rect()
 
 	var tween := _create_zoom_tween()

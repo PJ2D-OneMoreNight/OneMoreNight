@@ -324,7 +324,11 @@ func _on_bloodied_swapped(old_scene: PackedScene, new_scene: PackedScene) -> voi
 func _capture_level_snapshot() -> Texture2D:
 	var image := get_viewport().get_texture().get_image()
 	var pixels_per_unit := float(image.get_width()) / get_viewport_rect().size.x
-	var region := Rect2i(Vector2i.ZERO, Vector2i((LevelAdvanceMenu.LEVEL_RECT.size * pixels_per_unit).round()))
+	var level_rect := LevelAdvanceMenu.get_level_screen_rect(get_viewport())
+	var region := Rect2i(
+		Vector2i((level_rect.position * pixels_per_unit).round()),
+		Vector2i((level_rect.size * pixels_per_unit).round())
+	)
 	region = region.intersection(Rect2i(Vector2i.ZERO, image.get_size()))
 	return ImageTexture.create_from_image(image.get_region(region))
 

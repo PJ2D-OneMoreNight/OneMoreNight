@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://bexr6acrftqov" path="res://src/ui/achievements/achievements_overlay.tscn" id="6_achievements"]
 [ext_resource type="PackedScene" uid="uid://dv5y7hlg428q4" path="res://src/ui/tutorial/tutorial_overlay.tscn" id="7_tutorial"]
 [ext_resource type="Texture2D" uid="uid://cl0n1ewfuhxak" path="res://assets/UI/main_menu.png" id="bg_tex"]
+[ext_resource type="Script" path="res://src/ui/cover_background/cover_background.gd" id="cover_bg"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_normal"]
 texture = ExtResource("4_config")
@@ -30,7 +31,7 @@ grow_vertical = 2
 theme = ExtResource("1_tg0vl")
 script = ExtResource("1_script")
 
-[node name="Background" type="TextureRect" parent="." unique_id=2079246842]
+[node name="Background" type="Control" parent="." unique_id=2079246842]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -38,9 +39,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("cover_bg")
 texture = ExtResource("bg_tex")
-expand_mode = 1
-stretch_mode = 6
+alignment = Vector2(0.3, 0)
 
 [node name="Actions" type="VBoxContainer" parent="." unique_id=244411886]
 layout_mode = 1
