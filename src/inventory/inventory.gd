@@ -5,9 +5,14 @@ extends TextureRect
 @onready var start_button: Button = $MarginContainer/Shelves/BottomShelf/StartButton
 @onready var clear_grid_button: Button = $MarginContainer/Shelves/BottomShelf/ClearGridButton
 @onready var _bottom_shelf: Control = $MarginContainer/Shelves/BottomShelf
+## Played when an item is turned bloodied.
+@onready var bloodied_sound: AudioStreamPlayer = $BloodiedSound
+## Played when an item is cleaned back to normal.
+@onready var clean_sound: AudioStreamPlayer = $CleanSound
 
 const ITEM_SPAWNER_SCENE = preload("res://src/items/item_spawner.tscn")
 const BLOODIED_SWAP_BUTTON_SCRIPT: Script = preload("res://src/inventory/bloodied_swap_button.gd")
+const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 const SHELF_SLOT_PATHS: Array[NodePath] = [
 	^"MarginContainer/Shelves/Shelf",
 	^"MarginContainer/Shelves/Shelf2",
@@ -210,6 +215,7 @@ func _start_swap_cooldown(shelf_slot: Control) -> void:
 
 ## Splashes blood over [param shelf_slot] (like when Eadgyth is hit) and flashes the item red.
 func _play_blood_animation(shelf_slot: Control, spawner: ItemSpawner) -> void:
+	SFX_PITCH.play_sfx(bloodied_sound)
 	var rect := shelf_slot.get_global_rect()
 	var spread := rect.size * 0.2
 	for i in blood_burst_count:
@@ -227,6 +233,7 @@ func _play_blood_animation(shelf_slot: Control, spawner: ItemSpawner) -> void:
 
 ## Scrubs a big [member clean_texture] back and forth over [param shelf_slot] while the item clears up.
 func _play_clean_animation(shelf_slot: Control, spawner: ItemSpawner) -> void:
+	SFX_PITCH.play_sfx(clean_sound)
 	if clean_texture == null:
 		return
 	var rect := shelf_slot.get_global_rect()
