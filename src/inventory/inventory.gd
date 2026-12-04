@@ -22,6 +22,9 @@ const ITEMS_PER_INVENTORY: int = 4
 ## Emitted when an item on the shelf was turned into its other version (normal <-> bloodied).
 signal bloodied_swapped(old_scene: PackedScene, new_scene: PackedScene)
 
+## Seconds a bloodied / normal button stays locked after it is pressed (each shelf on its own).
+@export var swap_cooldown: float = 0.4
+
 @export_group("Bloodied Swap Animations")
 ## How many blood bursts (the same ones Eadgyth bleeds when hit) splash over an item turned bloodied.
 @export var blood_burst_count: int = 3
@@ -43,6 +46,8 @@ signal bloodied_swapped(old_scene: PackedScene, new_scene: PackedScene)
 @export_group("")
 
 var _bloodied_swap_visible := false
+## Shelf slots whose swap button is cooling down.
+var _cooldown_slots: Array[Control] = []
 ## Whether the item spawners react to the player. Spawners added later follow it too.
 var _spawners_enabled := true
 ## Whether hovering the item spawners shows their tooltip. Spawners added later follow it too.
@@ -166,14 +171,14 @@ func _refresh_swap_buttons() -> void:
 			continue
 		var spawner := _get_slot_spawner(shelf_slot)
 		if _bloodied_swap_visible and spawner != null:
-			button.call(&"refresh", spawner.item_scene)
+			button.call(&"refresh", spawner.item_scene, _cooldown_slots.has(shelf_slot))
 		else:
 			button.hide()
 
 
 func _on_swap_button_pressed(shelf_slot: Control) -> void:
 	var spawner := _get_slot_spawner(shelf_slot)
-	if spawner == null:
+	if spawner == null or _cooldown_slots.has(shelf_slot):
 		return
 	var index := get_item_spawners().find(spawner)
 	var old_scene := spawner.item_scene
@@ -187,6 +192,19 @@ func _on_swap_button_pressed(shelf_slot: Control) -> void:
 	else:
 		_play_clean_animation(shelf_slot, new_spawner)
 	bloodied_swapped.emit(old_scene, new_scene)
+	_start_swap_cooldown(shelf_slot)
+
+
+## Locks the bloodied / normal button of [param shelf_slot] for [member swap_cooldown] seconds.
+func _start_swap_cooldown(shelf_slot: Control) -> void:
+	if swap_cooldown <= 0.0:
+		return
+	_cooldown_slots.append(shelf_slot)
+	_refresh_swap_buttons()
+	await get_tree().create_timer(swap_cooldown).timeout
+	_cooldown_slots.erase(shelf_slot)
+	if is_inside_tree():
+		_refresh_swap_buttons()
 
 
 ## Splashes blood over [param shelf_slot] (like when Eadgyth is hit) and flashes the item red.
