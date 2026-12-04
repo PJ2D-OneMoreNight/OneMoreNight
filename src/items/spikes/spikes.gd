@@ -130,7 +130,6 @@ func _on_broken() -> void:
 	_overlapping_parts.clear()
 	timer.stop()
 	sprite.play(&"retracted")
-	modulate = Color(0.6, 0.6, 0.6, 0.8)
 	trigger_area.set_deferred("monitoring", false)
 
 func _on_trigger_area_body_entered(body: Node2D) -> void:
@@ -190,7 +189,7 @@ func _on_damage_timer_timeout() -> void:
 	for part in _stuck_parts:
 		if is_instance_valid(part) and is_instance_valid(part.player):
 			var player: Player = part.player
-			player.take_damage(TICK_DAMAGE, part, multiplier)
+			player.take_damage(TICK_DAMAGE, part, multiplier, self)
 
 func _stick_part(member: PlayerPart) -> void:
 	if not is_instance_valid(member):
@@ -206,7 +205,7 @@ func _stick_part(member: PlayerPart) -> void:
 		
 		var player := member.player
 		if player != null:
-			player.take_damage(INITIAL_IMPALE_DAMAGE, member, multiplier)
+			player.take_damage(INITIAL_IMPALE_DAMAGE, member, multiplier, self)
 
 func _release_stuck_parts() -> void:
 	for part in _stuck_parts:

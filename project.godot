@@ -28,10 +28,12 @@ DebugManager="*uid://8kdhis6c5xcp"
 ItemsManager="*res://src/singleton/items_manager.gd"
 LevelManager="*res://src/singleton/level_manager.gd"
 DamageManager="*res://src/singleton/damage_manager.gd"
-AudioSettings="*res://src/singleton/audio_settings.gd"
+SettingsManager="*res://src/singleton/settings_manager.gd"
 UiSound="*res://src/singleton/ui_sound.gd"
 MenuMusic="*res://src/menus/menu_music.tscn"
 BloodManager="*uid://ufuysrufnipp"
+SlowMotion="*res://src/singleton/slow_motion.gd"
+AchievementManager="*res://src/singleton/achievement_manager.gd"
 
 [display]
 

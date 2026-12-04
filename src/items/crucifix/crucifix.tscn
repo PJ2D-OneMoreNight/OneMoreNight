@@ -2,8 +2,19 @@
 
 [ext_resource type="Script" uid="uid://o3eerf8gb2xj" path="res://src/items/crucifix/crucifix.gd" id="1_0a16a"]
 [ext_resource type="Texture2D" uid="uid://bybaj112diacf" path="res://assets/items/crucifix/crucifix_barrier.png" id="3_hsatc"]
+[ext_resource type="Shader" uid="uid://yi1syo5ry1xs" path="res://resources/shaders/crucifix_aura.gdshader" id="3_pr8v4"]
 [ext_resource type="Texture2D" uid="uid://dyhxvy0v8viqk" path="res://assets/items/crucifix/crucifix.png" id="4_pr8v4"]
 [ext_resource type="AudioStream" uid="uid://5gxluvrfq64t" path="res://assets/sound_effects/crucifix.wav" id="5_crucifix"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ucyep"]
+shader = ExtResource("3_pr8v4")
+shader_parameter/copies = 2
+shader_parameter/min_scale = 0.8500000396764801
+shader_parameter/speed = 0.6
+shader_parameter/pivot = Vector2(0.5, 0.5)
+shader_parameter/twist = 0.0
+shader_parameter/depth_tint = Color(2.427556, 2.427556, 2.427556, 1)
+shader_parameter/fade_edges = true
 
 [sub_resource type="RectangleShape2D" id="CrucifixVerticalShape"]
 size = Vector2(13, 83)
@@ -27,6 +38,7 @@ metadata/_edit_vertical_guides_ = [160.0]
 
 [node name="background" type="Sprite2D" parent="." unique_id=1281251647]
 modulate = Color(1, 1, 1, 0.35)
+material = SubResource("ShaderMaterial_ucyep")
 position = Vector2(78, 86)
 scale = Vector2(0.189, 0.189)
 texture = ExtResource("3_hsatc")
@@ -54,6 +66,7 @@ collision_layer = 0
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="TriggerArea" unique_id=1374138178]
+visible = false
 position = Vector2(82, 81)
 shape = SubResource("PlayerTriggerShape")
 

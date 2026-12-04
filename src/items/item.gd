@@ -170,6 +170,7 @@ func lose_durability(amount: int = 1, show_bar: bool = true) -> int:
 	if durability != previous_durability:
 		durability_changed.emit(durability)
 		if durability == 0:
+			modulate = Color(0.6, 0.6, 0.6, 0.8)
 			broken.emit()
 	
 	if show_bar:

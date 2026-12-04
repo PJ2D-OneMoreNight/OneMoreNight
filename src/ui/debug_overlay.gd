@@ -7,6 +7,7 @@ class_name DebugOverlay extends CanvasLayer
 @onready var physics_speed_label: Label = $MarginContainer/VBoxContainer/PhysicsSpeedLabel
 @onready var physics_speed_slider: HSlider = $MarginContainer/VBoxContainer/PhysicsSpeedSlider
 @onready var player_body_info_label: Label = $MarginContainer/VBoxContainer/PlayerBodyInfoLabel
+@onready var blood_label: Label = $MarginContainer/VBoxContainer/BloodLabel
 
 var level_menu: LevelMenu = null
 var is_physics_paused: bool = false
@@ -32,6 +33,7 @@ func _input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if DebugManager.debug_mode:
 		update_fps_display()
+		blood_label.text = "Blood: %d" % DamageManager.get_blood()
 		update_player_info(_get_player())
 
 func _physics_process(_delta: float) -> void:
@@ -67,19 +69,17 @@ func update_player_info(player: Player) -> void:
 		return
 
 	var lines: PackedStringArray = ["--- Body Parts ---"]
-	for child in player.get_children():
-		if is_instance_valid(child) and child is PlayerPart:
-			var part := child as PlayerPart
-			var vel: Vector2 = part.linear_velocity
-			var pos: Vector2 = part.global_position
-			lines.append("%s: pos(%.0f, %.0f) vel(%.1f, %.1f) spd: %.1f" % [
-				part.name,
-				pos.x,
-				pos.y,
-				vel.x,
-				vel.y,
-				vel.length()
-			])
+	for part in player.get_body_parts():
+		var vel: Vector2 = part.linear_velocity
+		var pos: Vector2 = part.global_position
+		lines.append("%s: pos(%.0f, %.0f) vel(%.1f, %.1f) spd: %.1f" % [
+			part.name,
+			pos.x,
+			pos.y,
+			vel.x,
+			vel.y,
+			vel.length()
+		])
 	player_body_info_label.text = "\n".join(lines)
 
 ## Locates the player instance across dragging, selection, and map children.
