@@ -4,8 +4,9 @@
 [ext_resource type="Script" uid="uid://c83fwrvaoqdm6" path="res://src/inventory/inventory.gd" id="1_inventory"]
 [ext_resource type="Texture2D" uid="uid://inqpj46ia67e" path="res://assets/UI/button1.png" id="3_qjasg"]
 [ext_resource type="Texture2D" uid="uid://ee0d64cus3ww" path="res://assets/UI/shelf_menu.png" id="3_ubvnt"]
-[ext_resource type="Texture2D" uid="uid://bgkalwd8lg0xf" path="res://assets/items/garlic_bomb/frame0000.png" id="4_qjasg"]
 [ext_resource type="Texture2D" uid="uid://d4cut07s3id4y" path="res://assets/UI/button2.png" id="5_qjasg"]
+[ext_resource type="Texture2D" uid="uid://dejobs6hbu3c0" path="res://assets/UI/start_icon.png" id="6_mxio5"]
+[ext_resource type="Texture2D" uid="uid://b3gsppkq8qa0n" path="res://assets/UI/reset_icon.png" id="8_mxio5"]
 [ext_resource type="PackedScene" path="res://src/inventory/bloodied_swap_button.tscn" id="8_swap"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ay6nh"]
@@ -34,6 +35,16 @@ content_margin_right = 20.0
 texture = SubResource("CompressedTexture2D_1lk66")
 modulate_color = Color(1.1193205, 1.1193205, 1.1193205, 1)
 
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_mxio5"]
+load_path = "res://.godot/imported/button1.png-e447ae1d5b55d1a2e74f184b6ce59210.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_gmkm8"]
+content_margin_left = 5.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+texture = SubResource("CompressedTexture2D_mxio5")
+modulate_color = Color(0.7539839, 0.75398386, 0.75398386, 1)
+
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ubvnt"]
 content_margin_left = 5.0
 content_margin_top = 20.0
@@ -59,6 +70,16 @@ content_margin_top = 20.0
 content_margin_right = 20.0
 texture = SubResource("CompressedTexture2D_gmkm8")
 modulate_color = Color(1.1193205, 1.1193205, 1.1193205, 1)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_18raf"]
+load_path = "res://.godot/imported/button2.png-2207bb3d778e526c580a226923628727.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_w3ctp"]
+content_margin_left = 5.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+texture = SubResource("CompressedTexture2D_18raf")
+modulate_color = Color(0.78775924, 0.78775924, 0.78775924, 1)
 
 [node name="Inventory" type="TextureRect" unique_id=169781874]
 size_flags_horizontal = 4
@@ -160,8 +181,9 @@ theme_override_font_sizes/font_size = 25
 theme_override_styles/normal = SubResource("StyleBoxTexture_ay6nh")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_1lk66")
 theme_override_styles/hover = SubResource("StyleBoxTexture_br483")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_gmkm8")
 text = "Start"
-icon = ExtResource("4_qjasg")
+icon = ExtResource("6_mxio5")
 alignment = 2
 autowrap_mode = 2
 expand_icon = true
@@ -181,8 +203,9 @@ theme_override_font_sizes/font_size = 25
 theme_override_styles/normal = SubResource("StyleBoxTexture_ubvnt")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_mxio5")
 theme_override_styles/hover = SubResource("StyleBoxTexture_18raf")
+theme_override_styles/disabled = SubResource("StyleBoxTexture_w3ctp")
 text = "Clean"
-icon = ExtResource("4_qjasg")
+icon = ExtResource("8_mxio5")
 alignment = 2
 autowrap_mode = 2
 expand_icon = true

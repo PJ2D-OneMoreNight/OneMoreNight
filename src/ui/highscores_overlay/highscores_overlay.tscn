@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://dgvdy71ex6myw"]
+
+[ext_resource type="Texture2D" uid="uid://107o2hwgtkhv" path="res://assets/UI/button_red.png" id="1_20lpn"]
+[ext_resource type="Texture2D" uid="uid://c5u4jed2mkkkp" path="res://assets/UI/close_icon.png" id="1_wme0o"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_5sben"]
+texture = ExtResource("1_20lpn")
+
+[node name="HighscoresOverlay" type="Control" unique_id=884870822 groups=["ui_click"]]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=2098806572]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=1811967639]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -220.0
+offset_right = 260.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Panel" unique_id=1561819910]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin" unique_id=1784601552]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Header" type="HBoxContainer" parent="Panel/Margin/VBox" unique_id=220051016]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Margin/VBox/Header" unique_id=426260430]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+text = "LEADERBOARD"
+vertical_alignment = 1
+
+[node name="CloseButton" type="Button" parent="Panel/Margin/VBox/Header" unique_id=2125311344]
+custom_minimum_size = Vector2(42, 42)
+layout_mode = 2
+theme_override_constants/icon_max_width = 30
+theme_override_styles/normal = SubResource("StyleBoxTexture_5sben")
+icon = ExtResource("1_wme0o")
+icon_alignment = 1
+expand_icon = true
+
+[node name="ScoreList" type="VBoxContainer" parent="Panel/Margin/VBox" unique_id=2089463519]
+layout_mode = 2
+theme_override_constants/separation = 14

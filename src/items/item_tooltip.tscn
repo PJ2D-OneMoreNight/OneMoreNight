@@ -7,11 +7,11 @@
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_12k8l"]
 bg_color = Color(0.43519226, 0.4351923, 0.43519217, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.20871013, 0.20871016, 0.20871007, 1)
+border_width_left = 5
+border_width_top = 15
+border_width_right = 5
+border_width_bottom = 15
+border_color = Color(0.20784314, 0.20784314, 0.20784314, 0)
 border_blend = true
 corner_radius_top_left = 4
 corner_radius_top_right = 4

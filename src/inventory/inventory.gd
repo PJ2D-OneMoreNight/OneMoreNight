@@ -23,6 +23,10 @@ const ITEMS_PER_INVENTORY: int = 4
 signal bloodied_swapped(old_scene: PackedScene, new_scene: PackedScene)
 
 var _bloodied_swap_visible := false
+## Whether the item spawners react to the player. Spawners added later follow it too.
+var _spawners_enabled := true
+## Whether hovering the item spawners shows their tooltip. Spawners added later follow it too.
+var _tooltips_enabled := true
 
 
 func _ready() -> void:
@@ -34,21 +38,29 @@ func _ready() -> void:
 func enable():
 	start_button.disabled = false
 	clear_grid_button.disabled = false
-	
-	for spawner in get_item_spawners():
-		spawner.disabled = false
+	set_spawners_enabled(true)
 
 func disable():
 	start_button.disabled = true
 	clear_grid_button.disabled = true
-	
-	for spawner in get_item_spawners():
-		spawner.disabled = true
+	set_spawners_enabled(false)
 
+## Turns the item spawners on or off without touching the Start / Clear Grid buttons
+## (e.g. on while swapping items, when only the spawners are used).
+func set_spawners_enabled(value: bool) -> void:
+	_spawners_enabled = value
+	for spawner in get_item_spawners():
+		spawner.set_enabled(value)
+
+## Turns the item spawners' tooltips on or off (e.g. off while swapping items).
+func set_tooltips_enabled(value: bool) -> void:
+	_tooltips_enabled = value
+	for spawner in get_item_spawners():
+		spawner.set_tooltip_enabled(value)
+
+## Fills the shelves with [param item_pool]. Works without a [member map] too (e.g. before the first
+## level loads); the spawners then get theirs once one is assigned to them.
 func populate(item_pool: Array[PackedScene]) -> void:
-	if map == null:
-		push_error("Inventory: map is not assigned.")
-		return
 	var shelf_slots := _get_shelf_slots()
 	if item_pool.size() > shelf_slots.size():
 		push_error("Inventory: item list cannot contain more than %d scenes." % shelf_slots.size())
@@ -75,6 +87,8 @@ func populate(item_pool: Array[PackedScene]) -> void:
 		# Keep the spawner below the swap button so the button gets the clicks.
 		shelf_slots[index].move_child(spawner, 0)
 		spawner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		spawner.set_enabled(_spawners_enabled)
+		spawner.set_tooltip_enabled(_tooltips_enabled)
 	_refresh_swap_buttons()
 
 ## Removes every spawner from the shelves so the inventory can be populated again.
@@ -113,6 +127,8 @@ func replace_item(old_spawner: ItemSpawner, replacement_scene: PackedScene) -> I
 	shelf_slot.add_child(new_spawner)
 	shelf_slot.move_child(new_spawner, old_index)
 	new_spawner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	new_spawner.set_enabled(_spawners_enabled)
+	new_spawner.set_tooltip_enabled(_tooltips_enabled)
 	_refresh_swap_buttons()
 	return new_spawner
 

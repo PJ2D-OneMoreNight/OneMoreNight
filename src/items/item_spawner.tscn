@@ -31,6 +31,7 @@ offset_right = -227.35501
 offset_bottom = 109.5
 grow_horizontal = 0
 grow_vertical = 2
+
 [node name="MultiplierLabel" type="Label" parent="." unique_id=2059795891]
 layout_mode = 1
 anchors_preset = 3
