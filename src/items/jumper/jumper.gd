@@ -9,7 +9,9 @@ class_name Jumper extends Item
 @onready var smoke_particles_right: GPUParticles2D = $SmokeParticlesRight
 
 const JUMP_FORCE: float = 1000
+const PLACED_Y_OFFSET: float = 15.0
 var armed: bool = false
+@onready var sprite_base_y: float = sprite.position.y
 
 func _init() -> void:
 	grid_shape = [
@@ -68,6 +70,15 @@ func _spawn_smoke_particles() -> void:
 		add_child(particles)
 		particles.finished.connect(particles.queue_free)
 		particles.emitting = true
+
+func _on_placed() -> void:
+	_set_y_offset(PLACED_Y_OFFSET)
+
+func _on_released() -> void:
+	_set_y_offset(0.0)
+
+func _set_y_offset(y_offset: float) -> void:
+	sprite.position.y = sprite_base_y + y_offset
 
 func _on_cooldown_timer_timeout() -> void:
 	armed = true

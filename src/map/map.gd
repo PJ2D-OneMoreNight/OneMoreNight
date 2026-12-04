@@ -323,6 +323,7 @@ func place_item(item: Item, cell: Vector2i, target_rotation: int) -> bool:
 	var cb := _on_placed_item_tree_exiting.bind(item)
 	if not item.tree_exiting.is_connected(cb):
 		item.tree_exiting.connect(cb, CONNECT_ONE_SHOT)
+	item.placed.emit()
 	return true
 
 func _on_placed_item_tree_exiting(item: Item) -> void:
@@ -349,6 +350,7 @@ func release_item(item: Item) -> void:
 				var cell := item.grid_position + Vector2i(col, row)
 				if occupancy.get(cell) == item:
 					occupancy.erase(cell)
+	item.released.emit()
 
 func unregister_item(item: Item) -> void:
 	if not is_instance_valid(item):
