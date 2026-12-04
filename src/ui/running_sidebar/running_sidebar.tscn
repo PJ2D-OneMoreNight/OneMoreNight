@@ -46,12 +46,18 @@ shader_parameter/line_color = Color(0.21960784, 1, 0, 0.7647059)
 shader_parameter/line_width = 5.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ac206"]
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
 texture = ExtResource("5_ay6nh")
 
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_bbrdl"]
 load_path = "res://.godot/imported/button_skip.png-d9ddec5b35ec6135d1e0982e98830b12.ctex"
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_att1j"]
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
 texture = SubResource("CompressedTexture2D_bbrdl")
 modulate_color = Color(0.7121294, 0.7121294, 0.71212935, 1)
 
@@ -59,6 +65,9 @@ modulate_color = Color(0.7121294, 0.7121294, 0.71212935, 1)
 load_path = "res://.godot/imported/button_skip.png-d9ddec5b35ec6135d1e0982e98830b12.ctex"
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bfime"]
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
 texture = SubResource("CompressedTexture2D_nhkmm")
 modulate_color = Color(1.119, 1.119, 1.119, 1)
 
@@ -66,21 +75,36 @@ modulate_color = Color(1.119, 1.119, 1.119, 1)
 load_path = "res://.godot/imported/button_skip.png-d9ddec5b35ec6135d1e0982e98830b12.ctex"
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_nhkmm"]
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
 texture = SubResource("CompressedTexture2D_ay6nh")
 modulate_color = Color(0.48178947, 0.48178947, 0.48178947, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_u6gp1"]
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
 texture = ExtResource("7_ay6nh")
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_xhmpc"]
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
 texture = ExtResource("7_ay6nh")
 modulate_color = Color(0.7121294, 0.7121294, 0.71212935, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_o04wf"]
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
 texture = ExtResource("7_ay6nh")
 modulate_color = Color(1.119, 1.119, 1.119, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_8juqm"]
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
 texture = ExtResource("7_ay6nh")
 modulate_color = Color(0.48178947, 0.48178947, 0.48178947, 1)
 
@@ -224,7 +248,7 @@ custom_minimum_size = Vector2(120, 60)
 layout_mode = 2
 size_flags_horizontal = 3
 theme = ExtResource("1_u6gp1")
-theme_override_constants/icon_max_width = 24
+theme_override_constants/icon_max_width = 40
 theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBoxTexture_ac206")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_att1j")
@@ -238,13 +262,14 @@ custom_minimum_size = Vector2(120, 60)
 layout_mode = 2
 size_flags_horizontal = 3
 theme = ExtResource("1_u6gp1")
-theme_override_constants/icon_max_width = 24
-theme_override_font_sizes/font_size = 17
+theme_override_constants/icon_max_width = 40
+theme_override_font_sizes/font_size = 21
 theme_override_styles/normal = SubResource("StyleBoxTexture_u6gp1")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_xhmpc")
 theme_override_styles/hover = SubResource("StyleBoxTexture_o04wf")
 theme_override_styles/disabled = SubResource("StyleBoxTexture_8juqm")
-text = "Restart"
+text = "Restart
+(3)"
 icon = ExtResource("3_pmnn5")
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=117841195]

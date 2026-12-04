@@ -6,6 +6,7 @@
 [ext_resource type="AudioStream" uid="uid://bfxkdeuqkxiya" path="res://assets/music/transit_level.mp3" id="3_transit"]
 
 [node name="LevelAdvanceMenu" type="Control" unique_id=658473948 groups=["ui_click"]]
+process_mode = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

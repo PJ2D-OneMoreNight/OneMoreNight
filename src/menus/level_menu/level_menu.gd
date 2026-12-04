@@ -130,7 +130,9 @@ func _ready() -> void:
 	debug_ui.setup(self)
 
 	if sandbox_mode:
-		_start_level()
+		if _start_level():
+			placement_hud.enable()
+			_update_action_buttons()
 		return
 
 	# This scene is never reloaded between levels. The level advance menu and the levels
@@ -217,9 +219,6 @@ func _zoom_into_current_level() -> void:
 		level_advance_menu.show_current_level()
 		is_transitioning = false
 		return
-	# _start_level enables the placement HUD. Undo that before the next draw so it never shows enabled.
-	if item_swap_pending:
-		placement_hud.disable()
 	# Let the real level draw once underneath the zoomed preview before the menu goes away.
 	await get_tree().process_frame
 	level_advance_menu.close()
@@ -228,12 +227,18 @@ func _zoom_into_current_level() -> void:
 		item_swap_pending = false
 		_open_item_swap()
 	else:
+		_enable_placement()
 		is_transitioning = false
 
 
 ## Shows the swap menu over the freshly loaded level, with the inventory as the drop target.
 func _open_item_swap() -> void:
 	placement_hud.disable()
+	# The spawners are the drop targets of the swap, so they stay on (clicking them spawns nothing
+	# while transitioning). The Start / Clear Grid buttons stay off.
+	inventory.set_spawners_enabled(true)
+	# The tooltips only show in the level itself, not over the swap menu.
+	inventory.set_tooltips_enabled(false)
 	item_change_menu.open()
 	item_change_layer.show()
 	inventory.set_bloodied_swap_visible(true)
@@ -286,13 +291,20 @@ func _complete_level() -> void:
 func _on_item_change_finished(swapped_item: bool) -> void:
 	item_change_layer.hide()
 	inventory.set_bloodied_swap_visible(false)
+	inventory.set_tooltips_enabled(true)
 	if swapped_item:
 		increase_damage_multipliers(0.1)
 		# Rebuild the inventory so the new item and the new multipliers are used.
 		_populate_inventory(true)
+	_enable_placement()
+	is_transitioning = false
+
+
+## Hands the inventory to the player for the placement phase. The item spawners are only on then
+## and while swapping items.
+func _enable_placement() -> void:
 	placement_hud.enable()
 	_update_action_buttons()
-	is_transitioning = false
 
 
 ## An item on the shelf was turned bloodied (or back to normal): it keeps the slot's multiplier.
@@ -486,6 +498,7 @@ func start() -> void:
 	idle_timeout_in_progress = false
 	_deselect_item()
 	placement_hud.hide()
+	placement_hud.disable()
 	running_hud.show()
 	_on_player_took_damage(0.0)
 
@@ -1067,7 +1080,7 @@ func _restore_pre_run_placement() -> void:
 	_on_player_took_damage(0.0)
 	running_hud.hide()
 	placement_hud.show()
-	_update_action_buttons()
+	_enable_placement()
 
 func _restart_prop_scene(prop: Node2D) -> void:
 	var parent := prop.get_parent()

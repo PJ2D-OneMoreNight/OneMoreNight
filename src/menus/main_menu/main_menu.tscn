@@ -99,6 +99,7 @@ layout_mode = 1
 layout_mode = 1
 
 [node name="TutorialOverlay" parent="." unique_id=474105659 instance=ExtResource("7_tutorial")]
+visible = false
 layout_mode = 1
 
 [node name="SettingsButton" type="Button" parent="." unique_id=606243941]
