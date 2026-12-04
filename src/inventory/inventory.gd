@@ -201,7 +201,8 @@ func _start_swap_cooldown(shelf_slot: Control) -> void:
 		return
 	_cooldown_slots.append(shelf_slot)
 	_refresh_swap_buttons()
-	await get_tree().create_timer(swap_cooldown).timeout
+	# Real seconds, even if the game is in slow motion.
+	await get_tree().create_timer(swap_cooldown, true, false, true).timeout
 	_cooldown_slots.erase(shelf_slot)
 	if is_inside_tree():
 		_refresh_swap_buttons()
