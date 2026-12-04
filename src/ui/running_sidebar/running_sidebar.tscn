@@ -4,7 +4,6 @@
 [ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="1_u6gp1"]
 [ext_resource type="Texture2D" uid="uid://d1xmrvvk6al42" path="res://assets/UI/button_config.png" id="2_560m1"]
 [ext_resource type="Texture2D" uid="uid://bpmdk81fnec17" path="res://assets/UI/scoreboard.png" id="3_o835d"]
-[ext_resource type="Texture2D" uid="uid://bgkalwd8lg0xf" path="res://assets/items/garlic_bomb/frame0000.png" id="3_pmnn5"]
 [ext_resource type="Texture2D" uid="uid://6ey1yppu4v4g" path="res://assets/UI/cross_health_empty.png" id="4_ac206"]
 [ext_resource type="Shader" uid="uid://b14cw6ov0qk5x" path="res://resources/shaders/progress_sections.gdshader" id="4_att1j"]
 [ext_resource type="PackedScene" uid="uid://ctho11ijuf3dc" path="res://src/levels/full_meter_blood_particles.tscn" id="5_560m1"]
@@ -13,6 +12,8 @@
 [ext_resource type="Texture2D" uid="uid://byvxuuabjq46y" path="res://assets/UI/cross_health_full_mask.png" id="5_nhkmm"]
 [ext_resource type="Texture2D" uid="uid://bilru7wt6dj6h" path="res://assets/UI/button_restart.png" id="7_ay6nh"]
 [ext_resource type="Texture2D" uid="uid://d1bopkfqa1h2j" path="res://assets/UI/cross_health_shine.png" id="7_bfime"]
+[ext_resource type="Texture2D" uid="uid://dejobs6hbu3c0" path="res://assets/UI/start_icon.png" id="12_b5po8"]
+[ext_resource type="Texture2D" uid="uid://b3gsppkq8qa0n" path="res://assets/UI/reset_icon.png" id="14_b5po8"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bbrdl"]
 texture = ExtResource("3_o835d")
@@ -82,12 +83,14 @@ texture = SubResource("CompressedTexture2D_ay6nh")
 modulate_color = Color(0.48178947, 0.48178947, 0.48178947, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_u6gp1"]
+content_margin_left = 5.0
 content_margin_top = 9.0
 content_margin_right = 14.0
 content_margin_bottom = 9.0
 texture = ExtResource("7_ay6nh")
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_xhmpc"]
+content_margin_left = 5.0
 content_margin_top = 9.0
 content_margin_right = 14.0
 content_margin_bottom = 9.0
@@ -95,6 +98,7 @@ texture = ExtResource("7_ay6nh")
 modulate_color = Color(0.7121294, 0.7121294, 0.71212935, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_o04wf"]
+content_margin_left = 5.0
 content_margin_top = 9.0
 content_margin_right = 14.0
 content_margin_bottom = 9.0
@@ -102,6 +106,7 @@ texture = ExtResource("7_ay6nh")
 modulate_color = Color(1.119, 1.119, 1.119, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_8juqm"]
+content_margin_left = 5.0
 content_margin_top = 9.0
 content_margin_right = 14.0
 content_margin_bottom = 9.0
@@ -255,7 +260,7 @@ theme_override_styles/pressed = SubResource("StyleBoxTexture_att1j")
 theme_override_styles/hover = SubResource("StyleBoxTexture_bfime")
 theme_override_styles/disabled = SubResource("StyleBoxTexture_nhkmm")
 text = "Skip"
-icon = ExtResource("3_pmnn5")
+icon = ExtResource("12_b5po8")
 
 [node name="RestartButton" type="Button" parent="VBoxContainer/ActionsRow" unique_id=557145010]
 custom_minimum_size = Vector2(120, 60)
@@ -270,7 +275,7 @@ theme_override_styles/hover = SubResource("StyleBoxTexture_o04wf")
 theme_override_styles/disabled = SubResource("StyleBoxTexture_8juqm")
 text = "Restart
 (3)"
-icon = ExtResource("3_pmnn5")
+icon = ExtResource("14_b5po8")
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=117841195]
 layout_mode = 2
