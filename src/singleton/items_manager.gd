@@ -16,7 +16,7 @@ var item_change_scenes: Array[PackedScene] = [
 	preload("res://src/items/silver_mace/silver_mace.tscn"),
 	preload("res://src/items/crucifix/crucifix.tscn"),
 	preload("res://src/items/holy_sprinkler/holy_sprinkler.tscn"),
-	#preload("res://src/items/sunlight_beam/sunlight_beam.tscn") TODO: reinstate
+	preload("res://src/items/shotgun/shotgun.tscn")
 ]
 
 ## Blood it costs to turn an item into its bloodied version. Going back to normal is free.
