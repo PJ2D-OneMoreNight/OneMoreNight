@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b1530hrm7yr0n"]
+
+[ext_resource type="Shader" uid="uid://ckts8mi7tpoxp" path="res://resources/shaders/smoke_ball.gdshader" id="1_nx1ox"]
+
+[resource]
+shader = ExtResource("1_nx1ox")
+shader_parameter/edge_softness = 0.5430000257925
+shader_parameter/density = 0.79200003762
+shader_parameter/threshold = 0.1770000084075
+shader_parameter/scroll = Vector2(0, 0)

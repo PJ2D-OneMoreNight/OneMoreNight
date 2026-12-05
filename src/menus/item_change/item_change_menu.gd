@@ -2,8 +2,10 @@ class_name ItemChangeMenu
 extends Control
 
 const CHOICES_PER_ROUND: int = 2
-const LEVEL_SCENE: PackedScene = preload("res://src/menus/level_menu.tscn")
 const ITEM_CHANGE_BUTTON_SCENE: PackedScene = preload("res://src/items/item_change_button.tscn")
+
+## Emitted when the player is done with this menu, either by swapping an item or skipping.
+signal finished(swapped_item: bool)
 
 @onready var instruction_label: Label = $CenterContainer/Panel/Margin/VBox/Instruction
 @onready var item_choices: Control = $CenterContainer/Panel/Margin/VBox/ItemChoices
@@ -16,14 +18,15 @@ var inventory: Inventory
 var _offered_scenes: Array[PackedScene] = []
 
 
-func _ready() -> void:
-	var current_scenes := ItemsManager.item_scenes.duplicate()
-	_offered_scenes = ItemsManager.get_random_item_scenes(current_scenes, CHOICES_PER_ROUND)
-
+## Rolls a fresh set of offers and shows the menu. Called every time a level is completed.
+func open() -> void:
+	_offered_scenes = ItemsManager.get_random_item_scenes(ItemsManager.item_scenes.duplicate(), CHOICES_PER_ROUND)
 	score_label.text = "Total score: %.1f" % DamageManager.score
-	if _offered_scenes.size() != CHOICES_PER_ROUND:
-		return
-	_show_offers()
+	if _offered_scenes.size() == CHOICES_PER_ROUND:
+		_show_offers()
+	else:
+		_clear_item_choices()
+	show()
 
 
 func _show_offers() -> void:
@@ -55,24 +58,12 @@ func _on_button_dropped(_button: ItemChangeButton, item_scene: PackedScene) -> v
 		return
 
 	ItemsManager.item_scenes[spawner_index] = item_scene
+	inventory.replace_item(hovered, item_scene)
 	_return_to_level(true)
 
 
 func _return_to_level(swapped_item: bool) -> void:
-	if not LevelManager.can_advance_to_next_level():
-		push_error("ItemChangeMenu: there is no next level to load.")
-		return
-	
-	if swapped_item:
-		for i in range(len(DamageManager.damage_multipliers)):
-			DamageManager.damage_multipliers[i] += 0.1
-	
-	var error := get_tree().change_scene_to_packed(LEVEL_SCENE)
-	if error != OK:
-		push_error("ItemChangeMenu: could not return to the level (error %d)." % error)
-		return
-	if not LevelManager.advance_to_next_level():
-		push_error("ItemChangeMenu: could not advance to the next level.")
+	finished.emit(swapped_item)
 
 
 ## Returns the index of [param spawner] within the inventory's live spawner list, or -1.

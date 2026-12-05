@@ -1,7 +1,7 @@
 extends Control
 
-const LEVEL_SCENE_PATH: String = "res://src/menus/level_menu.tscn"
-const SANDBOX_SCENE_PATH: String = "res://src/menus/sandbox.tscn"
+const FIRST_CUTSCENE_SCENE_PATH: String = "res://src/menus/cutscenes/first_cutscene.tscn"
+const SANDBOX_SCENE_PATH: String = "res://src/menus/sandbox/sandbox.tscn"
 const MAX_LEADERBOARD_ENTRIES: int = 5
 
 @onready var highscores_overlay: Control = $HighscoresOverlay
@@ -66,7 +66,7 @@ func _open_level() -> void:
 	LevelManager.start_new_run()
 	DamageManager.start_new_run()
 	ItemsManager.randomize_inventory()
-	_change_scene(LEVEL_SCENE_PATH)
+	_change_scene(FIRST_CUTSCENE_SCENE_PATH)
 
 
 func _open_sandbox() -> void:
