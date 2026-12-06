@@ -20,6 +20,8 @@ enum PlacementState {
 
 signal durability_changed(current_durability: int)
 signal broken
+signal placed ## Emitted by [Map] when this item is placed on the grid.
+signal released ## Emitted by [Map] when this item is released from the grid.
 
 # Should move this somewhere else
 const CELL_SIZE: float = 32.0

@@ -36,6 +36,10 @@ var placement_style: PlacementStyle = PlacementStyle.CLASSIC
 
 var map: Map
 var damage_target: float
+## Rank reached so far in the current round.
+var current_rank: String = ""
+## Rank the last completed level ended with, shown by the item swap menu.
+var completed_rank: String = ""
 ## Snapshot of all placed items saved right before starting the run, used to restore on restart.
 var pre_run_item_placements: Array[Dictionary] = []
 
@@ -239,7 +243,7 @@ func _open_item_swap() -> void:
 	inventory.set_spawners_enabled(true)
 	# The tooltips only show in the level itself, not over the swap menu.
 	inventory.set_tooltips_enabled(false)
-	item_change_menu.open()
+	item_change_menu.open(completed_rank)
 	item_change_layer.show()
 	inventory.set_bloodied_swap_visible(true)
 
@@ -255,6 +259,7 @@ func _complete_level() -> void:
 	if is_transitioning:
 		return
 	is_transitioning = true
+	completed_rank = current_rank
 	DamageManager.pay_level_threshold(LevelManager.current_level_number)
 
 	# Hide the UI and take a picture of the level with the player, then another one without it.
@@ -637,6 +642,7 @@ func _on_player_took_damage(damage: float) -> void:
 		player_idle_time = 0.0
 	var old_rank := running_hud.damage_label.text
 	running_hud.set_damage(damage, damage_target)
+	current_rank = DamageManager.get_rank(damage, damage_target)
 	if damage > 0.0 and running_hud.damage_label.text != old_rank:
 		passed_threshold.emit()
 		SFX_PITCH.play_sfx(threshold_scream_audio)
