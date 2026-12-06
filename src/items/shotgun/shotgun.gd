@@ -41,7 +41,7 @@ func _get_shot_direction() -> Vector2:
 		return Vector2.UP
 	return direction.normalized()
 
-func _play_shot_animation(target_scale: Vector2 = Vector2.ONE) -> void:
+func _play_shot_animation(target_scale: Vector2 = Vector2.ONE*0.4) -> void:
 	attack_sprite.scale = Vector2.ZERO
 	attack_sprite.show()
 	attack_sprite.modulate.a = 1

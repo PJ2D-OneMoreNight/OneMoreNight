@@ -6,7 +6,7 @@ class_name BloodiedShotgun extends Shotgun
 @export var knockback_scale: float = 1.5
 @export_range(0.0, 1.0) var unstable_shot_chance: float = 0.01
 @export var unstable_knockback_scale: float = 3.0
-@export var unstable_attack_scale: Vector2 = Vector2(2, 2)
+@export var unstable_attack_scale: Vector2 = Vector2.ONE*0.8
 
 func shoot() -> void:
 	if randf() < unstable_shot_chance:
