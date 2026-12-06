@@ -66,7 +66,6 @@ collision_layer = 0
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="TriggerArea" unique_id=1374138178]
-visible = false
 position = Vector2(82, 81)
 shape = SubResource("PlayerTriggerShape")
 

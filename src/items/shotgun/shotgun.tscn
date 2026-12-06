@@ -8,7 +8,7 @@
 size = Vector2(40, 90)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ps8qw"]
-size = Vector2(70, 30)
+size = Vector2(70, 48)
 
 [node name="Shotgun" type="Node2D" unique_id=330225905]
 script = ExtResource("1_ajxw4")
@@ -37,7 +37,7 @@ collision_mask = 9
 shape = SubResource("RectangleShape2D_5qpnv")
 
 [node name="AttackArea" type="Area2D" parent="." unique_id=1838221353]
-position = Vector2(32, -0.72)
+position = Vector2(32, -9)
 collision_layer = 4
 metadata/_edit_group_ = true
 
@@ -45,14 +45,15 @@ metadata/_edit_group_ = true
 shape = SubResource("RectangleShape2D_ps8qw")
 
 [node name="AttackSprite" type="Sprite2D" parent="." unique_id=765481261]
+visible = false
 position = Vector2(32, 0)
 texture = ExtResource("3_8cycl")
 offset = Vector2(0, -64)
 
 [node name="CooldownTimer" type="Timer" parent="." unique_id=396400515]
-wait_time = 0.4
-one_shot = true
+wait_time = 2.0
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="body_entered" from="AttackArea" to="." method="_on_attack_area_body_entered"]
+[connection signal="body_exited" from="AttackArea" to="." method="_on_attack_area_body_exited"]
 [connection signal="timeout" from="CooldownTimer" to="." method="_on_cooldown_timer_timeout"]

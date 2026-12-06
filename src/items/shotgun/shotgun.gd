@@ -9,7 +9,7 @@ class_name Shotgun extends Item
 const DAMAGE: float = 80
 const BLAST_STRENGTH: float = 10000
 
-var ready_to_shoot: bool = false
+var player_parts: Array[PlayerPart]
 
 func _init() -> void:
 	grid_shape = [
@@ -23,17 +23,15 @@ func _ready() -> void:
 	super._ready()
 
 func _on_activate() -> void:
-	ready_to_shoot = true
+	cooldown_timer.start()
 	attack_area.set_deferred("monitoring", true)
 	body_collision.set_deferred("disabled", false)
 
 func _on_deactivate() -> void:
-	ready_to_shoot = false
 	attack_area.set_deferred("monitoring", false)
 	body_collision.set_deferred("disabled", true)
 
 func make_sprite() -> void:
-	ready_to_shoot = false
 	attack_area.set_deferred("monitoring", false)
 	body_collision.set_deferred("disabled", true)
 
@@ -53,22 +51,37 @@ func _play_shot_animation() -> void:
 	tween.set_parallel()
 	tween.tween_property(attack_sprite, "modulate:a", 0, 0.1).set_delay(0.1)
 
-func _on_attack_area_body_entered(body: Node2D) -> void:
-	if !ready_to_shoot or !body is PlayerPart and (body as PlayerPart).player != null:
-		return
+func shoot() -> void:
+	if len(player_parts) > 0:
+		var player_part: PlayerPart = player_parts[0]
+		var player: Player = player_part.player
+		player.apply_knockback_direction(player_part, _get_shot_direction(), BLAST_STRENGTH)
+		player.take_damage(DAMAGE, player_part, multiplier, self)
 	
-	var player: Player = (body as PlayerPart).player
-	player.apply_knockback_direction(body, _get_shot_direction(), BLAST_STRENGTH)
-	player.take_damage(DAMAGE, body, multiplier, self)
-	ready_to_shoot = false
 	cooldown_timer.start()
 	lose_durability()
 	_play_shot_animation()
 
+func _on_attack_area_body_entered(body: Node2D) -> void:
+	if !body is PlayerPart and (body as PlayerPart).player != null:
+		return
+	
+	if !player_parts.has(body):
+		player_parts.append(body)
+	
+
+func _on_attack_area_body_exited(body: Node2D) -> void:
+	if !body is PlayerPart and (body as PlayerPart).player != null:
+		return
+	
+	if player_parts.has(body):
+		player_parts.remove_at(player_parts.find(body))
+	
 
 func _on_broken() -> void:
 	attack_area.set_deferred("monitoring", false)
 
 
 func _on_cooldown_timer_timeout() -> void:
-	ready_to_shoot = true
+	if durability > 0:
+		shoot()
