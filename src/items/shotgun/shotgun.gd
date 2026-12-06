@@ -5,6 +5,7 @@ class_name Shotgun extends Item
 @onready var attack_area: Area2D = $AttackArea
 @onready var body_collision: CollisionShape2D = $Body/CollisionShape2D
 @onready var cooldown_timer: Timer = $CooldownTimer
+@onready var smoke_particles: GPUParticles2D = $SmokeParticles
 
 const DAMAGE: float = 80
 const BLAST_STRENGTH: float = 10000
@@ -45,6 +46,8 @@ func _play_shot_animation(target_scale: Vector2 = Vector2.ONE*0.4) -> void:
 	attack_sprite.scale = Vector2.ZERO
 	attack_sprite.show()
 	attack_sprite.modulate.a = 1
+	
+	smoke_particles.restart()
 	
 	var tween: Tween = create_tween()
 	tween.tween_property(attack_sprite, "scale", target_scale, 0.2).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
