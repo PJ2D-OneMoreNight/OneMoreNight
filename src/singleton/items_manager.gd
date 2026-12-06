@@ -30,6 +30,7 @@ const BLOODIED_VERSIONS: Dictionary[String, String] = {
 	"res://src/items/silver_mace/silver_mace.tscn": "res://src/items/bloodied/silver_mace/bloodied_silver_mace.tscn",
 	"res://src/items/crucifix/crucifix.tscn": "res://src/items/bloodied/crucifix/bloodied_crucifix.tscn",
 	"res://src/items/holy_sprinkler/holy_sprinkler.tscn": "res://src/items/bloodied/holy_sprinkler/bloodied_holy_sprinkler.tscn",
+	"res://src/items/shotgun/shotgun.tscn": "res://src/items/bloodied/shotgun/bloodied_shotgun.tscn",
 }
 
 

@@ -41,26 +41,30 @@ func _get_shot_direction() -> Vector2:
 		return Vector2.UP
 	return direction.normalized()
 
-func _play_shot_animation() -> void:
+func _play_shot_animation(target_scale: Vector2 = Vector2.ONE) -> void:
 	attack_sprite.scale = Vector2.ZERO
 	attack_sprite.show()
 	attack_sprite.modulate.a = 1
 	
 	var tween: Tween = create_tween()
-	tween.tween_property(attack_sprite, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tween.tween_property(attack_sprite, "scale", target_scale, 0.2).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	tween.set_parallel()
 	tween.tween_property(attack_sprite, "modulate:a", 0, 0.1).set_delay(0.1)
 
 func shoot() -> void:
-	if len(player_parts) > 0:
-		var player_part: PlayerPart = player_parts[0]
-		var player: Player = player_part.player
-		player.apply_knockback_direction(player_part, _get_shot_direction(), BLAST_STRENGTH)
-		player.take_damage(DAMAGE, player_part, multiplier, self)
-	
+	_hit_player(DAMAGE, BLAST_STRENGTH)
 	cooldown_timer.start()
 	lose_durability()
 	_play_shot_animation()
+
+## Knocks back and damages the first player part in range, if any.
+func _hit_player(damage: float, blast_strength: float, damage_multiplier: float = multiplier) -> void:
+	if player_parts.is_empty():
+		return
+	var player_part: PlayerPart = player_parts[0]
+	var player: Player = player_part.player
+	player.apply_knockback_direction(player_part, _get_shot_direction(), blast_strength)
+	player.take_damage(damage, player_part, damage_multiplier, self)
 
 func _on_attack_area_body_entered(body: Node2D) -> void:
 	if !body is PlayerPart and (body as PlayerPart).player != null:
