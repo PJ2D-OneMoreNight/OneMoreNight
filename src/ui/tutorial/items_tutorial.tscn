@@ -12,3 +12,8 @@ has_previous_section = true
 
 [node name="PageTitle" parent="VBox" index="0"]
 theme = ExtResource("4_gqgft")
+
+[node name="BloodiedToggle" type="Button" parent="VBox/Footer" index="2" unique_id=1450329817]
+custom_minimum_size = Vector2(180, 48)
+layout_mode = 2
+text = "Show Bloodied"

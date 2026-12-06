@@ -946,6 +946,7 @@ func _spawn_equipped_preview(initial_rotation: int = 0) -> void:
 		item.base_multiplier = item_base_multipliers[equipped_scene.resource_path]
 
 	map.add_child(item)
+	item.deactivate()
 	if item.can_rotate:
 		item.set_orientation(initial_rotation, map.CELL_SIZE)
 	start_dragging(item)

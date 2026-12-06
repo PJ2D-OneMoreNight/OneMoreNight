@@ -115,9 +115,9 @@ func _set_body_collisions_enabled(enabled: bool) -> void:
 				child.set_deferred("disabled", not enabled)
 
 ## damage taken. [param source] is the object that caused the hit, used for the first-hit slow motion.
-func take_damage(_damage: float, _place: RigidBody2D, damage_multiplier: float = 1.0, source: Object = null) -> void:
+func take_damage(damage: float, place: PlayerPart, damage_multiplier: float = 1.0, source: Object = null) -> void:
 	register_hit(source)
-	_apply_damage(_damage, _place, INF, damage_multiplier)
+	_apply_damage(damage, place, INF, damage_multiplier)
 
 ## Lets [SlowMotion] know [param source] hit the player, even when it deals no damage.
 func register_hit(source: Object) -> void:

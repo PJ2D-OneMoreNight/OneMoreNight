@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://bexr6acrftqov" path="res://src/ui/achievements/achievements_overlay.tscn" id="6_achievements"]
 [ext_resource type="PackedScene" uid="uid://dv5y7hlg428q4" path="res://src/ui/tutorial/tutorial_overlay.tscn" id="7_tutorial"]
 [ext_resource type="Texture2D" uid="uid://cl0n1ewfuhxak" path="res://assets/UI/main_menu.png" id="bg_tex"]
-[ext_resource type="Script" path="res://src/ui/cover_background/cover_background.gd" id="cover_bg"]
+[ext_resource type="Script" uid="uid://bfeap8ci0gjr" path="res://src/ui/cover_background/cover_background.gd" id="cover_bg"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_normal"]
 texture = ExtResource("4_config")

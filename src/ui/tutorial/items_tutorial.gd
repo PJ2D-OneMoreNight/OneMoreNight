@@ -12,12 +12,44 @@ const SURFACE_NAMES: Dictionary[int, String] = {
 	Item.PlacementSurface.BACKGROUND: "Background",
 }
 
+const SHOW_BLOODIED_TEXT: String = "Show Bloodied"
+const SHOW_REGULAR_TEXT: String = "Show Regular"
+
+@onready var bloodied_toggle: Button = $VBox/Footer/BloodiedToggle
+
+## When true, pages show the bloodied version of each item (items without one keep their regular page).
+var showing_bloodied: bool = false
+
+
+func _ready() -> void:
+	super._ready()
+	bloodied_toggle.pressed.connect(_on_bloodied_toggle_pressed)
+	_update_toggle_text()
+
+
+func _on_bloodied_toggle_pressed() -> void:
+	showing_bloodied = not showing_bloodied
+	# Both versions list the items in the same order, so the current page keeps showing the same item.
+	pages = _build_pages()
+	current_page = clampi(current_page, 0, maxi(0, pages.size() - 1))
+	_update_page()
+	_update_toggle_text()
+
+
+func _update_toggle_text() -> void:
+	bloodied_toggle.text = SHOW_REGULAR_TEXT if showing_bloodied else SHOW_BLOODIED_TEXT
+
 
 func _build_pages() -> Array[Dictionary]:
 	var item_pages: Array[Dictionary] = []
-	for item_scene in ItemsManager.item_change_scenes:
-		if item_scene == null:
+	for regular_scene in ItemsManager.item_change_scenes:
+		if regular_scene == null:
 			continue
+		var item_scene := regular_scene
+		if showing_bloodied:
+			var bloodied_scene := ItemsManager.get_bloodied_version(regular_scene)
+			if bloodied_scene != null:
+				item_scene = bloodied_scene
 		var item := item_scene.instantiate() as Item
 		if item == null:
 			push_error("ItemsTutorial: '%s' is not an Item scene." % item_scene.resource_path)
