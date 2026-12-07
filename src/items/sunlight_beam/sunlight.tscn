@@ -48,8 +48,11 @@ animations = [{
 
 [node name="Sunlight" type="Node2D" unique_id=1735452470]
 script = ExtResource("1_3eheg")
+grid_shape = []
+description = "A literal beam of light, ready to burn all my skin. If you see this, you might just be cheating."
 
 [node name="LightArea" type="Area2D" parent="." unique_id=1600089049]
+visible = false
 collision_layer = 8
 linear_damp = 1.0
 
