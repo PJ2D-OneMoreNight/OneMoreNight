@@ -788,6 +788,8 @@ func _set_item_grid_visibility(show_grids: bool) -> void:
 
 ## Checks if the player ragdoll has settled to stop the run or advance.
 func _update_player_idle_timer(delta: float) -> void:
+	if get_tree().paused:
+		return
 	running_hud.time_label.visible = false
 	if not has_started or idle_timeout_in_progress:
 		return
