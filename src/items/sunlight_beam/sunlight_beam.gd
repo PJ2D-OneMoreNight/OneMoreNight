@@ -4,10 +4,14 @@ class_name SunlightBeam extends Item
 @onready var trapdoor_sprite_broken_left: GPUParticles2D = $TrapdoorBrokenLeft
 @onready var trapdoor_sprite_broken_right: GPUParticles2D = $TrapdoorBrokenRight
 @onready var cooldown_timer: Timer = $CooldownTimer
-@onready var light_area: Area2D = $LightArea
-@onready var light_area_sprite: AnimatedSprite2D = $LightArea/AnimatedSprite2D
+@onready var sunlight: Sunlight = $Sunlight
 
 var can_take_hit: bool = true
+
+func _ready() -> void:
+	sunlight.deactivate()
+	
+	super._ready()
 
 func _on_activate() -> void:
 	pass
@@ -33,6 +37,4 @@ func _on_broken() -> void:
 	trapdoor.set_collision_layer_value(3, false)
 	trapdoor_sprite_broken_left.restart()
 	trapdoor_sprite_broken_right.restart()
-	light_area.show()
-	light_area.linear_damp_space_override = Area2D.SPACE_OVERRIDE_REPLACE
-	light_area_sprite.play("default")
+	sunlight.activate()

@@ -402,6 +402,8 @@ func _connect_chandelier_signals(level_instance: Node) -> void:
 func _connect_prop_signals(prop: Node) -> void:
 	if prop is Chandelier and not prop.broken.is_connected(shake_camera_large):
 		prop.broken.connect(shake_camera_large)
+	if prop is SunlightBeam and not prop.broken.is_connected(shake_camera_large):
+		prop.broken.connect(shake_camera_medium)
 
 ## Connects damage signals from any Player already in the map.
 func _connect_player_damage_signals() -> void:
