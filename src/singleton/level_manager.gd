@@ -9,6 +9,12 @@ const MAX_RESTARTS_PER_LEVEL: int = 3
 
 var current_level_index: int = 0
 var restarts_used_this_level: int = 0
+## True once the player chose to keep playing after winning. Endless rounds continue from the
+## last level instead of ending the run.
+var is_endless: bool = false
+## Base multiplier of each item, saved by LevelMenu before it leaves the scene, so a continued
+## run keeps the multipliers it had. Empty means "pick new ones".
+var item_base_multipliers: Dictionary = {}
 
 var current_level_number: int:
 	get:
@@ -18,6 +24,15 @@ var current_level_number: int:
 func start_new_run() -> void:
 	current_level_index = 0
 	restarts_used_this_level = 0
+	is_endless = false
+	item_base_multipliers.clear()
+
+
+## Keeps the finished run going as an endless run, continuing from the last level.
+func start_endless_run() -> void:
+	current_level_index = LEVEL_SCENES.size() - 1
+	restarts_used_this_level = 0
+	is_endless = true
 
 
 func consume_level_restart() -> bool:

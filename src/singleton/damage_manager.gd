@@ -126,11 +126,17 @@ func reset_current_level() -> void:
 	highscores = _level_start_highscores.duplicate()
 
 
-func finish_game() -> void:
+## Saves the current score as a highscore, keeping the score and blood so the run can go on.
+func save_highscore() -> void:
 	if score > 0.0:
 		highscores.append(score)
 		highscores.sort_custom(func(a: float, b: float) -> bool: return a > b)
 		_save_highscores()
+
+
+## Saves the current score as a highscore and clears the run.
+func finish_game() -> void:
+	save_highscore()
 	score = 0.0
 	blood = 0.0
 

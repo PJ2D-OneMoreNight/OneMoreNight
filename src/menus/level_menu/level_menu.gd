@@ -142,9 +142,12 @@ func _ready() -> void:
 	# This scene is never reloaded between levels. The level advance menu and the levels
 	# take turns on screen, and the menu moves LevelManager forward after each completed level.
 	is_transitioning = true
+	if LevelManager.is_endless:
+		# A continued run keeps the item multipliers it had when the last level was won.
+		item_base_multipliers = LevelManager.item_base_multipliers.duplicate()
 	# Fill the inventory now so it is not empty while the menu shows the first level. It stays
 	# disabled until the level is loaded, and _start_level keeps the multipliers picked here.
-	_populate_inventory(true)
+	_populate_inventory(item_base_multipliers.is_empty())
 	placement_hud.disable()
 	level_advance_menu.open()
 	await level_advance_menu.wait(FIRST_LEVEL_ZOOM_DELAY)
@@ -660,6 +663,8 @@ func _on_next_level_button_pressed() -> void:
 	if not level_completed or sandbox_mode:
 		return
 	if LevelManager.is_last_level():
+		# Saved so the run can continue as an endless run from the win screen.
+		LevelManager.item_base_multipliers = item_base_multipliers.duplicate()
 		var win_error := get_tree().change_scene_to_file(WIN_SCENE_PATH)
 		if win_error != OK:
 			push_error("LevelMenu: could not open the win screen (error %d)." % win_error)

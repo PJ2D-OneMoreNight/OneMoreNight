@@ -66,7 +66,7 @@ const ACHIEVEMENTS: Array[Dictionary] = [
 		"rank": "S",
 	},
 	{
-		"id": "game_completed",
+		"id": GAME_COMPLETED_ID,
 		"title": "One More Night",
 		"description": "Complete the game.",
 		"image": "res://assets/UI/main_menu.png",
@@ -79,10 +79,18 @@ const ACHIEVEMENTS: Array[Dictionary] = [
 		"image": "res://assets/blood/blood_drop.png",
 		"badge": "10K",
 	},
+	{
+		"id": START_ENDLESS_ID,
+		"title": "Even Further Beyond",
+		"description": "Continue a run after winning it.",
+		"image": "res://assets/blood/blood_drop.png",
+	},
 ]
 
 ## Id of the achievement unlocked by reaching the win screen.
 const GAME_COMPLETED_ID: String = "game_completed"
+## Id of the achievement unlocked by starting an endless run.
+const START_ENDLESS_ID: String = "start_endless"
 
 var _unlocked: Dictionary[String, bool] = {}
 ## Rendered picture of each level, by level number. Created the first time it is needed.

@@ -3,7 +3,7 @@
 [ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="1_51hto"]
 [ext_resource type="Script" uid="uid://blhauqkmnh1dk" path="res://src/menus/win/win_menu.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://cl0n1ewfuhxak" path="res://assets/UI/main_menu.png" id="bg_tex"]
-[ext_resource type="Script" path="res://src/ui/cover_background/cover_background.gd" id="cover_bg"]
+[ext_resource type="Script" uid="uid://bfeap8ci0gjr" path="res://src/ui/cover_background/cover_background.gd" id="cover_bg"]
 
 [node name="WinMenu" type="Control" unique_id=1903465181 groups=["ui_click"]]
 layout_mode = 3
@@ -65,7 +65,18 @@ vertical_alignment = 1
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="BackButton" type="Button" parent="CenterContainer/Panel/Margin/VBox" unique_id=1578991290]
-custom_minimum_size = Vector2(240, 56)
+[node name="Actions" type="HBoxContainer" parent="CenterContainer/Panel/Margin/VBox" unique_id=1810371250]
+layout_mode = 2
+
+[node name="BackButton" type="Button" parent="CenterContainer/Panel/Margin/VBox/Actions" unique_id=1578991290]
+custom_minimum_size = Vector2(200, 56)
 layout_mode = 2
 text = "Back to menu"
+
+[node name="ContinueButton" type="Button" parent="CenterContainer/Panel/Margin/VBox/Actions" unique_id=984346037]
+custom_minimum_size = Vector2(200, 56)
+layout_mode = 2
+text = "Continue"
+
+[connection signal="pressed" from="CenterContainer/Panel/Margin/VBox/Actions/BackButton" to="." method="_on_back_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/Margin/VBox/Actions/ContinueButton" to="." method="_on_continue_button_pressed"]
