@@ -34,6 +34,7 @@ MenuMusic="*res://src/menus/menu_music.tscn"
 BloodManager="*uid://ufuysrufnipp"
 SlowMotion="*res://src/singleton/slow_motion.gd"
 AchievementManager="*res://src/singleton/achievement_manager.gd"
+ShaderPrewarmer="*res://src/singleton/shader_prewarmer.gd"
 
 [display]
 
