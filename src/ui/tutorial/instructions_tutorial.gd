@@ -16,6 +16,7 @@ func _build_pages() -> Array[Dictionary]:
 			"title": "How To Play",
 			"icon": preload("res://assets/tutorial/tutorial2.png"),
 			"text": "Drag items from the shelf into the room.\n"
+				+ "Eadgyth is always present and can also move.\n"
 				+ "Press play and watch Eadgyth fall into your traps.\n"
 				+ "Deal enough damage to reach the room's target and move on.\n\n"
 				+ "You can restart each room [b]%d times[/b]. Fail after that and the run is over." % LevelManager.MAX_RESTARTS_PER_LEVEL,
@@ -26,7 +27,7 @@ func _build_pages() -> Array[Dictionary]:
 			"text": "Reaching the room's target gives you rank [b]D[/b].\n\n"
 				+ "Deal even more damage to climb to [b]C[/b], [b]B[/b], [b]A[/b] and [b]S[/b].\n\n"
 				+ "The targets get higher in every room.\n\n"
-				+ "Reaching higher ranks unlocks buffs that you can choose during your runs.",
+				+ "The more damage you deal beyond the target, the more [b]blood[/b] you collect to make your items bloodied.",
 		},
 		{
 			"title": "Multipliers",
@@ -38,7 +39,14 @@ func _build_pages() -> Array[Dictionary]:
 		{
 			"title": "Swapping Items",
 			"text": "After clearing a room, you can swap one of your items for a new one.\n\n"
-				+ "Every swap makes [b]all[/b] your multipliers go [b]up[/b] for the rest of the run.\n\n"
-				+ "You can also skip and keep your items.",
+				+ "Every swap makes [b]all[/b] your multipliers go [b]up[/b] for the rest of the run.\n\n",
+		},
+		{
+			"title": "Bloodied Items",
+			"icon": preload("res://assets/tutorial/tutorial5.png"),
+			"text": "Every item has a [b]bloodied[/b] version with its own twist.\n\n"
+				+ "Any damage you deal beyond a room's target is kept as [b]blood[/b]. "
+				+ "Spend it after clearing a room to turn an item on your shelf bloodied.\n\n"
+				+ "Changing a bloodied item back to normal is [b]free[/b].",
 		},
 	]

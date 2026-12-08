@@ -101,16 +101,18 @@ jobs:
       - name: Import project resources
         run: godot --headless --editor --path . --import
 
-      - name: Export Windows, Linux and Android builds
+      - name: Export Windows, Linux, Android and Web builds
         run: |
-          mkdir -p exports/windows exports/linux exports/android dist
+          mkdir -p exports/windows exports/linux exports/android exports/web dist
           godot --headless --path . --export-release "Windows Desktop" exports/windows/PJ2D.exe
           godot --headless --path . --export-release "Linux" exports/linux/PJ2D.x86_64
           godot --headless --path . --export-debug "Android" exports/android/OneMoreNight.apk
+          godot --headless --path . --export-release "Web" exports/web/index.html
           chmod +x exports/linux/PJ2D.x86_64
           (cd exports/windows && zip -qr ../../dist/OneMoreNight-windows-x86_64.zip .)
           (cd exports/linux && zip -qr ../../dist/OneMoreNight-linux-x86_64.zip .)
           cp exports/android/OneMoreNight.apk dist/OneMoreNight-android-arm64.apk
+          (cd exports/web && zip -qr ../../dist/OneMoreNight-web.zip .)
 
       - name: Create GitHub release
         env:
@@ -124,4 +126,5 @@ jobs:
             --generate-notes \
             dist/OneMoreNight-windows-x86_64.zip \
             dist/OneMoreNight-linux-x86_64.zip \
-            dist/OneMoreNight-android-arm64.apk
+            dist/OneMoreNight-android-arm64.apk \
+            dist/OneMoreNight-web.zip

@@ -1,6 +1,6 @@
 # Projeto de jogo 2D
 
-Instalar [rapier 2d](https://store.godotengine.org/asset/appsinacup/rapier-physics-2d-fast-version-with-parallel-simd-solver/) para usar a engine correta (projeto usa v0.35.2).
+Instalar [rapier 2d](https://github.com/appsinacup/godot-rapier-physics/releases/tag/v0.36.1) para usar a engine correta (projeto usa v0.36.1).
 
 ### Instalação:
 1. Abrir o projeto no godot

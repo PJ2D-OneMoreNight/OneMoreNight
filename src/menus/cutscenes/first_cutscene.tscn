@@ -1,0 +1,105 @@
+[gd_scene format=3 uid="uid://dn2t0gebp0ggi"]
+
+[ext_resource type="Script" uid="uid://d0hkpe085mh14" path="res://src/menus/cutscenes/first_cutscene.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://c56a1go67m5m" path="res://assets/cutscenes/first_cutscene/paper.png" id="2_paper"]
+
+[sub_resource type="Gradient" id="Gradient_red"]
+colors = PackedColorArray(0.07058824, 0.011764706, 0.011764706, 1, 0.12941177, 0.003921569, 0.003921569, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_red"]
+noise_type = 3
+frequency = 0.0067
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_red"]
+noise = SubResource("FastNoiseLite_red")
+color_ramp = SubResource("Gradient_red")
+seamless = true
+
+[sub_resource type="Gradient" id="Gradient_dialogue"]
+colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 0.85)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_dialogue"]
+gradient = SubResource("Gradient_dialogue")
+width = 16
+fill_to = Vector2(0, 1)
+
+[sub_resource type="SystemFont" id="SystemFont_dialogue"]
+font_names = PackedStringArray("Georgia", "Palatino Linotype", "Book Antiqua", "Times New Roman", "Serif")
+font_italic = true
+font_weight = 500
+
+[node name="FirstCutscene" type="Control" unique_id=472563347]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1886241172]
+layout_mode = 0
+mouse_filter = 2
+texture = SubResource("NoiseTexture2D_red")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Paper" type="TextureRect" parent="." unique_id=225458433]
+layout_mode = 0
+mouse_filter = 2
+texture = ExtResource("2_paper")
+expand_mode = 1
+
+[node name="Dialogue" type="Control" parent="." unique_id=490324179]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Gradient" type="TextureRect" parent="Dialogue" unique_id=2080828184]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -328.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_dialogue")
+expand_mode = 1
+
+[node name="LineLabel" type="Label" parent="Dialogue" unique_id=618794203]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.08
+anchor_top = 1.0
+anchor_right = 0.92
+anchor_bottom = 1.0
+offset_top = -142.0
+offset_bottom = -1.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = SubResource("SystemFont_dialogue")
+theme_override_font_sizes/font_size = 42
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+visible_characters_behavior = 1
+
+[node name="Fade" type="ColorRect" parent="." unique_id=1901343819]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
