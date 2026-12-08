@@ -49,7 +49,7 @@ func _on_broken() -> void:
 
 
 func _on_light_area_body_entered(body: Node2D) -> void:
-	if !body is PlayerPart and (body as PlayerPart).player != null:
+	if not body is PlayerPart or (body as PlayerPart).player == null:
 		return
 	
 	if !player_parts.has(body):
@@ -57,7 +57,7 @@ func _on_light_area_body_entered(body: Node2D) -> void:
 	
 
 func _on_light_area_body_exited(body: Node2D) -> void:
-	if !body is PlayerPart and (body as PlayerPart).player != null:
+	if not body is PlayerPart:
 		return
 	
 	if player_parts.has(body):

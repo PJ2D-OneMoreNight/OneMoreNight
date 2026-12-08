@@ -70,7 +70,7 @@ func _hit_player(damage: float, blast_strength: float, damage_multiplier: float 
 	player.take_damage(damage, player_part, damage_multiplier, self)
 
 func _on_attack_area_body_entered(body: Node2D) -> void:
-	if !body is PlayerPart and (body as PlayerPart).player != null:
+	if not body is PlayerPart or (body as PlayerPart).player == null:
 		return
 	
 	if !player_parts.has(body):
@@ -78,7 +78,7 @@ func _on_attack_area_body_entered(body: Node2D) -> void:
 	
 
 func _on_attack_area_body_exited(body: Node2D) -> void:
-	if !body is PlayerPart and (body as PlayerPart).player != null:
+	if not body is PlayerPart:
 		return
 	
 	if player_parts.has(body):
