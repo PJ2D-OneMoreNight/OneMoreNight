@@ -51,7 +51,7 @@ jobs:
           curl --fail --location --retry 3 \
             https://github.com/appsinacup/godot-rapier-physics/releases/download/v0.36.1/godot-rapier-2d-single.zip \
             --output "$RUNNER_TEMP/godot-rapier-2d.zip"
-          echo "73b46bfe2cfc40e3875f4f367478bbd2b1090f563eeef57f4fed3fc274aae1f0  $RUNNER_TEMP/godot-rapier-2d.zip" \
+          echo "2fbe3bf3a4a528c9b9b845a9511a1e51415030f06e335f93d1ae93ce5ae5d870  $RUNNER_TEMP/godot-rapier-2d.zip" \
             | sha256sum --check
           mkdir -p "$RUNNER_TEMP/godot-rapier-2d"
           unzip -q "$RUNNER_TEMP/godot-rapier-2d.zip" -d "$RUNNER_TEMP/godot-rapier-2d"
