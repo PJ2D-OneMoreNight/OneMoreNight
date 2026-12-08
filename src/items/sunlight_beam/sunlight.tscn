@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://cmg4gxei1um58"]
+
+[ext_resource type="Script" uid="uid://bnueppo8b4fks" path="res://src/items/sunlight_beam/sunlight.gd" id="1_3eheg"]
+[ext_resource type="Texture2D" uid="uid://j6h2flyqjg06" path="res://assets/items/sunlight/sunlight_1.png" id="2_ac7eb"]
+[ext_resource type="Texture2D" uid="uid://dcidhkkr8siry" path="res://assets/items/sunlight/sunlight_2.png" id="3_ftiiu"]
+[ext_resource type="Texture2D" uid="uid://dfwsglibxogk" path="res://assets/items/sunlight/sunlight_3.png" id="4_q6nxi"]
+[ext_resource type="Texture2D" uid="uid://7sklh3w8k47m" path="res://assets/items/sunlight/sunlight_4.png" id="5_q7r47"]
+[ext_resource type="Texture2D" uid="uid://b4o2n3l6ed2h7" path="res://assets/items/sunlight/sunlight_5.png" id="6_kxrif"]
+[ext_resource type="Texture2D" uid="uid://cm3qj3iri7vd" path="res://assets/items/sunlight/sunlight_6.png" id="7_ixt42"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_5g6im"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_ac7eb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_ftiiu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_q6nxi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_q7r47")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_kxrif")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_ixt42")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_kxrif")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_q7r47")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_q6nxi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_ftiiu")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 12.0
+}]
+
+[node name="Sunlight" type="Node2D" unique_id=1735452470]
+script = ExtResource("1_3eheg")
+grid_shape = []
+description = "A literal beam of light, ready to burn all my skin. If you see this, you might just be cheating."
+
+[node name="LightArea" type="Area2D" parent="." unique_id=1600089049]
+visible = false
+collision_layer = 8
+linear_damp = 1.0
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="LightArea" unique_id=518275148]
+polygon = PackedVector2Array(-71, 49, 627, 582, 627, 186, 64, -41)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="LightArea" unique_id=1561812979]
+modulate = Color(1, 1, 1, 0.63529414)
+position = Vector2(122, 76)
+sprite_frames = SubResource("SpriteFrames_5g6im")
+frame_progress = 0.3226324
+
+[node name="DamageTimer" type="Timer" parent="." unique_id=1846262703]
+wait_time = 0.2
+
+[connection signal="broken" from="." to="." method="_on_broken"]
+[connection signal="body_entered" from="LightArea" to="." method="_on_light_area_body_entered"]
+[connection signal="body_exited" from="LightArea" to="." method="_on_light_area_body_exited"]
+[connection signal="timeout" from="DamageTimer" to="." method="_on_damage_timer_timeout"]
