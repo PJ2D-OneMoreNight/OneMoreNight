@@ -402,6 +402,8 @@ func _connect_chandelier_signals(level_instance: Node) -> void:
 func _connect_prop_signals(prop: Node) -> void:
 	if prop is Chandelier and not prop.broken.is_connected(shake_camera_large):
 		prop.broken.connect(shake_camera_large)
+	if prop is SunlightBeam and not prop.broken.is_connected(shake_camera_large):
+		prop.broken.connect(shake_camera_medium)
 
 ## Connects damage signals from any Player already in the map.
 func _connect_player_damage_signals() -> void:
@@ -786,6 +788,8 @@ func _set_item_grid_visibility(show_grids: bool) -> void:
 
 ## Checks if the player ragdoll has settled to stop the run or advance.
 func _update_player_idle_timer(delta: float) -> void:
+	if get_tree().paused:
+		return
 	running_hud.time_label.visible = false
 	if not has_started or idle_timeout_in_progress:
 		return

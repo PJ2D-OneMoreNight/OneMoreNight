@@ -1,22 +1,40 @@
 class_name SunlightBeam extends Item
 
-const t_dis = preload("res://assets/items/sketches/sunlight_beam_window.png")
-const t_en = preload("res://assets/items/sketches/sunlight_beam.png")
+@onready var trapdoor: ItemPart = $Trapdoor
+@onready var trapdoor_sprite_broken_left: GPUParticles2D = $TrapdoorBrokenLeft
+@onready var trapdoor_sprite_broken_right: GPUParticles2D = $TrapdoorBrokenRight
+@onready var cooldown_timer: Timer = $CooldownTimer
+@onready var sunlight: Sunlight = $Sunlight
 
-func _init() -> void:
-	grid_shape = [
-		[1, 1, 1, 1, 1],
-		[1, 1, 1, 1, 1],
-		[1, 1, 1, 1, 1],
-	]
+var can_take_hit: bool = true
+
+func _ready() -> void:
+	sunlight.deactivate()
+	
+	super._ready()
 
 func _on_activate() -> void:
-	$Sprite2D.texture = t_en
-	
-	var tween: Tween = create_tween()
-	tween.tween_property($Sprite2D, "region_rect:size:x", 1000, 1)
-	
+	pass
 
 func _on_deactivate() -> void:
-	$Sprite2D.texture = t_dis
-	$Sprite2D.region_rect.size.x = 146
+	pass
+
+func lose_durability(amount: int = 1, _show_bar: bool = true) -> int:
+	if !can_take_hit:
+		return durability
+	var res = super.lose_durability(amount, false)
+	can_take_hit = false
+	cooldown_timer.start()
+	return res
+
+func _on_cooldown_timer_timeout() -> void:
+	can_take_hit = true
+
+
+func _on_broken() -> void:
+	modulate = Color.WHITE
+	trapdoor.hide()
+	trapdoor.set_collision_layer_value(3, false)
+	trapdoor_sprite_broken_left.restart()
+	trapdoor_sprite_broken_right.restart()
+	sunlight.activate()
