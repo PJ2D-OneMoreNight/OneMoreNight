@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="One More Night"
-config/version="0.4.1"
+config/version="0.4.2"
 run/main_scene="res://src/menus/cutscenes/team_intro.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0, 0, 0, 1)
@@ -34,6 +34,7 @@ MenuMusic="*res://src/menus/menu_music.tscn"
 BloodManager="*uid://ufuysrufnipp"
 SlowMotion="*res://src/singleton/slow_motion.gd"
 AchievementManager="*res://src/singleton/achievement_manager.gd"
+ShaderPrewarmer="*res://src/singleton/shader_prewarmer.gd"
 
 [display]
 
