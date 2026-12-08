@@ -49,7 +49,7 @@ jobs:
       - name: Install Godot Rapier 2D
         run: |
           curl --fail --location --retry 3 \
-            https://github.com/appsinacup/godot-rapier-physics/releases/download/v0.35.2/godot-rapier-2d-single.zip \
+            https://github.com/appsinacup/godot-rapier-physics/releases/download/v0.36.1/godot-rapier-2d-single.zip \
             --output "$RUNNER_TEMP/godot-rapier-2d.zip"
           echo "73b46bfe2cfc40e3875f4f367478bbd2b1090f563eeef57f4fed3fc274aae1f0  $RUNNER_TEMP/godot-rapier-2d.zip" \
             | sha256sum --check
