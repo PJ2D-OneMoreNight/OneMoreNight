@@ -1,0 +1,299 @@
+<REAPER_PROJECT 0.1 "7.0/win64" 1765368000
+  TEMPO 100 4 4
+  SAMPLERATE 44100 0 0
+  LOOP 1
+  SELECTION 0 96
+  SELECTION2 0 96
+  MASTER_VOLUME 1 0 -1 -1 1
+  PANLAW 1
+  <RECORD_CFG
+  >
+  <TRACK {778EDA62-38FE-4F84-A76F-DC57AB061DD6}
+    NAME "Horn in F"
+    PEAKCOL 20750550
+    VOLPAN 0.121286 0 -1 -1 1
+    MUTESOLO 0 0 0
+    NCHAN 2
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      LENGTH 96
+      LOOP 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0.02 0 1 0 0 0
+      NAME "third vp 3-BBC Symphony Orchestra.wav"
+      IGUID {029DF75C-B81A-4F96-9A93-CAEB203F1412}
+      <SOURCE WAVE
+        FILE "files\third vp 3-BBC Symphony Orchestra.wav"
+      >
+    >
+  >
+  <TRACK {7D92C471-6E27-4424-947E-C44CD9165308}
+    NAME "Timpani"
+    PEAKCOL 30580826
+    VOLPAN 1 0 -1 -1 1
+    MUTESOLO 0 0 0
+    NCHAN 2
+    MAINSEND 1 0
+  >
+  <TRACK {9FC11978-FEC3-479F-AF9F-ABB51BCF8E4D}
+    NAME "Pipe Organ (pauta superior)"
+    PEAKCOL 29912746
+    VOLPAN 0.093212 0 -1 -1 1
+    MUTESOLO 0 0 0
+    NCHAN 2
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      LENGTH 96
+      LOOP 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0.02 0 1 0 0 0
+      NAME "third vp 4-Bakelite Organ (Multisampled).wav"
+      IGUID {B9E864B0-5583-4B86-AACC-AAF23BAFC0C2}
+      <SOURCE WAVE
+        FILE "files\third vp 4-Bakelite Organ (Multisampled).wav"
+      >
+    >
+  >
+  <TRACK {4A924413-DB46-4FD8-B1EB-170A16CED4E9}
+    NAME "Pipe Organ (pauta inferior)"
+    PEAKCOL 29912746
+    VOLPAN 0.039568 0 -1 -1 1
+    MUTESOLO 0 0 0
+    NCHAN 2
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      LENGTH 96
+      LOOP 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0.02 0 1 0 0 0
+      NAME "third vp 5-Bakelite Organ (Multisampled).wav"
+      IGUID {0C67DE83-3813-4F70-BAC7-5E7EA2CE8D39}
+      <SOURCE WAVE
+        FILE "files\third vp 5-Bakelite Organ (Multisampled).wav"
+      >
+    >
+  >
+  <TRACK {D8BC4F72-5EAF-481D-B1B0-63E070F2F0F2}
+    NAME "Violoncello"
+    PEAKCOL 22043336
+    VOLPAN 0.399007 0 -1 -1 1
+    MUTESOLO 0 0 0
+    NCHAN 2
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      LENGTH 96
+      LOOP 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0.02 0 1 0 0 0
+      NAME "third vp 6-BBC Symphony Orchestra.wav"
+      IGUID {922797E7-E06E-4005-9E05-EFEEB1394A9B}
+      <SOURCE WAVE
+        FILE "files\third vp 6-BBC Symphony Orchestra.wav"
+      >
+    >
+  >
+  <TRACK {6C304FCF-0E7B-46E3-A0F1-AC268F51D0D4}
+    NAME "Trumpet in B♭"
+    PEAKCOL 20750550
+    VOLPAN 0.239497 0 -1 -1 1
+    MUTESOLO 0 0 0
+    NCHAN 2
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      LENGTH 96
+      LOOP 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0.02 0 1 0 0 0
+      NAME "third vp 7-BBC Symphony Orchestra.wav"
+      IGUID {4A24A95B-64B0-42BB-8D0C-F01883A1D231}
+      <SOURCE WAVE
+        FILE "files\third vp 7-BBC Symphony Orchestra.wav"
+      >
+    >
+  >
+  <TRACK {09E5E7CE-A319-4AF0-9844-B3B915999193}
+    NAME "Trombone"
+    PEAKCOL 20750550
+    VOLPAN 0.088262 0 -1 -1 1
+    MUTESOLO 0 0 0
+    NCHAN 2
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      LENGTH 96
+      LOOP 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0.02 0 1 0 0 0
+      NAME "third vp 8-BBC Symphony Orchestra.wav"
+      IGUID {431F3754-7FED-4F22-8549-01F1BB764F84}
+      <SOURCE WAVE
+        FILE "files\third vp 8-BBC Symphony Orchestra.wav"
+      >
+    >
+  >
+  <TRACK {EB6E9D41-7B45-4FA7-85C7-DCC197B48237}
+    NAME "Tuba"
+    PEAKCOL 20750550
+    VOLPAN 0.106216 0 -1 -1 1
+    MUTESOLO 0 0 0
+    NCHAN 2
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      LENGTH 96
+      LOOP 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0.02 0 1 0 0 0
+      NAME "third vp 9-BBC Symphony Orchestra.wav"
+      IGUID {3B0BB9FC-D337-4AA2-ACD2-9ABB974AAB6B}
+      <SOURCE WAVE
+        FILE "files\third vp 9-BBC Symphony Orchestra.wav"
+      >
+    >
+  >
+  <TRACK {76B9F69C-3536-4EF5-BB02-2A921A758D25}
+    NAME "Marimba"
+    PEAKCOL 30580826
+    VOLPAN 0.297915 0 -1 -1 1
+    MUTESOLO 0 0 0
+    NCHAN 2
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      LENGTH 96
+      LOOP 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0.02 0 1 0 0 0
+      NAME "third vp 10-Marimba Concert.wav"
+      IGUID {FE32F18A-8E95-4D9F-BBB9-2C7B55E30324}
+      <SOURCE WAVE
+        FILE "files\third vp 10-Marimba Concert.wav"
+      >
+    >
+  >
+  <TRACK {F8C01C98-6DF0-4A78-8D9D-DA457F9FB996}
+    NAME "Glockenspiel"
+    PEAKCOL 30580826
+    VOLPAN 0.078715 0 -1 -1 1
+    MUTESOLO 0 0 0
+    NCHAN 2
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      LENGTH 96
+      LOOP 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0.02 0 1 0 0 0
+      NAME "third vp 11-BBC Symphony Orchestra.wav"
+      IGUID {3AC18E4B-4FAF-401F-BD35-E85E755323F7}
+      <SOURCE WAVE
+        FILE "files\third vp 11-BBC Symphony Orchestra.wav"
+      >
+    >
+  >
+  <TRACK {4956A704-3529-451A-A965-70E0114196F6}
+    NAME "Snare Drum"
+    PEAKCOL 24032366
+    VOLPAN 0.243290 0 -1 -1 1
+    MUTESOLO 0 0 0
+    NCHAN 2
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      LENGTH 96
+      LOOP 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0.02 0 1 0 0 0
+      NAME "third vp 12-Addictive Drums 2.wav"
+      IGUID {C6689D07-B0B5-4143-9748-F0DDB0DF5499}
+      <SOURCE WAVE
+        FILE "files\third vp 12-Addictive Drums 2.wav"
+      >
+    >
+  >
+  <TRACK {09CEB3AE-97F8-4499-A19E-F07AF7E1E54E}
+    NAME "Crash Cymbal"
+    PEAKCOL 24032366
+    VOLPAN 0.036531 0 -1 -1 1
+    MUTESOLO 0 0 0
+    NCHAN 2
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      LENGTH 96
+      LOOP 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0.02 0 1 0 0 0
+      NAME "third vp 13-Addictive Drums 2.wav"
+      IGUID {09DECF69-AF6B-4F4D-B392-71778546D974}
+      <SOURCE WAVE
+        FILE "files\third vp 13-Addictive Drums 2.wav"
+      >
+    >
+  >
+  <TRACK {E0C99790-C1B7-4D74-A2C5-667C0FCDC606}
+    NAME "Bass Drum"
+    PEAKCOL 24032366
+    VOLPAN 0.220924 0 -1 -1 1
+    MUTESOLO 0 0 0
+    NCHAN 2
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      LENGTH 96
+      LOOP 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0.02 0 1 0 0 0
+      NAME "third vp 14-Addictive Drums 2.wav"
+      IGUID {639ED1A7-180F-4603-A044-33C7F92AF366}
+      <SOURCE WAVE
+        FILE "files\third vp 14-Addictive Drums 2.wav"
+      >
+    >
+  >
+  <TRACK {0E489B51-7AE7-4BD8-B869-41AFF750C497}
+    NAME "Reverb (retorno)"
+    PEAKCOL 25330306
+    VOLPAN 0.003348 0 -1 -1 1
+    MUTESOLO 0 0 0
+    NCHAN 2
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      LENGTH 96
+      LOOP 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0.02 0 1 0 0 0
+      NAME "third vp A-Reverb.wav"
+      IGUID {98C9F17A-994A-4CA5-B565-278C723FD010}
+      <SOURCE WAVE
+        FILE "files\third vp A-Reverb.wav"
+      >
+    >
+  >
+  <TRACK {2A0F6764-9196-4379-8E07-D2CF235AD615}
+    NAME "Mix de referência"
+    PEAKCOL 25330306
+    VOLPAN 0.707945 0 -1 -1 1
+    MUTESOLO 1 0 0
+    NCHAN 2
+    MAINSEND 1 0
+    <ITEM
+      POSITION 0
+      LENGTH 96
+      LOOP 0
+      FADEIN 1 0 0 1 0 0 0
+      FADEOUT 1 0.02 0 1 0 0 0
+      NAME "third vp.wav"
+      IGUID {C80627A3-B1E1-4CFC-9667-A75395B31DB7}
+      <SOURCE WAVE
+        FILE "files\third vp.wav"
+      >
+    >
+  >
+>
