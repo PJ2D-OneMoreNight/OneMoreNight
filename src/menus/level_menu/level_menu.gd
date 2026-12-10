@@ -139,6 +139,9 @@ func _ready() -> void:
 			_update_action_buttons()
 		return
 
+	# Normally already started by the intro cutscene. Does nothing in that case.
+	LevelMusic.start()
+
 	# This scene is never reloaded between levels. The level advance menu and the levels
 	# take turns on screen, and the menu moves LevelManager forward after each completed level.
 	is_transitioning = true
@@ -340,6 +343,9 @@ func _capture_level_snapshot() -> Texture2D:
 
 func _exit_tree() -> void:
 	SlowMotion.reset()
+	# Leaving the levels (win, lose or give up) brings the menu music back. The sandbox never
+	# turned the level music on, so this does nothing there.
+	LevelMusic.return_to_menu_music()
 
 ## Switches placement style live (e.g. changed from the options menu mid-level).
 func _on_control_method_changed(style: PlacementStyle) -> void:
@@ -513,6 +519,7 @@ func start() -> void:
 	placement_hud.disable()
 	running_hud.show()
 	_on_player_took_damage(0.0)
+	LevelMusic.set_running(true)
 
 	if map.hide_on_start:
 		map.hide_outline()
@@ -1086,6 +1093,7 @@ func _restore_pre_run_placement() -> void:
 	_update_item_multipliers()
 	has_started = false
 	level_completed = false
+	LevelMusic.set_running(false)
 	dragging_item = null
 	selected_item = null
 	equipped_scene = null
