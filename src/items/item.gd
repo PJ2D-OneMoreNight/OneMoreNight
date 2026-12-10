@@ -20,6 +20,8 @@ enum PlacementState {
 
 signal durability_changed(current_durability: int)
 signal broken
+signal placed ## Emitted by [Map] when this item is placed on the grid.
+signal released ## Emitted by [Map] when this item is released from the grid.
 
 # Should move this somewhere else
 const CELL_SIZE: float = 32.0
@@ -46,6 +48,10 @@ var multiplier: float = base_multiplier
 var allowed_surfaces: int = ALL_PLACEMENT_SURFACES
 
 @export var can_rotate: bool = true
+
+## If [code]true[/code], sprites are flipped instead of simply rotated
+@export var flip_sprites: bool = false
+
 @export var can_be_placed: bool = true
 @export_multiline var description: String = "This is an item, it does something."
 @export var rope_point: Vector2 ## The point in the object where the rope ends.
@@ -170,6 +176,7 @@ func lose_durability(amount: int = 1, show_bar: bool = true) -> int:
 	if durability != previous_durability:
 		durability_changed.emit(durability)
 		if durability == 0:
+			modulate = Color(0.6, 0.6, 0.6, 0.8)
 			broken.emit()
 	
 	if show_bar:
@@ -219,6 +226,14 @@ func rotate_visual_clockwise(previous_shape: Array, cell_size: float = CELL_SIZE
 		if child is Node2D:
 			child.position = Vector2(old_height * cell_size - child.position.y, child.position.x)
 			child.rotation += PI * 0.5
+			if flip_sprites and (child is Sprite2D or child is AnimatedSprite2D):
+				_update_sprite_flip(child)
+
+## Flips [param sprite] vertically when its rotation would leave it upside down
+## (facing left at 180 degrees, or facing up at 270 degrees).
+func _update_sprite_flip(sprite: Node2D) -> void:
+	var degrees: int = roundi(fposmod(sprite.rotation_degrees, 360.0))
+	sprite.flip_v = degrees > 90 and degrees <= 270
 
 ## Checks whether [param shape] is valid for an item body.
 func is_valid_grid_shape(shape: Array) -> bool:

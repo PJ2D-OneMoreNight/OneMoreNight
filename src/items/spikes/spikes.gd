@@ -65,12 +65,12 @@ func _physics_process(delta: float) -> void:
 			var time_left: float = _frozen_parts[part] - delta
 			if time_left <= 0.0:
 				_frozen_parts.erase(part)
-				part.set_deferred("sleeping", false)
+				part.set_deferred("freeze", false)
 			else:
 				_frozen_parts[part] = time_left
 				part.linear_velocity = Vector2.ZERO
 				part.angular_velocity = 0.0
-				part.sleeping = true
+				part.freeze = true
 		else:
 			part.linear_velocity = part.linear_velocity.limit_length(SLOW_SPEED)
 			part.angular_velocity = clampf(part.angular_velocity, -1.0, 1.0)
@@ -130,7 +130,6 @@ func _on_broken() -> void:
 	_overlapping_parts.clear()
 	timer.stop()
 	sprite.play(&"retracted")
-	modulate = Color(0.6, 0.6, 0.6, 0.8)
 	trigger_area.set_deferred("monitoring", false)
 
 func _on_trigger_area_body_entered(body: Node2D) -> void:
@@ -165,7 +164,7 @@ func _on_trigger_area_body_exited(body: Node2D) -> void:
 		_overlapping_parts.erase(member)
 		_frozen_parts.erase(member)
 		if _stuck_parts.has(member):
-			member.set_deferred("sleeping", false)
+			member.set_deferred("freeze", false)
 			_stuck_parts.erase(member)
 
 	if _state == State.DISABLED:
@@ -197,9 +196,7 @@ func _stick_part(member: PlayerPart) -> void:
 		return
 	member.linear_velocity = Vector2.ZERO
 	member.angular_velocity = 0.0
-	# Sleeping keeps the ragdoll body dynamic, avoiding Rapier sweep invalidation
-	# when a jointed body is frozen during an active contact callback.
-	member.set_deferred("sleeping", true)
+	member.set_deferred("freeze", true)
 	_frozen_parts[member] = FREEZE_DURATION
 	if not _stuck_parts.has(member):
 		_stuck_parts.append(member)
@@ -211,7 +208,7 @@ func _stick_part(member: PlayerPart) -> void:
 func _release_stuck_parts() -> void:
 	for part in _stuck_parts:
 		if is_instance_valid(part):
-			part.set_deferred("sleeping", false)
+			part.set_deferred("freeze", false)
 	_stuck_parts.clear()
 	_frozen_parts.clear()
 

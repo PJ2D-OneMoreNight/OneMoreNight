@@ -6,8 +6,24 @@ const WIN_SCENE_PATH: String = "res://src/menus/win/win_menu.tscn"
 const LOSE_SCENE_PATH: String = "res://src/menus/lose/lose_menu.tscn"
 const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu/main_menu.tscn"
 const PLAYER_IDLE_TIMEOUT: float = 5.0
+## Seconds the level advance menu shows the first level before zooming into it. A click skips it.
+const FIRST_LEVEL_ZOOM_DELAY: float = 2.0
 const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
 const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
+
+## Camera shake presets: maximum offset in pixels and duration in seconds.
+const SHAKE_SMALL_STRENGTH: float = 4.0
+const SHAKE_SMALL_DURATION: float = 0.2
+const SHAKE_MEDIUM_STRENGTH: float = 10.0
+const SHAKE_MEDIUM_DURATION: float = 0.35
+const SHAKE_LARGE_STRENGTH: float = 14.0
+const SHAKE_LARGE_DURATION: float = 0.4
+## Blur radius (in pixels) per pixel of shake offset strength.
+const SHAKE_BLUR_PER_STRENGTH: float = 0.5
+## Fraction of a screen blur's duration spent fading in; the rest fades out.
+const BLUR_FADE_IN_FRACTION: float = 0.2
+## Fraction of the grayscale effect's intensity related to the blurring
+const GRAYSCALE_BLUR_FRACTION: float = 0.4
 
 ## How the player places items on the map.
 ## CLASSIC: click a spawner to equip an item (multi-placement, click-to-select, etc).
@@ -20,6 +36,10 @@ var placement_style: PlacementStyle = PlacementStyle.CLASSIC
 
 var map: Map
 var damage_target: float
+## Rank reached so far in the current round.
+var current_rank: String = ""
+## Rank the last completed level ended with, shown by the item swap menu.
+var completed_rank: String = ""
 ## Snapshot of all placed items saved right before starting the run, used to restore on restart.
 var pre_run_item_placements: Array[Dictionary] = []
 
@@ -35,6 +55,19 @@ var inventory: Inventory
 @onready var item_change_layer: CanvasLayer = $ItemChangeLayer
 @onready var item_change_menu: ItemChangeMenu = $ItemChangeLayer/ItemChangeMenu
 @onready var level_advance_menu: LevelAdvanceMenu = $LevelAdvanceLayer/LevelAdvanceMenu
+@onready var camera: Camera2D = $Camera
+@onready var shake_blur_layer: CanvasLayer = $ShakeBlurLayer
+@onready var shake_blur_material: ShaderMaterial = $ShakeBlurLayer/ShakeBlur.material
+
+# Camera shake state
+var shake_strength: float = 0.0
+var shake_duration: float = 0.0
+var shake_time_left: float = 0.0
+
+# Screen blur state (driven by camera shakes or triggered on its own)
+var blur_radius: float = 0.0
+var blur_duration: float = 0.0
+var blur_time_left: float = 0.0
 
 # Draging and Selection variables
 
@@ -63,6 +96,7 @@ var is_dragging_placed_item := false
 var drag_original_cell := Vector2i.ZERO
 var drag_original_rotation := 0
 
+signal passed_threshold
 
 func _ready() -> void:
 	placement_style = SettingsManager.get_control_method()
@@ -88,23 +122,33 @@ func _ready() -> void:
 	running_hud.next_level_pressed.connect(_on_next_level_button_pressed)
 	running_hud.restart_pressed.connect(_on_restart_button_pressed)
 	running_hud.opened_options.connect(open_options)
+	passed_threshold.connect(running_hud.on_threshold_passed)
 	if sandbox_mode:
 		running_hud.next_level_button.hide()
 
 	# Item swap callbacks
 	item_change_menu.finished.connect(_on_item_change_finished)
+	inventory.bloodied_swapped.connect(_on_bloodied_swapped)
 
 	# Initialize debug overlay with self reference for inspection
 	debug_ui.setup(self)
 
 	if sandbox_mode:
-		_start_level()
+		if _start_level():
+			placement_hud.enable()
+			_update_action_buttons()
 		return
 
 	# This scene is never reloaded between levels. The level advance menu and the levels
 	# take turns on screen, and the menu moves LevelManager forward after each completed level.
-	level_advance_menu.advance_pressed.connect(_on_advance_pressed)
+	is_transitioning = true
+	# Fill the inventory now so it is not empty while the menu shows the first level. It stays
+	# disabled until the level is loaded, and _start_level keeps the multipliers picked here.
+	_populate_inventory(true)
+	placement_hud.disable()
 	level_advance_menu.open()
+	await level_advance_menu.wait(FIRST_LEVEL_ZOOM_DELAY)
+	await _zoom_into_current_level()
 
 
 ## Sets up the level selected in LevelManager: instantiates it, resets the per-level state and
@@ -171,18 +215,14 @@ func _unload_level() -> void:
 
 
 ## Zooms the level advance menu into the level that is now selected in LevelManager.
-func _on_advance_pressed() -> void:
-	if is_transitioning:
-		return
+## Gameplay input stays blocked until the level is ready to be played.
+func _zoom_into_current_level() -> void:
 	is_transitioning = true
 	await level_advance_menu.zoom_in()
 	if not _start_level():
 		level_advance_menu.show_current_level()
 		is_transitioning = false
 		return
-	# _start_level enables the placement HUD. Undo that before the next draw so it never shows enabled.
-	if item_swap_pending:
-		placement_hud.disable()
 	# Let the real level draw once underneath the zoomed preview before the menu goes away.
 	await get_tree().process_frame
 	level_advance_menu.close()
@@ -191,66 +231,110 @@ func _on_advance_pressed() -> void:
 		item_swap_pending = false
 		_open_item_swap()
 	else:
+		_enable_placement()
 		is_transitioning = false
 
 
 ## Shows the swap menu over the freshly loaded level, with the inventory as the drop target.
 func _open_item_swap() -> void:
 	placement_hud.disable()
-	item_change_menu.open()
+	# The spawners are the drop targets of the swap, so they stay on (clicking them spawns nothing
+	# while transitioning). The Start / Clear Grid buttons stay off.
+	inventory.set_spawners_enabled(true)
+	# The tooltips only show in the level itself, not over the swap menu.
+	inventory.set_tooltips_enabled(false)
+	item_change_menu.open(completed_rank)
 	item_change_layer.show()
+	inventory.set_bloodied_swap_visible(true)
 
 func increase_damage_multipliers(val: float):
 	for i in range(len(DamageManager.damage_multipliers)):
 		DamageManager.damage_multipliers[i] += val
 	
 
-## The level is done: zoom it out into the advance menu and move on to the next level.
-## The item swap follows once the player clicks advance and the next level has zoomed in.
+## The level is done: zoom it out into the advance menu, fly the bat to the next level and zoom into it
+## as the transit music ends.
+## The item swap follows once the next level has zoomed in.
 func _complete_level() -> void:
 	if is_transitioning:
 		return
 	is_transitioning = true
+	completed_rank = current_rank
+	DamageManager.pay_level_threshold(LevelManager.current_level_number)
 
-	# Hide the player and the UI, then take a picture of what is left of the level.
-	for item in map.placed_items:
-		if is_instance_valid(item) and item is Player:
-			item.hide()
+	# Hide the UI and take a picture of the level with the player, then another one without it.
+	# The card shows the first one until the player turns into a bat and flies to the next level.
 	running_hud.hide()
 	placement_hud.show()
 	placement_hud.disable()
 	map.hide_outline()
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	var snapshot := _capture_level_snapshot()
+	var snapshot_with_player := _capture_level_snapshot()
+	for item in map.placed_items:
+		if is_instance_valid(item) and item is Player:
+			item.hide()
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var snapshot_without_player := _capture_level_snapshot()
 
+	var finished_level_index := LevelManager.current_level_index
 	_unload_level()
-	await level_advance_menu.zoom_out(snapshot)
-	await get_tree().create_timer(0.5).timeout
-	if not LevelManager.advance_to_next_level():
+	await level_advance_menu.zoom_out(snapshot_with_player)
+	if LevelManager.advance_to_next_level():
+		await level_advance_menu.play_bat_transition(finished_level_index, snapshot_without_player)
+	else:
 		push_error("LevelMenu: could not advance to the next level.")
 	item_swap_pending = true
 	level_advance_menu.show_current_level()
-	is_transitioning = false
+	# Zooms in as the transit music ends. A click skips ahead.
+	await level_advance_menu.wait_for_transit_music()
+	await _zoom_into_current_level()
 
 
 ## The player swapped an item or skipped: hand control back for item placement.
 func _on_item_change_finished(swapped_item: bool) -> void:
 	item_change_layer.hide()
+	inventory.set_bloodied_swap_visible(false)
+	ItemsManager.confirm_bloodied_purchases()
+	inventory.set_tooltips_enabled(true)
 	if swapped_item:
 		increase_damage_multipliers(0.1)
 		# Rebuild the inventory so the new item and the new multipliers are used.
 		_populate_inventory(true)
+	_enable_placement()
+	is_transitioning = false
+
+
+## Hands the inventory to the player for the placement phase. The item spawners are only on then
+## and while swapping items.
+func _enable_placement() -> void:
 	placement_hud.enable()
 	_update_action_buttons()
-	is_transitioning = false
+
+
+## An item on the shelf was turned bloodied (or back to normal): it keeps the slot's multiplier.
+func _on_bloodied_swapped(old_scene: PackedScene, new_scene: PackedScene) -> void:
+	if item_base_multipliers.has(old_scene.resource_path):
+		var base_mult: float = item_base_multipliers[old_scene.resource_path]
+		item_base_multipliers[new_scene.resource_path] = base_mult
+		var template := new_scene.instantiate() as Item
+		if template != null:
+			item_base_multipliers[template.get_script()] = base_mult
+			template.free()
+	_connect_item_spawners()
+	_update_item_multipliers()
 
 
 ## Returns a picture of the screen area that the level occupies.
 func _capture_level_snapshot() -> Texture2D:
 	var image := get_viewport().get_texture().get_image()
 	var pixels_per_unit := float(image.get_width()) / get_viewport_rect().size.x
-	var region := Rect2i(Vector2i.ZERO, Vector2i((LevelAdvanceMenu.LEVEL_RECT.size * pixels_per_unit).round()))
+	var level_rect := LevelAdvanceMenu.get_level_screen_rect(get_viewport())
+	var region := Rect2i(
+		Vector2i((level_rect.position * pixels_per_unit).round()),
+		Vector2i((level_rect.size * pixels_per_unit).round())
+	)
 	region = region.intersection(Rect2i(Vector2i.ZERO, image.get_size()))
 	return ImageTexture.create_from_image(image.get_region(region))
 
@@ -274,7 +358,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			open_options()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_update_camera_shake(delta)
+	_update_screen_blur(delta)
+
 	if get_tree().paused:
 		return
 
@@ -302,7 +389,21 @@ func _load_level_instance() -> bool:
 		push_error("LevelMenu: current level scene does not contain a Map.")
 		instance.queue_free()
 		return false
+	_connect_chandelier_signals(instance)
 	return true
+
+## Shakes the camera hard whenever a chandelier in the level is destroyed.
+func _connect_chandelier_signals(level_instance: Node) -> void:
+	for prop in get_tree().get_nodes_in_group(&"props"):
+		if level_instance.is_ancestor_of(prop):
+			_connect_prop_signals(prop)
+
+## Hooks LevelMenu reactions to a prop. Called on level load and whenever a prop is re-instanced.
+func _connect_prop_signals(prop: Node) -> void:
+	if prop is Chandelier and not prop.broken.is_connected(shake_camera_large):
+		prop.broken.connect(shake_camera_large)
+	if prop is SunlightBeam and not prop.broken.is_connected(shake_camera_large):
+		prop.broken.connect(shake_camera_medium)
 
 ## Connects damage signals from any Player already in the map.
 func _connect_player_damage_signals() -> void:
@@ -409,6 +510,7 @@ func start() -> void:
 	idle_timeout_in_progress = false
 	_deselect_item()
 	placement_hud.hide()
+	placement_hud.disable()
 	running_hud.show()
 	_on_player_took_damage(0.0)
 
@@ -439,6 +541,8 @@ func _on_start() -> void:
 
 ## Checks whether a Player item is currently placed on the map.
 func _has_player() -> bool:
+	if map == null:
+		return false
 	for item in map.placed_items:
 		if is_instance_valid(item) and item is Player:
 			return true
@@ -477,8 +581,10 @@ func _initialize_item_base_multipliers(reshuffle: bool = true) -> void:
 				base_mult = item.base_multiplier
 			item.base_multiplier = base_mult
 
+## Updates the multiplier of every placed item and inventory spawner. Without a map (before the first
+## level loads) only the spawners are updated, showing their base multipliers.
 func _update_item_multipliers() -> void:
-	if inventory == null or map == null:
+	if inventory == null:
 		return
 
 	for spawner in inventory.get_item_spawners():
@@ -492,7 +598,10 @@ func _update_item_multipliers() -> void:
 		var base_mult: float = item_base_multipliers.get(scene_key, template.base_multiplier)
 
 		var items: Array[Item] = []
-		for item in map.placed_items:
+		var placed_items: Array[Item] = []
+		if map != null:
+			placed_items = map.placed_items
+		for item in placed_items:
 			if is_instance_valid(item) and not (item is Player):
 				if item.scene_file_path == scene_key or item.get_script() == template.get_script():
 					item.base_multiplier = base_mult
@@ -535,8 +644,16 @@ func _on_player_took_damage(damage: float) -> void:
 		player_idle_time = 0.0
 	var old_rank := running_hud.damage_label.text
 	running_hud.set_damage(damage, damage_target)
+	current_rank = DamageManager.get_rank(damage, damage_target)
 	if damage > 0.0 and running_hud.damage_label.text != old_rank:
+		passed_threshold.emit()
 		SFX_PITCH.play_sfx(threshold_scream_audio)
+		blur_screen_medium()
+	if damage > 0.0 and not sandbox_mode:
+		AchievementManager.report_rank(
+			LevelManager.current_level_number, DamageManager.get_rank(damage, damage_target)
+		)
+		AchievementManager.report_total_score(DamageManager.score)
 	var reached_threshold := damage >= damage_target
 	level_completed = reached_threshold
 	running_hud.set_next_level_disabled(not level_completed)
@@ -671,6 +788,8 @@ func _set_item_grid_visibility(show_grids: bool) -> void:
 
 ## Checks if the player ragdoll has settled to stop the run or advance.
 func _update_player_idle_timer(delta: float) -> void:
+	if get_tree().paused:
+		return
 	running_hud.time_label.visible = false
 	if not has_started or idle_timeout_in_progress:
 		return
@@ -696,17 +815,16 @@ func _get_running_player() -> Player:
 
 ## Determines if all parts of the player's ragdoll are moving slower than the idle speed threshold.
 func _is_player_stationary(player: Player) -> bool:
-	var found_body_part := false
-	for child in player.get_children():
-		if child is RigidBody2D:
-			found_body_part = true
-			var body_part := child as RigidBody2D
-			if (
-				absf(body_part.linear_velocity.x) >= PLAYER_IDLE_LINEAR_SPEED
-				or absf(body_part.linear_velocity.y) >= PLAYER_IDLE_LINEAR_SPEED
-			):
-				return false
-	return found_body_part
+	var body_parts := player.get_body_parts()
+	if body_parts.is_empty():
+		return false
+	for body_part in body_parts:
+		if (
+			absf(body_part.linear_velocity.x) >= PLAYER_IDLE_LINEAR_SPEED
+			or absf(body_part.linear_velocity.y) >= PLAYER_IDLE_LINEAR_SPEED
+		):
+			return false
+	return true
 
 func _handle_player_idle_timeout() -> void:
 	idle_timeout_in_progress = true
@@ -832,6 +950,7 @@ func _spawn_equipped_preview(initial_rotation: int = 0) -> void:
 		item.base_multiplier = item_base_multipliers[equipped_scene.resource_path]
 
 	map.add_child(item)
+	item.deactivate()
 	if item.can_rotate:
 		item.set_orientation(initial_rotation, map.CELL_SIZE)
 	start_dragging(item)
@@ -977,7 +1096,7 @@ func _restore_pre_run_placement() -> void:
 	_on_player_took_damage(0.0)
 	running_hud.hide()
 	placement_hud.show()
-	_update_action_buttons()
+	_enable_placement()
 
 func _restart_prop_scene(prop: Node2D) -> void:
 	var parent := prop.get_parent()
@@ -1004,6 +1123,7 @@ func _restart_prop_scene(prop: Node2D) -> void:
 	prop.queue_free()
 	parent.add_child(replacement)
 	parent.move_child(replacement, sibling_index)
+	_connect_prop_signals(replacement)
 
 
 func open_options():
@@ -1020,3 +1140,91 @@ func back_to_main_menu():
 	var error := get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)
 	if error != OK:
 		push_error("LevelMenu: could not open the main menu (error %d)." % error)
+
+
+#region Camera shake
+
+func shake_camera_small() -> void:
+	shake_camera(SHAKE_SMALL_STRENGTH, SHAKE_SMALL_DURATION)
+
+func shake_camera_medium() -> void:
+	shake_camera(SHAKE_MEDIUM_STRENGTH, SHAKE_MEDIUM_DURATION)
+
+func shake_camera_large() -> void:
+	shake_camera(SHAKE_LARGE_STRENGTH, SHAKE_LARGE_DURATION)
+
+## Starts a camera shake, with a blur proportional to its strength.
+## A weaker shake never overrides a stronger one still in progress.
+func shake_camera(strength: float, duration: float) -> void:
+	blur_screen(strength * SHAKE_BLUR_PER_STRENGTH, duration)
+	if strength < _current_shake_strength():
+		return
+	shake_strength = strength
+	shake_duration = duration
+	shake_time_left = duration
+
+func _current_shake_strength() -> float:
+	if shake_time_left <= 0.0 or shake_duration <= 0.0:
+		return 0.0
+	return shake_strength * (shake_time_left / shake_duration)
+
+func _update_camera_shake(delta: float) -> void:
+	if shake_time_left <= 0.0:
+		return
+	shake_time_left = maxf(shake_time_left - delta, 0.0)
+	var strength := _current_shake_strength()
+	camera.offset = Vector2(randf_range(-strength, strength), randf_range(-strength, strength))
+
+#endregion
+
+#region Screen blur
+
+## Blur-only presets, matching the blur each camera shake preset produces.
+func blur_screen_small() -> void:
+	blur_screen(SHAKE_SMALL_STRENGTH * SHAKE_BLUR_PER_STRENGTH, SHAKE_SMALL_DURATION)
+
+func blur_screen_medium() -> void:
+	blur_screen(SHAKE_MEDIUM_STRENGTH * SHAKE_BLUR_PER_STRENGTH, SHAKE_MEDIUM_DURATION)
+
+func blur_screen_large() -> void:
+	blur_screen(SHAKE_LARGE_STRENGTH * SHAKE_BLUR_PER_STRENGTH, SHAKE_LARGE_DURATION)
+
+## Blurs the screen without moving the camera. The blur and a grayscale filter fade in
+## together, then fade back out over the rest of `duration`.
+## A weaker blur never overrides a stronger one still in progress.
+func blur_screen(radius: float, duration: float) -> void:
+	# While fading in, compare against the peak so a stronger blur isn't cut short.
+	var current_radius := blur_radius if _is_blur_fading_in() else _current_blur_radius()
+	if radius < current_radius:
+		return
+	blur_radius = radius
+	blur_duration = duration
+	blur_time_left = duration
+
+func _is_blur_fading_in() -> bool:
+	if blur_time_left <= 0.0 or blur_duration <= 0.0:
+		return false
+	return 1.0 - blur_time_left / blur_duration < BLUR_FADE_IN_FRACTION
+
+## Blur strength envelope from 0 to 1: rises during the fade-in, then falls to 0.
+func _current_blur_intensity() -> float:
+	if blur_time_left <= 0.0 or blur_duration <= 0.0:
+		return 0.0
+	var progress := 1.0 - blur_time_left / blur_duration
+	if progress < BLUR_FADE_IN_FRACTION:
+		return progress / BLUR_FADE_IN_FRACTION
+	return (1.0 - progress) / (1.0 - BLUR_FADE_IN_FRACTION)
+
+func _current_blur_radius() -> float:
+	return blur_radius * _current_blur_intensity()
+
+func _update_screen_blur(delta: float) -> void:
+	if blur_time_left <= 0.0:
+		return
+	blur_time_left = maxf(blur_time_left - delta, 0.0)
+	var intensity := _current_blur_intensity()
+	shake_blur_material.set_shader_parameter(&"blur_radius", blur_radius * intensity)
+	shake_blur_material.set_shader_parameter(&"grayscale_amount", intensity * GRAYSCALE_BLUR_FRACTION)
+	shake_blur_layer.visible = intensity > 0.0
+
+#endregion

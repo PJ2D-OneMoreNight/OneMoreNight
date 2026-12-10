@@ -4,10 +4,21 @@ extends Control
 const CHOICES_PER_ROUND: int = 2
 const ITEM_CHANGE_BUTTON_SCENE: PackedScene = preload("res://src/items/item_change_button.tscn")
 
+## Title shown for each rank achieved in the round (BBCode).
+const RANK_TITLES: Dictionary[String, String] = {
+	"F": "If you're reading this, you might just be cheating.",
+	"D": "I was barely even hurt.",
+	"C": "Ouch, I got a scratch.",
+	"B": "That one really stung.",
+	"A": "Somehow, I'm still breathing.",
+	"S": "I should be dead, but I'm not.",
+}
+
 ## Emitted when the player is done with this menu, either by swapping an item or skipping.
 signal finished(swapped_item: bool)
 
 @onready var instruction_label: Label = $CenterContainer/Panel/Margin/VBox/Instruction
+@onready var subtitle_label: RichTextLabel = $CenterContainer/Panel/Margin/VBox/SubTitle
 @onready var item_choices: Control = $CenterContainer/Panel/Margin/VBox/ItemChoices
 @onready var score_label: Label = $CenterContainer/Panel/Margin/VBox/ScoreLabel
 @onready var skip_button: Button = $CenterContainer/Panel/Margin/VBox/Actions/SkipButton
@@ -19,7 +30,9 @@ var _offered_scenes: Array[PackedScene] = []
 
 
 ## Rolls a fresh set of offers and shows the menu. Called every time a level is completed.
-func open() -> void:
+## [param rank] is the rank achieved in the round and picks the title.
+func open(rank: String = "") -> void:
+	subtitle_label.text = RANK_TITLES.get(rank, RANK_TITLES["D"])
 	_offered_scenes = ItemsManager.get_random_item_scenes(ItemsManager.item_scenes.duplicate(), CHOICES_PER_ROUND)
 	score_label.text = "Total score: %.1f" % DamageManager.score
 	if _offered_scenes.size() == CHOICES_PER_ROUND:
@@ -57,7 +70,7 @@ func _on_button_dropped(_button: ItemChangeButton, item_scene: PackedScene) -> v
 		push_error("ItemChangeMenu: replacement item scene is invalid or already owned.")
 		return
 
-	ItemsManager.item_scenes[spawner_index] = item_scene
+	ItemsManager.set_item_scene(spawner_index, item_scene)
 	inventory.replace_item(hovered, item_scene)
 	_return_to_level(true)
 

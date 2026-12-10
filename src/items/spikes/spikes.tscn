@@ -81,14 +81,13 @@ rope_point = Vector2(39, 0)
 metadata/_edit_horizontal_guides_ = [64.0]
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1011641592]
-position = Vector2(50, -3.9999995)
+position = Vector2(50, 14)
 scale = Vector2(0.1, 0.1)
 sprite_frames = SubResource("SpriteFrames_spikes")
 animation = &"retracted"
 
 [node name="TriggerArea" type="Area2D" parent="." unique_id=1939276343]
-visible = false
-position = Vector2(48, 14)
+position = Vector2(48, 31)
 collision_layer = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="TriggerArea" unique_id=22240214]

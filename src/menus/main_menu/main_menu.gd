@@ -1,6 +1,6 @@
 extends Control
 
-const LEVEL_SCENE_PATH: String = "res://src/menus/level_menu/level_menu.tscn"
+const FIRST_CUTSCENE_SCENE_PATH: String = "res://src/menus/cutscenes/first_cutscene.tscn"
 const SANDBOX_SCENE_PATH: String = "res://src/menus/sandbox/sandbox.tscn"
 const MAX_LEADERBOARD_ENTRIES: int = 5
 
@@ -35,6 +35,18 @@ func _ready() -> void:
 	settings_overlay.closed.connect(settings_overlay.hide)
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	# Esc closes the open overlay. Overlays opened from the main menu never stack,
+	# so closing the topmost visible one is enough.
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	for overlay: Control in [settings_overlay, tutorial_overlay, achievements_overlay, highscores_overlay]:
+		if overlay.visible:
+			overlay.hide()
+			get_viewport().set_input_as_handled()
+			return
+
+
 func _populate_highscores() -> void:
 	var scores: Array[float] = DamageManager.highscores.duplicate()
 	scores.sort_custom(func(a: float, b: float) -> bool: return a > b)
@@ -66,7 +78,7 @@ func _open_level() -> void:
 	LevelManager.start_new_run()
 	DamageManager.start_new_run()
 	ItemsManager.randomize_inventory()
-	_change_scene(LEVEL_SCENE_PATH)
+	_change_scene(FIRST_CUTSCENE_SCENE_PATH)
 
 
 func _open_sandbox() -> void:

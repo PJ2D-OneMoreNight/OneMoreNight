@@ -1,70 +1,90 @@
 [gd_scene format=3 uid="uid://jeyykl6h82f8"]
 
+[ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="1_e7qek"]
 [ext_resource type="Script" uid="uid://dog2fffa0s1mx" path="res://src/menus/level_advance/level_advance_menu.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://cn6a2dea45dex" path="res://src/player/bat.tscn" id="2_bat"]
+[ext_resource type="AudioStream" uid="uid://bfxkdeuqkxiya" path="res://assets/music/transit_level.mp3" id="3_transit"]
 
 [node name="LevelAdvanceMenu" type="Control" unique_id=658473948 groups=["ui_click"]]
+process_mode = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = -330.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_e7qek")
 script = ExtResource("1_script")
 
 [node name="Background" type="ColorRect" parent="." unique_id=1705362600]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
+anchors_preset = -1
+anchor_right = 0.5
 anchor_bottom = 1.0
+offset_right = 310.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.035, 0.035, 0.05, 0.85)
 
-[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1462516093]
+[node name="OuterMargin" type="MarginContainer" parent="." unique_id=309580326]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -640.0
+offset_top = -360.0
+offset_right = 310.0
+offset_bottom = 360.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
-
-[node name="Panel" type="PanelContainer" parent="CenterContainer" unique_id=200863849]
-layout_mode = 2
-
-[node name="Margin" type="MarginContainer" parent="CenterContainer/Panel" unique_id=309580326]
-layout_mode = 2
 theme_override_constants/margin_left = 32
 theme_override_constants/margin_top = 28
 theme_override_constants/margin_right = 32
 theme_override_constants/margin_bottom = 28
 
-[node name="VBox" type="VBoxContainer" parent="CenterContainer/Panel/Margin" unique_id=574833196]
+[node name="Panel" type="PanelContainer" parent="OuterMargin" unique_id=200863849]
 layout_mode = 2
-theme_override_constants/separation = 24
-alignment = 1
 
-[node name="Title" type="Label" parent="CenterContainer/Panel/Margin/VBox" unique_id=1926659798]
+[node name="InnerMargin" type="MarginContainer" parent="OuterMargin/Panel" unique_id=624420857]
 layout_mode = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 40
+
+[node name="VBoxContainer" type="VBoxContainer" parent="OuterMargin/Panel/InnerMargin" unique_id=1061213038]
+layout_mode = 2
+theme_override_constants/separation = 67
+
+[node name="VBox" type="VBoxContainer" parent="OuterMargin/Panel/InnerMargin/VBoxContainer" unique_id=1102592065]
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="Title" type="Label" parent="OuterMargin/Panel/InnerMargin/VBoxContainer/VBox" unique_id=1926659798]
+layout_mode = 2
+size_flags_vertical = 0
 theme_override_font_sizes/font_size = 56
 text = "Level 1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ScoreLabel" type="Label" parent="CenterContainer/Panel/Margin/VBox" unique_id=291507060]
+[node name="ScoreLabel" type="Label" parent="OuterMargin/Panel/InnerMargin/VBoxContainer/VBox" unique_id=291507060]
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="LevelPreviews" type="HBoxContainer" parent="CenterContainer/Panel/Margin/VBox" unique_id=1407991427]
+[node name="LevelPreviews" type="HBoxContainer" parent="OuterMargin/Panel/InnerMargin/VBoxContainer" unique_id=1407991427]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 100
 alignment = 1
 
-[node name="AdvanceButton" type="Button" parent="CenterContainer/Panel/Margin/VBox" unique_id=2000566747]
-custom_minimum_size = Vector2(240, 56)
-layout_mode = 2
-size_flags_horizontal = 4
-text = "Start"
+[node name="Bat" parent="." unique_id=1269744119 instance=ExtResource("2_bat")]
+visible = false
+z_index = 10
+scale = Vector2(0.5, 0.5)
 
-[connection signal="pressed" from="CenterContainer/Panel/Margin/VBox/AdvanceButton" to="." method="_on_advance_button_pressed"]
+[node name="TransitMusic" type="AudioStreamPlayer" parent="." unique_id=1689163527]
+process_mode = 1
+stream = ExtResource("3_transit")
+bus = &"music_level_transit"

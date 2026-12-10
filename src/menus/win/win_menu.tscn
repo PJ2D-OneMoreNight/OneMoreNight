@@ -1,7 +1,9 @@
 [gd_scene format=3 uid="uid://bqhdnwccyd1y8"]
 
+[ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="1_51hto"]
 [ext_resource type="Script" uid="uid://blhauqkmnh1dk" path="res://src/menus/win/win_menu.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://cl0n1ewfuhxak" path="res://assets/UI/main_menu.png" id="bg_tex"]
+[ext_resource type="Script" path="res://src/ui/cover_background/cover_background.gd" id="cover_bg"]
 
 [node name="WinMenu" type="Control" unique_id=1903465181 groups=["ui_click"]]
 layout_mode = 3
@@ -10,9 +12,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_51hto")
 script = ExtResource("1_script")
 
-[node name="Background" type="TextureRect" parent="." unique_id=759036077]
+[node name="Background" type="Control" parent="." unique_id=759036077]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,9 +23,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("cover_bg")
 texture = ExtResource("bg_tex")
-expand_mode = 1
-stretch_mode = 6
+alignment = Vector2(0.3, 0)
 
 [node name="CenterContainer" type="MarginContainer" parent="." unique_id=273046834]
 layout_mode = 1
