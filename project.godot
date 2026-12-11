@@ -46,6 +46,7 @@ window/stretch/aspect="expand"
 [global_group]
 
 props=""
+walls=""
 
 [input]
 

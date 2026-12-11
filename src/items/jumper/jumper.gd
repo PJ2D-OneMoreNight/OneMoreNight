@@ -22,6 +22,7 @@ func _init() -> void:
 
 func _on_activate() -> void:
 	armed = true
+	@warning_ignore("narrowing_conversion")
 	max_durability *= multiplier
 	durability = max_durability
 	_create_durability_bar()
