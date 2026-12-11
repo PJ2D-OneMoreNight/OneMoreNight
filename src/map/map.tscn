@@ -8,15 +8,17 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2tyx5"]
 shader = ExtResource("1_1a5qu")
 shader_parameter/tile_size = 32.0
-shader_parameter/atlas_margin = 1.05
-shader_parameter/atlas_separation = 1.945
-shader_parameter/inset = -0.345
-shader_parameter/line_width = 1.0
+shader_parameter/line_width = 1.5
 shader_parameter/line_color = Color(0.79417425, 0.6080301, 0.50956357, 0.65800005)
 shader_parameter/fill_color = Color(0, 0, 0, 0)
 shader_parameter/bad_line_color = Color(1, 0, 0, 0.6)
 shader_parameter/bad_fill_color = Color(1, 0, 0, 0.6)
 shader_parameter/show_tile_art = true
+shader_parameter/mask_origin = Vector2i(0, 0)
+shader_parameter/has_mask = false
+shader_parameter/map_inv_x = Vector2(1, 0)
+shader_parameter/map_inv_y = Vector2(0, 1)
+shader_parameter/map_inv_origin = Vector2(0, 0)
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_5f2sf"]
 rough = true

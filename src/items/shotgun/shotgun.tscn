@@ -32,7 +32,7 @@ scale = Vector2(0.115, 0.115)
 texture = ExtResource("2_5qpnv")
 metadata/_edit_group_ = true
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=326981385]
+[node name="Body" type="StaticBody2D" parent="." unique_id=326981385 groups=["walls"]]
 position = Vector2(32, 51)
 collision_layer = 4
 collision_mask = 9
