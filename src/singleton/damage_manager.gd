@@ -7,9 +7,13 @@ const RANK_THRESHOLD_MULTIPLIER: float = 1.15
 const BASE_DAMAGE_MULTIPLIERS: Array[float] = [2.0, 1.7, 1.5, 1.2]
 
 var score: float = 0.0
+## Blood the player has to buy bloodied items. It is earned exactly like the score,
+## but spending it does not touch the score, and it is reset every run.
+var blood: float = 0.0
 var highscores: Array[float] = []
 var damage_multipliers: Array[float] = BASE_DAMAGE_MULTIPLIERS.duplicate()
 var _level_start_score: float = 0.0
+var _level_start_blood: float = 0.0
 var _level_start_highscores: Array[float] = []
 
 func _ready() -> void:
@@ -23,6 +27,7 @@ func add_damage(damage: float) -> void:
 	if damage <= 0.0:
 		return
 	score += damage
+	blood += damage
 
 
 func get_threshold_for_level(level_number: int) -> float:
@@ -72,20 +77,52 @@ func get_rank(damage_or_score: float, target: float = -1.0) -> String:
 	return get_rank_for_score(damage_or_score, target)
 
 
+## Blood the player has to buy bloodied items, as a whole number.
+func get_blood() -> int:
+	return maxi(floori(blood), 0)
+
+
+## Spends [param amount] blood. Returns false (and spends nothing) if there is not enough.
+func spend_blood(amount: int) -> bool:
+	if amount < 0 or amount > get_blood():
+		return false
+	blood -= amount
+	# Purchases happen between levels, so restarting the level must not give the blood back.
+	_level_start_blood = maxf(_level_start_blood - amount, 0.0)
+	return true
+
+
+## Gives back [param amount] blood spent with [method spend_blood] (an undone purchase).
+func refund_blood(amount: int) -> void:
+	if amount <= 0:
+		return
+	blood += amount
+	_level_start_blood += amount
+
+
+## Passing a level costs its damage threshold in blood.
+func pay_level_threshold(level_number: int) -> void:
+	blood = maxf(blood - get_threshold_for_level(level_number), 0.0)
+
+
 func start_new_run() -> void:
 	score = 0.0
+	blood = 0.0
 	damage_multipliers = BASE_DAMAGE_MULTIPLIERS.duplicate()
 	_level_start_score = 0.0
+	_level_start_blood = 0.0
 	_level_start_highscores = highscores.duplicate()
 
 
 func start_level() -> void:
 	_level_start_score = score
+	_level_start_blood = blood
 	_level_start_highscores = highscores.duplicate()
 
 
 func reset_current_level() -> void:
 	score = _level_start_score
+	blood = _level_start_blood
 	highscores = _level_start_highscores.duplicate()
 
 
@@ -95,6 +132,7 @@ func finish_game() -> void:
 		highscores.sort_custom(func(a: float, b: float) -> bool: return a > b)
 		_save_highscores()
 	score = 0.0
+	blood = 0.0
 
 
 func _load_highscores() -> void:

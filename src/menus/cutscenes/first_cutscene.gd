@@ -13,6 +13,8 @@ const NEXT_SCENE_FADE_IN_DURATION: float = 1.0
 const PAPER_SCROLL_SPEED: float = 40.0
 ## Pixels per second the red background scrolls to the left (same as in the levels).
 const BACKGROUND_SCROLL_SPEED: float = 200.0
+## Aspect ratio the paper was laid out for (the project's 1280x720 viewport).
+const DESIGN_ASPECT: float = 16.0 / 9.0
 ## Same scale used by the level background sprites.
 const BACKGROUND_SCALE: Vector2 = Vector2(3.6, 2.6)
 ## How many dB the menu music is lowered during the cutscene.
@@ -78,10 +80,13 @@ func _layout() -> void:
 	)
 	background.position.y = 0.0
 
-	# Paper: always fills the full screen width, keeping its aspect ratio.
+	# Paper: as wide as a 16:9 screen of the same height (the full width on 16:9 or taller screens),
+	# centered and keeping its aspect ratio, so wider screens show the same part of it with the red
+	# background on the sides instead of zooming in.
 	var paper_size := Vector2(paper.texture.get_size())
-	paper.size = Vector2(screen_size.x, screen_size.x * paper_size.y / paper_size.x)
-	paper.position.x = 0.0
+	var paper_width := minf(screen_size.x, screen_size.y * DESIGN_ASPECT)
+	paper.size = Vector2(paper_width, paper_width * paper_size.y / paper_size.x)
+	paper.position.x = (screen_size.x - paper_width) / 2.0
 
 
 func _animate_cutscene() -> void:
@@ -100,7 +105,8 @@ func _animate_cutscene() -> void:
 	# Fade out while the paper is still moving, ending exactly when the page's bottom reaches the screen's bottom.
 	var fade_out_delay := maxf(scroll_duration - FADE_OUT_DURATION, FADE_IN_DURATION)
 	_animation.parallel().tween_property(fade, "color:a", 1.0, FADE_OUT_DURATION).set_delay(fade_out_delay)
-	_animation.parallel().tween_property(MenuMusic, "volume_db", _music_original_volume_db, FADE_OUT_DURATION).set_delay(fade_out_delay)
+	# The level music takes over from the menu music while the screen fades to black.
+	_animation.parallel().tween_callback(_start_level_music).set_delay(fade_out_delay)
 	_animation.tween_callback(_finish_cutscene)
 
 	_animate_dialogue(FADE_IN_DURATION, fade_out_delay)
@@ -147,9 +153,7 @@ func _finish_cutscene() -> void:
 		_animation.kill()
 	if _dialogue_animation != null and _dialogue_animation.is_running():
 		_dialogue_animation.kill()
-	if not is_equal_approx(MenuMusic.volume_db, _music_original_volume_db):
-		# Tween owned by the autoload so it keeps running after this scene is freed (e.g. when skipping).
-		MenuMusic.create_tween().tween_property(MenuMusic, "volume_db", _music_original_volume_db, FADE_OUT_DURATION)
+	_start_level_music()
 
 	if fade.color.a < 1.0:
 		var skip_fade := create_tween()
@@ -157,6 +161,12 @@ func _finish_cutscene() -> void:
 		skip_fade.tween_callback(_open_level)
 	else:
 		_open_level()
+
+
+## Cross-fades from the menu music into the level music. It lasts until the level has faded in,
+## and the autoload keeps it going after this scene is freed. Does nothing if it already started.
+func _start_level_music() -> void:
+	LevelMusic.start(FADE_OUT_DURATION + NEXT_SCENE_BLACK_HOLD + NEXT_SCENE_FADE_IN_DURATION)
 
 
 func _open_level() -> void:

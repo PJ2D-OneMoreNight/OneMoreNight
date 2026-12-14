@@ -13,7 +13,7 @@ size = Vector2(152, 64)
 
 [node name="Jumper" type="Node2D" unique_id=1027708780]
 script = ExtResource("1_cbhfw")
-max_durability = 20
+max_durability = 10
 icon_texture = ExtResource("3_m8y2n")
 multiplier_reduction = 0.3
 allowed_surfaces = 4
@@ -37,7 +37,7 @@ position = Vector2(81, 62)
 shape = SubResource("RectangleShape2D_nlwiv")
 
 [node name="CooldownTimer" type="Timer" parent="." unique_id=1894272292]
-wait_time = 0.5
+wait_time = 0.1
 one_shot = true
 
 [node name="JumperAudio" type="AudioStreamPlayer2D" parent="." unique_id=461004839]
@@ -79,5 +79,7 @@ explosiveness = 0.87
 process_material = ExtResource("6_ybpef")
 
 [connection signal="broken" from="." to="." method="_on_broken"]
+[connection signal="placed" from="." to="." method="_on_placed"]
+[connection signal="released" from="." to="." method="_on_released"]
 [connection signal="body_entered" from="TriggerArea" to="." method="_on_trigger_area_body_entered"]
 [connection signal="timeout" from="CooldownTimer" to="." method="_on_cooldown_timer_timeout"]

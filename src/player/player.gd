@@ -81,9 +81,13 @@ func _on_deactivate() -> void:
 	
 	for child in get_body_parts():
 		child.freeze = true
+	# In case the level was reset while the bat was still flying in.
+	_set_body_collisions_enabled(true)
 
 func _start_enter_animation() -> void:
 	body_parts.hide()
+	# Frozen bodies still collide, so nothing should hit the player while it is a bat.
+	_set_body_collisions_enabled(false)
 	bat.show()
 	
 	bat.move_to(body_lower.position)
@@ -94,6 +98,7 @@ func _on_bat_move_ended() -> void:
 
 func _on_enter_animation_ended() -> void:
 	body_parts.show()
+	_set_body_collisions_enabled(true)
 	
 	# Turn on physics
 	set_physics_process(true)
@@ -102,10 +107,17 @@ func _on_enter_animation_ended() -> void:
 		_last_body_velocities[body_part] = body_part.linear_velocity
 		body_part.freeze = false
 
+## Turns the collision shapes of every body part on or off.
+func _set_body_collisions_enabled(enabled: bool) -> void:
+	for body_part in get_body_parts():
+		for child in body_part.get_children():
+			if child is CollisionShape2D:
+				child.set_deferred("disabled", not enabled)
+
 ## damage taken. [param source] is the object that caused the hit, used for the first-hit slow motion.
-func take_damage(_damage: float, _place: RigidBody2D, damage_multiplier: float = 1.0, source: Object = null) -> void:
+func take_damage(damage: float, place: PlayerPart, damage_multiplier: float = 1.0, source: Object = null) -> void:
 	register_hit(source)
-	_apply_damage(_damage, _place, INF, damage_multiplier)
+	_apply_damage(damage, place, INF, damage_multiplier)
 
 ## Lets [SlowMotion] know [param source] hit the player, even when it deals no damage.
 func register_hit(source: Object) -> void:

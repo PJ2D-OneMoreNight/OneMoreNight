@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://blyqnj6wew7v5"]
+
+[ext_resource type="PackedScene" uid="uid://c0fdirnrngnvb" path="res://src/items/shotgun/shotgun.tscn" id="1_huxqn"]
+[ext_resource type="Script" uid="uid://cxq5uo2q5ph2y" path="res://src/items/bloodied/shotgun/bloodied_shotgun.gd" id="2_wmacl"]
+[ext_resource type="Texture2D" uid="uid://c1boo1c7rwxw4" path="res://assets/items/bloodied/shotgun.png" id="3_x13jb"]
+
+[node name="BloodiedShotgun" unique_id=330225905 instance=ExtResource("1_huxqn")]
+script = ExtResource("2_wmacl")
+damage_scale = 0.75
+knockback_scale = 1.5
+unstable_shot_chance = 0.01
+unstable_knockback_scale = 3.0
+unstable_attack_scale = Vector2(2, 2)
+icon_texture = ExtResource("3_x13jb")
+description = "A shotgun drenched in blood, making it very unstable. I don't hurt as much from this one, but the blast is mightier."
+
+[node name="Sprite2D" parent="." index="0" unique_id=1396188159]
+texture = ExtResource("3_x13jb")

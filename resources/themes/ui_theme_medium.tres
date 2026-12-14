@@ -1,0 +1,6 @@
+[gd_resource type="Theme" format=3 uid="uid://04oedkcg1l0j"]
+
+[ext_resource type="FontFile" uid="uid://bu81hbj538qce" path="res://assets/fonts/ZenKakuGothicNew-Bold.ttf" id="1_d2y14"]
+
+[resource]
+default_font = ExtResource("1_d2y14")

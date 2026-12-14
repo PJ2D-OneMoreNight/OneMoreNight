@@ -1,7 +1,9 @@
 [gd_scene format=3 uid="uid://dmdl6mpi2t32o"]
 
+[ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="1_at4lk"]
 [ext_resource type="Script" uid="uid://ccvvi6fuhybl" path="res://src/menus/lose/lose_menu.gd" id="1_gnjmc"]
 [ext_resource type="Texture2D" uid="uid://cl0n1ewfuhxak" path="res://assets/UI/main_menu.png" id="2_at4lk"]
+[ext_resource type="Script" path="res://src/ui/cover_background/cover_background.gd" id="cover_bg"]
 
 [node name="LoseMenu" type="Control" unique_id=1880930999 groups=["ui_click"]]
 layout_mode = 3
@@ -10,9 +12,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_at4lk")
 script = ExtResource("1_gnjmc")
 
-[node name="Background" type="TextureRect" parent="." unique_id=282845956]
+[node name="Background" type="Control" parent="." unique_id=282845956]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,9 +23,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("cover_bg")
 texture = ExtResource("2_at4lk")
-expand_mode = 1
-stretch_mode = 6
+alignment = Vector2(0.3, 0)
 
 [node name="CenterContainer" type="MarginContainer" parent="." unique_id=478108479]
 layout_mode = 1

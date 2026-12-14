@@ -57,7 +57,7 @@ func make_sprite() -> void:
 	background.hide()
 	scale = Vector2(1.5, 1.5)
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	background.scale = _background_base_scale + sin(float(Engine.get_frames_drawn())/50) * 0.005 * Vector2.ONE
 
 func _on_broken() -> void:
