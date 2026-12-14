@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://dh6bs5xu8ah8v" path="res://assets/level/second_room/dungeon.png" id="2_hclg5"]
 [ext_resource type="PackedScene" uid="uid://r5q3ip7wom40" path="res://src/map/map.tscn" id="2_mhwal"]
+[ext_resource type="Texture2D" uid="uid://jci5wfbubyep" path="res://assets/level/props/weapon_rack.png" id="3_j6mmr"]
 
 [node name="Level" type="Node2D" unique_id=1792189795]
 
@@ -17,3 +18,17 @@ position = Vector2(-32, 8)
 position = Vector2(510.5, 352)
 scale = Vector2(0.31966665, 0.32)
 texture = ExtResource("2_hclg5")
+
+[node name="WeaponRack" type="StaticBody2D" parent="Elements" unique_id=1223996917 groups=["walls"]]
+z_index = 20
+position = Vector2(90, 538)
+collision_layer = 8
+collision_mask = 5
+metadata/_edit_group_ = true
+
+[node name="Sprite2D" type="Sprite2D" parent="Elements/WeaponRack" unique_id=1888937939]
+scale = Vector2(0.3, 0.3)
+texture = ExtResource("3_j6mmr")
+
+[node name="Polygon2D" type="CollisionPolygon2D" parent="Elements/WeaponRack" unique_id=1163977920]
+polygon = PackedVector2Array(-32, 103, 37, 102, 14, -90, -8, -90)
