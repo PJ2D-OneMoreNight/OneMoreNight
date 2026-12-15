@@ -17,6 +17,8 @@ const BAT_SMOKE_SCALE: float = Bat.SMOKE_SCALE * 2.0
 ## { "panel": PanelContainer, "preview": TextureRect, "state_label": Label,
 ##   "viewport": SubViewport (null for a snapshot), "player": Player (null if not shown in a viewport) }
 var _cards: Dictionary[int, Dictionary] = {}
+## Level index of the left card (the level the cards were built from).
+var _first_card_index: int = -1
 var _zoom_rect: TextureRect
 
 ## Emitted when the skippable step in progress ends, either by itself or by a click.
@@ -76,6 +78,13 @@ func open() -> void:
 	_reset_visuals()
 	show()
 	show_current_level()
+
+
+## Like [method open], but for leaving the level currently selected in [LevelManager] right away
+## (the start of an endless run): the transit music starts as if the level had just been zoomed out of.
+func open_for_departure() -> void:
+	open()
+	_play_transit_music()
 
 
 ## Updates the title, score and cards to the level currently selected in [LevelManager].
@@ -144,13 +153,13 @@ func zoom_out(snapshot: Texture2D) -> void:
 
 ## The player turns into a bat in the middle of the card of the finished level ([param from_index]),
 ## flies to the card of the level currently selected in [LevelManager] and turns back there.
-## [param empty_snapshot] is the finished level without the player, shown once the bat appears.
+## [param empty_snapshot] is the finished level without the player, shown once the bat appears. If it
+## is null, the card is a live preview and its player is hidden instead.
 ## Returns once the bat has turned back on the next card, or right away if the player clicks.
 func play_bat_transition(from_index: int, empty_snapshot: Texture2D) -> void:
 	var to_index := LevelManager.current_level_index
-	var from_preview: TextureRect = _cards[from_index]["preview"]
 	var finish := func() -> void:
-		from_preview.texture = empty_snapshot
+		_empty_card(from_index, empty_snapshot)
 		_set_preview_player_visible(to_index, true)
 	var step := _begin_step(func() -> void:
 		bat.stop()
@@ -182,7 +191,7 @@ func _animate_bat(step: int, from_index: int, to_index: int, empty_snapshot: Tex
 	await bat.appear_at(from_preview.get_global_rect().get_center(), BAT_SMOKE_SCALE)
 	if not _is_step_running(step):
 		return
-	from_preview.texture = empty_snapshot
+	_empty_card(from_index, empty_snapshot)
 	await bat.fly_to(to_preview.get_global_rect().get_center(), BAT_FLY_DURATION)
 	if not _is_step_running(step):
 		return
@@ -354,19 +363,25 @@ func _build_level_previews(level_index: int, snapshot: Texture2D = null) -> void
 		level_previews.remove_child(child)
 		child.queue_free()
 
-	_add_preview_card(level_index, snapshot)
-	if level_index + 1 < LevelManager.LEVEL_SCENES.size():
-		_add_preview_card(level_index + 1)
+	# The left card is always the level being played right now. The right one is the level that
+	# LevelManager picked to come next (in an endless run, a random level other than this one).
+	_first_card_index = level_index
+	var level_number := LevelManager.current_level_number
+	_add_preview_card(level_index, level_number, snapshot)
+	var next_index := LevelManager.next_level_index
+	if next_index >= 0 and next_index < LevelManager.LEVEL_SCENES.size() and next_index != level_index:
+		_add_preview_card(next_index, level_number + 1)
 
 
-func _add_preview_card(level_index: int, snapshot: Texture2D = null) -> void:
-	var card := _create_preview_card(level_index, snapshot)
+func _add_preview_card(level_index: int, level_number: int, snapshot: Texture2D = null) -> void:
+	var card := _create_preview_card(level_index, level_number, snapshot)
 	_cards[level_index] = card
 	level_previews.add_child(card["panel"])
 
 
 ## Creates the card of [param level_index], showing [param snapshot] if given or else a preview of the level.
-func _create_preview_card(level_index: int, snapshot: Texture2D = null) -> Dictionary:
+## [param level_number] is how deep in the run the card's level is, shown in its caption.
+func _create_preview_card(level_index: int, level_number: int, snapshot: Texture2D = null) -> Dictionary:
 	var panel := PanelContainer.new()
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
@@ -392,7 +407,7 @@ func _create_preview_card(level_index: int, snapshot: Texture2D = null) -> Dicti
 	box.add_child(preview)
 
 	var name_label := Label.new()
-	name_label.text = "Level %d" % (level_index + 1)
+	name_label.text = "Level %d" % level_number
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.add_theme_font_size_override("font_size", 22)
 	box.add_child(name_label)
@@ -409,6 +424,16 @@ func _create_preview_card(level_index: int, snapshot: Texture2D = null) -> Dicti
 		"viewport": viewport,
 		"player": player,
 	}
+
+
+## Removes the player from the card of [param level_index]: shows [param empty_snapshot] if given,
+## otherwise hides the player in the card's live preview.
+func _empty_card(level_index: int, empty_snapshot: Texture2D) -> void:
+	if empty_snapshot != null:
+		var preview: TextureRect = _cards[level_index]["preview"]
+		preview.texture = empty_snapshot
+	else:
+		_set_preview_player_visible(level_index, false)
 
 
 ## Shows or hides the player in the preview of [param level_index] and draws the preview again.
@@ -435,7 +460,8 @@ func _find_player(node: Node) -> Player:
 func _refresh_card_states() -> void:
 	for index in _cards:
 		var is_current := index == LevelManager.current_level_index
-		var is_completed := index < LevelManager.current_level_index
+		# Only the left card can be completed: it is the level the bat flies away from.
+		var is_completed := index == _first_card_index and not is_current
 		var panel: PanelContainer = _cards[index]["panel"]
 		var state_label: Label = _cards[index]["state_label"]
 		panel.add_theme_stylebox_override("panel", _create_card_style(is_current))
