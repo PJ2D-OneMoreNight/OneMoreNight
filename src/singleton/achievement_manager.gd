@@ -22,6 +22,8 @@ const POPUP_LAYER: int = 100
 ## [br]- Optional [code]image[/code]: path of a picture to show in the card's box
 ## instead of a room (for achievements that are not from a level).
 ## [br]- Optional [code]badge[/code]: text shown in front of the picture when there is no rank.
+## [br]- Optional [code]hidden[/code]: when [code]true[/code], the title, description
+## and picture are kept secret until the achievement is unlocked.
 const ACHIEVEMENTS: Array[Dictionary] = [
 	{
 		"id": "level_1_rank_a",
