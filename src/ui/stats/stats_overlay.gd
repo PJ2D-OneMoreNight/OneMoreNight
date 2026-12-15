@@ -1,10 +1,10 @@
 extends Control
-## The player's stats in one place: the leaderboard (best scores) and the achievements, each on its own
-## tab. Everything is filled in again each time the overlay is opened.
+## The player's stats in one scrollable page: the top scores first, then every achievement (unlocked
+## or not). Everything is filled in again each time the overlay is opened.
 
 const CARD_SCENE: PackedScene = preload("res://src/ui/achievements/achievement_card.tscn")
-
-enum Tab { LEADERBOARD, ACHIEVEMENTS }
+## How many of the best scores are shown at the top.
+const TOP_SCORES_SHOWN: int = 3
 
 @export var achievements_per_row: int = 2
 ## Space between the achievements of a row.
@@ -16,12 +16,10 @@ enum Tab { LEADERBOARD, ACHIEVEMENTS }
 
 @onready var panel: PanelContainer = $Panel
 @onready var close_button: Button = $Panel/Margin/VBox/Header/CloseButton
-@onready var leaderboard_tab: Button = $Panel/Margin/VBox/Tabs/LeaderboardTab
-@onready var achievements_tab: Button = $Panel/Margin/VBox/Tabs/AchievementsTab
-@onready var leaderboard_page: Control = $Panel/Margin/VBox/LeaderboardPage
-@onready var score_list: VBoxContainer = $Panel/Margin/VBox/LeaderboardPage/ScoreList
-@onready var achievements_page: Control = $Panel/Margin/VBox/AchievementsPage
-@onready var achievement_list: VBoxContainer = $Panel/Margin/VBox/AchievementsPage/AchievementList
+@onready var scroll: ScrollContainer = $Panel/Margin/VBox/Scroll
+@onready var score_list: VBoxContainer = $Panel/Margin/VBox/Scroll/Content/ScoreList
+@onready var achievements_title: Label = $Panel/Margin/VBox/Scroll/Content/AchievementsTitle
+@onready var achievement_list: VBoxContainer = $Panel/Margin/VBox/Scroll/Content/AchievementList
 
 var _cards: Array[Control] = []
 
@@ -29,12 +27,6 @@ var _cards: Array[Control] = []
 func _ready() -> void:
 	visibility_changed.connect(_on_visibility_changed)
 	close_button.pressed.connect(hide)
-	var tab_group := ButtonGroup.new()
-	for tab_button: Button in [leaderboard_tab, achievements_tab]:
-		tab_button.toggle_mode = true
-		tab_button.button_group = tab_group
-	leaderboard_tab.pressed.connect(_show_tab.bind(Tab.LEADERBOARD))
-	achievements_tab.pressed.connect(_show_tab.bind(Tab.ACHIEVEMENTS))
 	if is_mobile():
 		panel.anchor_left = mobile_side_margin
 		panel.anchor_right = 1.0 - mobile_side_margin
@@ -49,31 +41,24 @@ static func is_mobile() -> bool:
 func _on_visibility_changed() -> void:
 	if not visible:
 		return
-	_populate_leaderboard()
+	_populate_scores()
 	_populate_achievements()
-	_show_tab(Tab.LEADERBOARD)
+	scroll.scroll_vertical = 0
 
 
-func _show_tab(tab: Tab) -> void:
-	leaderboard_tab.set_pressed_no_signal(tab == Tab.LEADERBOARD)
-	achievements_tab.set_pressed_no_signal(tab == Tab.ACHIEVEMENTS)
-	leaderboard_page.visible = tab == Tab.LEADERBOARD
-	achievements_page.visible = tab == Tab.ACHIEVEMENTS
+#region Top scores
 
-
-#region Leaderboard
-
-func _populate_leaderboard() -> void:
+func _populate_scores() -> void:
 	for entry in score_list.get_children():
 		score_list.remove_child(entry)
 		entry.queue_free()
 
-	# DamageManager only keeps the best scores, already sorted from best to worst.
+	# DamageManager keeps the best scores already sorted from best to worst.
 	var scores: Array[float] = DamageManager.highscores
 	if scores.is_empty():
 		_add_score_entry("No scores yet")
 		return
-	for index in scores.size():
+	for index in mini(scores.size(), TOP_SCORES_SHOWN):
 		_add_score_entry("%d.  %.1f" % [index + 1, scores[index]])
 
 
@@ -101,7 +86,7 @@ func _populate_achievements() -> void:
 		card.setup(achievement, AchievementManager.is_unlocked(achievement["id"]))
 
 	_arrange_cards()
-	achievements_tab.text = "Achievements  %d/%d" % [
+	achievements_title.text = "ACHIEVEMENTS  %d/%d" % [
 		AchievementManager.get_unlocked_count(), achievements.size()
 	]
 
