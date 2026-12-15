@@ -5,6 +5,10 @@ const BASE_DAMAGE_THRESHOLD: float = 1000.0
 const RANKS: Array[String] = ["F", "D", "C", "B", "A", "S"]
 const RANK_THRESHOLD_MULTIPLIER: float = 1.15
 const BASE_DAMAGE_MULTIPLIERS: Array[float] = [2.0, 1.7, 1.5, 1.2]
+## Level after which the threshold grows by a fixed [constant LINEAR_THRESHOLD_STEP] per level.
+const LINEAR_THRESHOLD_FROM_LEVEL: int = 3
+## How much more damage each level after [constant LINEAR_THRESHOLD_FROM_LEVEL] asks for.
+const LINEAR_THRESHOLD_STEP: float = 500.0
 ## How many highscores are kept (the best ones).
 const MAX_HIGHSCORES: int = 10
 
@@ -38,6 +42,13 @@ func get_threshold_for_level(level_number: int) -> float:
 	if level_number < 1:
 		push_error("DamageManager: level number must be positive.")
 		return BASE_DAMAGE_THRESHOLD
+	# Levels 1 to 3 grow faster (1000, 1500, 2500). From level 3 on (the endless run) every level
+	# asks for a fixed amount more, so the run stays beatable for a long time.
+	if level_number > LINEAR_THRESHOLD_FROM_LEVEL:
+		return (
+			get_threshold_for_level(LINEAR_THRESHOLD_FROM_LEVEL)
+			+ LINEAR_THRESHOLD_STEP * (level_number - LINEAR_THRESHOLD_FROM_LEVEL)
+		)
 	return 250*(level_number*level_number) - 250*level_number + BASE_DAMAGE_THRESHOLD
 
 
