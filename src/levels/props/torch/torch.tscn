@@ -33,6 +33,9 @@ scale_max = 6.0
 scale_curve = SubResource("CurveTexture_fire")
 color_ramp = SubResource("GradientTexture1D_fire")
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_touch"]
+radius = 23.8
+
 [sub_resource type="Gradient" id="Gradient_light"]
 offsets = PackedFloat32Array(0, 0.12, 0.45, 1)
 colors = PackedColorArray(1, 1, 1, 1, 0.65, 0.65, 0.65, 1, 0.2, 0.2, 0.2, 1, 0, 0, 0, 1)
@@ -78,7 +81,9 @@ collision_layer = 0
 monitoring = false
 monitorable = false
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="TouchArea" unique_id=2070871370]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TouchArea" unique_id=2070871370]
+position = Vector2(-34.8, -20)
+shape = SubResource("CircleShape2D_touch")
 
 [node name="Light" type="PointLight2D" parent="." unique_id=1489844803]
 position = Vector2(-34.8, -22)
