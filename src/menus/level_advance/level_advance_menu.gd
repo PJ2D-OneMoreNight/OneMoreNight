@@ -49,8 +49,8 @@ var _transit_play_id: int = 0
 ## How loud the transit music is right now, from 0 (silent) to 1 (normal volume).
 var _transit_loudness: float = 1.0
 var _transit_fade: Tween
- 
-@onready var background: ColorRect = $Background
+
+@onready var background: TextureRect = $Background
 @onready var outer_margin: MarginContainer = $OuterMargin
 @onready var title_label: Label = $OuterMargin/Panel/InnerMargin/VBoxContainer/VBox/Title
 @onready var score_label: Label = $OuterMargin/Panel/InnerMargin/VBoxContainer/VBox/ScoreLabel
