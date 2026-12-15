@@ -5,6 +5,12 @@ const BASE_DAMAGE_THRESHOLD: float = 1000.0
 const RANKS: Array[String] = ["F", "D", "C", "B", "A", "S"]
 const RANK_THRESHOLD_MULTIPLIER: float = 1.15
 const BASE_DAMAGE_MULTIPLIERS: Array[float] = [2.0, 1.7, 1.5, 1.2]
+## Level after which the threshold grows by a fixed [constant LINEAR_THRESHOLD_STEP] per level.
+const LINEAR_THRESHOLD_FROM_LEVEL: int = 3
+## How much more damage each level after [constant LINEAR_THRESHOLD_FROM_LEVEL] asks for.
+const LINEAR_THRESHOLD_STEP: float = 500.0
+## How many highscores are kept (the best ones).
+const MAX_HIGHSCORES: int = 10
 
 var score: float = 0.0
 ## Blood the player has to buy bloodied items. It is earned exactly like the score,
@@ -15,6 +21,8 @@ var damage_multipliers: Array[float] = BASE_DAMAGE_MULTIPLIERS.duplicate()
 var _level_start_score: float = 0.0
 var _level_start_blood: float = 0.0
 var _level_start_highscores: Array[float] = []
+## Highscore already saved for the current run, or -1 if none was saved yet.
+var _run_highscore: float = -1.0
 
 func _ready() -> void:
 	_load_highscores()
@@ -34,6 +42,13 @@ func get_threshold_for_level(level_number: int) -> float:
 	if level_number < 1:
 		push_error("DamageManager: level number must be positive.")
 		return BASE_DAMAGE_THRESHOLD
+	# Levels 1 to 3 grow faster (1000, 1500, 2500). From level 3 on (the endless run) every level
+	# asks for a fixed amount more, so the run stays beatable for a long time.
+	if level_number > LINEAR_THRESHOLD_FROM_LEVEL:
+		return (
+			get_threshold_for_level(LINEAR_THRESHOLD_FROM_LEVEL)
+			+ LINEAR_THRESHOLD_STEP * (level_number - LINEAR_THRESHOLD_FROM_LEVEL)
+		)
 	return 250*(level_number*level_number) - 250*level_number + BASE_DAMAGE_THRESHOLD
 
 
@@ -112,6 +127,7 @@ func start_new_run() -> void:
 	_level_start_score = 0.0
 	_level_start_blood = 0.0
 	_level_start_highscores = highscores.duplicate()
+	_run_highscore = -1.0
 
 
 func start_level() -> void:
@@ -126,11 +142,34 @@ func reset_current_level() -> void:
 	highscores = _level_start_highscores.duplicate()
 
 
+## Saves the current score as a highscore, keeping the score and blood so the run can go on.
+## A run saved more than once (on the win screen, then again when the endless run ends) keeps a single
+## entry with its latest score. Only the best [constant MAX_HIGHSCORES] are kept: a score below them
+## is not saved.
+func save_highscore() -> void:
+	if score <= 0.0:
+		return
+	if _run_highscore >= 0.0:
+		highscores.erase(_run_highscore)
+		_run_highscore = -1.0
+	elif highscores.size() >= MAX_HIGHSCORES and score <= highscores[MAX_HIGHSCORES - 1]:
+		return
+	_run_highscore = score
+	highscores.append(score)
+	_sort_and_trim_highscores()
+	_save_highscores()
+
+
+## Sorts the highscores from best to worst and drops all but the best [constant MAX_HIGHSCORES].
+func _sort_and_trim_highscores() -> void:
+	highscores.sort_custom(func(a: float, b: float) -> bool: return a > b)
+	if highscores.size() > MAX_HIGHSCORES:
+		highscores.resize(MAX_HIGHSCORES)
+
+
+## Saves the current score as a highscore and clears the run.
 func finish_game() -> void:
-	if score > 0.0:
-		highscores.append(score)
-		highscores.sort_custom(func(a: float, b: float) -> bool: return a > b)
-		_save_highscores()
+	save_highscore()
 	score = 0.0
 	blood = 0.0
 
@@ -154,7 +193,8 @@ func _load_highscores() -> void:
 			var highscore := float(saved_score)
 			if highscore > 0.0 and is_finite(highscore):
 				highscores.append(highscore)
-	highscores.sort_custom(func(a: float, b: float) -> bool: return a > b)
+	# Files saved before the list was capped can hold more scores than are kept now.
+	_sort_and_trim_highscores()
 
 
 func _save_highscores() -> void:
