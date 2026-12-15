@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/stats/stats_overlay.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://107o2hwgtkhv" path="res://assets/UI/button_red.png" id="2_button"]
+[ext_resource type="Texture2D" uid="uid://c5u4jed2mkkkp" path="res://assets/UI/close_icon.png" id="3_close"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_close"]
+texture = ExtResource("2_button")
+
+[node name="StatsOverlay" type="Control" groups=["ui_click"]]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.15
+anchor_top = 0.08
+anchor_right = 0.85
+anchor_bottom = 0.92
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Header" type="HBoxContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+text = "STATS"
+vertical_alignment = 1
+
+[node name="CloseButton" type="Button" parent="Panel/Margin/VBox/Header"]
+custom_minimum_size = Vector2(42, 42)
+layout_mode = 2
+theme_override_constants/icon_max_width = 30
+theme_override_styles/normal = SubResource("StyleBoxTexture_close")
+icon = ExtResource("3_close")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Tabs" type="HBoxContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LeaderboardTab" type="Button" parent="Panel/Margin/VBox/Tabs"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+toggle_mode = true
+text = "Leaderboard"
+
+[node name="AchievementsTab" type="Button" parent="Panel/Margin/VBox/Tabs"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 22
+toggle_mode = true
+text = "Achievements"
+
+[node name="LeaderboardPage" type="ScrollContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ScoreList" type="VBoxContainer" parent="Panel/Margin/VBox/LeaderboardPage"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="AchievementsPage" type="ScrollContainer" parent="Panel/Margin/VBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="AchievementList" type="VBoxContainer" parent="Panel/Margin/VBox/AchievementsPage"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 18
