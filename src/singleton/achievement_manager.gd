@@ -87,12 +87,30 @@ const ACHIEVEMENTS: Array[Dictionary] = [
 		"description": "Continue a run after winning it.",
 		"image": "res://assets/blood/blood_drop.png",
 	},
+	{
+		"id": SHOT_UNSTABLE_ID,
+		"title": "Misfire",
+		"description": "See a bloodied shotgun fire an unstable shot.",
+		"image": "res://assets/items/bloodied/shotgun.png",
+		"hidden": true,
+	},
+	{
+		"id": HIT_BY_UNSTABLE_ID,
+		"title": "Point Blank",
+		"description": "Get hit by a bloodied shotgun's unstable shot.",
+		"image": "res://assets/items/shotgun/shotgun_blast.png",
+		"hidden": true,
+	},
 ]
 
 ## Id of the achievement unlocked by reaching the win screen.
 const GAME_COMPLETED_ID: String = "game_completed"
 ## Id of the achievement unlocked by starting an endless run.
 const START_ENDLESS_ID: String = "start_endless"
+## Id of the achievement unlocked by making a bloodied shotgun do an unstable shot.
+const SHOT_UNSTABLE_ID: String = "shot_unstable"
+## Id of the achievement unlocked by getting hit by a bloodied shotgun's unstable shot.
+const HIT_BY_UNSTABLE_ID: String = "hit_by_unstable"
 
 var _unlocked: Dictionary[String, bool] = {}
 ## Rendered picture of each level, by level number. Created the first time it is needed.
