@@ -1,25 +1,27 @@
 extends Control
-## The player's stats in one scrollable page: the top scores first, then every achievement (unlocked
-## or not). Everything is filled in again each time the overlay is opened.
+## The player's stats: a panel with every achievement (unlocked or not) in a scrollable list, and the
+## top scores in a small box of their own beside it. Everything is filled in again each time the
+## overlay is opened.
 
 const CARD_SCENE: PackedScene = preload("res://src/ui/achievements/achievement_card.tscn")
-## How many of the best scores are shown at the top.
+## How many of the best scores are shown.
 const TOP_SCORES_SHOWN: int = 3
 
 @export var achievements_per_row: int = 2
 ## Space between the achievements of a row.
 @export var row_separation: int = 32
-## Space between the panel and the sides of the screen on mobile (fraction of the
-## screen width). On desktop the panel keeps the anchors set in the scene.
+## Space between the boxes and the sides of the screen on mobile (fraction of the
+## screen width). On desktop the layout keeps the anchors set in the scene.
 @export_range(0.0, 0.5) var mobile_side_margin: float = 0.03
 @export_range(0.0, 0.5) var mobile_vertical_margin: float = 0.04
 
-@onready var panel: PanelContainer = $Panel
-@onready var close_button: Button = $Panel/Margin/VBox/Header/CloseButton
-@onready var scroll: ScrollContainer = $Panel/Margin/VBox/Scroll
-@onready var score_list: VBoxContainer = $Panel/Margin/VBox/Scroll/Content/ScoreList
-@onready var achievements_title: Label = $Panel/Margin/VBox/Scroll/Content/AchievementsTitle
-@onready var achievement_list: VBoxContainer = $Panel/Margin/VBox/Scroll/Content/AchievementList
+@onready var layout: BoxContainer = $Layout
+@onready var close_button: Button = $Layout/Panel/Margin/VBox/Header/CloseButton
+@onready var achievements_title: Label = $Layout/Panel/Margin/VBox/Header/Title
+@onready var scroll: ScrollContainer = $Layout/Panel/Margin/VBox/Scroll
+@onready var achievement_list: VBoxContainer = $Layout/Panel/Margin/VBox/Scroll/AchievementList
+@onready var leaderboard_box: PanelContainer = $Layout/LeaderboardBox
+@onready var score_list: VBoxContainer = $Layout/LeaderboardBox/VBox/ScoreList
 
 var _cards: Array[Control] = []
 
@@ -28,10 +30,14 @@ func _ready() -> void:
 	visibility_changed.connect(_on_visibility_changed)
 	close_button.pressed.connect(hide)
 	if is_mobile():
-		panel.anchor_left = mobile_side_margin
-		panel.anchor_right = 1.0 - mobile_side_margin
-		panel.anchor_top = mobile_vertical_margin
-		panel.anchor_bottom = 1.0 - mobile_vertical_margin
+		layout.anchor_left = mobile_side_margin
+		layout.anchor_right = 1.0 - mobile_side_margin
+		layout.anchor_top = mobile_vertical_margin
+		layout.anchor_bottom = 1.0 - mobile_vertical_margin
+		# Too narrow for a box at the side: the top scores box goes above the achievements instead.
+		layout.vertical = true
+		layout.move_child(leaderboard_box, 0)
+		leaderboard_box.size_flags_horizontal = Control.SIZE_FILL
 
 
 static func is_mobile() -> bool:
@@ -65,7 +71,7 @@ func _populate_scores() -> void:
 func _add_score_entry(entry_text: String) -> void:
 	var entry := Label.new()
 	entry.text = entry_text
-	entry.add_theme_font_size_override("font_size", 22)
+	entry.add_theme_font_size_override("font_size", 20)
 	score_list.add_child(entry)
 
 #endregion
