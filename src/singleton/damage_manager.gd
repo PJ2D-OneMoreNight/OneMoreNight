@@ -5,6 +5,8 @@ const BASE_DAMAGE_THRESHOLD: float = 1000.0
 const RANKS: Array[String] = ["F", "D", "C", "B", "A", "S"]
 const RANK_THRESHOLD_MULTIPLIER: float = 1.15
 const BASE_DAMAGE_MULTIPLIERS: Array[float] = [2.0, 1.7, 1.5, 1.2]
+## How many highscores are kept (the best ones).
+const MAX_HIGHSCORES: int = 10
 
 var score: float = 0.0
 ## Blood the player has to buy bloodied items. It is earned exactly like the score,
@@ -15,6 +17,8 @@ var damage_multipliers: Array[float] = BASE_DAMAGE_MULTIPLIERS.duplicate()
 var _level_start_score: float = 0.0
 var _level_start_blood: float = 0.0
 var _level_start_highscores: Array[float] = []
+## Highscore already saved for the current run, or -1 if none was saved yet.
+var _run_highscore: float = -1.0
 
 func _ready() -> void:
 	_load_highscores()
@@ -112,6 +116,7 @@ func start_new_run() -> void:
 	_level_start_score = 0.0
 	_level_start_blood = 0.0
 	_level_start_highscores = highscores.duplicate()
+	_run_highscore = -1.0
 
 
 func start_level() -> void:
@@ -127,11 +132,28 @@ func reset_current_level() -> void:
 
 
 ## Saves the current score as a highscore, keeping the score and blood so the run can go on.
+## A run saved more than once (on the win screen, then again when the endless run ends) keeps a single
+## entry with its latest score. Only the best [constant MAX_HIGHSCORES] are kept: a score below them
+## is not saved.
 func save_highscore() -> void:
-	if score > 0.0:
-		highscores.append(score)
-		highscores.sort_custom(func(a: float, b: float) -> bool: return a > b)
-		_save_highscores()
+	if score <= 0.0:
+		return
+	if _run_highscore >= 0.0:
+		highscores.erase(_run_highscore)
+		_run_highscore = -1.0
+	elif highscores.size() >= MAX_HIGHSCORES and score <= highscores[MAX_HIGHSCORES - 1]:
+		return
+	_run_highscore = score
+	highscores.append(score)
+	_sort_and_trim_highscores()
+	_save_highscores()
+
+
+## Sorts the highscores from best to worst and drops all but the best [constant MAX_HIGHSCORES].
+func _sort_and_trim_highscores() -> void:
+	highscores.sort_custom(func(a: float, b: float) -> bool: return a > b)
+	if highscores.size() > MAX_HIGHSCORES:
+		highscores.resize(MAX_HIGHSCORES)
 
 
 ## Saves the current score as a highscore and clears the run.
@@ -160,7 +182,8 @@ func _load_highscores() -> void:
 			var highscore := float(saved_score)
 			if highscore > 0.0 and is_finite(highscore):
 				highscores.append(highscore)
-	highscores.sort_custom(func(a: float, b: float) -> bool: return a > b)
+	# Files saved before the list was capped can hold more scores than are kept now.
+	_sort_and_trim_highscores()
 
 
 func _save_highscores() -> void:

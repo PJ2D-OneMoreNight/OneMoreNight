@@ -112,6 +112,7 @@ func _ready() -> void:
 	# Options menu callbacks
 	options_menu.resumed.connect(close_options)
 	options_menu.gave_up.connect(back_to_main_menu)
+	options_menu.quit.connect(_show_end_screen)
 
 	# Placement HUD callbacks
 	placement_hud.cleared_grid.connect(_clear_placed_items)
@@ -152,8 +153,30 @@ func _ready() -> void:
 	# disabled until the level is loaded, and _start_level keeps the multipliers picked here.
 	_populate_inventory(item_base_multipliers.is_empty())
 	placement_hud.disable()
+	if LevelManager.endless_transition_pending:
+		await _play_endless_start_transition()
+		return
 	level_advance_menu.open()
 	await level_advance_menu.wait(FIRST_LEVEL_ZOOM_DELAY)
+	await _zoom_into_current_level()
+
+
+## The endless run starts on the win screen, right after the last level. Plays the transition out of
+## that level that the win screen interrupted: the bat flies to the next (random) level, then the
+## item swap opens there, just like between any other two levels.
+func _play_endless_start_transition() -> void:
+	LevelManager.endless_transition_pending = false
+	completed_rank = LevelManager.completed_rank
+	var finished_level_index := LevelManager.current_level_index
+	level_advance_menu.open_for_departure()
+	await level_advance_menu.wait(FIRST_LEVEL_ZOOM_DELAY)
+	if LevelManager.advance_to_next_level():
+		await level_advance_menu.play_bat_transition(finished_level_index, null)
+	else:
+		push_error("LevelMenu: could not advance to the next level.")
+	item_swap_pending = true
+	level_advance_menu.show_current_level()
+	await level_advance_menu.wait_for_transit_music()
 	await _zoom_into_current_level()
 
 
@@ -674,6 +697,7 @@ func _on_next_level_button_pressed() -> void:
 	if LevelManager.is_last_level():
 		# Saved so the run can continue as an endless run from the win screen.
 		LevelManager.item_base_multipliers = item_base_multipliers.duplicate()
+		LevelManager.completed_rank = current_rank
 		var win_error := get_tree().change_scene_to_file(WIN_SCENE_PATH)
 		if win_error != OK:
 			push_error("LevelMenu: could not open the win screen (error %d)." % win_error)
@@ -1039,9 +1063,7 @@ func _update_action_buttons() -> void:
 
 func _on_restart_button_pressed() -> void:
 	if not sandbox_mode and not LevelManager.consume_level_restart():
-		var lose_error := get_tree().change_scene_to_file(LOSE_SCENE_PATH)
-		if lose_error != OK:
-			push_error("LevelMenu: could not open the lose screen (error %d)." % lose_error)
+		_show_end_screen()
 		return
 
 	if not sandbox_mode:
@@ -1147,6 +1169,16 @@ func close_options():
 	if options_menu.menu_level == 0:
 		get_tree().paused = false
 	options_menu.close()
+
+## Ends the run on the end screen. Used both when the player loses and when they quit an endless run,
+## so an endless run always ends on the same screen, which saves the score (including the damage done
+## in the level being played) and shows the level reached.
+func _show_end_screen() -> void:
+	get_tree().paused = false
+	var error := get_tree().change_scene_to_file(LOSE_SCENE_PATH)
+	if error != OK:
+		push_error("LevelMenu: could not open the end screen (error %d)." % error)
+
 
 func back_to_main_menu():
 	get_tree().paused = false
