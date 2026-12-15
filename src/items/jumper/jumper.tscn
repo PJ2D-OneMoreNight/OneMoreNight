@@ -13,7 +13,7 @@ size = Vector2(152, 64)
 
 [node name="Jumper" type="Node2D" unique_id=1027708780]
 script = ExtResource("1_cbhfw")
-max_durability = 20
+max_durability = 10
 icon_texture = ExtResource("3_m8y2n")
 multiplier_reduction = 0.3
 allowed_surfaces = 4

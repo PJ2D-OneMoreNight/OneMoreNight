@@ -105,7 +105,8 @@ func _animate_cutscene() -> void:
 	# Fade out while the paper is still moving, ending exactly when the page's bottom reaches the screen's bottom.
 	var fade_out_delay := maxf(scroll_duration - FADE_OUT_DURATION, FADE_IN_DURATION)
 	_animation.parallel().tween_property(fade, "color:a", 1.0, FADE_OUT_DURATION).set_delay(fade_out_delay)
-	_animation.parallel().tween_property(MenuMusic, "volume_db", _music_original_volume_db, FADE_OUT_DURATION).set_delay(fade_out_delay)
+	# The level music takes over from the menu music while the screen fades to black.
+	_animation.parallel().tween_callback(_start_level_music).set_delay(fade_out_delay)
 	_animation.tween_callback(_finish_cutscene)
 
 	_animate_dialogue(FADE_IN_DURATION, fade_out_delay)
@@ -152,9 +153,7 @@ func _finish_cutscene() -> void:
 		_animation.kill()
 	if _dialogue_animation != null and _dialogue_animation.is_running():
 		_dialogue_animation.kill()
-	if not is_equal_approx(MenuMusic.volume_db, _music_original_volume_db):
-		# Tween owned by the autoload so it keeps running after this scene is freed (e.g. when skipping).
-		MenuMusic.create_tween().tween_property(MenuMusic, "volume_db", _music_original_volume_db, FADE_OUT_DURATION)
+	_start_level_music()
 
 	if fade.color.a < 1.0:
 		var skip_fade := create_tween()
@@ -162,6 +161,12 @@ func _finish_cutscene() -> void:
 		skip_fade.tween_callback(_open_level)
 	else:
 		_open_level()
+
+
+## Cross-fades from the menu music into the level music. It lasts until the level has faded in,
+## and the autoload keeps it going after this scene is freed. Does nothing if it already started.
+func _start_level_music() -> void:
+	LevelMusic.start(FADE_OUT_DURATION + NEXT_SCENE_BLACK_HOLD + NEXT_SCENE_FADE_IN_DURATION)
 
 
 func _open_level() -> void:
