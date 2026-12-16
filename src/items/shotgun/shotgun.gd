@@ -4,6 +4,8 @@ class_name Shotgun extends Item
 @onready var attack_sprite: Sprite2D = $AttackSprite
 @onready var attack_area: Area2D = $AttackArea
 @onready var body_collision: CollisionShape2D = $Body/CollisionShape2D
+@onready var body_collision2: CollisionShape2D = $Body/CollisionShape2D2
+@onready var body_collision3: CollisionShape2D = $Body/CollisionShape2D3
 @onready var cooldown_timer: Timer = $CooldownTimer
 @onready var smoke_particles: GPUParticles2D = $SmokeParticles
 
@@ -27,14 +29,20 @@ func _on_activate() -> void:
 	cooldown_timer.start()
 	attack_area.set_deferred("monitoring", true)
 	body_collision.set_deferred("disabled", false)
+	body_collision2.set_deferred("disabled", false)
+	body_collision3.set_deferred("disabled", false)
 
 func _on_deactivate() -> void:
 	attack_area.set_deferred("monitoring", false)
 	body_collision.set_deferred("disabled", true)
+	body_collision2.set_deferred("disabled", true)
+	body_collision3.set_deferred("disabled", true)
 
 func make_sprite() -> void:
 	attack_area.set_deferred("monitoring", false)
 	body_collision.set_deferred("disabled", true)
+	body_collision2.set_deferred("disabled", true)
+	body_collision3.set_deferred("disabled", true)
 
 func _get_shot_direction() -> Vector2:
 	var direction: Vector2 = -sprite.global_transform.y.rotated(PI/2)
