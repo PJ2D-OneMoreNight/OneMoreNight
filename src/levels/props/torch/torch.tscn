@@ -74,7 +74,7 @@ collision_layer = 8
 collision_mask = 5
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Body" unique_id=1593933720]
-polygon = PackedVector2Array(-40, -19, -30, -21, -25, -3, -5, -5, -5, -14, 0, -18, 0, 18.9, -5, 15, -5, 4, -24, 4, -16.2, 32.4, -20.4, 32.4, -35.4, -4.5)
+polygon = PackedVector2Array(-40, -19, -30, -21, -26, -5, 0, -5, 0, 4, -24, 4, -16.2, 32.4, -20.4, 32.4, -35.4, -4.5)
 
 [node name="TouchArea" type="Area2D" parent="." unique_id=1710784541]
 collision_layer = 0
