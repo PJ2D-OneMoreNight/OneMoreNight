@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://uqcyoivft2er"]
+
+[ext_resource type="Script" uid="uid://cvpckbviibjrj" path="res://src/levels/props/hunter/hunter.gd" id="1_k0i0x"]
+
+[node name="Hunter" type="Node2D" unique_id=1020111747 groups=["props"]]
+script = ExtResource("1_k0i0x")
+allowed_surfaces = 0
+can_rotate = false
+can_be_placed = false
+description = "Bertram Faust, once a strong vampire hunter, now reduced to a convenient meal for me. If you see this, you might just be cheating."
