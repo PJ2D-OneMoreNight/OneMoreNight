@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://k7qmti1r2068" path="res://src/levels/props/hunter/dagger.gd" id="2_dagger"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_3hdqv"]
-radius = 36.115173
+radius = 22.452648
 height = 337.94284
 
 [node name="Dagger" type="Area2D" unique_id=1867031336]

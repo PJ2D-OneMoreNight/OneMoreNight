@@ -3,6 +3,9 @@ class_name Hunter extends Item
 ##
 ## [codeblock]
 ## SITTING -> GETTING_READY -> READY <-> SHOOTING
+##                              |
+##                              v
+##                             END
 ## [/codeblock]
 ##
 ## [b]SITTING[/b] shows random thoughts and waits for [method alert] (called when the prop is
@@ -11,7 +14,9 @@ class_name Hunter extends Item
 ## dashes to the shooting spot ([member run_offset]) leaving speed trails, then moves to
 ## [b]READY[/b].
 ## [b]SHOOTING[/b] throws a [Dagger], lasts a fixed time, then moves back to [b]READY[/b].
-## [b]READY[/b] aims for [member aim_duration], then shoots.
+## [b]READY[/b] aims for [member aim_duration], then shoots. Once all [member ammunition] is
+## thrown, it moves to [b]END[/b] instead.
+## [b]END[/b] thinks [constant NO_AMMO_THOUGHT] and does nothing more.
 ## Deactivating the prop sends it back to [b]SITTING[/b].
 
 enum StateId {
@@ -19,14 +24,16 @@ enum StateId {
 	GETTING_READY,
 	READY,
 	SHOOTING,
+	END,
 }
 
 ## Which states each state may move to. Anything else is refused by [StateMachine].
 const TRANSITIONS: Dictionary[StateId, Array] = {
 	StateId.SITTING: [StateId.GETTING_READY],
 	StateId.GETTING_READY: [StateId.READY],
-	StateId.READY: [StateId.SHOOTING],
+	StateId.READY: [StateId.SHOOTING, StateId.END],
 	StateId.SHOOTING: [StateId.READY],
+	StateId.END: [],
 }
 
 const SITTING_TEXTURE: Texture2D = preload("res://assets/level/props/hunter_sitting.png")
@@ -35,13 +42,14 @@ const DAGGER_SCENE: PackedScene = preload("res://src/levels/props/hunter/dagger.
 
 ## Shown at random, one at a time, while [b]SITTING[/b].
 const THOUGHTS: Array[String] = [
-	"Phrase 1",
-	"Phrase 2",
-	"Phrase 3",
-	"Phrase 4",
+	"She's placing traps for herself, has she gone mad?",
+	"I might finally be able to use these daggers...",
+	"My brothers will be avenged, whatever it takes",
+	"It seems I won't be her meal tonight",
 ]
 
 const START_THOUGHT: String = "Its her"
+const NO_AMMO_THOUGHT: String = "Damn, I'm out"
 
 signal state_changed(from: StateId, to: StateId)
 signal shot_fired
@@ -50,6 +58,8 @@ signal shot_fired
 @export var aim_duration: float = 1.5
 ## Seconds the shot lasts (recoil, reload) before going back to [b]READY[/b].
 @export var shoot_duration: float = 0.5
+## Daggers thrown per run. Refilled when the prop is deactivated.
+@export var ammunition: int = 4
 
 @export_group("Getting ready")
 ## Scale of the sprite, relative to its scene scale, right when it stands up. It then bounces
@@ -91,6 +101,8 @@ var _sprite_tween: Tween
 var _last_thought: String = ""
 ## Daggers thrown since the last deactivation, freed on the next one.
 var _daggers: Array[Dagger] = []
+## Daggers left to throw this run.
+@onready var ammo_left: int = ammunition
 
 var player: Player
 
@@ -101,6 +113,7 @@ func _ready() -> void:
 		StateId.GETTING_READY: GettingReadyState.new(),
 		StateId.READY: ReadyState.new(),
 		StateId.SHOOTING: ShootingState.new(),
+		StateId.END: EndState.new(),
 	}
 	state_machine = StateMachine.new(self, StateId.SITTING, states)
 	state_machine.state_changed.connect(state_changed.emit)
@@ -118,6 +131,7 @@ func _on_deactivate() -> void:
 	set_physics_process(false)
 	state_machine.reset()
 	_clear_daggers()
+	ammo_left = ammunition
 
 ## Makes a sitting hunter start getting ready. Does nothing in any other state.
 func alert() -> void:
@@ -127,8 +141,12 @@ func alert() -> void:
 func get_state() -> StateId:
 	return state_machine.current_id
 
+func has_ammo() -> bool:
+	return ammo_left > 0
+
 ## Throws one dagger. Called by [ShootingState] when it starts.
 func shoot() -> void:
+	ammo_left -= 1
 	var dagger: Dagger = DAGGER_SCENE.instantiate()
 	# Not a child of the hunter: once thrown, the dagger must not follow it.
 	get_parent().add_child(dagger)
@@ -348,10 +366,12 @@ class GettingReadyState extends HunterState:
 		transition_to(StateId.READY)
 
 
-## Aiming. Shoots once the aim time is over.
+## Aiming. Shoots once the aim time is over, or gives up when out of daggers.
 class ReadyState extends HunterState:
 	func physics_update(_delta: float) -> void:
-		if time_in_state >= hunter.aim_duration:
+		if not hunter.has_ammo():
+			transition_to(StateId.END)
+		elif time_in_state >= hunter.aim_duration:
 			transition_to(StateId.SHOOTING)
 
 
@@ -363,5 +383,11 @@ class ShootingState extends HunterState:
 	func physics_update(_delta: float) -> void:
 		if time_in_state >= hunter.shoot_duration:
 			transition_to(StateId.READY)
+
+
+## Out of daggers. Says so once, then stays here until deactivated.
+class EndState extends HunterState:
+	func enter() -> void:
+		hunter.think(NO_AMMO_THOUGHT)
 
 #endregion

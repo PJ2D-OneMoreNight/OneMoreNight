@@ -1,8 +1,8 @@
 extends Node
 
 const LEVEL_SCENES: Array[PackedScene] = [
-	preload("res://src/levels/level_1.tscn"),
 	preload("res://src/levels/level_2.tscn"),
+	preload("res://src/levels/level_1.tscn"),
 	preload("res://src/levels/level_3.tscn"),
 ]
 const MAX_RESTARTS_PER_LEVEL: int = 3
