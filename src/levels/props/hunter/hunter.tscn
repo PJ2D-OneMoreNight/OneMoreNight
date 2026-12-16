@@ -58,3 +58,6 @@ position = Vector2(300, -1150)
 
 [node name="TrailLegs" type="Node2D" parent="Sprite2D" unique_id=2019793094]
 position = Vector2(300, -450)
+
+[node name="DaggerSpawn" type="Marker2D" parent="Sprite2D" unique_id=1584203917]
+position = Vector2(-273.01965, -1376.3606)

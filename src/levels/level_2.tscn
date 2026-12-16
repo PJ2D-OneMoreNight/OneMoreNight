@@ -50,7 +50,7 @@ position = Vector2(878.675, 450.64)
 
 [node name="DungeonBars" type="StaticBody2D" parent="Elements" unique_id=620285205 groups=["walls"]]
 position = Vector2(709.20636, 350.51062)
-collision_layer = 2
+collision_layer = 0
 metadata/_edit_group_ = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Elements/DungeonBars" unique_id=1327195140]

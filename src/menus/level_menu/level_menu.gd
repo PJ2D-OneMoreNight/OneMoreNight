@@ -555,7 +555,11 @@ func start() -> void:
 		if is_instance_valid(item):
 			item.activate()
 
+	# Props are rebuilt and the player re-instantiated on every restart, so targets are set per run.
+	var map_player := _get_map_player()
 	for prop in get_tree().get_nodes_in_group("props"):
+		if prop is Hunter:
+			prop.player = map_player
 		prop.activate()
 
 	# Clean up any lingering dragged item
@@ -846,6 +850,16 @@ func _get_running_player() -> Player:
 		return null
 	for item in map.placed_items:
 		if item is Player and is_instance_valid(item) and item.is_active:
+			return item as Player
+	return null
+
+## The player placed in the map, active or not. [method _get_running_player] misses it while it
+## is still flying in as a bat.
+func _get_map_player() -> Player:
+	if map == null:
+		return null
+	for item in map.placed_items:
+		if item is Player and is_instance_valid(item):
 			return item as Player
 	return null
 

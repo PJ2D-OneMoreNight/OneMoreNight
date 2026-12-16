@@ -9,7 +9,7 @@ class_name Hunter extends Item
 ## activated).
 ## [b]GETTING_READY[/b] stands up with a little bounce, then dashes to the shooting spot
 ## ([member run_offset]) leaving speed trails, then moves to [b]READY[/b].
-## [b]SHOOTING[/b] lasts a fixed time, then moves back to [b]READY[/b].
+## [b]SHOOTING[/b] throws a [Dagger], lasts a fixed time, then moves back to [b]READY[/b].
 ## [b]READY[/b] aims for [member aim_duration], then shoots.
 ## Deactivating the prop sends it back to [b]SITTING[/b].
 
@@ -30,6 +30,7 @@ const TRANSITIONS: Dictionary[StateId, Array] = {
 
 const SITTING_TEXTURE: Texture2D = preload("res://assets/level/props/hunter_sitting.png")
 const STANDING_TEXTURE: Texture2D = preload("res://assets/level/props/hunter.png")
+const DAGGER_SCENE: PackedScene = preload("res://src/levels/props/hunter/dagger.tscn")
 
 ## Shown at random, one at a time, while [b]SITTING[/b].
 const THOUGHTS: Array[String] = [
@@ -75,6 +76,8 @@ signal shot_fired
 
 @onready var thought_bubble: RichTextLabel = $ThoughtBubble
 @onready var sprite: Sprite2D = $Sprite2D
+## Where daggers are thrown from. A child of the sprite, so it follows the run.
+@onready var dagger_spawn: Marker2D = $Sprite2D/DaggerSpawn
 ## Where the sprite sits, as set in the scene.
 @onready var _sprite_home: Vector2 = sprite.position
 @onready var _sprite_scale: Vector2 = sprite.scale
@@ -83,7 +86,10 @@ var state_machine: StateMachine
 var _thought_tween: Tween
 var _sprite_tween: Tween
 var _last_thought: String = ""
+## Daggers thrown since the last deactivation, freed on the next one.
+var _daggers: Array[Dagger] = []
 
+var player: Player
 
 func _ready() -> void:
 	thought_bubble.modulate.a = 0.0
@@ -108,6 +114,7 @@ func _on_activate() -> void:
 func _on_deactivate() -> void:
 	set_physics_process(false)
 	state_machine.reset()
+	_clear_daggers()
 
 ## Makes a sitting hunter start getting ready. Does nothing in any other state.
 func alert() -> void:
@@ -117,9 +124,27 @@ func alert() -> void:
 func get_state() -> StateId:
 	return state_machine.current_id
 
-## Fires one shot. Called by [ShootingState] when it starts.
+## Throws one dagger. Called by [ShootingState] when it starts.
 func shoot() -> void:
+	var dagger: Dagger = DAGGER_SCENE.instantiate()
+	# Not a child of the hunter: once thrown, the dagger must not follow it.
+	get_parent().add_child(dagger)
+	dagger.global_position = dagger_spawn.global_position
+	var direction: Vector2
+	if is_instance_valid(player):
+		direction = player.get_current_global_position() - dagger_spawn.global_position
+	else:
+		direction = Vector2.LEFT
+	dagger.launch(direction)
+	_daggers = _daggers.filter(func(d) -> bool: return is_instance_valid(d))
+	_daggers.append(dagger)
 	shot_fired.emit()
+
+func _clear_daggers() -> void:
+	for dagger in _daggers:
+		if is_instance_valid(dagger):
+			dagger.queue_free()
+	_daggers.clear()
 
 ## Switches the sprite between the sitting and the standing texture.
 ## Sitting also puts the sprite back where it sits and stops any getting ready animation.
