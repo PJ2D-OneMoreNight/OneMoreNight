@@ -7,6 +7,8 @@ class_name BloodiedShotgun extends Shotgun
 @export_range(0.0, 1.0) var unstable_shot_chance: float = 0.01
 @export var unstable_knockback_scale: float = 3.0
 @export var unstable_attack_scale: Vector2 = Vector2.ONE*0.8
+## How much louder the unstable shot sounds than a normal one.
+@export var unstable_extra_volume_db: float = 5.0
 
 func shoot() -> void:
 	if randf() < unstable_shot_chance:
@@ -27,4 +29,6 @@ func _shoot_unstable() -> void:
 	var level_threshold: float = DamageManager.get_threshold_for_level(LevelManager.current_level_number)
 	_hit_player(level_threshold, BLAST_STRENGTH * unstable_knockback_scale, 1.0)
 	lose_durability(durability)
+	# No need to restore the volume: this shot always breaks the shotgun.
+	shot_audio.volume_db += unstable_extra_volume_db
 	_play_shot_animation(unstable_attack_scale)

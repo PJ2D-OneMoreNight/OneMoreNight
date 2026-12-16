@@ -6,6 +6,7 @@
 [ext_resource type="Material" uid="uid://b1530hrm7yr0n" path="res://resources/materials/smoke_ball.tres" id="4_wgyds"]
 [ext_resource type="Texture2D" uid="uid://dkdr5si3eshlq" path="res://resources/textures/smoke_noise_texture.tres" id="5_36q7l"]
 [ext_resource type="Material" uid="uid://dtrrkgb6u40ug" path="res://resources/particles/shotgun_smoke.tres" id="6_36q7l"]
+[ext_resource type="AudioStream" uid="uid://fdktkvr4mfwd" path="res://assets/sound_effects/shot.wav" id="7_shot"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_36q7l"]
 friction = 0.2
@@ -85,6 +86,12 @@ process_material = ExtResource("6_36q7l")
 
 [node name="CooldownTimer" type="Timer" parent="." unique_id=396400515]
 wait_time = 2.0
+
+[node name="ShotAudio" type="AudioStreamPlayer2D" parent="." unique_id=618204937]
+position = Vector2(30, 2)
+stream = ExtResource("7_shot")
+max_polyphony = 2
+bus = &"sfx_shotgun"
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="body_entered" from="AttackArea" to="." method="_on_attack_area_body_entered"]
