@@ -20,6 +20,10 @@ func shoot() -> void:
 
 ## Deals the current level's minimum damage threshold in a single shot and breaks the shotgun.
 func _shoot_unstable() -> void:
+	AchievementManager.unlock(AchievementManager.SHOT_UNSTABLE_ID)
+	if not player_parts.is_empty():
+		AchievementManager.unlock(AchievementManager.HIT_BY_UNSTABLE_ID)
+
 	var level_threshold: float = DamageManager.get_threshold_for_level(LevelManager.current_level_number)
 	_hit_player(level_threshold, BLAST_STRENGTH * unstable_knockback_scale, 1.0)
 	lose_durability(durability)

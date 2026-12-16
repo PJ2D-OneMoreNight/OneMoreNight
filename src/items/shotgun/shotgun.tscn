@@ -7,11 +7,16 @@
 [ext_resource type="Texture2D" uid="uid://dkdr5si3eshlq" path="res://resources/textures/smoke_noise_texture.tres" id="5_36q7l"]
 [ext_resource type="Material" uid="uid://dtrrkgb6u40ug" path="res://resources/particles/shotgun_smoke.tres" id="6_36q7l"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_5qpnv"]
-size = Vector2(40, 90)
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_36q7l"]
+friction = 0.2
+rough = true
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ps8qw"]
-size = Vector2(70, 48)
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_36q7l"]
+radius = 18.0
+height = 86.085846
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5qpnv"]
+size = Vector2(42, 35)
 
 [node name="Shotgun" type="Node2D" unique_id=330225905]
 script = ExtResource("1_ajxw4")
@@ -36,17 +41,29 @@ metadata/_edit_group_ = true
 position = Vector2(32, 51)
 collision_layer = 4
 collision_mask = 9
+physics_material_override = SubResource("PhysicsMaterial_36q7l")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Body" unique_id=1720365061]
+position = Vector2(-1.000001, -10)
+rotation = 0.059341196
+shape = SubResource("CapsuleShape2D_36q7l")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Body" unique_id=355619201]
+position = Vector2(1, 27.5)
 shape = SubResource("RectangleShape2D_5qpnv")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="Body" unique_id=761509732]
+position = Vector2(2.999999, -10)
+rotation = -0.059341196
+shape = SubResource("CapsuleShape2D_36q7l")
 
 [node name="AttackArea" type="Area2D" parent="." unique_id=1838221353]
 position = Vector2(32, -9)
 collision_layer = 4
 metadata/_edit_group_ = true
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea" unique_id=1039371492]
-shape = SubResource("RectangleShape2D_ps8qw")
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="AttackArea" unique_id=787934021]
+polygon = PackedVector2Array(-35, 24, 35, 24, 69, -45, 46, -75, -48, -75, -75, -44)
 
 [node name="AttackSprite" type="Sprite2D" parent="." unique_id=765481261]
 position = Vector2(30, 2)
