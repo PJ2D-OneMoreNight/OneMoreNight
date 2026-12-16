@@ -29,6 +29,7 @@ const SCENE_PATHS: Array[String] = [
 	"res://src/player/hit_blood_particles.tscn",
 	"res://src/levels/full_meter_blood_particles.tscn",
 	"res://src/levels/props/chandelier/glass_particles.tscn",
+	"res://src/levels/props/torch/torch.tscn",
 ]
 
 ## Shaders that are applied from code rather than set in a scene.
