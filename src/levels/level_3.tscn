@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://ckkbsa7l3l0sr" path="res://assets/level/third_room/attic.png" id="2_gg3cy"]
 [ext_resource type="PackedScene" uid="uid://r5q3ip7wom40" path="res://src/map/map.tscn" id="2_mhwal"]
-[ext_resource type="PackedScene" uid="uid://bhxc8n16ey7yq" path="res://src/items/sunlight_beam/sunlight_beam.tscn" id="3_6koly"]
+[ext_resource type="PackedScene" uid="uid://bhxc8n16ey7yq" path="res://src/levels/props/sunlight_beam/sunlight_beam.tscn" id="3_6koly"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gg3cy"]
 size = Vector2(559.975, 43.08)
