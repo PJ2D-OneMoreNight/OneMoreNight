@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://r5q3ip7wom40" path="res://src/map/map.tscn" id="2_mhwal"]
 [ext_resource type="Texture2D" uid="uid://jci5wfbubyep" path="res://assets/level/props/weapon_rack.png" id="3_j6mmr"]
 [ext_resource type="PackedScene" uid="uid://c1ne5qu6e4a42" path="res://src/levels/props/torch/torch.tscn" id="4_torch"]
+[ext_resource type="PackedScene" uid="uid://uqcyoivft2er" path="res://src/levels/props/hunter/hunter.tscn" id="5_ms1y2"]
 
 [node name="Level" type="Node2D" unique_id=1792189795]
 
@@ -40,3 +41,6 @@ scale = Vector2(-1, 1)
 
 [node name="TorchRight" parent="Elements" unique_id=1030302526 instance=ExtResource("4_torch")]
 position = Vector2(671, 401)
+
+[node name="Hunter" parent="Elements" unique_id=1020111747 instance=ExtResource("5_ms1y2")]
+position = Vector2(878.675, 450.64)

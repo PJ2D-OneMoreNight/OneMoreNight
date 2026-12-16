@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://byxottx82f2ko"]
+
+[ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="1_824qe"]
+[ext_resource type="FontVariation" path="res://resources/fonts/ZenKakuGothicNew-Black-Italic.tres" id="2_mn4qo"]
+
+[node name="ThoughtBubble" type="RichTextLabel" unique_id=1156540250]
+offset_right = 140.0
+offset_bottom = 24.0
+mouse_filter = 2
+theme = ExtResource("1_824qe")
+theme_override_fonts/normal_font = ExtResource("2_mn4qo")
+text = "Deep thoughts..."

@@ -5,7 +5,8 @@ class_name Hunter extends Item
 ## SITTING -> GETTING_READY -> READY <-> SHOOTING
 ## [/codeblock]
 ##
-## [b]SITTING[/b] waits for [method alert] (called when the prop is activated).
+## [b]SITTING[/b] shows random thoughts and waits for [method alert] (called when the prop is
+## activated).
 ## [b]GETTING_READY[/b] and [b]SHOOTING[/b] last a fixed time, then move to [b]READY[/b].
 ## [b]READY[/b] aims for [member aim_duration], then shoots.
 ## Deactivating the prop sends it back to [b]SITTING[/b].
@@ -25,6 +26,17 @@ const TRANSITIONS: Dictionary[StateId, Array] = {
 	StateId.SHOOTING: [StateId.READY],
 }
 
+const SITTING_TEXTURE: Texture2D = preload("res://assets/level/props/hunter_sitting.png")
+const STANDING_TEXTURE: Texture2D = preload("res://assets/level/props/hunter.png")
+
+## Shown at random, one at a time, while [b]SITTING[/b].
+const THOUGHTS: Array[String] = [
+	"Phrase 1",
+	"Phrase 2",
+	"Phrase 3",
+	"Phrase 4",
+]
+
 signal state_changed(from: StateId, to: StateId)
 signal shot_fired
 
@@ -35,10 +47,31 @@ signal shot_fired
 ## Seconds the shot lasts (recoil, reload) before going back to [b]READY[/b].
 @export var shoot_duration: float = 0.5
 
+@export_group("Thoughts")
+## Seconds each thought stays on screen, sliding left to right.
+@export var thought_duration: float = 1.5
+## Seconds of the fade in at the start of a thought, and of the fade out at its end.
+@export var thought_fade_duration: float = 0.3
+## Seconds without a thought between two thoughts.
+@export var thought_pause: float = 0.5
+## Center of the area where a thought starts, relative to the hunter's origin.
+@export var thought_origin: Vector2 = Vector2(0.0, -48.0)
+## How far from [member thought_origin] a thought may start, in each direction.
+@export var thought_spread: Vector2 = Vector2(16.0, 6.0)
+## How far a thought slides to the right.
+@export var thought_slide: float = 24.0
+@export_group("")
+
+@onready var thought_bubble: RichTextLabel = $ThoughtBubble
+@onready var sprite: Sprite2D = $Sprite2D
+
 var state_machine: StateMachine
+var _thought_tween: Tween
+var _last_thought: String = ""
 
 
 func _ready() -> void:
+	thought_bubble.modulate.a = 0.0
 	var states: Dictionary[StateId, HunterState] = {
 		StateId.SITTING: SittingState.new(),
 		StateId.GETTING_READY: GettingReadyState.new(),
@@ -72,6 +105,56 @@ func get_state() -> StateId:
 ## Fires one shot. Called by [ShootingState] when it starts.
 func shoot() -> void:
 	shot_fired.emit()
+
+## Switches the sprite between the sitting and the standing texture.
+func set_standing(standing: bool) -> void:
+	sprite.texture = STANDING_TEXTURE if standing else SITTING_TEXTURE
+
+## Starts showing thoughts, one after the other, until [method stop_thinking].
+func start_thinking() -> void:
+	_show_thought()
+
+## Fades out the current thought and shows no more.
+func stop_thinking() -> void:
+	_kill_thought_tween()
+	_thought_tween = create_tween()
+	_thought_tween.tween_property(thought_bubble, "modulate:a", 0.0, thought_fade_duration)
+
+## Shows one random thought, then queues the next one.
+func _show_thought() -> void:
+	thought_bubble.text = _pick_thought()
+
+	var start := thought_origin - thought_bubble.size * 0.5 + Vector2(
+		randf_range(-thought_spread.x, thought_spread.x),
+		randf_range(-thought_spread.y, thought_spread.y),
+	)
+	thought_bubble.position = start
+	thought_bubble.modulate.a = 0.0
+
+	_kill_thought_tween()
+	_thought_tween = create_tween()
+	# The slide runs for the whole thought; both fades run alongside it, so it never stops moving.
+	_thought_tween.tween_property(thought_bubble, "position:x", start.x + thought_slide, thought_duration) \
+			.set_trans(Tween.TRANS_LINEAR)
+	_thought_tween.parallel().tween_property(thought_bubble, "modulate:a", 1.0, thought_fade_duration) \
+			.from(0.0)
+	_thought_tween.parallel().tween_property(thought_bubble, "modulate:a", 0.0, thought_fade_duration) \
+			.from(1.0).set_delay(thought_duration - thought_fade_duration)
+	_thought_tween.tween_interval(thought_pause)
+	# Not tween_callback: _show_thought kills the current tween, which it must not do while it runs.
+	_thought_tween.finished.connect(_show_thought)
+
+## A random entry of [constant THOUGHTS], never the same one twice in a row.
+func _pick_thought() -> String:
+	var options := THOUGHTS.filter(func(thought: String) -> bool: return thought != _last_thought)
+	if options.is_empty():
+		options = THOUGHTS
+	_last_thought = options.pick_random()
+	return _last_thought
+
+func _kill_thought_tween() -> void:
+	if _thought_tween != null and _thought_tween.is_valid():
+		_thought_tween.kill()
 
 
 #region State machine
@@ -155,9 +238,15 @@ class StateMachine extends RefCounted:
 		return hunter.state_machine.transition_to(to)
 
 
-## Idle. Leaves only when [method Hunter.alert] is called.
+## Idle, thinking out loud. Leaves only when [method Hunter.alert] is called.
 class SittingState extends HunterState:
-	pass
+	func enter() -> void:
+		hunter.set_standing(false)
+		hunter.start_thinking()
+
+	func exit() -> void:
+		hunter.set_standing(true)
+		hunter.stop_thinking()
 
 
 ## Standing up and grabbing the weapon.
