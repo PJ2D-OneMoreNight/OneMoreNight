@@ -3,6 +3,11 @@ class_name Dagger extends Area2D
 ## body it keeps going for [member lodge_delay] seconds, sinking into it, then stops and becomes
 ## a child of that body, so it follows it from then on.
 
+@onready var damage_timer: Timer = $DamageTimer
+
+const STAB_DAMAGE: float = 50
+const POISON_DAMAGE: float = 5
+
 signal lodged(target: Node2D)
 
 ## Pixels per second.
@@ -50,6 +55,13 @@ func _on_body_entered(body: Node2D) -> void:
 	if _target != null or _lodged:
 		return
 	_target = body
+	
+	if !(body is PlayerPart) or (body as PlayerPart).player == null:
+		return
+	
+	var player: Player = (body as PlayerPart).player
+	player.take_damage(STAB_DAMAGE, body, 1, self, false)
+	damage_timer.start()
 
 func _lodge() -> void:
 	_lodged = true
@@ -63,3 +75,13 @@ func _attach() -> void:
 	if is_instance_valid(_target) and _target.is_inside_tree():
 		reparent(_target, true)
 	lodged.emit(_target if is_instance_valid(_target) else null)
+
+
+func _on_damage_timer_timeout() -> void:
+	# Inflict poison damage
+	if !is_instance_valid(_target) or _target is not PlayerPart:
+		damage_timer.stop()
+		return
+	
+	var player: Player = (_target as PlayerPart).player
+	player.take_damage(POISON_DAMAGE, _target, 1, self, false)

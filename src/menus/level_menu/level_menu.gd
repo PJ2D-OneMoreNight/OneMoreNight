@@ -676,8 +676,8 @@ func _capture_pre_run_item_placements() -> bool:
 	return true
 
 
-func _on_player_took_damage(damage: float) -> void:
-	if has_started:
+func _on_player_took_damage(damage: float, resets_idle_timer: bool = true) -> void:
+	if has_started and resets_idle_timer:
 		player_idle_time = 0.0
 	var old_rank := running_hud.damage_label.text
 	running_hud.set_damage(damage, damage_target)

@@ -7,8 +7,9 @@ class_name Hunter extends Item
 ##
 ## [b]SITTING[/b] shows random thoughts and waits for [method alert] (called when the prop is
 ## activated).
-## [b]GETTING_READY[/b] stands up with a little bounce, then dashes to the shooting spot
-## ([member run_offset]) leaving speed trails, then moves to [b]READY[/b].
+## [b]GETTING_READY[/b] thinks [constant START_THOUGHT], stands up with a little bounce, then
+## dashes to the shooting spot ([member run_offset]) leaving speed trails, then moves to
+## [b]READY[/b].
 ## [b]SHOOTING[/b] throws a [Dagger], lasts a fixed time, then moves back to [b]READY[/b].
 ## [b]READY[/b] aims for [member aim_duration], then shoots.
 ## Deactivating the prop sends it back to [b]SITTING[/b].
@@ -39,6 +40,8 @@ const THOUGHTS: Array[String] = [
 	"Phrase 3",
 	"Phrase 4",
 ]
+
+const START_THOUGHT: String = "Its her"
 
 signal state_changed(from: StateId, to: StateId)
 signal shot_fired
@@ -185,7 +188,7 @@ func _kill_sprite_tween() -> void:
 
 ## Starts showing thoughts, one after the other, until [method stop_thinking].
 func start_thinking() -> void:
-	_show_thought()
+	_show_random_thought()
 
 ## Fades out the current thought and shows no more.
 func stop_thinking() -> void:
@@ -193,9 +196,22 @@ func stop_thinking() -> void:
 	_thought_tween = create_tween()
 	_thought_tween.tween_property(thought_bubble, "modulate:a", 0.0, thought_fade_duration)
 
-## Shows one random thought, then queues the next one.
-func _show_thought() -> void:
-	thought_bubble.text = _pick_thought()
+## Shows [param thought] once, replacing any thought on screen and stopping any cycle of
+## [method start_thinking].
+func think(thought: String) -> void:
+	_show_thought(thought)
+
+## Shows one random thought, then queues the next one after [member thought_pause].
+func _show_random_thought() -> void:
+	var tween := _show_thought(_pick_thought())
+	tween.tween_interval(thought_pause)
+	# Not tween_callback: _show_thought kills the current tween, which it must not do while it runs.
+	tween.finished.connect(_show_random_thought)
+
+## Shows [param thought] once: it fades in, slides for [member thought_duration] and fades out.
+## Returns its tween, still open for more steps.
+func _show_thought(thought: String) -> Tween:
+	thought_bubble.text = thought
 
 	var start := thought_origin - thought_bubble.size * 0.5 + Vector2(
 		randf_range(-thought_spread.x, thought_spread.x),
@@ -213,9 +229,7 @@ func _show_thought() -> void:
 			.from(0.0)
 	_thought_tween.parallel().tween_property(thought_bubble, "modulate:a", 0.0, thought_fade_duration) \
 			.from(1.0).set_delay(thought_duration - thought_fade_duration)
-	_thought_tween.tween_interval(thought_pause)
-	# Not tween_callback: _show_thought kills the current tween, which it must not do while it runs.
-	_thought_tween.finished.connect(_show_thought)
+	return _thought_tween
 
 ## A random entry of [constant THOUGHTS], never the same one twice in a row.
 func _pick_thought() -> String:
@@ -325,6 +339,7 @@ class SittingState extends HunterState:
 ## Standing up, then running to the shooting spot. See [method Hunter.play_getting_ready].
 class GettingReadyState extends HunterState:
 	func enter() -> void:
+		hunter.think(START_THOUGHT)
 		# A method, not a lambda: a lambda capturing the state would be kept alive by the tween.
 		# If the animation is cut short (back to SITTING), the tween is killed and never finishes.
 		hunter.play_getting_ready().finished.connect(_on_animation_finished)
