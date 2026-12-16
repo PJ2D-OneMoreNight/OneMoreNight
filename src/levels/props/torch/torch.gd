@@ -18,12 +18,25 @@ const EXTINGUISHED_COLOR := Color(0.6, 0.6, 0.6)
 @onready var light: PointLight2D = $Light
 @onready var fire: GPUParticles2D = $Fire
 @onready var touch_area: Area2D = $TouchArea
+@onready var fire_audio: AudioStreamPlayer2D = $FireAudio
 @onready var _base_energy: float = light.energy
 @onready var _base_light_scale: float = light.texture_scale
 
 var _lit: bool = true
 ## Starts at a random point so the torches of a room do not pulse in sync.
 var _flicker_time: float = randf() * 100.0
+
+func _ready() -> void:
+	super._ready()
+	_play_fire_audio()
+
+## Loops until the torch is put out (the loop points are in the import settings of fire.wav).
+## Starts at a random point so the torches of a room do not crackle in sync.
+func _play_fire_audio() -> void:
+	# Level previews are instanced with processing disabled and must stay silent.
+	if not can_process():
+		return
+	fire_audio.play(randf() * fire_audio.stream.get_length())
 
 func _process(delta: float) -> void:
 	_flicker_time += delta * FLICKER_SPEED
@@ -58,4 +71,6 @@ func _on_broken() -> void:
 	fire.emitting = false
 	var tween := create_tween()
 	tween.tween_property(light, "energy", 0.0, EXTINGUISH_DURATION)
+	tween.parallel().tween_property(fire_audio, "volume_linear", 0.0, EXTINGUISH_DURATION)
 	tween.tween_callback(light.hide)
+	tween.tween_callback(fire_audio.stop)

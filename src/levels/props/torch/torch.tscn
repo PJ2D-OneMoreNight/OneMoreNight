@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bg46j8lspofp7" path="res://src/levels/props/torch/torch.gd" id="1_torch"]
 [ext_resource type="Texture2D" uid="uid://b6laaufad8q7w" path="res://assets/level/props/torch.png" id="2_sprite"]
+[ext_resource type="AudioStream" uid="uid://c3ratmme8xe5n" path="res://assets/sound_effects/fire.wav" id="3_fire"]
 
 [sub_resource type="Gradient" id="Gradient_fire"]
 offsets = PackedFloat32Array(0, 0.25, 0.6, 1)
@@ -91,6 +92,11 @@ color = Color(1, 0.6, 0.25, 1)
 energy = 1.3
 texture = SubResource("GradientTexture2D_light")
 texture_scale = 1.8
+
+[node name="FireAudio" type="AudioStreamPlayer2D" parent="." unique_id=742915386]
+position = Vector2(-34.8, -20)
+stream = ExtResource("3_fire")
+bus = &"sfx_torch"
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="body_entered" from="TouchArea" to="." method="_on_touch_area_body_entered"]
