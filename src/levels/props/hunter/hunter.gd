@@ -7,7 +7,9 @@ class_name Hunter extends Item
 ##
 ## [b]SITTING[/b] shows random thoughts and waits for [method alert] (called when the prop is
 ## activated).
-## [b]GETTING_READY[/b] and [b]SHOOTING[/b] last a fixed time, then move to [b]READY[/b].
+## [b]GETTING_READY[/b] stands up with a little bounce, then dashes to the shooting spot
+## ([member run_offset]) leaving speed trails, then moves to [b]READY[/b].
+## [b]SHOOTING[/b] lasts a fixed time, then moves back to [b]READY[/b].
 ## [b]READY[/b] aims for [member aim_duration], then shoots.
 ## Deactivating the prop sends it back to [b]SITTING[/b].
 
@@ -40,12 +42,21 @@ const THOUGHTS: Array[String] = [
 signal state_changed(from: StateId, to: StateId)
 signal shot_fired
 
-## Seconds spent standing up before being ready.
-@export var getting_ready_duration: float = 1.0
 ## Seconds spent aiming in [b]READY[/b] before each shot.
 @export var aim_duration: float = 1.5
 ## Seconds the shot lasts (recoil, reload) before going back to [b]READY[/b].
 @export var shoot_duration: float = 0.5
+
+@export_group("Getting ready")
+## Scale of the sprite, relative to its scene scale, right when it stands up. It then bounces
+## back to the scene scale. The sprite's origin is at its feet, so they stay on the ground.
+@export var get_up_stretch: Vector2 = Vector2(0.9, 1.12)
+## Seconds the bounce takes.
+@export var get_up_duration: float = 0.35
+## Where the hunter shoots from, relative to where it sits.
+@export var run_offset: Vector2 = Vector2(-128.0, 0.0)
+## Seconds the run to the shooting spot takes.
+@export var run_duration: float = 0.25
 
 @export_group("Thoughts")
 ## Seconds each thought stays on screen, sliding left to right.
@@ -64,9 +75,13 @@ signal shot_fired
 
 @onready var thought_bubble: RichTextLabel = $ThoughtBubble
 @onready var sprite: Sprite2D = $Sprite2D
+## Where the sprite sits, as set in the scene.
+@onready var _sprite_home: Vector2 = sprite.position
+@onready var _sprite_scale: Vector2 = sprite.scale
 
 var state_machine: StateMachine
 var _thought_tween: Tween
+var _sprite_tween: Tween
 var _last_thought: String = ""
 
 
@@ -107,8 +122,41 @@ func shoot() -> void:
 	shot_fired.emit()
 
 ## Switches the sprite between the sitting and the standing texture.
+## Sitting also puts the sprite back where it sits and stops any getting ready animation.
 func set_standing(standing: bool) -> void:
 	sprite.texture = STANDING_TEXTURE if standing else SITTING_TEXTURE
+	if not standing:
+		_kill_sprite_tween()
+		_set_trails_emitting(false)
+		sprite.position = _sprite_home
+		sprite.scale = _sprite_scale
+
+## Plays the getting ready animation: a bounce on the scale, then a dash with speed trails to
+## the shooting spot. Its [signal Tween.finished] marks the end of [b]GETTING_READY[/b].
+func play_getting_ready() -> Tween:
+	_kill_sprite_tween()
+	sprite.position = _sprite_home
+	sprite.scale = _sprite_scale * get_up_stretch
+
+	_sprite_tween = create_tween()
+	# Back overshoots once past the scene scale: a single little bounce.
+	_sprite_tween.tween_property(sprite, "scale", _sprite_scale, get_up_duration) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_sprite_tween.tween_callback(_set_trails_emitting.bind(true))
+	_sprite_tween.tween_property(sprite, "position", _sprite_home + run_offset, run_duration) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_sprite_tween.tween_callback(_set_trails_emitting.bind(false))
+	return _sprite_tween
+
+## Speed trails only record while running. The points already there fade out on their own.
+func _set_trails_emitting(value: bool) -> void:
+	for child in get_children():
+		if child is SpeedTrail:
+			child.emitting = value
+
+func _kill_sprite_tween() -> void:
+	if _sprite_tween != null and _sprite_tween.is_valid():
+		_sprite_tween.kill()
 
 ## Starts showing thoughts, one after the other, until [method stop_thinking].
 func start_thinking() -> void:
@@ -249,11 +297,15 @@ class SittingState extends HunterState:
 		hunter.stop_thinking()
 
 
-## Standing up and grabbing the weapon.
+## Standing up, then running to the shooting spot. See [method Hunter.play_getting_ready].
 class GettingReadyState extends HunterState:
-	func physics_update(_delta: float) -> void:
-		if time_in_state >= hunter.getting_ready_duration:
-			transition_to(StateId.READY)
+	func enter() -> void:
+		# A method, not a lambda: a lambda capturing the state would be kept alive by the tween.
+		# If the animation is cut short (back to SITTING), the tween is killed and never finishes.
+		hunter.play_getting_ready().finished.connect(_on_animation_finished)
+
+	func _on_animation_finished() -> void:
+		transition_to(StateId.READY)
 
 
 ## Aiming. Shoots once the aim time is over.
