@@ -70,20 +70,38 @@ jobs:
           java-version: "17"
 
       - name: Set up Android SDK and Godot Android settings
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_ALIAS ANDROID_KEYSTORE_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing repository secret $name. See the README section on Android signing."
+              exit 1
+            fi
+          done
+
           sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
           yes | "$sdkmanager" --licenses > /dev/null || true
           "$sdkmanager" "platform-tools" "build-tools;35.0.1" "platforms;android-35" "cmdline-tools;latest"
 
-          # Debug keystore used to sign the APK (sideloadable build)
-          keystore="$RUNNER_TEMP/debug.keystore"
-          keytool -genkeypair -v \
-            -keystore "$keystore" \
-            -storepass android -keypass android \
-            -alias androiddebugkey \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
+          # Release keystore from repository secrets, so every release is signed with the same key
+          keystore="$RUNNER_TEMP/release.keystore"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          if ! keytool -list -keystore "$keystore" -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+              -alias "$ANDROID_KEYSTORE_ALIAS" > /dev/null; then
+            echo "::error::Keystore secret could not be opened with the given alias and password."
+            exit 1
+          fi
+
+          # Godot reads the release signing settings from these environment variables
+          {
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$keystore"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$ANDROID_KEYSTORE_ALIAS"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
+          } >> "$GITHUB_ENV"
 
           mkdir -p "$HOME/.config/godot"
           cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF
@@ -92,9 +110,6 @@ jobs:
           [resource]
           export/android/android_sdk_path = "$sdk"
           export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/debug_keystore = "$keystore"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
           EOF
           sed -i 's/^          //' "$HOME/.config/godot/editor_settings-4.7.tres"
 
@@ -106,7 +121,7 @@ jobs:
           mkdir -p exports/windows exports/linux exports/android exports/web dist
           godot --headless --path . --export-release "Windows Desktop" exports/windows/PJ2D.exe
           godot --headless --path . --export-release "Linux" exports/linux/PJ2D.x86_64
-          godot --headless --path . --export-debug "Android" exports/android/OneMoreNight.apk
+          godot --headless --path . --export-release "Android" exports/android/OneMoreNight.apk
           godot --headless --path . --export-release "Web" exports/web/index.html
           chmod +x exports/linux/PJ2D.x86_64
           (cd exports/windows && zip -qr ../../dist/OneMoreNight-windows-x86_64.zip .)
