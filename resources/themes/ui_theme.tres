@@ -1,6 +1,9 @@
 [gd_resource type="Theme" format=3 uid="uid://0dg3jfnxtwir"]
 
+[ext_resource type="FontVariation" path="res://resources/fonts/ZenKakuGothicNew-Black-Bold.tres" id="1_nlrje"]
 [ext_resource type="FontFile" uid="uid://deu53qwojuva5" path="res://assets/fonts/ZenKakuGothicNew-Black.ttf" id="1_uc1im"]
+[ext_resource type="FontVariation" path="res://resources/fonts/ZenKakuGothicNew-Black-BoldItalic.tres" id="2_301rc"]
+[ext_resource type="FontVariation" path="res://resources/fonts/ZenKakuGothicNew-Black-Italic.tres" id="3_be67o"]
 
 [sub_resource type="FontVariation" id="FontVariation_hsu2m"]
 base_font = ExtResource("1_uc1im")
@@ -10,3 +13,6 @@ variation_opentype = {
 
 [resource]
 default_font = SubResource("FontVariation_hsu2m")
+RichTextLabel/fonts/bold_font = ExtResource("1_nlrje")
+RichTextLabel/fonts/bold_italics_font = ExtResource("2_301rc")
+RichTextLabel/fonts/italics_font = ExtResource("3_be67o")

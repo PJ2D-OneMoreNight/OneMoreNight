@@ -25,7 +25,8 @@ const SPAWN_BODY_BLOOD_SPATTER_CHANCE: float = 0.3
 
 var _last_body_velocities: Dictionary[RigidBody2D, Vector2] = {}
 
-signal took_damage(damage_take: float)
+## [param resets_idle_timer] is [code]false[/code] for damage that does not mean the player moved.
+signal took_damage(damage_take: float, resets_idle_timer: bool)
 
 func _init() -> void:
 	grid_shape = [
@@ -115,9 +116,15 @@ func _set_body_collisions_enabled(enabled: bool) -> void:
 				child.set_deferred("disabled", not enabled)
 
 ## damage taken. [param source] is the object that caused the hit, used for the first-hit slow motion.
-func take_damage(damage: float, place: PlayerPart, damage_multiplier: float = 1.0, source: Object = null) -> void:
+func take_damage(
+	damage: float,
+	place: PlayerPart,
+	damage_multiplier: float = 1.0,
+	source: Object = null,
+	resets_idle_timer: bool = true
+) -> void:
 	register_hit(source)
-	_apply_damage(damage, place, INF, damage_multiplier)
+	_apply_damage(damage, place, INF, damage_multiplier, resets_idle_timer)
 
 ## Lets [SlowMotion] know [param source] hit the player, even when it deals no damage.
 func register_hit(source: Object) -> void:
@@ -128,7 +135,8 @@ func _apply_damage(
 	_damage: float,
 	_place: PlayerPart,
 	damage_limit: float,
-	damage_multiplier: float = 1.0
+	damage_multiplier: float = 1.0,
+	resets_idle_timer: bool = true
 ) -> void:
 	if _place.player != self:
 		push_warning("Player: trying to apply damage coming from part not belonging, ignoring...")
@@ -145,7 +153,7 @@ func _apply_damage(
 	if randf() < SPAWN_BODY_BLOOD_SPATTER_CHANCE:
 		_place.spawn_blood_spatter(randf() < 0.5)
 	_spawn_blood_spatter(_place)
-	took_damage.emit(damage_taken)
+	took_damage.emit(damage_taken, resets_idle_timer)
 
 func _spawn_blood_spatter(body_part: RigidBody2D) -> void:
 	var spatter: BloodSpatter = BloodManager.spawn_blood_spatter()

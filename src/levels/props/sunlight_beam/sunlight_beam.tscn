@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://bhxc8n16ey7yq"]
 
-[ext_resource type="Script" uid="uid://f7b1nktb317k" path="res://src/items/sunlight_beam/sunlight_beam.gd" id="1_afmng"]
+[ext_resource type="Script" uid="uid://f7b1nktb317k" path="res://src/levels/props/sunlight_beam/sunlight_beam.gd" id="1_afmng"]
 [ext_resource type="Texture2D" uid="uid://cw2x0wdebrnxq" path="res://assets/items/sunlight/trapdoor.png" id="3_4mwu2"]
 [ext_resource type="Texture2D" uid="uid://cuk8f8i2y2b5c" path="res://assets/items/sunlight/trapdoor_broken_left.png" id="3_8kyeg"]
 [ext_resource type="Texture2D" uid="uid://j6h2flyqjg06" path="res://assets/items/sunlight/sunlight_1.png" id="4_5g6im"]
 [ext_resource type="Texture2D" uid="uid://cvoqirb4clc8e" path="res://assets/items/sunlight/trapdoor_broken_right.png" id="4_b0f4i"]
-[ext_resource type="PackedScene" uid="uid://cmg4gxei1um58" path="res://src/items/sunlight_beam/sunlight.tscn" id="7_acu1o"]
+[ext_resource type="PackedScene" uid="uid://cmg4gxei1um58" path="res://src/levels/props/sunlight_beam/sunlight.tscn" id="7_acu1o"]
 [ext_resource type="Script" uid="uid://l2t8jpvmj8jw" path="res://src/items/item_part.gd" id="12_jcka0"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jcka0"]

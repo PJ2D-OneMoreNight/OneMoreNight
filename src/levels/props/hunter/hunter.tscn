@@ -1,0 +1,64 @@
+[gd_scene format=3 uid="uid://uqcyoivft2er"]
+
+[ext_resource type="Script" uid="uid://cvpckbviibjrj" path="res://src/levels/props/hunter/hunter.gd" id="1_k0i0x"]
+[ext_resource type="PackedScene" uid="uid://byxottx82f2ko" path="res://src/levels/props/hunter/thought_bubble.tscn" id="2_dl02y"]
+[ext_resource type="Texture2D" uid="uid://cvforislya7nt" path="res://assets/level/props/hunter_sitting.png" id="3_0etan"]
+[ext_resource type="Script" uid="uid://cfly3n817koxe" path="res://src/items/silver_mace/speed_trail.gd" id="4_trail"]
+
+[sub_resource type="Gradient" id="Gradient_trail"]
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1)
+
+[node name="Hunter" type="Node2D" unique_id=1020111747 groups=["props"]]
+script = ExtResource("1_k0i0x")
+get_up_stretch = Vector2(1, 1.2)
+get_up_duration = 0.75
+run_offset = Vector2(-192, 0)
+run_duration = 0.6
+thought_duration = 4.0
+thought_fade_duration = 0.5
+thought_pause = 3.0
+thought_origin = Vector2(0, 30)
+thought_spread = Vector2(30, 15)
+thought_slide = 18.0
+allowed_surfaces = 0
+can_rotate = false
+can_be_placed = false
+description = "Bertram Faust, once a strong vampire hunter, now reduced to a convenient meal for me. If you see this, you might just be cheating."
+
+[node name="ThoughtBubble" parent="." unique_id=1156540250 instance=ExtResource("2_dl02y")]
+
+[node name="SpeedTrailHead" type="Line2D" parent="." unique_id=17733749 node_paths=PackedStringArray("target")]
+width = 3.0
+gradient = SubResource("Gradient_trail")
+script = ExtResource("4_trail")
+target = NodePath("../Sprite2D/TrailHead")
+
+[node name="SpeedTrailBody" type="Line2D" parent="." unique_id=780817273 node_paths=PackedStringArray("target")]
+width = 3.0
+gradient = SubResource("Gradient_trail")
+script = ExtResource("4_trail")
+target = NodePath("../Sprite2D/TrailBody")
+
+[node name="SpeedTrailLegs" type="Line2D" parent="." unique_id=1292014953 node_paths=PackedStringArray("target")]
+width = 3.0
+gradient = SubResource("Gradient_trail")
+script = ExtResource("4_trail")
+target = NodePath("../Sprite2D/TrailLegs")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1928974338]
+position = Vector2(32, 192)
+scale = Vector2(0.096, 0.096)
+texture = ExtResource("3_0etan")
+offset = Vector2(0, -1000)
+
+[node name="TrailHead" type="Node2D" parent="Sprite2D" unique_id=1250629595]
+position = Vector2(300, -1750)
+
+[node name="TrailBody" type="Node2D" parent="Sprite2D" unique_id=375547601]
+position = Vector2(300, -1150)
+
+[node name="TrailLegs" type="Node2D" parent="Sprite2D" unique_id=2019793094]
+position = Vector2(300, -450)
+
+[node name="DaggerSpawn" type="Marker2D" parent="Sprite2D" unique_id=1584203917]
+position = Vector2(-273.01965, -1376.3606)
