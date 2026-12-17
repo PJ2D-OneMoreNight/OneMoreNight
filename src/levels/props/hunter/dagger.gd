@@ -6,7 +6,7 @@ class_name Dagger extends Area2D
 @onready var damage_timer: Timer = $DamageTimer
 
 const STAB_DAMAGE: float = 50
-const POISON_DAMAGE: float = 10
+const POISON_DAMAGE: float = 5
 
 signal lodged(target: Node2D)
 
