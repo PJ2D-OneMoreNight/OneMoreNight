@@ -32,14 +32,14 @@ const SECTIONS: Array = [
 	["Programming", ["Gonçalo Floro", "António Santos", "Gonçalo Oliveira"]],
 	["Music & Sound Design", ["Gonçalo Floro"]],
 	["Item Art & Animation", ["Duarte Olindo"]],
-	["Environment, Character & UI Art", ["Milena Faro"]],
-	["Fonts & Menu Art", ["Gonçalo Oliveira","Milena Faro"]],
+	["Environment and Character art", ["Milena Faro"]],
+	["UI and Menus", ["Gonçalo Oliveira","Milena Faro"]],
 	["Additional Art", ["António Santos", "Gonçalo Floro"]],
 ]
 ## Tools and resources made by others, shown after the team in a smaller size.
 const THIRD_PARTY_SECTIONS: Array = [
 	["Made With", ["Godot Engine", "Godot Rapier Physics by Fabrice Cipolla, Sp3ctralCat and Dragos Daian"]],
-	["Fonts", ["Bespoke Sans", "Zen Kaku Gothic New"]],
+	["Fonts", ["Zen Kaku Gothic New"]],
 ]
 
 @onready var roll: VBoxContainer = $Roll
