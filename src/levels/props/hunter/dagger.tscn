@@ -21,7 +21,3 @@ shape = SubResource("CapsuleShape2D_3hdqv")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1701646323]
 texture = ExtResource("1_3hdqv")
-
-[node name="DamageTimer" type="Timer" parent="." unique_id=274984581]
-
-[connection signal="timeout" from="DamageTimer" to="." method="_on_damage_timer_timeout"]

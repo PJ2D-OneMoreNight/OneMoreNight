@@ -14,6 +14,8 @@ var drag_offset: Vector2 = Vector2.ZERO
 var debug_velocity_overlay: Node2D = null
 var damage_taken: float = 0
 var total_damage_taken: float = 0
+## Multiplies all damage the player takes.
+var damage_taken_multiplier: float = 1.0
 
 const VELOCITY_ARROW_SCALE: float = 0.1
 const CRIT_MULTIPLIER: float = 0.5
@@ -87,6 +89,7 @@ func _on_activate() -> void:
 
 func _on_deactivate() -> void:
 	is_active = false
+	damage_taken_multiplier = 1.0
 	_release_dragged_body()
 	set_physics_process(false)
 	
@@ -136,6 +139,10 @@ func take_damage(
 	register_hit(source)
 	_apply_damage(damage, place, INF, damage_multiplier, resets_idle_timer)
 
+## Makes the player take [param amount] more damage per point of damage from now on.
+func increase_damage_taken_multiplier(amount: float) -> void:
+	damage_taken_multiplier += amount
+
 ## Lets [SlowMotion] know [param source] hit the player, even when it deals no damage.
 func register_hit(source: Object) -> void:
 	if is_active:
@@ -156,6 +163,7 @@ func _apply_damage(
 	if _place == head:
 		damage_to_apply *= 1.0 + CRIT_MULTIPLIER
 	var applied_damage: float = clampf(damage_to_apply * damage_multiplier, 0.0, damage_limit)
+	applied_damage *= damage_taken_multiplier
 	damage_taken += applied_damage
 	DamageManager.add_damage(applied_damage)
 	_show_damage_label(_place, applied_damage)
