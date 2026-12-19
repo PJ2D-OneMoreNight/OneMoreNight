@@ -69,6 +69,7 @@ func spawn_item() -> Item:
 		add_sibling(item)
 
 	item.deactivate()
+	item.set_orientation(item.default_rotation)
 	item_spawned.emit(item, item_scene, self)
 	return item
 
