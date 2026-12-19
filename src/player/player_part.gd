@@ -1,6 +1,14 @@
 class_name PlayerPart extends ItemPart
 
+## Speed (pixels per second) under which the part counts as idle.
+const IDLE_SPEED: float = 20.0
+
 @export var player: Player
+
+## Global positions at the last two physics frames, and the time between them.
+var _last_position: Vector2
+var _current_position: Vector2
+var _last_delta: float = 0.0
 
 func _ready() -> void:
 	if item and !player:
@@ -10,6 +18,20 @@ func _ready() -> void:
 	if !player:
 		push_warning("PlayerPart: %s does not have a player!" % name)
 	super._ready()
+	_last_position = global_position
+	_current_position = global_position
+
+func _physics_process(delta: float) -> void:
+	_last_position = _current_position
+	_current_position = global_position
+	_last_delta = delta
+
+## True if the part moved slower than [constant IDLE_SPEED] between the last two physics frames.
+## Dividing by the frame time keeps it the same when slow motion changes the physics tick rate.
+func is_idle() -> bool:
+	if _last_delta <= 0.0:
+		return true
+	return _current_position.distance_to(_last_position) / _last_delta < IDLE_SPEED
 
 func spawn_blood_spatter(cut: bool = false) -> void:
 	var visual := _get_random_visual()

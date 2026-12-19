@@ -107,6 +107,7 @@ func _place_starting_player() -> void:
 		return
 
 	starting_player.deactivate()
+	starting_player.set_placement_state(Item.PlacementState.PLACEABLE)
 	var placement := _find_starting_player_placement(starting_player)
 	if placement.is_empty():
 		push_error("Map: could not find a valid starting position for the player.")

@@ -50,7 +50,8 @@ func _ready() -> void:
 	rectangle.size = shape_size
 	collision.shape = rectangle
 	# Center the item inside item_container so rotation is around the item's center.
-	item.position = -shape_size * 0.5 / item.scale
+	# shape_size already includes item.scale, and item.position is in the container's space.
+	item.position = -shape_size * 0.5
 	item_container.position = Vector2.ZERO
 	collision.position = Vector2.ZERO
 
