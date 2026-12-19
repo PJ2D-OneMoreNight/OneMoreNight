@@ -1,9 +1,63 @@
 [gd_resource type="Theme" format=3 uid="uid://0dg3jfnxtwir"]
 
+[ext_resource type="Texture2D" uid="uid://c4i80giqlqrkg" path="res://assets/UI/menu_button.png" id="1_301rc"]
 [ext_resource type="FontVariation" path="res://resources/fonts/ZenKakuGothicNew-Black-Bold.tres" id="1_nlrje"]
 [ext_resource type="FontFile" uid="uid://deu53qwojuva5" path="res://assets/fonts/ZenKakuGothicNew-Black.ttf" id="1_uc1im"]
 [ext_resource type="FontVariation" path="res://resources/fonts/ZenKakuGothicNew-Black-BoldItalic.tres" id="2_301rc"]
 [ext_resource type="FontVariation" path="res://resources/fonts/ZenKakuGothicNew-Black-Italic.tres" id="3_be67o"]
+[ext_resource type="Texture2D" uid="uid://d1xmrvvk6al42" path="res://assets/UI/button_config.png" id="5_be67o"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_be67o"]
+load_path = "res://.godot/imported/menu_button.png-45c6edbe8228daaf3c7f438a7a2d4dcf.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_i1sty"]
+content_margin_bottom = 15.0
+texture = SubResource("CompressedTexture2D_be67o")
+texture_margin_left = 15.0
+texture_margin_top = 14.0
+texture_margin_right = 15.0
+texture_margin_bottom = 14.0
+modulate_color = Color(0.30323282, 0.30323282, 0.30323282, 1)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_301rc"]
+load_path = "res://.godot/imported/menu_button.png-45c6edbe8228daaf3c7f438a7a2d4dcf.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_be67o"]
+content_margin_bottom = 15.0
+texture = SubResource("CompressedTexture2D_301rc")
+texture_margin_left = 15.0
+texture_margin_top = 14.0
+texture_margin_right = 15.0
+texture_margin_bottom = 14.0
+modulate_color = Color(0.79624295, 0.796243, 0.7962429, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_j3pel"]
+content_margin_bottom = 15.0
+texture = ExtResource("1_301rc")
+texture_margin_left = 15.0
+texture_margin_top = 14.0
+texture_margin_right = 15.0
+texture_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_301rc"]
+content_margin_bottom = 15.0
+texture = ExtResource("1_301rc")
+texture_margin_left = 15.0
+texture_margin_top = 14.0
+texture_margin_right = 15.0
+texture_margin_bottom = 14.0
+modulate_color = Color(0.641934, 0.641934, 0.641934, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hover"]
+texture = ExtResource("5_be67o")
+modulate_color = Color(1.1189815, 1.1189815, 1.1189815, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_normal"]
+texture = ExtResource("5_be67o")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_pressed"]
+texture = ExtResource("5_be67o")
+modulate_color = Color(0.641934, 0.64193404, 0.64193386, 1)
 
 [sub_resource type="FontVariation" id="FontVariation_hsu2m"]
 base_font = ExtResource("1_uc1im")
@@ -13,6 +67,18 @@ variation_opentype = {
 
 [resource]
 default_font = SubResource("FontVariation_hsu2m")
+Button/colors/font_color = Color(0, 0, 0, 1)
+Button/colors/font_hover_color = Color(0, 0, 0, 1)
+Button/colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+Button/colors/font_pressed_color = Color(0, 0, 0, 1)
+Button/styles/disabled = SubResource("StyleBoxTexture_i1sty")
+Button/styles/hover = SubResource("StyleBoxTexture_be67o")
+Button/styles/normal = SubResource("StyleBoxTexture_j3pel")
+Button/styles/pressed = SubResource("StyleBoxTexture_301rc")
 RichTextLabel/fonts/bold_font = ExtResource("1_nlrje")
 RichTextLabel/fonts/bold_italics_font = ExtResource("2_301rc")
 RichTextLabel/fonts/italics_font = ExtResource("3_be67o")
+SettingsButton/base_type = &"Button"
+SettingsButton/styles/hover = SubResource("StyleBoxTexture_hover")
+SettingsButton/styles/normal = SubResource("StyleBoxTexture_normal")
+SettingsButton/styles/pressed = SubResource("StyleBoxTexture_pressed")
