@@ -69,6 +69,16 @@ func get_body_parts() -> Array[PlayerPart]:
 			res.append(child)
 	return res
 
+## True if every body part has stopped moving.
+func is_idle() -> bool:
+	var parts := get_body_parts()
+	if parts.is_empty():
+		return false
+	for body_part in parts:
+		if not body_part.is_idle():
+			return false
+	return true
+
 func _on_activate() -> void:
 	is_active = false
 	z_index = 100
