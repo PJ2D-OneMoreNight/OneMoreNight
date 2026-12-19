@@ -8,7 +8,6 @@ const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu/main_menu.tscn"
 const PLAYER_IDLE_TIMEOUT: float = 5.0
 ## Seconds the level advance menu shows the first level before zooming into it. A click skips it.
 const FIRST_LEVEL_ZOOM_DELAY: float = 2.0
-const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
 const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 
 ## Camera shake presets: maximum offset in pixels and duration in seconds.
@@ -835,7 +834,7 @@ func _update_player_idle_timer(delta: float) -> void:
 		return
 
 	var player := _get_running_player()
-	if not is_instance_valid(player) or not _is_player_stationary(player):
+	if not is_instance_valid(player) or not player.is_idle():
 		player_idle_time = 0.0
 		return
 
@@ -862,19 +861,6 @@ func _get_map_player() -> Player:
 		if item is Player and is_instance_valid(item):
 			return item as Player
 	return null
-
-## Determines if all parts of the player's ragdoll are moving slower than the idle speed threshold.
-func _is_player_stationary(player: Player) -> bool:
-	var body_parts := player.get_body_parts()
-	if body_parts.is_empty():
-		return false
-	for body_part in body_parts:
-		if (
-			absf(body_part.linear_velocity.x) >= PLAYER_IDLE_LINEAR_SPEED
-			or absf(body_part.linear_velocity.y) >= PLAYER_IDLE_LINEAR_SPEED
-		):
-			return false
-	return true
 
 func _handle_player_idle_timeout() -> void:
 	idle_timeout_in_progress = true

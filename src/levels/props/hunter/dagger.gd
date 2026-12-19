@@ -2,11 +2,11 @@ class_name Dagger extends Area2D
 ## Dagger thrown by the [Hunter]. Flies in a straight line at a constant speed. When it hits a
 ## body it keeps going for [member lodge_delay] seconds, sinking into it, then stops and becomes
 ## a child of that body, so it follows it from then on.
-
-@onready var damage_timer: Timer = $DamageTimer
+## A dagger that hits the player also makes them take more damage from everything for the rest of the run.
 
 const STAB_DAMAGE: float = 50
-const POISON_DAMAGE: float = 5
+## Added to the player's damage taken multiplier by each dagger that hits them.
+const DAMAGE_TAKEN_BONUS: float = 0.1
 
 signal lodged(target: Node2D)
 
@@ -61,7 +61,7 @@ func _on_body_entered(body: Node2D) -> void:
 	
 	var player: Player = (body as PlayerPart).player
 	player.take_damage(STAB_DAMAGE, body, 1, self, false)
-	damage_timer.start()
+	player.increase_damage_taken_multiplier(DAMAGE_TAKEN_BONUS)
 
 func _lodge() -> void:
 	_lodged = true
@@ -75,13 +75,3 @@ func _attach() -> void:
 	if is_instance_valid(_target) and _target.is_inside_tree():
 		reparent(_target, true)
 	lodged.emit(_target if is_instance_valid(_target) else null)
-
-
-func _on_damage_timer_timeout() -> void:
-	# Inflict poison damage
-	if !is_instance_valid(_target) or _target is not PlayerPart:
-		damage_timer.stop()
-		return
-	
-	var player: Player = (_target as PlayerPart).player
-	player.take_damage(POISON_DAMAGE, _target, 1, self, false)

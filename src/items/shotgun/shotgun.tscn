@@ -21,6 +21,7 @@ size = Vector2(42, 35)
 
 [node name="Shotgun" type="Node2D" unique_id=330225905]
 script = ExtResource("1_ajxw4")
+default_rotation = 90
 max_durability = 5
 icon_texture = ExtResource("2_5qpnv")
 multiplier_reduction = 0.2
