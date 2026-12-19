@@ -26,6 +26,9 @@ func _ready() -> void:
 	quit_button.pressed.connect(_quit_game)
 
 	settings_overlay.closed.connect(settings_overlay.hide)
+	
+	if OS.get_name() in ["Android", "iOS", "Web"]:
+		quit_button.hide()
 
 
 func _unhandled_input(event: InputEvent) -> void:
