@@ -13,9 +13,10 @@ class_name Hunter extends Item
 ## [b]GETTING_READY[/b] thinks [constant START_THOUGHT], stands up with a little bounce, then
 ## dashes to the shooting spot ([member run_offset]) leaving speed trails, then moves to
 ## [b]READY[/b].
-## [b]SHOOTING[/b] throws a [Dagger], lasts a fixed time, then moves back to [b]READY[/b].
-## [b]READY[/b] aims for [member aim_duration], then shoots. Once all [member ammunition] is
-## thrown, it moves to [b]END[/b] instead.
+## [b]SHOOTING[/b] plays the throw (see [method play_throw]), letting go of a [Dagger] halfway,
+## then moves back to [b]READY[/b] once the arm is back at rest.
+## [b]READY[/b] aims for [member aim_duration], cocking the arm meanwhile, then shoots. Once all
+## [member ammunition] is thrown, it moves to [b]END[/b] instead.
 ## [b]END[/b] thinks [constant NO_AMMO_THOUGHT] and does nothing more.
 ## Deactivating the prop sends it back to [b]SITTING[/b].
 
@@ -39,6 +40,8 @@ const TRANSITIONS: Dictionary[StateId, Array] = {
 const SITTING_TEXTURE: Texture2D = preload("res://assets/level/props/hunter_sitting.png")
 const STANDING_TEXTURE: Texture2D = preload("res://assets/level/props/hunter.png")
 const DAGGER_SCENE: PackedScene = preload("res://src/levels/props/hunter/dagger.tscn")
+const FOREARM_CLOSED_TEXTURE: Texture2D = preload("res://assets/level/props/hunter_forearm_closed.png")
+const FOREARM_OPEN_TEXTURE: Texture2D = preload("res://assets/level/props/hunter_forearm_open.png")
 
 ## Shown at random, one at a time, while [b]SITTING[/b].
 const THOUGHTS: Array[String] = [
@@ -54,10 +57,8 @@ const NO_AMMO_THOUGHT: String = "Damn, I'm out"
 signal state_changed(from: StateId, to: StateId)
 signal shot_fired
 
-## Seconds spent aiming in [b]READY[/b] before each shot.
+## Seconds spent aiming in [b]READY[/b] before each shot. The arm cocks over this whole time.
 @export var aim_duration: float = 1.5
-## Seconds the shot lasts (recoil, reload) before going back to [b]READY[/b].
-@export var shoot_duration: float = 0.5
 ## Daggers thrown per run. Refilled when the prop is deactivated.
 @export var ammunition: int = 4
 
@@ -71,6 +72,27 @@ signal shot_fired
 @export var run_offset: Vector2 = Vector2(-128.0, 0.0)
 ## Seconds the run to the shooting spot takes.
 @export var run_duration: float = 0.25
+
+@export_group("Throw")
+## Rotations are in degrees. At 0 the arm (and the forearm, relative to the arm) points left,
+## and they grow clockwise.
+## Arm rotation at rest, hanging down. Also where it goes back to after each throw.
+@export var arm_rest_angle: float = -90.0
+## Arm rotation once cocked, at the end of [b]READY[/b].
+@export var arm_cocked_angle: float = 85.0
+## Forearm rotation once cocked. It keeps it through the wind up.
+@export var forearm_cocked_angle: float = 109.0
+## Arm rotation at the end of the wind up, the first part of the throw.
+@export var arm_windup_angle: float = 46.0
+## Seconds the wind up takes.
+@export var windup_duration: float = 0.08
+## Seconds the swing takes, from the wind up to the arm pointing where the dagger flies, with the
+## forearm straight. The dagger leaves the hand when it ends.
+@export var swing_duration: float = 0.07
+## Seconds the arm stays stretched out, hand open, after letting go.
+@export var follow_through_duration: float = 0.12
+## Seconds the arm takes to go back to rest.
+@export var recover_duration: float = 0.3
 
 @export_group("Thoughts")
 ## Seconds each thought stays on screen, sliding left to right.
@@ -91,6 +113,10 @@ signal shot_fired
 @onready var sprite: Sprite2D = $Sprite2D
 ## Where daggers are thrown from. A child of the sprite, so it follows the run.
 @onready var dagger_spawn: Marker2D = $Sprite2D/DaggerSpawn
+## Rotates around the shoulder. A child of the sprite, so it follows the bounce and the run.
+@onready var arm: Node2D = $Sprite2D/Arm
+## Rotates around the elbow.
+@onready var forearm: Sprite2D = $Sprite2D/Arm/Forearm
 ## Where the sprite sits, as set in the scene.
 @onready var _sprite_home: Vector2 = sprite.position
 @onready var _sprite_scale: Vector2 = sprite.scale
@@ -98,6 +124,7 @@ signal shot_fired
 var state_machine: StateMachine
 var _thought_tween: Tween
 var _sprite_tween: Tween
+var _arm_tween: Tween
 var _last_thought: String = ""
 ## Daggers thrown since the last deactivation, freed on the next one.
 var _daggers: Array[Dagger] = []
@@ -144,18 +171,19 @@ func get_state() -> StateId:
 func has_ammo() -> bool:
 	return ammo_left > 0
 
-## Throws one dagger. Called by [ShootingState] when it starts.
-func shoot() -> void:
+## Where a dagger thrown now would fly: towards the player, or straight left without one.
+func aim_direction() -> Vector2:
+	if is_instance_valid(player):
+		return player.get_current_global_position() - dagger_spawn.global_position
+	return Vector2.LEFT
+
+## Throws one dagger towards [param direction]. Called by [method play_throw] when the arm lets go.
+func shoot(direction: Vector2) -> void:
 	ammo_left -= 1
 	var dagger: Dagger = DAGGER_SCENE.instantiate()
 	# Not a child of the hunter: once thrown, the dagger must not follow it.
 	get_parent().add_child(dagger)
 	dagger.global_position = dagger_spawn.global_position
-	var direction: Vector2
-	if is_instance_valid(player):
-		direction = player.get_current_global_position() - dagger_spawn.global_position
-	else:
-		direction = Vector2.LEFT
 	dagger.launch(direction)
 	_daggers = _daggers.filter(func(d) -> bool: return is_instance_valid(d))
 	_daggers.append(dagger)
@@ -169,8 +197,13 @@ func _clear_daggers() -> void:
 
 ## Switches the sprite between the sitting and the standing texture.
 ## Sitting also puts the sprite back where it sits and stops any getting ready animation.
+## The arm only shows while standing, and either way goes back to rest.
 func set_standing(standing: bool) -> void:
 	sprite.texture = STANDING_TEXTURE if standing else SITTING_TEXTURE
+	arm.visible = standing
+	_kill_arm_tween()
+	_set_arm_pose(deg_to_rad(arm_rest_angle), 0.0)
+	_set_hand_open(false)
 	if not standing:
 		_kill_sprite_tween()
 		_set_trails_emitting(false)
@@ -193,6 +226,58 @@ func play_getting_ready() -> Tween:
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_sprite_tween.tween_callback(_set_trails_emitting.bind(false))
 	return _sprite_tween
+
+## Cocks the arm, from wherever it is, over [member aim_duration]. Played by [b]READY[/b].
+func play_cock() -> void:
+	_kill_arm_tween()
+	_arm_tween = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_arm_tween.tween_property(arm, "rotation", deg_to_rad(arm_cocked_angle), aim_duration)
+	_arm_tween.tween_property(forearm, "rotation", deg_to_rad(forearm_cocked_angle), aim_duration)
+
+## Plays the throw: a quick wind up, a swing that ends with the arm pointing where the dagger
+## flies, the dagger let go with the hand opening, a short follow through, then back to rest.
+## Its [signal Tween.finished] marks the end of [b]SHOOTING[/b].
+func play_throw() -> Tween:
+	# Aimed once, before the swing, so the arm ends up pointing exactly where the dagger flies.
+	var direction := aim_direction()
+	var windup := deg_to_rad(arm_windup_angle)
+	# At rotation 0 the arm points left, so it points along direction at direction.angle() - PI,
+	# measured in the sprite's frame. Taken as the closest turn from the wind up.
+	var release := windup + angle_difference(windup, direction.angle() - PI - sprite.global_rotation)
+	var rest := deg_to_rad(arm_rest_angle)
+
+	_kill_arm_tween()
+	_arm_tween = create_tween()
+	_arm_tween.tween_property(arm, "rotation", windup, windup_duration) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_arm_tween.parallel().tween_property(forearm, "rotation", deg_to_rad(forearm_cocked_angle), windup_duration) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# Speeds up into the release, like a real throw.
+	_arm_tween.tween_property(arm, "rotation", release, swing_duration) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_arm_tween.parallel().tween_property(forearm, "rotation", 0.0, swing_duration) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_arm_tween.tween_callback(_set_hand_open.bind(true))
+	_arm_tween.tween_callback(shoot.bind(direction))
+	_arm_tween.tween_interval(follow_through_duration)
+	# Closest turn back to rest, then snapped to the exact rest value (same angle, no visible jump)
+	# so the next cock always starts from it.
+	_arm_tween.tween_property(arm, "rotation", release + angle_difference(release, rest), recover_duration) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_arm_tween.tween_callback(_set_arm_pose.bind(rest, 0.0))
+	_arm_tween.tween_callback(_set_hand_open.bind(false))
+	return _arm_tween
+
+func _set_arm_pose(arm_rotation: float, forearm_rotation: float) -> void:
+	arm.rotation = arm_rotation
+	forearm.rotation = forearm_rotation
+
+func _set_hand_open(open: bool) -> void:
+	forearm.texture = FOREARM_OPEN_TEXTURE if open else FOREARM_CLOSED_TEXTURE
+
+func _kill_arm_tween() -> void:
+	if _arm_tween != null and _arm_tween.is_valid():
+		_arm_tween.kill()
 
 ## Speed trails only record while running. The points already there fade out on their own.
 func _set_trails_emitting(value: bool) -> void:
@@ -366,8 +451,12 @@ class GettingReadyState extends HunterState:
 		transition_to(StateId.READY)
 
 
-## Aiming. Shoots once the aim time is over, or gives up when out of daggers.
+## Aiming, cocking the arm. Shoots once the aim time is over, or gives up when out of daggers.
 class ReadyState extends HunterState:
+	func enter() -> void:
+		if hunter.has_ammo():
+			hunter.play_cock()
+
 	func physics_update(_delta: float) -> void:
 		if not hunter.has_ammo():
 			transition_to(StateId.END)
@@ -375,14 +464,15 @@ class ReadyState extends HunterState:
 			transition_to(StateId.SHOOTING)
 
 
-## Fires on entering, then waits for the shot to end.
+## Plays the throw, which lets the dagger go, and leaves once the arm is back at rest.
+## See [method Hunter.play_throw].
 class ShootingState extends HunterState:
 	func enter() -> void:
-		hunter.shoot()
+		# A method, not a lambda, for the same reason as in GettingReadyState.
+		hunter.play_throw().finished.connect(_on_animation_finished)
 
-	func physics_update(_delta: float) -> void:
-		if time_in_state >= hunter.shoot_duration:
-			transition_to(StateId.READY)
+	func _on_animation_finished() -> void:
+		transition_to(StateId.READY)
 
 
 ## Out of daggers. Says so once, then stays here until deactivated.

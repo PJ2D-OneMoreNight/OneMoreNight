@@ -3,7 +3,9 @@
 [ext_resource type="Script" uid="uid://cvpckbviibjrj" path="res://src/levels/props/hunter/hunter.gd" id="1_k0i0x"]
 [ext_resource type="PackedScene" uid="uid://byxottx82f2ko" path="res://src/levels/props/hunter/thought_bubble.tscn" id="2_dl02y"]
 [ext_resource type="Texture2D" uid="uid://cvforislya7nt" path="res://assets/level/props/hunter_sitting.png" id="3_0etan"]
+[ext_resource type="Texture2D" uid="uid://csk3xgx3w6efi" path="res://assets/level/props/hunter_arm.png" id="4_2hnrn"]
 [ext_resource type="Script" uid="uid://cfly3n817koxe" path="res://src/items/silver_mace/speed_trail.gd" id="4_trail"]
+[ext_resource type="Texture2D" uid="uid://bfme5xfy53r6x" path="res://assets/level/props/hunter_forearm_closed.png" id="5_whd1s"]
 
 [sub_resource type="Gradient" id="Gradient_trail"]
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1)
@@ -62,3 +64,22 @@ position = Vector2(300, -450)
 
 [node name="DaggerSpawn" type="Marker2D" parent="Sprite2D" unique_id=1584203917]
 position = Vector2(-273.01965, -1376.3606)
+
+[node name="Arm" type="Node2D" parent="Sprite2D" unique_id=598003526]
+show_behind_parent = true
+position = Vector2(208.38792, -1435.413)
+rotation = -1.5707964
+scale = Vector2(10.416667, 10.416667)
+metadata/_edit_group_ = true
+
+[node name="Forearm" type="Sprite2D" parent="Sprite2D/Arm" unique_id=530908813]
+position = Vector2(-32.47, 0)
+scale = Vector2(0.13, 0.13)
+texture = ExtResource("5_whd1s")
+offset = Vector2(0, 18.195)
+
+[node name="Arm" type="Sprite2D" parent="Sprite2D/Arm" unique_id=734017118]
+position = Vector2(-32.47, 0)
+scale = Vector2(0.13, 0.13)
+texture = ExtResource("4_2hnrn")
+offset = Vector2(0, 18.195)
