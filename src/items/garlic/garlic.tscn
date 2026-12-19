@@ -2,12 +2,16 @@
 
 [ext_resource type="Script" uid="uid://6fp71w0xuto7" path="res://src/items/garlic/garlic.gd" id="2"]
 [ext_resource type="Texture2D" uid="uid://cyevjkw3cn3si" path="res://assets/items/explosion_animation/explosion_animation.png" id="2_46qfr"]
+[ext_resource type="Material" uid="uid://b1530hrm7yr0n" path="res://resources/materials/smoke_ball.tres" id="2_cefeg"]
 [ext_resource type="Texture2D" uid="uid://bgkalwd8lg0xf" path="res://assets/items/garlic_bomb/frame0000.png" id="3_frame0000"]
+[ext_resource type="Material" uid="uid://bheuf3wib4ls8" path="res://resources/particles/garlic_smoke_particle.tres" id="4_d24q5"]
 [ext_resource type="Texture2D" uid="uid://b3375hh7wkavv" path="res://assets/items/garlic_bomb/frame0001.png" id="4_frame0001"]
 [ext_resource type="Texture2D" uid="uid://c4kr0cu8dgorx" path="res://assets/items/garlic_bomb/frame0002.png" id="5_frame0002"]
 [ext_resource type="Texture2D" uid="uid://cu1n6c45cgh4d" path="res://assets/items/garlic_bomb/frame0003.png" id="6_frame0003"]
 [ext_resource type="Texture2D" uid="uid://bqmq6bydjys78" path="res://assets/items/garlic_bomb/frame0004.png" id="7_frame0004"]
 [ext_resource type="Texture2D" uid="uid://cn7olkxetm1es" path="res://assets/items/garlic_bomb/frame0005.png" id="8_frame0005"]
+[ext_resource type="AudioStream" uid="uid://c037x7ssca1fy" path="res://assets/sound_effects/garlic.wav" id="9_garlic"]
+[ext_resource type="Texture2D" uid="uid://dkdr5si3eshlq" path="res://resources/textures/smoke_noise_texture.tres" id="10_taymx"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_explosion"]
 animations = [{
@@ -49,11 +53,23 @@ radius = 22.0
 [node name="Garlic" type="Node2D" unique_id=927169481]
 script = ExtResource("2")
 max_durability = 1
+multiplier_reduction = 0.05
+description = "A bomb made from garlic. They are the hunters' favourites, even though I can brush them off easily."
+rope_point = Vector2(34, 22)
 
 [node name="Explosion" type="Sprite2D" parent="." unique_id=58736815]
+modulate = Color(0.13249153, 0.3883761, 0.11473658, 1)
 position = Vector2(34.5, 34.5)
 scale = Vector2(1e-05, 1e-05)
 texture = ExtResource("2_46qfr")
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="." unique_id=1422883402]
+material = ExtResource("2_cefeg")
+position = Vector2(33, 17)
+amount = 6
+texture = ExtResource("10_taymx")
+lifetime = 1.3
+process_material = ExtResource("4_d24q5")
 
 [node name="Icon" type="AnimatedSprite2D" parent="." unique_id=1947734210]
 position = Vector2(34.5, 34.5)
@@ -62,6 +78,7 @@ sprite_frames = SubResource("SpriteFrames_explosion")
 animation = &"idle"
 
 [node name="TriggerArea" type="Area2D" parent="." unique_id=1286530451]
+visible = false
 position = Vector2(32, 32)
 collision_layer = 4
 monitoring = false
@@ -69,6 +86,10 @@ monitoring = false
 [node name="CollisionShape2D" type="CollisionShape2D" parent="TriggerArea" unique_id=360438115]
 position = Vector2(2, 0)
 shape = SubResource("CircleShape2D_osmcb")
+
+[node name="ExplosionAudio" type="AudioStreamPlayer2D" parent="." unique_id=282482021]
+stream = ExtResource("9_garlic")
+bus = &"sfx_garlic"
 
 [connection signal="broken" from="." to="." method="_on_broken"]
 [connection signal="body_entered" from="TriggerArea" to="." method="_on_body_entered"]

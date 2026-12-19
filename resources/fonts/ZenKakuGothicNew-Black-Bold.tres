@@ -1,0 +1,7 @@
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" uid="uid://deu53qwojuva5" path="res://assets/fonts/ZenKakuGothicNew-Black.ttf" id="1_black"]
+
+[resource]
+base_font = ExtResource("1_black")
+variation_embolden = 0.6

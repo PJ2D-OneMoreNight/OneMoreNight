@@ -1,41 +1,77 @@
 [gd_scene format=3 uid="uid://dn7wtamlc06ry"]
 
 [ext_resource type="Script" uid="uid://o3eerf8gb2xj" path="res://src/items/crucifix/crucifix.gd" id="1_0a16a"]
-[ext_resource type="Texture2D" uid="uid://ctuhbia5qq1op" path="res://assets/items/sketches/crucifix.png" id="2_byug4"]
+[ext_resource type="Texture2D" uid="uid://bybaj112diacf" path="res://assets/items/crucifix/crucifix_barrier.png" id="3_hsatc"]
+[ext_resource type="Shader" uid="uid://yi1syo5ry1xs" path="res://resources/shaders/crucifix_aura.gdshader" id="3_pr8v4"]
+[ext_resource type="Texture2D" uid="uid://dyhxvy0v8viqk" path="res://assets/items/crucifix/crucifix.png" id="4_pr8v4"]
+[ext_resource type="AudioStream" uid="uid://5gxluvrfq64t" path="res://assets/sound_effects/crucifix.wav" id="5_crucifix"]
 
-[sub_resource type="Gradient" id="Gradient_byug4"]
-offsets = PackedFloat32Array(1)
-colors = PackedColorArray(1, 1, 1, 0.64705884)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ucyep"]
+shader = ExtResource("3_pr8v4")
+shader_parameter/copies = 2
+shader_parameter/min_scale = 0.8500000396764801
+shader_parameter/speed = 0.6
+shader_parameter/pivot = Vector2(0.5, 0.5)
+shader_parameter/twist = 0.0
+shader_parameter/depth_tint = Color(2.427556, 2.427556, 2.427556, 1)
+shader_parameter/fade_edges = true
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_byug4"]
-gradient = SubResource("Gradient_byug4")
+[sub_resource type="RectangleShape2D" id="CrucifixVerticalShape"]
+size = Vector2(13, 83)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_crucifix"]
-size = Vector2(70, 79)
+[sub_resource type="RectangleShape2D" id="CrucifixHorizontalShape"]
+size = Vector2(55, 13)
+
+[sub_resource type="CircleShape2D" id="PlayerTriggerShape"]
+radius = 60.033325
 
 [node name="Crucifix" type="Node2D" unique_id=105349691]
 script = ExtResource("1_0a16a")
-icon_texture = ExtResource("2_byug4")
+max_durability = 10
+icon_texture = ExtResource("4_pr8v4")
+multiplier_reduction = 0.3
 can_rotate = false
+description = "A holy crucifix forged from steel and adorned in blood. It is said to repel wicked beings, but I'm not [i]that[/i] bad."
+rope_point = Vector2(83, 52)
 metadata/_edit_horizontal_guides_ = [160.0]
 metadata/_edit_vertical_guides_ = [160.0]
 
 [node name="background" type="Sprite2D" parent="." unique_id=1281251647]
-position = Vector2(46.615, 39.835)
-scale = Vector2(0.267, 77.65)
-texture = SubResource("GradientTexture1D_byug4")
-centered = false
+modulate = Color(1, 1, 1, 0.35)
+material = SubResource("ShaderMaterial_ucyep")
+position = Vector2(78, 86)
+scale = Vector2(0.189, 0.189)
+texture = ExtResource("3_hsatc")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=449173926]
 position = Vector2(80.615, 78.825)
-scale = Vector2(0.105, 0.105)
-texture = ExtResource("2_byug4")
+scale = Vector2(0.094, 0.094)
+texture = ExtResource("4_pr8v4")
 offset = Vector2(37, 35)
 
-[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=1807861342]
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=1807861342 groups=["walls"]]
 collision_layer = 0
-collision_mask = 0
+collision_mask = 12
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=1807861343]
-position = Vector2(81, 78.5)
-shape = SubResource("RectangleShape2D_crucifix")
+[node name="VerticalCollision" type="CollisionShape2D" parent="StaticBody2D" unique_id=2110354331]
+position = Vector2(82.5, 81.5)
+shape = SubResource("CrucifixVerticalShape")
+
+[node name="HorizontalCollision" type="CollisionShape2D" parent="StaticBody2D" unique_id=621560065]
+position = Vector2(82.5, 65.5)
+shape = SubResource("CrucifixHorizontalShape")
+
+[node name="TriggerArea" type="Area2D" parent="." unique_id=250442019]
+collision_layer = 0
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TriggerArea" unique_id=1374138178]
+position = Vector2(82, 81)
+shape = SubResource("PlayerTriggerShape")
+
+[node name="CrucifixAudio" type="AudioStreamPlayer2D" parent="." unique_id=1415115241]
+stream = ExtResource("5_crucifix")
+bus = &"sfx_crucifix"
+
+[connection signal="broken" from="." to="." method="_on_broken"]
+[connection signal="body_entered" from="TriggerArea" to="." method="_on_trigger_area_body_entered"]

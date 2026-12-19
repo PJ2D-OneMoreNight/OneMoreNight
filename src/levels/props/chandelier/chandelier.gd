@@ -14,6 +14,8 @@ const GLASS_PARTICLES = preload("res://src/levels/props/chandelier/glass_particl
 @onready var lights_joint: PinJoint2D = $LightsJoint
 @onready var lights_collision: CollisionShape2D = $Lights/CollisionShape2D
 @onready var cooldown_timer: Timer = $CooldownTimer
+@onready var glass_shattering_audio: AudioStreamPlayer2D = $GlassShatteringAudio
+@onready var metal_hit_audio: AudioStreamPlayer2D = $MetalHitAudio
 
 var can_take_hit: bool = false
 
@@ -43,6 +45,7 @@ func lose_durability(amount: int = 1, _show_bar: bool = true) -> int:
 	return res
 
 func _on_broken() -> void:
+	SFX_PITCH.play_sfx_2d(glass_shattering_audio)
 	lights_sprite.texture = CHANDELIER_BROKEN_SPRITE
 	lights_collision.shape = CHANDELIER_LIGHTS_COLLISION_BROKEN
 	lights.collision_mask = 7
@@ -64,3 +67,7 @@ func _on_broken() -> void:
 
 func _on_cooldown_timer_timeout() -> void:
 	can_take_hit = true
+
+func _on_metal_body_entered(_body: Node) -> void:
+	if active and not metal_hit_audio.playing:
+		SFX_PITCH.play_sfx_2d(metal_hit_audio)

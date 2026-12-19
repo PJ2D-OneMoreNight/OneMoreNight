@@ -1,0 +1,145 @@
+name: Create release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_name:
+        description: Release name shown on GitHub
+        required: true
+        type: string
+      release_tag:
+        description: Release tag, for example v1.0.0
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Export and publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.7
+        run: |
+          curl --fail --location --retry 3 \
+            https://github.com/godotengine/godot/releases/download/4.7-stable/Godot_v4.7-stable_linux.x86_64.zip \
+            --output "$RUNNER_TEMP/godot.zip"
+          curl --fail --location --retry 3 \
+            https://github.com/godotengine/godot/releases/download/4.7-stable/Godot_v4.7-stable_export_templates.tpz \
+            --output "$RUNNER_TEMP/export_templates.tpz"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.7-stable_linux.x86_64"
+          ln -s "$RUNNER_TEMP/godot/Godot_v4.7-stable_linux.x86_64" "$RUNNER_TEMP/godot/godot"
+          "$RUNNER_TEMP/godot/godot" --version
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.7.stable"
+          mkdir -p "$RUNNER_TEMP/export_templates"
+          unzip -q "$RUNNER_TEMP/export_templates.tpz" -d "$RUNNER_TEMP/export_templates"
+          cp -a "$RUNNER_TEMP/export_templates/templates/." \
+            "$HOME/.local/share/godot/export_templates/4.7.stable/"
+
+      - name: Install Godot Rapier 2D
+        run: |
+          curl --fail --location --retry 3 \
+            https://github.com/appsinacup/godot-rapier-physics/releases/download/v0.36.1/godot-rapier-2d-single.zip \
+            --output "$RUNNER_TEMP/godot-rapier-2d.zip"
+          echo "2fbe3bf3a4a528c9b9b845a9511a1e51415030f06e335f93d1ae93ce5ae5d870  $RUNNER_TEMP/godot-rapier-2d.zip" \
+            | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/godot-rapier-2d"
+          unzip -q "$RUNNER_TEMP/godot-rapier-2d.zip" -d "$RUNNER_TEMP/godot-rapier-2d"
+          extension="$(find "$RUNNER_TEMP/godot-rapier-2d" -type f -name '*.gdextension' -print -quit)"
+          if [ -z "$extension" ]; then
+            echo "::error::The Godot Rapier archive does not contain a GDExtension."
+            exit 1
+          fi
+          mkdir -p addons/godot-rapier2d
+          cp -a "$(dirname "$extension")/." addons/godot-rapier2d/
+
+      - name: Set up Java for Android export
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK and Godot Android settings
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_ALIAS ANDROID_KEYSTORE_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing repository secret $name. See the README section on Android signing."
+              exit 1
+            fi
+          done
+
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null || true
+          "$sdkmanager" "platform-tools" "build-tools;35.0.1" "platforms;android-35" "cmdline-tools;latest"
+
+          # Release keystore from repository secrets, so every release is signed with the same key
+          keystore="$RUNNER_TEMP/release.keystore"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          if ! keytool -list -keystore "$keystore" -storepass "$ANDROID_KEYSTORE_PASSWORD" \
+              -alias "$ANDROID_KEYSTORE_ALIAS" > /dev/null; then
+            echo "::error::Keystore secret could not be opened with the given alias and password."
+            exit 1
+          fi
+
+          # Godot reads the release signing settings from these environment variables
+          {
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$keystore"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$ANDROID_KEYSTORE_ALIAS"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$sdk"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+          sed -i 's/^          //' "$HOME/.config/godot/editor_settings-4.7.tres"
+
+      - name: Import project resources
+        run: godot --headless --editor --path . --import
+
+      - name: Export Windows, Linux, Android and Web builds
+        run: |
+          mkdir -p exports/windows exports/linux exports/android exports/web dist
+          godot --headless --path . --export-release "Windows Desktop" exports/windows/PJ2D.exe
+          godot --headless --path . --export-release "Linux" exports/linux/PJ2D.x86_64
+          godot --headless --path . --export-release "Android" exports/android/OneMoreNight.apk
+          godot --headless --path . --export-release "Web" exports/web/index.html
+          chmod +x exports/linux/PJ2D.x86_64
+          (cd exports/windows && zip -qr ../../dist/OneMoreNight-windows-x86_64.zip .)
+          (cd exports/linux && zip -qr ../../dist/OneMoreNight-linux-x86_64.zip .)
+          cp exports/android/OneMoreNight.apk dist/OneMoreNight-android-arm64.apk
+          (cd exports/web && zip -qr ../../dist/OneMoreNight-web.zip .)
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_NAME: ${{ inputs.release_name }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release create "$RELEASE_TAG" \
+            --title "$RELEASE_NAME" \
+            --target "$GITHUB_SHA" \
+            --generate-notes \
+            dist/OneMoreNight-windows-x86_64.zip \
+            dist/OneMoreNight-linux-x86_64.zip \
+            dist/OneMoreNight-android-arm64.apk \
+            dist/OneMoreNight-web.zip

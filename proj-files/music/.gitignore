@@ -1,4 +1,7 @@
 # for reaper
-*/Backups
-*/Media
-*/peaks
+**/Backups
+**/Media
+**/peaks
+**/.mscbackup
+# raw stems and exports of the level theme (too big for the repo)
+level_theme/files/

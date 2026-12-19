@@ -4,12 +4,14 @@
 [ext_resource type="Script" uid="uid://dgbhu48uc45y4" path="res://src/levels/props/chandelier/chandelier.gd" id="2_chandelier"]
 [ext_resource type="Script" uid="uid://l2t8jpvmj8jw" path="res://src/items/item_part.gd" id="2_xwrn5"]
 [ext_resource type="Shape2D" uid="uid://bov7akk2g3jbl" path="res://resources/collisions/chandelier_lights_normal.tres" id="4_q30si"]
+[ext_resource type="AudioStream" uid="uid://04kydaoie8bo" path="res://assets/sound_effects/glass_shatering.wav" id="5_glass"]
+[ext_resource type="AudioStream" uid="uid://csrk6mn4s36nb" path="res://assets/sound_effects/metal_hit.wav" id="6_metal_hit"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nlwiv"]
 size = Vector2(5, 5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_adxkb"]
-size = Vector2(1, 1)
+size = Vector2(20, 38.0475)
 
 [sub_resource type="Gradient" id="Gradient_qcwyd"]
 offsets = PackedFloat32Array(0, 0.8451613)
@@ -21,11 +23,13 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 
 [node name="Chandelier" type="Node2D" unique_id=1110795909 groups=["props"]]
+modulate = Color(0.8, 0.8, 0.8, 1)
 z_index = 20
 script = ExtResource("2_chandelier")
 grid_shape = []
 max_durability = 3
 can_be_placed = false
+description = "My cool chandelier. If you see this, you might just be cheating."
 
 [node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=214221272]
 
@@ -40,8 +44,10 @@ node_b = NodePath("../Pole")
 [node name="Pole" type="RigidBody2D" parent="." unique_id=436793127 node_paths=PackedStringArray("item")]
 position = Vector2(0, 43)
 collision_layer = 0
-collision_mask = 0
+collision_mask = 2
 mass = 100.0
+contact_monitor = true
+max_contacts_reported = 1
 script = ExtResource("2_xwrn5")
 item = NodePath("..")
 metadata/_custom_type_script = "uid://l2t8jpvmj8jw"
@@ -54,7 +60,7 @@ region_enabled = true
 region_rect = Rect2(0, 0, 800, 350)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Pole" unique_id=829611277]
-position = Vector2(0, 40)
+position = Vector2(0, 29.02375)
 shape = SubResource("RectangleShape2D_adxkb")
 
 [node name="LightsJoint" type="PinJoint2D" parent="." unique_id=328833034]
@@ -67,56 +73,22 @@ position = Vector2(1, 98)
 collision_layer = 8
 collision_mask = 3
 mass = 200.0
+contact_monitor = true
+max_contacts_reported = 1
 script = ExtResource("2_xwrn5")
 item = NodePath("..")
 metadata/_custom_type_script = "uid://l2t8jpvmj8jw"
 metadata/_edit_group_ = true
 
-[node name="PointLight2D" type="PointLight2D" parent="Lights" unique_id=2100937599]
-position = Vector2(41, 6)
-energy = 0.2
-texture = SubResource("GradientTexture2D_5kbuw")
-texture_scale = 30.24
-
-[node name="PointLight2D2" type="PointLight2D" parent="Lights" unique_id=69639415]
-position = Vector2(-41, 6)
-energy = 0.2
-texture = SubResource("GradientTexture2D_5kbuw")
-texture_scale = 30.24
-
 [node name="PointLight2D3" type="PointLight2D" parent="Lights" unique_id=556551266]
 position = Vector2(70, 38)
-energy = 0.2
+energy = 0.6
 texture = SubResource("GradientTexture2D_5kbuw")
 texture_scale = 30.24
 
 [node name="PointLight2D4" type="PointLight2D" parent="Lights" unique_id=1076302150]
 position = Vector2(-70, 38)
-energy = 0.2
-texture = SubResource("GradientTexture2D_5kbuw")
-texture_scale = 30.24
-
-[node name="PointLight2D5" type="PointLight2D" parent="Lights" unique_id=1679492808]
-position = Vector2(53, 35)
-energy = 0.2
-texture = SubResource("GradientTexture2D_5kbuw")
-texture_scale = 30.24
-
-[node name="PointLight2D6" type="PointLight2D" parent="Lights" unique_id=1625618388]
-position = Vector2(-53, 35)
-energy = 0.2
-texture = SubResource("GradientTexture2D_5kbuw")
-texture_scale = 30.24
-
-[node name="PointLight2D7" type="PointLight2D" parent="Lights" unique_id=884562373]
-position = Vector2(25, 40)
-energy = 0.2
-texture = SubResource("GradientTexture2D_5kbuw")
-texture_scale = 30.24
-
-[node name="PointLight2D8" type="PointLight2D" parent="Lights" unique_id=1211044378]
-position = Vector2(-25, 40)
-energy = 0.2
+energy = 0.6
 texture = SubResource("GradientTexture2D_5kbuw")
 texture_scale = 30.24
 
@@ -136,5 +108,15 @@ region_rect = Rect2(0, 434, 800, 566)
 wait_time = 0.5
 one_shot = true
 
+[node name="GlassShatteringAudio" type="AudioStreamPlayer2D" parent="." unique_id=883075437]
+stream = ExtResource("5_glass")
+bus = &"sfx_chandelier_glass"
+
+[node name="MetalHitAudio" type="AudioStreamPlayer2D" parent="." unique_id=1240863977]
+stream = ExtResource("6_metal_hit")
+bus = &"sfx_chandelier_metal"
+
 [connection signal="broken" from="." to="." method="_on_broken"]
+[connection signal="body_entered" from="Pole" to="." method="_on_metal_body_entered"]
+[connection signal="body_entered" from="Lights" to="." method="_on_metal_body_entered"]
 [connection signal="timeout" from="CooldownTimer" to="." method="_on_cooldown_timer_timeout"]

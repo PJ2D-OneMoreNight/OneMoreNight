@@ -3,3 +3,8 @@
 /android/
 addons/
 exports/
+*.kra~
+*.png~
+
+*.keystore
+*.jks

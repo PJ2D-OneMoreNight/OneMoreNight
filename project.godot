@@ -10,10 +10,17 @@ config_version=5
 
 [application]
 
-config/name="PJ2D"
-run/main_scene="res://src/menus/main_menu.tscn"
+config/name="One More Night"
+config/version="0.5"
+run/main_scene="res://src/menus/cutscenes/team_intro.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/show_image=false
 config/icon="res://icon.svg"
+
+[audio]
+
+buses/default_bus_layout="uid://cc40p0ryd43cb"
 
 [autoload]
 
@@ -21,6 +28,14 @@ DebugManager="*uid://8kdhis6c5xcp"
 ItemsManager="*res://src/singleton/items_manager.gd"
 LevelManager="*res://src/singleton/level_manager.gd"
 DamageManager="*res://src/singleton/damage_manager.gd"
+SettingsManager="*res://src/singleton/settings_manager.gd"
+UiSound="*res://src/singleton/ui_sound.gd"
+MenuMusic="*res://src/menus/menu_music.tscn"
+LevelMusic="*res://src/audio/level_music.tscn"
+BloodManager="*uid://ufuysrufnipp"
+SlowMotion="*res://src/singleton/slow_motion.gd"
+AchievementManager="*res://src/singleton/achievement_manager.gd"
+ShaderPrewarmer="*res://src/singleton/shader_prewarmer.gd"
 
 [display]
 
@@ -32,6 +47,7 @@ window/stretch/aspect="expand"
 [global_group]
 
 props=""
+walls=""
 
 [input]
 
@@ -80,3 +96,4 @@ common/physics_ticks_per_second=90
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true

@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://djrsqishmn8om"]
+
+[ext_resource type="Script" uid="uid://dtjiangxigexe" path="res://src/menus/cutscenes/team_intro.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bop6csvi5ksfd" path="res://assets/team/team_logo.png" id="2_logo"]
+[ext_resource type="AudioStream" uid="uid://bigoic18342sc" path="res://assets/music/team_intro.mp3" id="3_audio"]
+
+[node name="TeamIntro" type="Control" unique_id=52529808]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1521753813]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="TeamLogo" type="TextureRect" parent="." unique_id=557364011]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="IntroAudio" type="AudioStreamPlayer" parent="." unique_id=2024258503]
+stream = ExtResource("3_audio")
+bus = &"music_team_intro"

@@ -17,13 +17,14 @@ const DRAIN_INTERVAL: float = 0.1
 const DRAIN_AMOUNT: int = 1
 const FREEZE_DURATION: float = 0.2
 const SLOW_SPEED: float = 25.0
-const INITIAL_IMPALE_DAMAGE: float = 10.0
+const INITIAL_IMPALE_DAMAGE: float = 5.0
 const TICK_DAMAGE: float = 2.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var trigger_area: Area2D = $TriggerArea
 @onready var timer: Timer = $Timer
 @onready var damage_timer: Timer = $DamageTimer
+@onready var stakes_audio: AudioStreamPlayer2D = $StakesAudio
 
 var _state: State = State.READY
 var _overlapping_parts: Array[PlayerPart] = []
@@ -69,6 +70,7 @@ func _physics_process(delta: float) -> void:
 				_frozen_parts[part] = time_left
 				part.linear_velocity = Vector2.ZERO
 				part.angular_velocity = 0.0
+				part.freeze = true
 		else:
 			part.linear_velocity = part.linear_velocity.limit_length(SLOW_SPEED)
 			part.angular_velocity = clampf(part.angular_velocity, -1.0, 1.0)
@@ -91,6 +93,10 @@ func _on_deactivate() -> void:
 	sprite.play(&"retracted")
 	trigger_area.set_deferred("monitoring", false)
 
+func make_sprite() -> void:
+	sprite.play("extended")
+	scale = Vector2(1.8, 1.8)
+
 func _trigger_spikes() -> void:
 	if _state == State.DISABLED:
 		return
@@ -99,6 +105,7 @@ func _trigger_spikes() -> void:
 	timer.start(EXTEND_DURATION)
 	damage_timer.start()
 	sprite.play(&"extend")
+	SFX_PITCH.play_sfx_2d(stakes_audio)
 	_slow_player()
 
 	for part in _overlapping_parts:
@@ -123,7 +130,6 @@ func _on_broken() -> void:
 	_overlapping_parts.clear()
 	timer.stop()
 	sprite.play(&"retracted")
-	modulate = Color(0.6, 0.6, 0.6, 0.8)
 	trigger_area.set_deferred("monitoring", false)
 
 func _on_trigger_area_body_entered(body: Node2D) -> void:
@@ -153,7 +159,7 @@ func _on_trigger_area_body_entered(body: Node2D) -> void:
 		_stick_part(part)
 
 func _on_trigger_area_body_exited(body: Node2D) -> void:
-	var member := body as RigidBody2D
+	var member := body as PlayerPart
 	if member != null:
 		_overlapping_parts.erase(member)
 		_frozen_parts.erase(member)
@@ -183,7 +189,7 @@ func _on_damage_timer_timeout() -> void:
 	for part in _stuck_parts:
 		if is_instance_valid(part) and is_instance_valid(part.player):
 			var player: Player = part.player
-			player.take_damage(TICK_DAMAGE, part)
+			player.take_damage(TICK_DAMAGE, part, multiplier, self)
 
 func _stick_part(member: PlayerPart) -> void:
 	if not is_instance_valid(member):
@@ -197,7 +203,7 @@ func _stick_part(member: PlayerPart) -> void:
 		
 		var player := member.player
 		if player != null:
-			player.take_damage(INITIAL_IMPALE_DAMAGE, member)
+			player.take_damage(INITIAL_IMPALE_DAMAGE, member, multiplier, self)
 
 func _release_stuck_parts() -> void:
 	for part in _stuck_parts:

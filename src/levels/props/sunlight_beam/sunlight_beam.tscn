@@ -1,0 +1,93 @@
+[gd_scene format=3 uid="uid://bhxc8n16ey7yq"]
+
+[ext_resource type="Script" uid="uid://f7b1nktb317k" path="res://src/levels/props/sunlight_beam/sunlight_beam.gd" id="1_afmng"]
+[ext_resource type="Texture2D" uid="uid://cw2x0wdebrnxq" path="res://assets/items/sunlight/trapdoor.png" id="3_4mwu2"]
+[ext_resource type="Texture2D" uid="uid://cuk8f8i2y2b5c" path="res://assets/items/sunlight/trapdoor_broken_left.png" id="3_8kyeg"]
+[ext_resource type="Texture2D" uid="uid://j6h2flyqjg06" path="res://assets/items/sunlight/sunlight_1.png" id="4_5g6im"]
+[ext_resource type="Texture2D" uid="uid://cvoqirb4clc8e" path="res://assets/items/sunlight/trapdoor_broken_right.png" id="4_b0f4i"]
+[ext_resource type="PackedScene" uid="uid://cmg4gxei1um58" path="res://src/levels/props/sunlight_beam/sunlight.tscn" id="7_acu1o"]
+[ext_resource type="Script" uid="uid://l2t8jpvmj8jw" path="res://src/items/item_part.gd" id="12_jcka0"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jcka0"]
+size = Vector2(165.9006, 47.895485)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bgo1e"]
+atlas = ExtResource("3_8kyeg")
+region = Rect2(150, 366, 92, 87)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_jcka0"]
+particle_flag_disable_z = true
+direction = Vector3(0, -1, 0)
+spread = 0.0
+initial_velocity_min = 197.65
+initial_velocity_max = 197.65
+angular_velocity_min = 140.87997
+angular_velocity_max = 140.87997
+gravity = Vector3(-75, 490, 0)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yw5fe"]
+atlas = ExtResource("4_b0f4i")
+region = Rect2(214, 329, 94, 79)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_mthf2"]
+particle_flag_disable_z = true
+direction = Vector3(0, -1, 0)
+spread = 0.0
+initial_velocity_min = 197.65
+initial_velocity_max = 197.65
+angular_velocity_min = -140.00002
+angular_velocity_max = -140.00002
+gravity = Vector3(75, 490, 0)
+
+[node name="SunlightBeam" type="Node2D" unique_id=1251149213]
+z_index = 150
+script = ExtResource("1_afmng")
+max_durability = 3
+icon_texture = ExtResource("4_5g6im")
+allowed_surfaces = 0
+can_be_placed = false
+description = "A literal beam of light, sealed away with a trapdoor. If you see this, you might just be cheating."
+
+[node name="Trapdoor" type="RigidBody2D" parent="." unique_id=1410748406 node_paths=PackedStringArray("item")]
+collision_layer = 8
+freeze = true
+script = ExtResource("12_jcka0")
+item = NodePath("..")
+metadata/_custom_type_script = "uid://l2t8jpvmj8jw"
+
+[node name="Sprite2D" type="Sprite2D" parent="Trapdoor" unique_id=1383262978]
+texture = ExtResource("3_4mwu2")
+region_enabled = true
+region_rect = Rect2(308, 383, 158, 124)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Trapdoor" unique_id=1719872551]
+position = Vector2(-2.9695265, -2.4759643)
+rotation = -0.5811946
+shape = SubResource("RectangleShape2D_jcka0")
+
+[node name="TrapdoorBrokenLeft" type="GPUParticles2D" parent="." unique_id=1090776201]
+position = Vector2(-33, 18)
+emitting = false
+amount = 1
+texture = SubResource("AtlasTexture_bgo1e")
+lifetime = 3.0
+one_shot = true
+process_material = SubResource("ParticleProcessMaterial_jcka0")
+
+[node name="TrapdoorBrokenRight" type="GPUParticles2D" parent="." unique_id=1348342451]
+position = Vector2(32, -32)
+emitting = false
+amount = 1
+texture = SubResource("AtlasTexture_yw5fe")
+lifetime = 3.0
+one_shot = true
+process_material = SubResource("ParticleProcessMaterial_mthf2")
+
+[node name="Sunlight" parent="." unique_id=1735452470 instance=ExtResource("7_acu1o")]
+
+[node name="CooldownTimer" type="Timer" parent="." unique_id=804636207]
+wait_time = 0.5
+one_shot = true
+
+[connection signal="broken" from="." to="." method="_on_broken"]
+[connection signal="timeout" from="CooldownTimer" to="." method="_on_cooldown_timer_timeout"]

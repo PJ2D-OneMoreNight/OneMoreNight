@@ -1,0 +1,73 @@
+[gd_scene format=3 uid="uid://dlx7rjod75udi"]
+
+[ext_resource type="Script" uid="uid://cweu64mqbj1t" path="res://src/items/item_tooltip.gd" id="1_3e12k"]
+[ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="1_iskd8"]
+[ext_resource type="Theme" uid="uid://04oedkcg1l0j" path="res://resources/themes/ui_theme_medium.tres" id="3_y8kdq"]
+[ext_resource type="FontFile" uid="uid://deu53qwojuva5" path="res://assets/fonts/ZenKakuGothicNew-Black.ttf" id="4_v5llc"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_12k8l"]
+bg_color = Color(0.43519226, 0.4351923, 0.43519217, 1)
+border_width_left = 5
+border_width_top = 15
+border_width_right = 5
+border_width_bottom = 15
+border_color = Color(0.20784314, 0.20784314, 0.20784314, 0)
+border_blend = true
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="FontVariation" id="FontVariation_6bar6"]
+base_font = ExtResource("4_v5llc")
+variation_opentype = {
+2003265652: 500
+}
+variation_embolden = 0.1
+
+[node name="ItemTooltip" type="PanelContainer" unique_id=1203517595]
+z_index = 1000
+anchors_preset = -1
+mouse_filter = 2
+offset_right = 217.0
+offset_bottom = 219.0
+theme = ExtResource("3_y8kdq")
+theme_override_styles/panel = SubResource("StyleBoxFlat_12k8l")
+script = ExtResource("1_3e12k")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1113972695]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=931913156]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="Title" type="RichTextLabel" parent="MarginContainer/VBoxContainer" unique_id=1146990471]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme = ExtResource("1_iskd8")
+theme_override_fonts/normal_font = SubResource("FontVariation_6bar6")
+theme_override_font_sizes/normal_font_size = 23
+text = "ItemName"
+fit_content = true
+autowrap_mode = 2
+horizontal_alignment = 1
+
+[node name="Description" type="RichTextLabel" parent="MarginContainer/VBoxContainer" unique_id=2007813595]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme = ExtResource("3_y8kdq")
+theme_override_font_sizes/normal_font_size = 17
+bbcode_enabled = true
+text = "Item description lorem ipsum dolor sit amet yada yada yada, yada."
+fit_content = true
+autowrap_mode = 2
+horizontal_alignment = 1
