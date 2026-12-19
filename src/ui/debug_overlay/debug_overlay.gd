@@ -15,6 +15,7 @@ var physics_speed: float = 1.0
 ## Fractional accumulator used to step physics at sub-1x speeds.
 var _physics_step_accumulator: float = 0.0
 
+var show_player_info: bool = false
 
 ## Initialize references and signals. Only call once from LevelMenu._ready().
 func setup(p_level_menu: LevelMenu) -> void:
@@ -29,12 +30,15 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("DEBUG_TOGGLE_PHYSICS") and DebugManager.debug_mode:
 		toggle_physics_pause()
 		get_viewport().set_input_as_handled()
+	if event.is_action_pressed("DEBUG_TOGGLE_PLAYER_INFO") and DebugManager.debug_mode:
+		show_player_info = !show_player_info
 
 func _process(_delta: float) -> void:
 	if DebugManager.debug_mode:
 		update_fps_display()
 		blood_label.text = "Blood: %d" % DamageManager.get_blood()
-		update_player_info(_get_player())
+		if show_player_info:
+			update_player_info(_get_player())
 
 func _physics_process(_delta: float) -> void:
 	if get_tree().paused:
