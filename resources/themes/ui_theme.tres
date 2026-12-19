@@ -1,9 +1,224 @@
 [gd_resource type="Theme" format=3 uid="uid://0dg3jfnxtwir"]
 
+[ext_resource type="Texture2D" uid="uid://c4i80giqlqrkg" path="res://assets/UI/menu_button.png" id="1_301rc"]
 [ext_resource type="FontVariation" path="res://resources/fonts/ZenKakuGothicNew-Black-Bold.tres" id="1_nlrje"]
 [ext_resource type="FontFile" uid="uid://deu53qwojuva5" path="res://assets/fonts/ZenKakuGothicNew-Black.ttf" id="1_uc1im"]
+[ext_resource type="Texture2D" uid="uid://d4cut07s3id4y" path="res://assets/UI/button2.png" id="2_5nt54"]
+[ext_resource type="Texture2D" uid="uid://inqpj46ia67e" path="res://assets/UI/button1.png" id="2_77iv5"]
 [ext_resource type="FontVariation" path="res://resources/fonts/ZenKakuGothicNew-Black-BoldItalic.tres" id="2_301rc"]
+[ext_resource type="Texture2D" uid="uid://107o2hwgtkhv" path="res://assets/UI/button_red.png" id="2_i1sty"]
 [ext_resource type="FontVariation" path="res://resources/fonts/ZenKakuGothicNew-Black-Italic.tres" id="3_be67o"]
+[ext_resource type="Texture2D" uid="uid://bilru7wt6dj6h" path="res://assets/UI/button_restart.png" id="4_0cnqg"]
+[ext_resource type="Texture2D" uid="uid://d1xmrvvk6al42" path="res://assets/UI/button_config.png" id="5_be67o"]
+[ext_resource type="Texture2D" uid="uid://c1gvu5363umsp" path="res://assets/UI/button_skip.png" id="9_26acn"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_be67o"]
+load_path = "res://.godot/imported/menu_button.png-45c6edbe8228daaf3c7f438a7a2d4dcf.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_i1sty"]
+content_margin_bottom = 15.0
+texture = SubResource("CompressedTexture2D_be67o")
+texture_margin_left = 15.0
+texture_margin_top = 14.0
+texture_margin_right = 15.0
+texture_margin_bottom = 14.0
+modulate_color = Color(0.30323282, 0.30323282, 0.30323282, 1)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_301rc"]
+load_path = "res://.godot/imported/menu_button.png-45c6edbe8228daaf3c7f438a7a2d4dcf.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_be67o"]
+content_margin_bottom = 15.0
+texture = SubResource("CompressedTexture2D_301rc")
+texture_margin_left = 15.0
+texture_margin_top = 14.0
+texture_margin_right = 15.0
+texture_margin_bottom = 14.0
+modulate_color = Color(0.79624295, 0.796243, 0.7962429, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_j3pel"]
+content_margin_bottom = 15.0
+texture = ExtResource("1_301rc")
+texture_margin_left = 15.0
+texture_margin_top = 14.0
+texture_margin_right = 15.0
+texture_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_301rc"]
+content_margin_bottom = 15.0
+texture = ExtResource("1_301rc")
+texture_margin_left = 15.0
+texture_margin_top = 14.0
+texture_margin_right = 15.0
+texture_margin_bottom = 14.0
+modulate_color = Color(0.641934, 0.641934, 0.641934, 1)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_18raf"]
+load_path = "res://.godot/imported/button2.png-2207bb3d778e526c580a226923628727.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_w3ctp"]
+content_margin_left = 5.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+texture = SubResource("CompressedTexture2D_18raf")
+modulate_color = Color(0.78775924, 0.78775924, 0.78775924, 1)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_gmkm8"]
+load_path = "res://.godot/imported/button2.png-2207bb3d778e526c580a226923628727.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_18raf"]
+content_margin_left = 5.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+texture = SubResource("CompressedTexture2D_gmkm8")
+modulate_color = Color(1.1193205, 1.1193205, 1.1193205, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ubvnt"]
+content_margin_left = 5.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+texture = ExtResource("2_5nt54")
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_br483"]
+load_path = "res://.godot/imported/button2.png-2207bb3d778e526c580a226923628727.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_mxio5"]
+content_margin_left = 5.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+texture = SubResource("CompressedTexture2D_br483")
+modulate_color = Color(0.78775924, 0.78775924, 0.78775924, 1)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_i1sty"]
+load_path = "res://.godot/imported/button_red.png-64d9df15ad5e0183282fd32917cf4157.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_77iv5"]
+texture = SubResource("CompressedTexture2D_i1sty")
+modulate_color = Color(0.7372549, 0.7372549, 0.7372549, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_a566g"]
+texture = ExtResource("2_i1sty")
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_77iv5"]
+load_path = "res://.godot/imported/button_red.png-64d9df15ad5e0183282fd32917cf4157.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_5nt54"]
+texture = SubResource("CompressedTexture2D_77iv5")
+modulate_color = Color(0.6431373, 0.6431373, 0.6431373, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_8juqm"]
+content_margin_left = 5.0
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
+texture = ExtResource("4_0cnqg")
+modulate_color = Color(0.48178947, 0.48178947, 0.48178947, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_o04wf"]
+content_margin_left = 5.0
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
+texture = ExtResource("4_0cnqg")
+modulate_color = Color(1.119, 1.119, 1.119, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_u6gp1"]
+content_margin_left = 5.0
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
+texture = ExtResource("4_0cnqg")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_xhmpc"]
+content_margin_left = 5.0
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
+texture = ExtResource("4_0cnqg")
+modulate_color = Color(0.7121294, 0.7121294, 0.71212935, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hover"]
+texture = ExtResource("5_be67o")
+modulate_color = Color(1.1189815, 1.1189815, 1.1189815, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_normal"]
+texture = ExtResource("5_be67o")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_pressed"]
+texture = ExtResource("5_be67o")
+modulate_color = Color(0.641934, 0.64193404, 0.64193386, 1)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_ay6nh"]
+load_path = "res://.godot/imported/button_skip.png-d9ddec5b35ec6135d1e0982e98830b12.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_nhkmm"]
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
+texture = SubResource("CompressedTexture2D_ay6nh")
+modulate_color = Color(0.48178947, 0.48178947, 0.48178947, 1)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_nhkmm"]
+load_path = "res://.godot/imported/button_skip.png-d9ddec5b35ec6135d1e0982e98830b12.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bfime"]
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
+texture = SubResource("CompressedTexture2D_nhkmm")
+modulate_color = Color(1.119, 1.119, 1.119, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ac206"]
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
+texture = ExtResource("9_26acn")
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_bbrdl"]
+load_path = "res://.godot/imported/button_skip.png-d9ddec5b35ec6135d1e0982e98830b12.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_att1j"]
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
+texture = SubResource("CompressedTexture2D_bbrdl")
+modulate_color = Color(0.7121294, 0.7121294, 0.71212935, 1)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_mxio5"]
+load_path = "res://.godot/imported/button1.png-e447ae1d5b55d1a2e74f184b6ce59210.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_gmkm8"]
+content_margin_left = 5.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+texture = SubResource("CompressedTexture2D_mxio5")
+modulate_color = Color(0.7539839, 0.75398386, 0.75398386, 1)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_1lk66"]
+load_path = "res://.godot/imported/button1.png-e447ae1d5b55d1a2e74f184b6ce59210.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_br483"]
+content_margin_left = 5.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+texture = SubResource("CompressedTexture2D_1lk66")
+modulate_color = Color(1.1193205, 1.1193205, 1.1193205, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ay6nh"]
+content_margin_left = 5.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+texture = ExtResource("2_77iv5")
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_qjasg"]
+load_path = "res://.godot/imported/button1.png-e447ae1d5b55d1a2e74f184b6ce59210.ctex"
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_1lk66"]
+content_margin_left = 5.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+texture = SubResource("CompressedTexture2D_qjasg")
+modulate_color = Color(0.7539839, 0.75398386, 0.75398386, 1)
 
 [sub_resource type="FontVariation" id="FontVariation_hsu2m"]
 base_font = ExtResource("1_uc1im")
@@ -13,6 +228,79 @@ variation_opentype = {
 
 [resource]
 default_font = SubResource("FontVariation_hsu2m")
+Button/colors/font_color = Color(0, 0, 0, 1)
+Button/colors/font_hover_color = Color(0, 0, 0, 1)
+Button/colors/font_hover_pressed_color = Color(0, 0, 0, 1)
+Button/colors/font_pressed_color = Color(0, 0, 0, 1)
+Button/styles/disabled = SubResource("StyleBoxTexture_i1sty")
+Button/styles/hover = SubResource("StyleBoxTexture_be67o")
+Button/styles/normal = SubResource("StyleBoxTexture_j3pel")
+Button/styles/pressed = SubResource("StyleBoxTexture_301rc")
+CleanShelfButton/base_type = &"Button"
+CleanShelfButton/colors/font_color = Color(1, 1, 1, 1)
+CleanShelfButton/colors/font_disabled_color = Color(1, 1, 1, 1)
+CleanShelfButton/colors/font_focus_color = Color(1, 1, 1, 1)
+CleanShelfButton/colors/font_hover_color = Color(1, 1, 1, 1)
+CleanShelfButton/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+CleanShelfButton/colors/font_outline_color = Color(1, 1, 1, 1)
+CleanShelfButton/colors/font_pressed_color = Color(1, 1, 1, 1)
+CleanShelfButton/constants/icon_max_width = 40
+CleanShelfButton/font_sizes/font_size = 25
+CleanShelfButton/styles/disabled = SubResource("StyleBoxTexture_w3ctp")
+CleanShelfButton/styles/hover = SubResource("StyleBoxTexture_18raf")
+CleanShelfButton/styles/normal = SubResource("StyleBoxTexture_ubvnt")
+CleanShelfButton/styles/pressed = SubResource("StyleBoxTexture_mxio5")
+CloseButton/base_type = &"Button"
+CloseButton/constants/icon_max_width = 30
+CloseButton/styles/hover = SubResource("StyleBoxTexture_77iv5")
+CloseButton/styles/normal = SubResource("StyleBoxTexture_a566g")
+CloseButton/styles/pressed = SubResource("StyleBoxTexture_5nt54")
+RestartRunningButton/base_type = &"Button"
+RestartRunningButton/colors/font_color = Color(1, 1, 1, 1)
+RestartRunningButton/colors/font_disabled_color = Color(1, 1, 1, 1)
+RestartRunningButton/colors/font_focus_color = Color(1, 1, 1, 1)
+RestartRunningButton/colors/font_hover_color = Color(1, 1, 1, 1)
+RestartRunningButton/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+RestartRunningButton/colors/font_outline_color = Color(1, 1, 1, 1)
+RestartRunningButton/colors/font_pressed_color = Color(1, 1, 1, 1)
+RestartRunningButton/constants/icon_max_width = 40
+RestartRunningButton/font_sizes/font_size = 21
+RestartRunningButton/styles/disabled = SubResource("StyleBoxTexture_8juqm")
+RestartRunningButton/styles/hover = SubResource("StyleBoxTexture_o04wf")
+RestartRunningButton/styles/normal = SubResource("StyleBoxTexture_u6gp1")
+RestartRunningButton/styles/pressed = SubResource("StyleBoxTexture_xhmpc")
 RichTextLabel/fonts/bold_font = ExtResource("1_nlrje")
 RichTextLabel/fonts/bold_italics_font = ExtResource("2_301rc")
 RichTextLabel/fonts/italics_font = ExtResource("3_be67o")
+SettingsButton/base_type = &"Button"
+SettingsButton/styles/hover = SubResource("StyleBoxTexture_hover")
+SettingsButton/styles/normal = SubResource("StyleBoxTexture_normal")
+SettingsButton/styles/pressed = SubResource("StyleBoxTexture_pressed")
+SkipRunningButton/base_type = &"Button"
+SkipRunningButton/colors/font_color = Color(1, 1, 1, 1)
+SkipRunningButton/colors/font_disabled_color = Color(1, 1, 1, 1)
+SkipRunningButton/colors/font_focus_color = Color(1, 1, 1, 1)
+SkipRunningButton/colors/font_hover_color = Color(1, 1, 1, 1)
+SkipRunningButton/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+SkipRunningButton/colors/font_outline_color = Color(1, 1, 1, 1)
+SkipRunningButton/colors/font_pressed_color = Color(1, 1, 1, 1)
+SkipRunningButton/constants/icon_max_width = 40
+SkipRunningButton/font_sizes/font_size = 22
+SkipRunningButton/styles/disabled = SubResource("StyleBoxTexture_nhkmm")
+SkipRunningButton/styles/hover = SubResource("StyleBoxTexture_bfime")
+SkipRunningButton/styles/normal = SubResource("StyleBoxTexture_ac206")
+SkipRunningButton/styles/pressed = SubResource("StyleBoxTexture_att1j")
+StartShelfButton/base_type = &"Button"
+StartShelfButton/colors/font_color = Color(1, 1, 1, 1)
+StartShelfButton/colors/font_disabled_color = Color(1, 1, 1, 1)
+StartShelfButton/colors/font_focus_color = Color(1, 1, 1, 1)
+StartShelfButton/colors/font_hover_color = Color(1, 1, 1, 1)
+StartShelfButton/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+StartShelfButton/colors/font_outline_color = Color(1, 1, 1, 1)
+StartShelfButton/colors/font_pressed_color = Color(1, 1, 1, 1)
+StartShelfButton/constants/icon_max_width = 40
+StartShelfButton/font_sizes/font_size = 25
+StartShelfButton/styles/disabled = SubResource("StyleBoxTexture_gmkm8")
+StartShelfButton/styles/hover = SubResource("StyleBoxTexture_br483")
+StartShelfButton/styles/normal = SubResource("StyleBoxTexture_ay6nh")
+StartShelfButton/styles/pressed = SubResource("StyleBoxTexture_1lk66")
