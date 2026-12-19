@@ -1,430 +1,100 @@
 [gd_scene format=3 uid="uid://c0fdirnrngnvb"]
 
-[ext_resource type="Script" uid="uid://b0mavf5q7eskf" path="res://src/player/player.gd" id="1_qyuyu"]
-[ext_resource type="Texture2D" uid="uid://d4l4ygngqgoth" path="res://assets/level/map_body.png" id="2_gjnmq"]
-[ext_resource type="Script" uid="uid://b88dp6pgkjny4" path="res://src/player/player_part.gd" id="3_d7kpp"]
-[ext_resource type="Texture2D" uid="uid://dt4wjqi0wpskd" path="res://assets/player/player_body.png" id="4_k2siu"]
-[ext_resource type="PackedScene" uid="uid://cn6a2dea45dex" path="res://src/player/bat.tscn" id="5_5o3l8"]
-[ext_resource type="Script" uid="uid://bv2bc4lt5v7hu" path="res://addons/godot-rapier2d/custom_nodes/rapier_pin_joint_2d.gd" id="6_6ce46"]
-[ext_resource type="Texture2D" uid="uid://tj45kskwpsiq" path="res://assets/player/PLACEHOLDER_player_body.png" id="7_ekbd2"]
+[ext_resource type="Script" uid="uid://dxilaerll20b8" path="res://src/items/shotgun/shotgun.gd" id="1_ajxw4"]
+[ext_resource type="Texture2D" uid="uid://bhlqdatx8vxmo" path="res://assets/items/shotgun/shotgun.png" id="2_5qpnv"]
+[ext_resource type="Texture2D" uid="uid://74x1ndgbsjk0" path="res://assets/items/shotgun/shotgun_blast.png" id="3_8cycl"]
+[ext_resource type="Material" uid="uid://b1530hrm7yr0n" path="res://resources/materials/smoke_ball.tres" id="4_wgyds"]
+[ext_resource type="Texture2D" uid="uid://dkdr5si3eshlq" path="res://resources/textures/smoke_noise_texture.tres" id="5_36q7l"]
+[ext_resource type="Material" uid="uid://dtrrkgb6u40ug" path="res://resources/particles/shotgun_smoke.tres" id="6_36q7l"]
+[ext_resource type="AudioStream" uid="uid://fdktkvr4mfwd" path="res://assets/sound_effects/shot.wav" id="7_shot"]
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_jiejy"]
-radius = 4.2939034
-height = 24.226974
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_36q7l"]
+friction = 0.2
+rough = true
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_o822w"]
-radius = 3.8450508
-height = 22.52446
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_36q7l"]
+radius = 18.0
+height = 86.085846
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_lb0fl"]
-radius = 7.0949974
-height = 31.65001
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5qpnv"]
+size = Vector2(42, 35)
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_83sfp"]
-radius = 5.0949974
-height = 51.650024
+[node name="Shotgun" type="Node2D" unique_id=330225905]
+script = ExtResource("1_ajxw4")
+default_rotation = 90
+max_durability = 5
+icon_texture = ExtResource("2_5qpnv")
+multiplier_reduction = 0.2
+allowed_surfaces = 2
+flip_sprites = true
+description = "A shotgun made to shoot silver bullets, with a clever contraption of mine to allow it to shoot by itself. It packs a heavy punch, but only from up close."
+rope_point = Vector2(29, 25)
+metadata/_edit_horizontal_guides_ = [96.0]
+metadata/_edit_vertical_guides_ = [64.0]
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_j1fjd"]
-radius = 11.0
-height = 34.0
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_nlwiv"]
-radius = 12.0
-height = 34.0
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_adxkb"]
-radius = 15.094997
-height = 47.65001
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_244u8"]
-radius = 4.3832283
-height = 36.44107
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_5f2sf"]
-radius = 4.4144135
-height = 37.404633
-
-[node name="Player" type="Node2D" unique_id=910490454]
-script = ExtResource("1_qyuyu")
-max_durability = -1
-icon_texture = ExtResource("2_gjnmq")
-can_rotate = false
-description = "Eadgyth, the player character. If you see this, you might just be cheating."
-metadata/_edit_vertical_guides_ = [48.0]
-
-[node name="BodyParts" type="Node2D" parent="." unique_id=396111490]
-
-[node name="LeftArmUpper" type="RigidBody2D" parent="BodyParts" unique_id=903534048 node_paths=PackedStringArray("player")]
-position = Vector2(29.905003, 55.674995)
-rotation = 0.2443461
-collision_mask = 6
-collision_priority = 5.0
-mass = 3.0
-angular_damp = 8.0
-script = ExtResource("3_d7kpp")
-player = NodePath("../..")
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1396188159]
+position = Vector2(31, 54)
+rotation = -1.5707964
+scale = Vector2(0.115, 0.115)
+texture = ExtResource("2_5qpnv")
 metadata/_edit_group_ = true
 
-[node name="Sprite2D" type="Sprite2D" parent="BodyParts/LeftArmUpper" unique_id=470873636]
-rotation = -0.6981317
-scale = Vector2(0.04, 0.04)
-texture = ExtResource("4_k2siu")
-region_enabled = true
-region_rect = Rect2(1276.3962, 1049.0486, 520.8391, 579.10986)
+[node name="Body" type="StaticBody2D" parent="." unique_id=326981385 groups=["walls"]]
+position = Vector2(32, 51)
+collision_layer = 4
+collision_mask = 9
+physics_material_override = SubResource("PhysicsMaterial_36q7l")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BodyParts/LeftArmUpper" unique_id=532912991]
-position = Vector2(0, -0.66402435)
-shape = SubResource("CapsuleShape2D_jiejy")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body" unique_id=1720365061]
+position = Vector2(-1.000001, -10)
+rotation = 0.059341196
+shape = SubResource("CapsuleShape2D_36q7l")
 
-[node name="RightArmUpper" type="RigidBody2D" parent="BodyParts" unique_id=1308886214 node_paths=PackedStringArray("player")]
-position = Vector2(64.405, 54.474995)
-rotation = -0.2443461
-collision_mask = 6
-collision_priority = 5.0
-mass = 3.0
-angular_damp = 8.0
-script = ExtResource("3_d7kpp")
-player = NodePath("../..")
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Body" unique_id=355619201]
+position = Vector2(1, 27.5)
+shape = SubResource("RectangleShape2D_5qpnv")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="Body" unique_id=761509732]
+position = Vector2(2.999999, -10)
+rotation = -0.059341196
+shape = SubResource("CapsuleShape2D_36q7l")
+
+[node name="AttackArea" type="Area2D" parent="." unique_id=1838221353]
+position = Vector2(32, -9)
+collision_layer = 4
 metadata/_edit_group_ = true
 
-[node name="Sprite2D" type="Sprite2D" parent="BodyParts/RightArmUpper" unique_id=310258758]
-rotation = 0.6981317
-scale = Vector2(0.04, 0.04)
-texture = ExtResource("4_k2siu")
-region_enabled = true
-region_rect = Rect2(2588.901, 1024.6179, 473.6648, 564.3822)
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="AttackArea" unique_id=787934021]
+polygon = PackedVector2Array(-35, 24, 35, 24, 69, -45, 46, -75, -48, -75, -75, -44)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BodyParts/RightArmUpper" unique_id=121171737]
-position = Vector2(0, -0.664)
-shape = SubResource("CapsuleShape2D_o822w")
+[node name="AttackSprite" type="Sprite2D" parent="." unique_id=765481261]
+position = Vector2(30, 2)
+rotation = -1.5707964
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("3_8cycl")
+offset = Vector2(126, 0)
 
-[node name="RightLegUpper" type="RigidBody2D" parent="BodyParts" unique_id=1152254777 node_paths=PackedStringArray("player")]
-position = Vector2(56.905003, 119.174995)
-collision_mask = 6
-collision_priority = 5.0
-mass = 8.0
-angular_damp = 8.0
-script = ExtResource("3_d7kpp")
-player = NodePath("../..")
-metadata/_edit_group_ = true
+[node name="SmokeParticles" type="GPUParticles2D" parent="." unique_id=1743743842]
+material = ExtResource("4_wgyds")
+position = Vector2(30, 2)
+emitting = false
+amount = 23
+texture = ExtResource("5_36q7l")
+lifetime = 1.5
+one_shot = true
+explosiveness = 1.0
+process_material = ExtResource("6_36q7l")
 
-[node name="Sprite2D" type="Sprite2D" parent="BodyParts/RightLegUpper" unique_id=1625056220]
-position = Vector2(-0.29999924, -4.3199997)
-scale = Vector2(0.04, 0.04)
-texture = ExtResource("4_k2siu")
-region_enabled = true
-region_rect = Rect2(2330.88, 2472.5364, 451.3114, 748.94775)
+[node name="CooldownTimer" type="Timer" parent="." unique_id=396400515]
+wait_time = 2.0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BodyParts/RightLegUpper" unique_id=2092578383]
-position = Vector2(0, -2)
-shape = SubResource("CapsuleShape2D_lb0fl")
+[node name="ShotAudio" type="AudioStreamPlayer2D" parent="." unique_id=618204937]
+position = Vector2(30, 2)
+stream = ExtResource("7_shot")
+max_polyphony = 2
+bus = &"sfx_shotgun"
 
-[node name="RightLegLower" type="RigidBody2D" parent="BodyParts" unique_id=1332678165 node_paths=PackedStringArray("player")]
-position = Vector2(54.905003, 155.17499)
-collision_mask = 6
-collision_priority = 5.0
-mass = 6.0
-gravity_scale = 2.0
-angular_damp = 8.0
-script = ExtResource("3_d7kpp")
-player = NodePath("../..")
-body_skin = 5.0
-additional_solver_iterations = 10
-metadata/_edit_group_ = true
-
-[node name="Sprite2D" type="Sprite2D" parent="BodyParts/RightLegLower" unique_id=1485545879]
-position = Vector2(-0.2879982, 0)
-scale = Vector2(0.04, 0.04)
-texture = ExtResource("4_k2siu")
-region_enabled = true
-region_rect = Rect2(2290.624, 3261.2766, 443.41748, 1397.5334)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BodyParts/RightLegLower" unique_id=1185683357]
-shape = SubResource("CapsuleShape2D_83sfp")
-
-[node name="LeftLegUpper" type="RigidBody2D" parent="BodyParts" unique_id=873977508 node_paths=PackedStringArray("player")]
-position = Vector2(38.905003, 119.174995)
-collision_mask = 6
-collision_priority = 5.0
-mass = 8.0
-angular_damp = 8.0
-script = ExtResource("3_d7kpp")
-player = NodePath("../..")
-metadata/_edit_group_ = true
-
-[node name="Sprite2D" type="Sprite2D" parent="BodyParts/LeftLegUpper" unique_id=130220637]
-clip_children = 2
-position = Vector2(0.5, -4.3199997)
-scale = Vector2(0.04, 0.04)
-texture = ExtResource("4_k2siu")
-region_enabled = true
-region_rect = Rect2(1654.9669, 2477.2666, 451.3114, 748.94775)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BodyParts/LeftLegUpper" unique_id=318263018]
-position = Vector2(0, -2)
-shape = SubResource("CapsuleShape2D_lb0fl")
-
-[node name="LeftLegLower" type="RigidBody2D" parent="BodyParts" unique_id=20656847 node_paths=PackedStringArray("player")]
-position = Vector2(40.905003, 155.17499)
-collision_mask = 6
-collision_priority = 5.0
-mass = 6.0
-gravity_scale = 2.0
-angular_damp = 8.0
-script = ExtResource("3_d7kpp")
-player = NodePath("../..")
-body_skin = 5.0
-additional_solver_iterations = 10
-metadata/_edit_group_ = true
-
-[node name="Sprite2D" type="Sprite2D" parent="BodyParts/LeftLegLower" unique_id=1471276538]
-scale = Vector2(0.04, 0.04)
-texture = ExtResource("4_k2siu")
-region_enabled = true
-region_rect = Rect2(1679.226, 3220.925, 443.4176, 1426.4924)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BodyParts/LeftLegLower" unique_id=438010390]
-shape = SubResource("CapsuleShape2D_83sfp")
-
-[node name="BodyLower" type="RigidBody2D" parent="BodyParts" unique_id=993396609 node_paths=PackedStringArray("player")]
-position = Vector2(48, 90)
-collision_mask = 6
-collision_priority = 5.0
-mass = 14.0
-angular_damp = 8.0
-script = ExtResource("3_d7kpp")
-player = NodePath("../..")
-metadata/_edit_group_ = true
-
-[node name="Polygon2D2" type="Polygon2D" parent="BodyParts/BodyLower" unique_id=1099472998]
-position = Vector2(-87.5, -85)
-scale = Vector2(0.04, 0.04)
-texture = ExtResource("4_k2siu")
-polygon = PackedVector2Array(1648.9722, 2459.1719, 1990.4315, 2490.6604, 2355.0193, 2476.823, 2664.111, 2448.6436, 2521.5776, 1767.5596, 2216.9102, 1797.198, 1866.9116, 1779.9253)
-uv = PackedVector2Array(1648.9722, 2459.1719, 1990.4315, 2490.6604, 2355.0193, 2476.823, 2664.111, 2448.6436, 2521.5776, 1767.5596, 2216.9102, 1797.198, 1866.9116, 1779.9253)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BodyParts/BodyLower" unique_id=1870436336]
-rotation = 1.5707964
-shape = SubResource("CapsuleShape2D_j1fjd")
-
-[node name="Head" type="RigidBody2D" parent="BodyParts" unique_id=2081622280 node_paths=PackedStringArray("player")]
-position = Vector2(47.905003, 28.174995)
-collision_mask = 6
-collision_priority = 5.0
-mass = 6.0
-angular_damp = 8.0
-script = ExtResource("3_d7kpp")
-player = NodePath("../..")
-metadata/_edit_group_ = true
-
-[node name="Sprite2D" type="Sprite2D" parent="BodyParts/Head" unique_id=89116848]
-scale = Vector2(0.05, 0.05)
-texture = ExtResource("4_k2siu")
-region_enabled = true
-region_rect = Rect2(1704.7361, 85.18201, 979.3828, 804.1207)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BodyParts/Head" unique_id=1453053543]
-rotation = 1.5707964
-shape = SubResource("CapsuleShape2D_nlwiv")
-
-[node name="BodyUpper" type="RigidBody2D" parent="BodyParts" unique_id=143791919 node_paths=PackedStringArray("player")]
-position = Vector2(47.905003, 60.174995)
-collision_mask = 6
-collision_priority = 5.0
-mass = 14.0
-angular_damp = 8.0
-script = ExtResource("3_d7kpp")
-player = NodePath("../..")
-metadata/_edit_group_ = true
-
-[node name="Polygon2D2" type="Polygon2D" parent="BodyParts/BodyUpper" unique_id=912849629]
-position = Vector2(-98.731, -62.093)
-scale = Vector2(0.045, 0.045)
-texture = ExtResource("4_k2siu")
-polygon = PackedVector2Array(1800.1218, 924.3757, 2562.3481, 946.5765, 2641.4324, 1791.9626, 1654.2534, 1794.8157, 1810.9792, 1172.9304)
-uv = PackedVector2Array(1800.1218, 924.3757, 2562.3481, 946.5765, 2641.4324, 1791.9626, 1654.2534, 1794.8157, 1810.9792, 1172.9304)
-
-[node name="Polygon2D3" type="Polygon2D" parent="BodyParts/BodyUpper" unique_id=1723985329]
-position = Vector2(-124, -47.26)
-scale = Vector2(0.04, 0.04)
-texture = ExtResource("4_k2siu")
-polygon = PackedVector2Array(2911.224, 638.15497, 3295.5698, 645.22876, 3309.7173, 866.876, 2880.5708, 866.876)
-uv = PackedVector2Array(2911.224, 638.15497, 3295.5698, 645.22876, 3309.7173, 866.876, 2880.5708, 866.876)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BodyParts/BodyUpper" unique_id=2011195890]
-position = Vector2(0, 3)
-shape = SubResource("CapsuleShape2D_adxkb")
-
-[node name="LeftArmLower" type="RigidBody2D" parent="BodyParts" unique_id=1500655867 node_paths=PackedStringArray("player")]
-position = Vector2(22.789003, 84.770996)
-rotation = 0.2443461
-collision_mask = 6
-collision_priority = 5.0
-mass = 2.0
-angular_damp = 8.0
-script = ExtResource("3_d7kpp")
-player = NodePath("../..")
-body_skin = 5.0
-metadata/_edit_group_ = true
-
-[node name="Polygon2D" type="Polygon2D" parent="BodyParts/LeftArmLower" unique_id=2070528006]
-position = Vector2(-80.595, -39.435)
-rotation = -0.6597344
-scale = Vector2(0.04, 0.04)
-texture = ExtResource("4_k2siu")
-polygon = PackedVector2Array(1177.0725, 1529.2639, 1399.616, 1689.0388, 797.6073, 2496.4722, 560.7982, 2268.2224)
-uv = PackedVector2Array(1177.0725, 1529.2639, 1399.616, 1689.0388, 797.6073, 2496.4722, 560.7982, 2268.2224)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BodyParts/LeftArmLower" unique_id=617918498]
-position = Vector2(3.8146973e-06, -0.5866699)
-shape = SubResource("CapsuleShape2D_244u8")
-
-[node name="RightArmLower" type="RigidBody2D" parent="BodyParts" unique_id=1508178065 node_paths=PackedStringArray("player")]
-position = Vector2(71.618, 83.672)
-rotation = -0.2443461
-collision_mask = 6
-collision_priority = 5.0
-mass = 2.0
-angular_damp = 8.0
-script = ExtResource("3_d7kpp")
-player = NodePath("../..")
-body_skin = 5.0
-metadata/_edit_group_ = true
-
-[node name="Polygon2D" type="Polygon2D" parent="BodyParts/RightArmLower" unique_id=286725435]
-position = Vector2(-55.440002, -144.85002)
-rotation = 0.6719518
-scale = Vector2(0.04, 0.04)
-texture = ExtResource("4_k2siu")
-polygon = PackedVector2Array(2905.8809, 1689.6387, 3150.0894, 1475.0313, 3816.1123, 2303.86, 3483.1008, 2488.8665)
-uv = PackedVector2Array(2905.8809, 1689.6387, 3150.0894, 1475.0313, 3816.1123, 2303.86, 3483.1008, 2488.8665)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BodyParts/RightArmLower" unique_id=826667282]
-position = Vector2(0, -0.587)
-shape = SubResource("CapsuleShape2D_5f2sf")
-
-[node name="Bat" parent="." unique_id=393911270 instance=ExtResource("5_5o3l8")]
-visible = false
-
-[node name="Joints" type="Node2D" parent="." unique_id=411137262]
-position = Vector2(47.905003, 33.174995)
-
-[node name="PinJoint2D" type="PinJoint2D" parent="Joints" unique_id=1240636023]
-position = Vector2(0, 8)
-node_a = NodePath("../../BodyParts/Head")
-node_b = NodePath("../../BodyParts/BodyUpper")
-bias = 0.7
-softness = 0.02
-angular_limit_enabled = true
-angular_limit_lower = -0.34906584
-angular_limit_upper = 0.34906584
-motor_target_velocity = 0.87266463
-script = ExtResource("6_6ce46")
-metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
-
-[node name="PinJoint2D2" type="PinJoint2D" parent="Joints" unique_id=1742453387]
-position = Vector2(0, 45)
-node_a = NodePath("../../BodyParts/BodyUpper")
-node_b = NodePath("../../BodyParts/BodyLower")
-angular_limit_enabled = true
-angular_limit_lower = -0.08726646
-angular_limit_upper = 0.08726646
-script = ExtResource("6_6ce46")
-metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
-
-[node name="PinJoint2D3" type="PinJoint2D" parent="Joints" unique_id=993868658]
-position = Vector2(-16, 11)
-node_a = NodePath("../../BodyParts/BodyUpper")
-node_b = NodePath("../../BodyParts/LeftArmUpper")
-angular_limit_enabled = true
-angular_limit_lower = 0.5235988
-angular_limit_upper = 2.268928
-motor_target_velocity = 0.17453292
-script = ExtResource("6_6ce46")
-metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
-
-[node name="PinJoint2D4" type="PinJoint2D" parent="Joints" unique_id=1982820837]
-position = Vector2(-21, 33)
-node_a = NodePath("../../BodyParts/LeftArmUpper")
-node_b = NodePath("../../BodyParts/LeftArmLower")
-angular_limit_enabled = true
-angular_limit_lower = -1.5707964
-motor_target_velocity = 0.08726646
-script = ExtResource("6_6ce46")
-metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
-
-[node name="PinJoint2D5" type="PinJoint2D" parent="Joints" unique_id=1336724265]
-position = Vector2(15, 10)
-node_a = NodePath("../../BodyParts/BodyUpper")
-node_b = NodePath("../../BodyParts/RightArmUpper")
-angular_limit_enabled = true
-angular_limit_lower = -2.268928
-angular_limit_upper = -0.5235988
-motor_target_velocity = 0.17453292
-script = ExtResource("6_6ce46")
-metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
-
-[node name="PinJoint2D6" type="PinJoint2D" parent="Joints" unique_id=217804173]
-position = Vector2(19, 33)
-node_a = NodePath("../../BodyParts/RightArmUpper")
-node_b = NodePath("../../BodyParts/RightArmLower")
-angular_limit_enabled = true
-angular_limit_upper = 1.5707964
-motor_target_velocity = 0.08726646
-script = ExtResource("6_6ce46")
-metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
-
-[node name="PinJoint2D7" type="PinJoint2D" parent="Joints" unique_id=852239021]
-position = Vector2(-8, 69)
-node_a = NodePath("../../BodyParts/BodyLower")
-node_b = NodePath("../../BodyParts/LeftLegUpper")
-angular_limit_enabled = true
-angular_limit_upper = 0.5235988
-script = ExtResource("6_6ce46")
-metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
-
-[node name="PinJoint2D8" type="PinJoint2D" parent="Joints" unique_id=386290959]
-position = Vector2(8, 69)
-node_a = NodePath("../../BodyParts/BodyLower")
-node_b = NodePath("../../BodyParts/RightLegUpper")
-angular_limit_enabled = true
-angular_limit_lower = -0.5235988
-script = ExtResource("6_6ce46")
-metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
-
-[node name="PinJoint2D9" type="PinJoint2D" parent="Joints" unique_id=612850821]
-position = Vector2(-9, 96)
-node_a = NodePath("../../BodyParts/LeftLegUpper")
-node_b = NodePath("../../BodyParts/LeftLegLower")
-bias = 0.9
-softness = 0.05
-angular_limit_enabled = true
-angular_limit_lower = -0.43633232
-angular_limit_upper = 0.2617994
-script = ExtResource("6_6ce46")
-motor_position_enabled = true
-motor_position_damping = 33.14
-metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
-
-[node name="PinJoint2D10" type="PinJoint2D" parent="Joints" unique_id=1668504166]
-position = Vector2(9, 96)
-node_a = NodePath("../../BodyParts/RightLegUpper")
-node_b = NodePath("../../BodyParts/RightLegLower")
-bias = 0.9
-softness = 0.05
-angular_limit_enabled = true
-angular_limit_lower = -0.2617994
-angular_limit_upper = 0.43633232
-script = ExtResource("6_6ce46")
-motor_position_enabled = true
-motor_position_damping = 33.14
-metadata/_custom_type_script = "uid://bv2bc4lt5v7hu"
-
-[node name="PLACEHOLDER_POSE" type="Sprite2D" parent="." unique_id=168757804]
-visible = false
-self_modulate = Color(1, 1, 1, 0.30980393)
-position = Vector2(45.905003, 100.175)
-scale = Vector2(0.33, 0.33)
-texture = ExtResource("7_ekbd2")
-
-[connection signal="move_ended" from="Bat" to="." method="_on_bat_move_ended"]
+[connection signal="broken" from="." to="." method="_on_broken"]
+[connection signal="body_entered" from="AttackArea" to="." method="_on_attack_area_body_entered"]
+[connection signal="body_exited" from="AttackArea" to="." method="_on_attack_area_body_exited"]
+[connection signal="timeout" from="CooldownTimer" to="." method="_on_cooldown_timer_timeout"]
