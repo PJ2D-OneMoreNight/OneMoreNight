@@ -4,7 +4,6 @@
 [ext_resource type="Script" uid="uid://joyyldkt8iaw" path="res://src/ui/tutorial/tutorial_overlay.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://bpmdk81fnec17" path="res://assets/UI/scoreboard.png" id="2_scoreboard"]
 [ext_resource type="PackedScene" uid="uid://blr21b48cxu3g" path="res://src/ui/tutorial/instructions_tutorial.tscn" id="3_instructions"]
-[ext_resource type="Texture2D" uid="uid://107o2hwgtkhv" path="res://assets/UI/button_red.png" id="4_bs1iu"]
 [ext_resource type="PackedScene" uid="uid://cqvkkku6xqhfr" path="res://src/ui/tutorial/items_tutorial.tscn" id="4_items"]
 [ext_resource type="Texture2D" uid="uid://c5u4jed2mkkkp" path="res://assets/UI/close_icon.png" id="5_6x3hl"]
 
@@ -20,9 +19,6 @@ texture_margin_right = 160.0
 texture_margin_bottom = 100.0
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_sections"]
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_8d708"]
-texture = ExtResource("4_bs1iu")
 
 [node name="TutorialOverlay" type="Control" unique_id=1243530979 groups=["ui_click"]]
 layout_mode = 3
@@ -93,8 +89,7 @@ size_flags_horizontal = 3
 [node name="CloseButton" type="Button" parent="Panel/Margin/VBox/Header" unique_id=1264164324]
 custom_minimum_size = Vector2(42, 42)
 layout_mode = 2
-theme_override_constants/icon_max_width = 30
-theme_override_styles/normal = SubResource("StyleBoxTexture_8d708")
+theme_type_variation = &"CloseButton"
 icon = ExtResource("5_6x3hl")
 icon_alignment = 1
 expand_icon = true
