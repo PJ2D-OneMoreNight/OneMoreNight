@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://d16q805s6ibwy"]
+
+[ext_resource type="Texture2D" uid="uid://ls6pbymiyqve" path="res://assets/level/props/dagger.png" id="1_3hdqv"]
+[ext_resource type="Script" uid="uid://k7qmti1r2068" path="res://src/levels/props/hunter/dagger.gd" id="2_dagger"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_3hdqv"]
+radius = 22.452648
+height = 337.94284
+
+[node name="Dagger" type="Area2D" unique_id=1867031336]
+scale = Vector2(0.13, 0.13)
+collision_layer = 0
+collision_mask = 11
+monitorable = false
+script = ExtResource("2_dagger")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=617978155]
+position = Vector2(-7.215, 0)
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_3hdqv")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1701646323]
+texture = ExtResource("1_3hdqv")

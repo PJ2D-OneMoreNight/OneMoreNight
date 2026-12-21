@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cnl54no1aed1h"]
 
-[ext_resource type="Theme" uid="uid://04oedkcg1l0j" path="res://resources/themes/ui_theme_medium.tres" id="1_1f1pm"]
+[ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="1_1f1pm"]
 [ext_resource type="Script" uid="uid://b7uhqu6fo2nwc" path="res://src/menus/options/options_menu.gd" id="1_cmhff"]
 [ext_resource type="PackedScene" uid="uid://bl81kmd4mf5h3" path="res://src/ui/settings_overlay/settings_overlay.tscn" id="2_lgr3h"]
 
@@ -40,17 +40,17 @@ theme_override_constants/margin_right = 60
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/MarginContainer" unique_id=1792900629]
 layout_mode = 2
-theme_override_constants/separation = 58
+theme_override_constants/separation = 38
 
 [node name="Title" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=1992211271]
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 34
 text = "Options"
 horizontal_alignment = 1
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=1382106061]
 layout_mode = 2
-theme_override_constants/separation = 34
+theme_override_constants/separation = 12
 
 [node name="ResumeButton" type="Button" parent="PanelContainer/MarginContainer/VBoxContainer/VBoxContainer" unique_id=1669768605]
 layout_mode = 2
@@ -65,6 +65,7 @@ layout_mode = 2
 text = "Give up"
 
 [node name="SettingsOverlay" parent="." unique_id=1464040589 instance=ExtResource("2_lgr3h")]
+visible = false
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5

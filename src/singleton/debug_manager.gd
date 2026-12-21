@@ -13,5 +13,5 @@ func toggle_debug_mode() -> bool:
 	return debug_mode
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("DEBUG_TOGGLE"):
+	if OS.is_debug_build() and event.is_action_pressed("DEBUG_TOGGLE"):
 		toggle_debug_mode()

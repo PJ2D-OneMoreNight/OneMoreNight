@@ -12,6 +12,10 @@ const DEFAULT_RANK_COLOR: Color = Color.WHITE
 const LOCKED_RANK_COLOR: Color = Color(0.5, 0.47, 0.47)
 const LOCKED_ROOM_MODULATE: Color = Color(0.3, 0.3, 0.3)
 const LOCKED_TEXT_MODULATE: Color = Color(0.6, 0.6, 0.6)
+## Hidden achievements that are still locked show only a black silhouette.
+const HIDDEN_ROOM_MODULATE: Color = Color.BLACK
+const HIDDEN_TITLE: String = "???"
+const HIDDEN_DESCRIPTION: String = "Hidden achievement"
 
 ## Size of the room picture.
 @export var room_size: Vector2 = Vector2(100, 72)
@@ -64,3 +68,7 @@ func setup(achievement: Dictionary, unlocked: bool) -> void:
 		rank_label.add_theme_color_override("font_color", LOCKED_RANK_COLOR)
 		room.modulate = LOCKED_ROOM_MODULATE
 		text_box.modulate = LOCKED_TEXT_MODULATE
+		if achievement.get("hidden", false):
+			title_label.text = HIDDEN_TITLE
+			description_label.text = HIDDEN_DESCRIPTION
+			room.modulate = HIDDEN_ROOM_MODULATE

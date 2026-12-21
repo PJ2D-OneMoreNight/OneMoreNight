@@ -8,7 +8,6 @@ const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu/main_menu.tscn"
 const PLAYER_IDLE_TIMEOUT: float = 5.0
 ## Seconds the level advance menu shows the first level before zooming into it. A click skips it.
 const FIRST_LEVEL_ZOOM_DELAY: float = 2.0
-const PLAYER_IDLE_LINEAR_SPEED: float = 20.0
 const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")
 
 ## Camera shake presets: maximum offset in pixels and duration in seconds.
@@ -112,6 +111,7 @@ func _ready() -> void:
 	# Options menu callbacks
 	options_menu.resumed.connect(close_options)
 	options_menu.gave_up.connect(back_to_main_menu)
+	options_menu.quit.connect(_show_end_screen)
 
 	# Placement HUD callbacks
 	placement_hud.cleared_grid.connect(_clear_placed_items)
@@ -139,15 +139,43 @@ func _ready() -> void:
 			_update_action_buttons()
 		return
 
+	# Normally already started by the intro cutscene. Does nothing in that case.
+	LevelMusic.start()
+
 	# This scene is never reloaded between levels. The level advance menu and the levels
 	# take turns on screen, and the menu moves LevelManager forward after each completed level.
 	is_transitioning = true
+	if LevelManager.is_endless:
+		# A continued run keeps the item multipliers it had when the last level was won.
+		item_base_multipliers = LevelManager.item_base_multipliers.duplicate()
 	# Fill the inventory now so it is not empty while the menu shows the first level. It stays
 	# disabled until the level is loaded, and _start_level keeps the multipliers picked here.
-	_populate_inventory(true)
+	_populate_inventory(item_base_multipliers.is_empty())
 	placement_hud.disable()
+	if LevelManager.endless_transition_pending:
+		await _play_endless_start_transition()
+		return
 	level_advance_menu.open()
 	await level_advance_menu.wait(FIRST_LEVEL_ZOOM_DELAY)
+	await _zoom_into_current_level()
+
+
+## The endless run starts on the win screen, right after the last level. Plays the transition out of
+## that level that the win screen interrupted: the bat flies to the next (random) level, then the
+## item swap opens there, just like between any other two levels.
+func _play_endless_start_transition() -> void:
+	LevelManager.endless_transition_pending = false
+	completed_rank = LevelManager.completed_rank
+	var finished_level_index := LevelManager.current_level_index
+	level_advance_menu.open_for_departure()
+	await level_advance_menu.wait(FIRST_LEVEL_ZOOM_DELAY)
+	if LevelManager.advance_to_next_level():
+		await level_advance_menu.play_bat_transition(finished_level_index, null)
+	else:
+		push_error("LevelMenu: could not advance to the next level.")
+	item_swap_pending = true
+	level_advance_menu.show_current_level()
+	await level_advance_menu.wait_for_transit_music()
 	await _zoom_into_current_level()
 
 
@@ -340,6 +368,9 @@ func _capture_level_snapshot() -> Texture2D:
 
 func _exit_tree() -> void:
 	SlowMotion.reset()
+	# Leaving the levels (win, lose or give up) brings the menu music back. The sandbox never
+	# turned the level music on, so this does nothing there.
+	LevelMusic.return_to_menu_music()
 
 ## Switches placement style live (e.g. changed from the options menu mid-level).
 func _on_control_method_changed(style: PlacementStyle) -> void:
@@ -513,6 +544,7 @@ func start() -> void:
 	placement_hud.disable()
 	running_hud.show()
 	_on_player_took_damage(0.0)
+	LevelMusic.set_running(true)
 
 	if map.hide_on_start:
 		map.hide_outline()
@@ -522,7 +554,11 @@ func start() -> void:
 		if is_instance_valid(item):
 			item.activate()
 
+	# Props are rebuilt and the player re-instantiated on every restart, so targets are set per run.
+	var map_player := _get_map_player()
 	for prop in get_tree().get_nodes_in_group("props"):
+		if prop is Hunter:
+			prop.player = map_player
 		prop.activate()
 
 	# Clean up any lingering dragged item
@@ -639,8 +675,8 @@ func _capture_pre_run_item_placements() -> bool:
 	return true
 
 
-func _on_player_took_damage(damage: float) -> void:
-	if has_started:
+func _on_player_took_damage(damage: float, resets_idle_timer: bool = true) -> void:
+	if has_started and resets_idle_timer:
 		player_idle_time = 0.0
 	var old_rank := running_hud.damage_label.text
 	running_hud.set_damage(damage, damage_target)
@@ -662,6 +698,9 @@ func _on_next_level_button_pressed() -> void:
 	if not level_completed or sandbox_mode:
 		return
 	if LevelManager.is_last_level():
+		# Saved so the run can continue as an endless run from the win screen.
+		LevelManager.item_base_multipliers = item_base_multipliers.duplicate()
+		LevelManager.completed_rank = current_rank
 		var win_error := get_tree().change_scene_to_file(WIN_SCENE_PATH)
 		if win_error != OK:
 			push_error("LevelMenu: could not open the win screen (error %d)." % win_error)
@@ -795,7 +834,7 @@ func _update_player_idle_timer(delta: float) -> void:
 		return
 
 	var player := _get_running_player()
-	if not is_instance_valid(player) or not _is_player_stationary(player):
+	if not is_instance_valid(player) or not player.is_idle():
 		player_idle_time = 0.0
 		return
 
@@ -813,18 +852,15 @@ func _get_running_player() -> Player:
 			return item as Player
 	return null
 
-## Determines if all parts of the player's ragdoll are moving slower than the idle speed threshold.
-func _is_player_stationary(player: Player) -> bool:
-	var body_parts := player.get_body_parts()
-	if body_parts.is_empty():
-		return false
-	for body_part in body_parts:
-		if (
-			absf(body_part.linear_velocity.x) >= PLAYER_IDLE_LINEAR_SPEED
-			or absf(body_part.linear_velocity.y) >= PLAYER_IDLE_LINEAR_SPEED
-		):
-			return false
-	return true
+## The player placed in the map, active or not. [method _get_running_player] misses it while it
+## is still flying in as a bat.
+func _get_map_player() -> Player:
+	if map == null:
+		return null
+	for item in map.placed_items:
+		if item is Player and is_instance_valid(item):
+			return item as Player
+	return null
 
 func _handle_player_idle_timeout() -> void:
 	idle_timeout_in_progress = true
@@ -1027,9 +1063,7 @@ func _update_action_buttons() -> void:
 
 func _on_restart_button_pressed() -> void:
 	if not sandbox_mode and not LevelManager.consume_level_restart():
-		var lose_error := get_tree().change_scene_to_file(LOSE_SCENE_PATH)
-		if lose_error != OK:
-			push_error("LevelMenu: could not open the lose screen (error %d)." % lose_error)
+		_show_end_screen()
 		return
 
 	if not sandbox_mode:
@@ -1086,6 +1120,7 @@ func _restore_pre_run_placement() -> void:
 	_update_item_multipliers()
 	has_started = false
 	level_completed = false
+	LevelMusic.set_running(false)
 	dragging_item = null
 	selected_item = null
 	equipped_scene = null
@@ -1134,6 +1169,16 @@ func close_options():
 	if options_menu.menu_level == 0:
 		get_tree().paused = false
 	options_menu.close()
+
+## Ends the run on the end screen. Used both when the player loses and when they quit an endless run,
+## so an endless run always ends on the same screen, which saves the score (including the damage done
+## in the level being played) and shows the level reached.
+func _show_end_screen() -> void:
+	get_tree().paused = false
+	var error := get_tree().change_scene_to_file(LOSE_SCENE_PATH)
+	if error != OK:
+		push_error("LevelMenu: could not open the end screen (error %d)." % error)
+
 
 func back_to_main_menu():
 	get_tree().paused = false

@@ -34,6 +34,8 @@ const ALL_PLACEMENT_SURFACES: int = 15
 ]
 
 @export_range(0, 270, 90) var rotated: int = 0
+## Rotation (in degrees, clockwise) the item gets when it is spawned from an [ItemSpawner].
+@export_range(0, 270, 90) var default_rotation: int = 0
 @export var max_durability: int = 100
 var durability: int = max_durability
 

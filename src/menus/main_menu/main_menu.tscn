@@ -2,24 +2,11 @@
 
 [ext_resource type="Script" uid="uid://cha3qfds2e806" path="res://src/menus/main_menu/main_menu.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="1_tg0vl"]
-[ext_resource type="PackedScene" uid="uid://dgvdy71ex6myw" path="res://src/ui/highscores_overlay/highscores_overlay.tscn" id="2_highscores"]
+[ext_resource type="PackedScene" path="res://src/ui/stats/stats_overlay.tscn" id="2_stats"]
 [ext_resource type="PackedScene" uid="uid://bl81kmd4mf5h3" path="res://src/ui/settings_overlay/settings_overlay.tscn" id="3_settings"]
-[ext_resource type="Texture2D" uid="uid://d1xmrvvk6al42" path="res://assets/UI/button_config.png" id="4_config"]
-[ext_resource type="PackedScene" uid="uid://bexr6acrftqov" path="res://src/ui/achievements/achievements_overlay.tscn" id="6_achievements"]
 [ext_resource type="PackedScene" uid="uid://dv5y7hlg428q4" path="res://src/ui/tutorial/tutorial_overlay.tscn" id="7_tutorial"]
 [ext_resource type="Texture2D" uid="uid://cl0n1ewfuhxak" path="res://assets/UI/main_menu.png" id="bg_tex"]
 [ext_resource type="Script" uid="uid://bfeap8ci0gjr" path="res://src/ui/cover_background/cover_background.gd" id="cover_bg"]
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_normal"]
-texture = ExtResource("4_config")
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_pressed"]
-texture = ExtResource("4_config")
-modulate_color = Color(0.641934, 0.64193404, 0.64193386, 1)
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hover"]
-texture = ExtResource("4_config")
-modulate_color = Color(1.1189815, 1.1189815, 1.1189815, 1)
 
 [node name="MainMenu" type="Control" unique_id=37088895 groups=["ui_click"]]
 layout_mode = 3
@@ -53,7 +40,7 @@ offset_top = -440.0
 offset_right = 308.0
 offset_bottom = -48.0
 grow_vertical = 0
-theme_override_constants/separation = 16
+theme_override_constants/separation = 10
 alignment = 2
 
 [node name="StartButton" type="Button" parent="Actions" unique_id=1535867554]
@@ -68,11 +55,11 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "Tutorial"
 
-[node name="AchievementsButton" type="Button" parent="Actions" unique_id=763079312]
+[node name="StatsButton" type="Button" parent="Actions" unique_id=763079312]
 custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
-text = "Achievements"
+text = "Stats"
 
 [node name="SandboxButton" type="Button" parent="Actions" unique_id=2101725351]
 visible = false
@@ -81,11 +68,11 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "Sandbox"
 
-[node name="HighscoresButton" type="Button" parent="Actions" unique_id=1314392212]
+[node name="CreditsButton" type="Button" parent="Actions" unique_id=1314392212]
 custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
-text = "Leaderboard"
+text = "Credits"
 
 [node name="QuitButton" type="Button" parent="Actions" unique_id=1384555305]
 custom_minimum_size = Vector2(260, 64)
@@ -93,11 +80,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "Quit"
 
-[node name="HighscoresOverlay" parent="." unique_id=981208988 instance=ExtResource("2_highscores")]
-visible = false
-layout_mode = 1
-
-[node name="AchievementsOverlay" parent="." unique_id=436489998 instance=ExtResource("6_achievements")]
+[node name="StatsOverlay" parent="." unique_id=981208988 instance=ExtResource("2_stats")]
 visible = false
 layout_mode = 1
 
@@ -116,9 +99,7 @@ offset_top = 24.0
 offset_right = -36.0
 offset_bottom = 90.0
 grow_horizontal = 0
-theme_override_styles/normal = SubResource("StyleBoxTexture_normal")
-theme_override_styles/pressed = SubResource("StyleBoxTexture_pressed")
-theme_override_styles/hover = SubResource("StyleBoxTexture_hover")
+theme_type_variation = &"SettingsButton"
 
 [node name="SettingsOverlay" parent="." unique_id=1820970403 instance=ExtResource("3_settings")]
 visible = false

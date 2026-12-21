@@ -13,7 +13,7 @@ class_name SpeedTrail extends Line2D
 			_clear_trail()
 		emitting = value
 
-## Age (in seconds) of each point, in the same order as the Line2D points.
+## Age (in seconds) of each point, in the same order a5s the Line2D points.
 var _point_ages := PackedFloat32Array()
 
 func _ready() -> void:

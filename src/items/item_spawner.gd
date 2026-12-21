@@ -1,10 +1,11 @@
 class_name ItemSpawner extends TextureButton
 
-@onready var item_tooltip: ItemTooltip = $ItemTooltip
 
 signal item_spawned(item: Item, scene: PackedScene, spawner: ItemSpawner)
 
-@onready var multiplier_label: Label = $MultiplierLabel
+@onready var item_tooltip: ItemTooltip = $ItemTooltip
+@onready var multiplier_icon: TextureRect = $HBoxContainer/MultiplierIcon
+@onready var multiplier_label: Label = $HBoxContainer/MultiplierLabel
 
 @export var item_scene: PackedScene
 @export var map: Map
@@ -68,13 +69,15 @@ func spawn_item() -> Item:
 		add_sibling(item)
 
 	item.deactivate()
+	item.set_orientation(item.default_rotation)
 	item_spawned.emit(item, item_scene, self)
 	return item
 
 ## This is only visual. Sets the multipler shown in the label.
 func set_multiplier(mult: float) -> void:
-	multiplier_label.text = "✖%.02f" % mult
+	multiplier_label.text = "%.02f" % mult
 	multiplier_label.add_theme_color_override("font_color", get_multiplier_color(mult))
+	multiplier_icon.self_modulate = get_multiplier_color(mult)
 
 ## Gets the correct color based on the multiplier
 func get_multiplier_color(mult: float) -> Color:

@@ -1,11 +1,15 @@
 [gd_resource type="AudioBusLayout" format=3 uid="uid://cc40p0ryd43cb"]
 
+[sub_resource type="AudioEffectHardLimiter" id="AudioEffectHardLimiter_torch"]
+resource_name = "HardLimiter"
+ceiling_db = -12.0
+
 [resource]
 bus/1/name = &"sfx"
 bus/1/solo = false
 bus/1/mute = false
 bus/1/bypass_fx = false
-bus/1/volume_db = -0.0016212463
+bus/1/volume_db = 3.0447407
 bus/1/send = &"Master"
 bus/2/name = &"music"
 bus/2/solo = false
@@ -83,7 +87,7 @@ bus/14/name = &"music_menu"
 bus/14/solo = false
 bus/14/mute = false
 bus/14/bypass_fx = false
-bus/14/volume_db = -9.5
+bus/14/volume_db = -4.002995
 bus/14/send = &"music"
 bus/15/name = &"music_team_intro"
 bus/15/solo = false
@@ -115,3 +119,29 @@ bus/19/mute = false
 bus/19/bypass_fx = false
 bus/19/volume_db = 5.0
 bus/19/send = &"interface"
+bus/20/name = &"music_level_base"
+bus/20/solo = false
+bus/20/mute = false
+bus/20/bypass_fx = false
+bus/20/volume_db = 0.0
+bus/20/send = &"music"
+bus/21/name = &"music_level_auge"
+bus/21/solo = false
+bus/21/mute = false
+bus/21/bypass_fx = false
+bus/21/volume_db = 0.0
+bus/21/send = &"music"
+bus/22/name = &"sfx_shotgun"
+bus/22/solo = false
+bus/22/mute = false
+bus/22/bypass_fx = false
+bus/22/volume_db = -3.0
+bus/22/send = &"sfx"
+bus/23/name = &"sfx_torch"
+bus/23/solo = false
+bus/23/mute = false
+bus/23/bypass_fx = false
+bus/23/volume_db = 18.0
+bus/23/send = &"sfx"
+bus/23/effect/0/effect = SubResource("AudioEffectHardLimiter_torch")
+bus/23/effect/0/enabled = true

@@ -14,6 +14,8 @@ var drag_offset: Vector2 = Vector2.ZERO
 var debug_velocity_overlay: Node2D = null
 var damage_taken: float = 0
 var total_damage_taken: float = 0
+## Multiplies all damage the player takes.
+var damage_taken_multiplier: float = 1.0
 
 const VELOCITY_ARROW_SCALE: float = 0.1
 const CRIT_MULTIPLIER: float = 0.5
@@ -25,7 +27,8 @@ const SPAWN_BODY_BLOOD_SPATTER_CHANCE: float = 0.3
 
 var _last_body_velocities: Dictionary[RigidBody2D, Vector2] = {}
 
-signal took_damage(damage_take: float)
+## [param resets_idle_timer] is [code]false[/code] for damage that does not mean the player moved.
+signal took_damage(damage_take: float, resets_idle_timer: bool)
 
 func _init() -> void:
 	grid_shape = [
@@ -68,6 +71,16 @@ func get_body_parts() -> Array[PlayerPart]:
 			res.append(child)
 	return res
 
+## True if every body part has stopped moving.
+func is_idle() -> bool:
+	var parts := get_body_parts()
+	if parts.is_empty():
+		return false
+	for body_part in parts:
+		if not body_part.is_idle():
+			return false
+	return true
+
 func _on_activate() -> void:
 	is_active = false
 	z_index = 100
@@ -76,6 +89,7 @@ func _on_activate() -> void:
 
 func _on_deactivate() -> void:
 	is_active = false
+	damage_taken_multiplier = 1.0
 	_release_dragged_body()
 	set_physics_process(false)
 	
@@ -115,9 +129,19 @@ func _set_body_collisions_enabled(enabled: bool) -> void:
 				child.set_deferred("disabled", not enabled)
 
 ## damage taken. [param source] is the object that caused the hit, used for the first-hit slow motion.
-func take_damage(damage: float, place: PlayerPart, damage_multiplier: float = 1.0, source: Object = null) -> void:
+func take_damage(
+	damage: float,
+	place: PlayerPart,
+	damage_multiplier: float = 1.0,
+	source: Object = null,
+	resets_idle_timer: bool = true
+) -> void:
 	register_hit(source)
-	_apply_damage(damage, place, INF, damage_multiplier)
+	_apply_damage(damage, place, INF, damage_multiplier, resets_idle_timer)
+
+## Makes the player take [param amount] more damage per point of damage from now on.
+func increase_damage_taken_multiplier(amount: float) -> void:
+	damage_taken_multiplier += amount
 
 ## Lets [SlowMotion] know [param source] hit the player, even when it deals no damage.
 func register_hit(source: Object) -> void:
@@ -128,7 +152,8 @@ func _apply_damage(
 	_damage: float,
 	_place: PlayerPart,
 	damage_limit: float,
-	damage_multiplier: float = 1.0
+	damage_multiplier: float = 1.0,
+	resets_idle_timer: bool = true
 ) -> void:
 	if _place.player != self:
 		push_warning("Player: trying to apply damage coming from part not belonging, ignoring...")
@@ -138,6 +163,7 @@ func _apply_damage(
 	if _place == head:
 		damage_to_apply *= 1.0 + CRIT_MULTIPLIER
 	var applied_damage: float = clampf(damage_to_apply * damage_multiplier, 0.0, damage_limit)
+	applied_damage *= damage_taken_multiplier
 	damage_taken += applied_damage
 	DamageManager.add_damage(applied_damage)
 	_show_damage_label(_place, applied_damage)
@@ -145,7 +171,7 @@ func _apply_damage(
 	if randf() < SPAWN_BODY_BLOOD_SPATTER_CHANCE:
 		_place.spawn_blood_spatter(randf() < 0.5)
 	_spawn_blood_spatter(_place)
-	took_damage.emit(damage_taken)
+	took_damage.emit(damage_taken, resets_idle_timer)
 
 func _spawn_blood_spatter(body_part: RigidBody2D) -> void:
 	var spatter: BloodSpatter = BloodManager.spawn_blood_spatter()

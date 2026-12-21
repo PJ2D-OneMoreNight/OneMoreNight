@@ -1,3 +1,4 @@
+@tool
 class_name Map extends TileMapLayer
 
 # Should move this somewhere else
@@ -12,7 +13,16 @@ var outline_color: Color = Color(0.79417425, 0.6080301, 0.50956357, 0.65800005)
 var bad_outline_color: Color = Color("ff000099")
 var outline_visible: bool = false
 
+var _grid_mask_texture: ImageTexture ## Kept alive so the shader's texture RID stays valid
+
 func _ready() -> void:
+	changed.connect(_update_grid_mask)
+	set_notify_transform(true)
+
+	# This is a @tool script: everything below is gameplay setup only.
+	if Engine.is_editor_hint():
+		return
+
 	hide_outline()
 	if show_atlas:
 		show_body()
@@ -22,6 +32,65 @@ func _ready() -> void:
 	for child in get_children():
 		if child is Item:
 			child.hide_placement_outline()
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_ENTER_TREE:
+			# All maps share one material, so re-send this map's grid data when
+			# it (re)enters the tree, e.g. when switching scene tabs in the editor.
+			_refresh_grid()
+		NOTIFICATION_TRANSFORM_CHANGED:
+			_update_grid_transform()
+
+func _refresh_grid() -> void:
+	_update_grid_mask()
+	_update_grid_transform()
+
+## Sets a grid shader parameter straight on the RenderingServer, so it is never
+## stored in the ShaderMaterial resource (nothing gets saved into map.tscn and
+## scenes are not marked as modified in the editor).
+func _set_grid_param(param: StringName, value: Variant) -> void:
+	if material == null:
+		return
+	RenderingServer.material_set_param(material.get_rid(), param, value)
+
+## Sends the grid shader one pixel per cell saying whether it has a grid
+## (0 = none, 0.5 = good, 1 = bad), so tiles can tell which edges they share.
+## Atlas columns are split in thirds like in map_grid.gdshader.
+func _update_grid_mask() -> void:
+	if tile_set == null:
+		_set_grid_param("has_mask", false)
+		return
+	var rect := get_used_rect()
+	if rect.size.x <= 0 or rect.size.y <= 0:
+		_set_grid_param("has_mask", false)
+		return
+
+	var image := Image.create_empty(rect.size.x, rect.size.y, false, Image.FORMAT_R8)
+	for cell in get_used_cells():
+		var source := tile_set.get_source(get_cell_source_id(cell)) as TileSetAtlasSource
+		if source == null or source.texture == null:
+			continue
+		var columns := float(source.texture.get_width()) / source.texture_region_size.x
+		var column := get_cell_atlas_coords(cell).x
+		var value := 0.0
+		if column < columns / 3.0:
+			value = 0.5
+		elif column < columns * 2.0 / 3.0:
+			value = 1.0
+		image.set_pixelv(cell - rect.position, Color(value, 0.0, 0.0))
+
+	_grid_mask_texture = ImageTexture.create_from_image(image)
+	_set_grid_param("cell_mask", _grid_mask_texture.get_rid())
+	_set_grid_param("mask_origin", rect.position)
+	_set_grid_param("has_mask", true)
+
+## Lets the grid shader convert global positions into cell coordinates.
+func _update_grid_transform() -> void:
+	var inv := global_transform.affine_inverse()
+	_set_grid_param("map_inv_x", inv.x)
+	_set_grid_param("map_inv_y", inv.y)
+	_set_grid_param("map_inv_origin", inv.origin)
 
 func _place_starting_player() -> void:
 	var starting_player: Player = null
@@ -38,6 +107,7 @@ func _place_starting_player() -> void:
 		return
 
 	starting_player.deactivate()
+	starting_player.set_placement_state(Item.PlacementState.PLACEABLE)
 	var placement := _find_starting_player_placement(starting_player)
 	if placement.is_empty():
 		push_error("Map: could not find a valid starting position for the player.")

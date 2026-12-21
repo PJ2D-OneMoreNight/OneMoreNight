@@ -17,6 +17,8 @@ const BAT_SMOKE_SCALE: float = Bat.SMOKE_SCALE * 2.0
 ## { "panel": PanelContainer, "preview": TextureRect, "state_label": Label,
 ##   "viewport": SubViewport (null for a snapshot), "player": Player (null if not shown in a viewport) }
 var _cards: Dictionary[int, Dictionary] = {}
+## Level index of the left card (the level the cards were built from).
+var _first_card_index: int = -1
 var _zoom_rect: TextureRect
 
 ## Emitted when the skippable step in progress ends, either by itself or by a click.
@@ -25,15 +27,15 @@ signal _step_finished
 var _step_id: int = 0
 ## Called when the player clicks to skip the step in progress. Invalid while nothing can be skipped.
 var _skip_step: Callable = Callable()
-## True while the menu music is paused for the transit music.
-var _paused_menu_music: bool = false
+## True while the level music is off for the transit music.
+var _level_music_out: bool = false
 ## True once the player clicked to skip ahead. The rest of the transition is skipped as well.
 var _skipped: bool = false
 
 ## How many seconds before the transit music ends the next level starts zooming in.
 ## The default makes the zoom end together with the music.
 @export var zoom_in_music_lead: float = ZOOM_DURATION + 0.4
-## The menu music and the transit music always cross-fade: one fades out while the other fades in,
+## The level music and the transit music always cross-fade: one fades out while the other fades in,
 ## over the same time, so there is never a silent gap between them.
 ## Seconds of the cross-fade when the transit music starts.
 @export var transit_fade_in_time: float = 0.8
@@ -47,11 +49,8 @@ var _transit_play_id: int = 0
 ## How loud the transit music is right now, from 0 (silent) to 1 (normal volume).
 var _transit_loudness: float = 1.0
 var _transit_fade: Tween
-var _menu_music_fade: Tween
-## The menu music's own volume, so it comes back to it after fading.
-var _menu_music_db: float = 0.0
- 
-@onready var background: ColorRect = $Background
+
+@onready var background: TextureRect = $Background
 @onready var outer_margin: MarginContainer = $OuterMargin
 @onready var title_label: Label = $OuterMargin/Panel/InnerMargin/VBoxContainer/VBox/Title
 @onready var score_label: Label = $OuterMargin/Panel/InnerMargin/VBoxContainer/VBox/ScoreLabel
@@ -79,6 +78,13 @@ func open() -> void:
 	_reset_visuals()
 	show()
 	show_current_level()
+
+
+## Like [method open], but for leaving the level currently selected in [LevelManager] right away
+## (the start of an endless run): the transit music starts as if the level had just been zoomed out of.
+func open_for_departure() -> void:
+	open()
+	_play_transit_music()
 
 
 ## Updates the title, score and cards to the level currently selected in [LevelManager].
@@ -147,13 +153,13 @@ func zoom_out(snapshot: Texture2D) -> void:
 
 ## The player turns into a bat in the middle of the card of the finished level ([param from_index]),
 ## flies to the card of the level currently selected in [LevelManager] and turns back there.
-## [param empty_snapshot] is the finished level without the player, shown once the bat appears.
+## [param empty_snapshot] is the finished level without the player, shown once the bat appears. If it
+## is null, the card is a live preview and its player is hidden instead.
 ## Returns once the bat has turned back on the next card, or right away if the player clicks.
 func play_bat_transition(from_index: int, empty_snapshot: Texture2D) -> void:
 	var to_index := LevelManager.current_level_index
-	var from_preview: TextureRect = _cards[from_index]["preview"]
 	var finish := func() -> void:
-		from_preview.texture = empty_snapshot
+		_empty_card(from_index, empty_snapshot)
 		_set_preview_player_visible(to_index, true)
 	var step := _begin_step(func() -> void:
 		bat.stop()
@@ -185,7 +191,7 @@ func _animate_bat(step: int, from_index: int, to_index: int, empty_snapshot: Tex
 	await bat.appear_at(from_preview.get_global_rect().get_center(), BAT_SMOKE_SCALE)
 	if not _is_step_running(step):
 		return
-	from_preview.texture = empty_snapshot
+	_empty_card(from_index, empty_snapshot)
 	await bat.fly_to(to_preview.get_global_rect().get_center(), BAT_FLY_DURATION)
 	if not _is_step_running(step):
 		return
@@ -230,17 +236,12 @@ func _input(event: InputEvent) -> void:
 		_skip_step.call()
 
 
-## Plays the transit music from the start, cross-fading from the menu music (which is paused once silent).
+## Plays the transit music from the start, cross-fading from the level music (which stops once silent).
 func _play_transit_music() -> void:
 	_transit_play_id += 1
-	if MenuMusic.playing and not MenuMusic.stream_paused:
-		_paused_menu_music = true
-		# While it is still fading back in, its volume is not its own one yet.
-		if _menu_music_fade == null or not _menu_music_fade.is_running():
-			_menu_music_db = MenuMusic.volume_db
-		_fade_menu_music(0.0, transit_fade_in_time).finished.connect(
-			func() -> void: MenuMusic.stream_paused = true
-		)
+	if LevelMusic.is_active() and not _level_music_out:
+		_level_music_out = true
+		LevelMusic.fade_out(transit_fade_in_time)
 	_set_transit_music_loudness(0.0)
 	transit_music.play()
 	_fade_transit_music(1.0, transit_fade_in_time)
@@ -261,10 +262,10 @@ func _fade_out_transit_music_at_end() -> void:
 		_fade_out_transit_music(minf(transit_fade_out_time, _transit_music_time_left()))
 
 
-## Cross-fades from the transit music back to the menu music over [param duration] seconds,
+## Cross-fades from the transit music into the next level's music over [param duration] seconds,
 ## then stops the transit music. Runs on its own, so a long fade does not hold up the zoom.
 func _fade_out_transit_music(duration: float) -> void:
-	_resume_menu_music(duration)
+	_resume_level_music(duration)
 	_fade_transit_music(0.0, duration).finished.connect(_stop_transit_music)
 
 
@@ -284,52 +285,35 @@ func _set_transit_music_loudness(loudness: float) -> void:
 	transit_music.volume_db = _transit_music_db + linear_to_db(maxf(loudness, 0.001))
 
 
-## Fades the menu music to [param target_loudness] (1 = its own volume) over [param duration] seconds.
-func _fade_menu_music(target_loudness: float, duration: float) -> Tween:
-	if _menu_music_fade != null:
-		_menu_music_fade.kill()
-	var start_loudness := db_to_linear(MenuMusic.volume_db - _menu_music_db)
-	_menu_music_fade = _create_fade_tween(target_loudness > start_loudness)
-	_menu_music_fade.tween_method(
-		func(loudness: float) -> void: MenuMusic.volume_db = _menu_music_db + linear_to_db(maxf(loudness, 0.001)),
-		start_loudness, target_loudness, maxf(duration, 0.01)
-	)
-	return _menu_music_fade
-
-
 ## Curves that keep the total loudness steady while one music fades in and the other fades out.
 func _create_fade_tween(fading_in: bool) -> Tween:
 	return create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT if fading_in else Tween.EASE_IN)
 
 
-## Unpauses the menu music where it stopped and fades it back in over [param duration] seconds.
-## A [param duration] of 0 brings it back at once.
-func _resume_menu_music(duration: float) -> void:
-	if not _paused_menu_music:
+## Starts the level music again from its beginning (the next level is coming in), fading in over
+## [param duration] seconds. Does nothing if it was not turned off for the transit music.
+func _resume_level_music(duration: float) -> void:
+	if not _level_music_out:
 		return
-	_paused_menu_music = false
-	if _menu_music_fade != null:
-		_menu_music_fade.kill()
-	MenuMusic.stream_paused = false
-	if duration <= 0.0:
-		MenuMusic.volume_db = _menu_music_db
-		return
-	_fade_menu_music(1.0, duration)
+	_level_music_out = false
+	LevelMusic.play_level(duration)
 
 
-## Stops the transit music. If the menu music was not brought back yet, it comes back too:
-## fading in, or at once with [param instant] (for when this menu is leaving the tree).
-func _stop_transit_music(instant: bool = false) -> void:
+## Stops the transit music. If the level music was not brought back yet, it fades back in too,
+## unless [param leaving] (this menu is leaving the tree, and LevelMenu brings the menu music back).
+func _stop_transit_music(leaving: bool = false) -> void:
 	_transit_play_id += 1
 	if _transit_fade != null:
 		_transit_fade.kill()
 	transit_music.stop()
 	_set_transit_music_loudness(1.0)
-	_resume_menu_music(0.0 if instant else skip_music_fade_time)
+	if leaving:
+		_level_music_out = false
+	else:
+		_resume_level_music(skip_music_fade_time)
 
 
 func _exit_tree() -> void:
-	# Leaving the game mid-transition (e.g. giving up from the options menu) must not leave the menu music paused.
 	_stop_transit_music(true)
 
 
@@ -379,19 +363,25 @@ func _build_level_previews(level_index: int, snapshot: Texture2D = null) -> void
 		level_previews.remove_child(child)
 		child.queue_free()
 
-	_add_preview_card(level_index, snapshot)
-	if level_index + 1 < LevelManager.LEVEL_SCENES.size():
-		_add_preview_card(level_index + 1)
+	# The left card is always the level being played right now. The right one is the level that
+	# LevelManager picked to come next (in an endless run, a random level other than this one).
+	_first_card_index = level_index
+	var level_number := LevelManager.current_level_number
+	_add_preview_card(level_index, level_number, snapshot)
+	var next_index := LevelManager.next_level_index
+	if next_index >= 0 and next_index < LevelManager.LEVEL_SCENES.size() and next_index != level_index:
+		_add_preview_card(next_index, level_number + 1)
 
 
-func _add_preview_card(level_index: int, snapshot: Texture2D = null) -> void:
-	var card := _create_preview_card(level_index, snapshot)
+func _add_preview_card(level_index: int, level_number: int, snapshot: Texture2D = null) -> void:
+	var card := _create_preview_card(level_index, level_number, snapshot)
 	_cards[level_index] = card
 	level_previews.add_child(card["panel"])
 
 
 ## Creates the card of [param level_index], showing [param snapshot] if given or else a preview of the level.
-func _create_preview_card(level_index: int, snapshot: Texture2D = null) -> Dictionary:
+## [param level_number] is how deep in the run the card's level is, shown in its caption.
+func _create_preview_card(level_index: int, level_number: int, snapshot: Texture2D = null) -> Dictionary:
 	var panel := PanelContainer.new()
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
@@ -417,7 +407,7 @@ func _create_preview_card(level_index: int, snapshot: Texture2D = null) -> Dicti
 	box.add_child(preview)
 
 	var name_label := Label.new()
-	name_label.text = "Level %d" % (level_index + 1)
+	name_label.text = "Level %d" % level_number
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.add_theme_font_size_override("font_size", 22)
 	box.add_child(name_label)
@@ -434,6 +424,16 @@ func _create_preview_card(level_index: int, snapshot: Texture2D = null) -> Dicti
 		"viewport": viewport,
 		"player": player,
 	}
+
+
+## Removes the player from the card of [param level_index]: shows [param empty_snapshot] if given,
+## otherwise hides the player in the card's live preview.
+func _empty_card(level_index: int, empty_snapshot: Texture2D) -> void:
+	if empty_snapshot != null:
+		var preview: TextureRect = _cards[level_index]["preview"]
+		preview.texture = empty_snapshot
+	else:
+		_set_preview_player_visible(level_index, false)
 
 
 ## Shows or hides the player in the preview of [param level_index] and draws the preview again.
@@ -460,7 +460,8 @@ func _find_player(node: Node) -> Player:
 func _refresh_card_states() -> void:
 	for index in _cards:
 		var is_current := index == LevelManager.current_level_index
-		var is_completed := index < LevelManager.current_level_index
+		# Only the left card can be completed: it is the level the bat flies away from.
+		var is_completed := index == _first_card_index and not is_current
 		var panel: PanelContainer = _cards[index]["panel"]
 		var state_label: Label = _cards[index]["state_label"]
 		panel.add_theme_stylebox_override("panel", _create_card_style(is_current))
