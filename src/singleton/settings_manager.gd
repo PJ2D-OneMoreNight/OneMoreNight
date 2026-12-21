@@ -2,6 +2,8 @@ extends Node
 
 ## Emitted when the item placement control method changes.
 signal control_method_changed(style: LevelMenu.PlacementStyle)
+## Emitted when fullscreen is turned on or off.
+signal fullscreen_changed(enabled: bool)
 
 const SETTINGS_PATH: String = "user://settings.cfg"
 ## Settings file used before audio and controls were merged; read once if the new file is missing.
@@ -28,12 +30,33 @@ const CONTROL_METHOD_NAMES: Dictionary = {
 	LevelMenu.PlacementStyle.DRAG_AND_DROP: "drag_and_drop",
 }
 
+# --- Display ---
+const DISPLAY_SECTION: String = "display"
+const FULLSCREEN_KEY: String = "fullscreen"
+## Platforms whose window mode is managed by the OS or browser, where fullscreen is not offered.
+const NO_FULLSCREEN_PLATFORMS: Array[String] = ["Android", "iOS", "Web"]
+
 var _config: ConfigFile = ConfigFile.new()
 var _control_method: LevelMenu.PlacementStyle = get_default_control_method()
+## Last known fullscreen state, to tell window manager mode changes apart from plain resizes.
+var _fullscreen: bool = false
 
 
 func _ready() -> void:
+	# Keep the fullscreen key working while the game is paused (pause menu open).
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_load_settings()
+	if can_toggle_fullscreen():
+		_fullscreen = is_fullscreen()
+		# Entering or leaving fullscreen resizes the window, and the display server refreshes the
+		# window mode before this signal fires, so mode changes made by the window manager land here.
+		get_tree().root.size_changed.connect(_on_window_size_changed)
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_fullscreen") and can_toggle_fullscreen():
+		set_fullscreen(not is_fullscreen())
+		get_viewport().set_input_as_handled()
 
 
 func get_volume(setting: StringName) -> float:
@@ -91,6 +114,44 @@ func set_control_method(style: LevelMenu.PlacementStyle) -> void:
 	control_method_changed.emit(style)
 
 
+## Whether this platform lets the game switch between windowed and fullscreen.
+static func can_toggle_fullscreen() -> bool:
+	return OS.get_name() not in NO_FULLSCREEN_PLATFORMS
+
+
+func is_fullscreen() -> bool:
+	var mode := DisplayServer.window_get_mode()
+	return mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+
+
+func set_fullscreen(enabled: bool) -> void:
+	if not can_toggle_fullscreen():
+		return
+
+	_config.set_value(DISPLAY_SECTION, FULLSCREEN_KEY, enabled)
+	_save_settings()
+	if enabled != is_fullscreen():
+		_apply_fullscreen(enabled)
+	if enabled == _fullscreen:
+		return
+	_fullscreen = enabled
+	fullscreen_changed.emit(enabled)
+
+
+func _on_window_size_changed() -> void:
+	var fullscreen := is_fullscreen()
+	if fullscreen == _fullscreen:
+		return
+	_fullscreen = fullscreen
+	_config.set_value(DISPLAY_SECTION, FULLSCREEN_KEY, fullscreen)
+	_save_settings()
+	fullscreen_changed.emit(fullscreen)
+
+
+func _apply_fullscreen(enabled: bool) -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if enabled else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
 func _save_settings() -> void:
 	var error := _config.save(SETTINGS_PATH)
 	if error != OK:
@@ -112,6 +173,7 @@ func _load_settings() -> void:
 
 	_load_audio_settings()
 	_load_controls_settings()
+	_load_display_settings()
 
 
 func _load_audio_settings() -> void:
@@ -146,6 +208,17 @@ func _load_controls_settings() -> void:
 		push_error("SettingsManager: saved control method '%s' is not valid." % str(saved_value))
 		return
 	_control_method = style
+
+
+func _load_display_settings() -> void:
+	if not can_toggle_fullscreen() or not _config.has_section_key(DISPLAY_SECTION, FULLSCREEN_KEY):
+		return
+	var saved_value: Variant = _config.get_value(DISPLAY_SECTION, FULLSCREEN_KEY)
+	if not saved_value is bool:
+		push_error("SettingsManager: saved fullscreen setting '%s' is not a boolean." % str(saved_value))
+		return
+	if saved_value != is_fullscreen():
+		_apply_fullscreen(saved_value)
 
 
 func _volume_percent_to_db(value: float) -> float:

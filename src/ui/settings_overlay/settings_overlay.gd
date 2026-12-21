@@ -11,6 +11,8 @@ signal closed
 @onready var interface_slider: HSlider = $Panel/Margin/VBox/AudioControls/InterfaceRow/InterfaceSlider
 @onready var interface_value: Label = $Panel/Margin/VBox/AudioControls/InterfaceRow/InterfaceValue
 @onready var drag_and_drop_controls_button: TextureButton = $Panel/Margin/VBox/PlacementControls/VBoxContainer2/DragAndDropControlsButton
+@onready var display_controls: HBoxContainer = $Panel/Margin/VBox/DisplayControls
+@onready var fullscreen_check_box: CheckBox = $Panel/Margin/VBox/DisplayControls/FullscreenCheckBox
 @onready var classic_controls_button: TextureButton = $Panel/Margin/VBox/PlacementControls/VBoxContainer/ClassicControlsButton
 
 var _master_bus_index: int
@@ -29,6 +31,17 @@ func _ready() -> void:
 	sfx_slider.value_changed.connect(_on_sfx_volume_changed)
 	interface_slider.value_changed.connect(_on_interface_volume_changed)
 	_update_control_method_buttons(SettingsManager.get_control_method())
+	_configure_fullscreen_check_box()
+
+
+func _configure_fullscreen_check_box() -> void:
+	if not SettingsManager.can_toggle_fullscreen():
+		display_controls.hide()
+		return
+	fullscreen_check_box.set_pressed_no_signal(SettingsManager.is_fullscreen())
+	fullscreen_check_box.toggled.connect(SettingsManager.set_fullscreen)
+	# Keep the box in sync when the fullscreen key is pressed while the overlay is open.
+	SettingsManager.fullscreen_changed.connect(fullscreen_check_box.set_pressed_no_signal)
 
 
 func _configure_bus_slider(bus_name: StringName, setting: StringName, slider: HSlider, value_label: Label) -> int:
