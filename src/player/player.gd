@@ -166,7 +166,7 @@ func _apply_damage(
 	applied_damage *= damage_taken_multiplier
 	damage_taken += applied_damage
 	DamageManager.add_damage(applied_damage)
-	_show_damage_label(_place, applied_damage)
+	#_show_damage_label(_place, applied_damage)
 	_spawn_hit_blood_particle(_place)
 	if randf() < SPAWN_BODY_BLOOD_SPATTER_CHANCE:
 		_place.spawn_blood_spatter(randf() < 0.5)
