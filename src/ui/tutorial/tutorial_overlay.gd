@@ -2,6 +2,8 @@ class_name TutorialOverlay
 extends Control
 ## Tutorial shown from the main menu: the Instructions section followed by the Items section.
 
+signal closed
+
 @onready var close_button: Button = $Panel/Margin/VBox/Header/CloseButton
 @onready var instructions_tab: Button = $Panel/Margin/VBox/Header/InstructionsTab
 @onready var items_tab: Button = $Panel/Margin/VBox/Header/ItemsTab
@@ -10,7 +12,7 @@ extends Control
 
 
 func _ready() -> void:
-	close_button.pressed.connect(hide)
+	close_button.pressed.connect(closed.emit)
 	instructions_tab.pressed.connect(_show_instructions.bind(true))
 	items_tab.pressed.connect(_show_items.bind(true))
 	instructions.next_past_end.connect(_show_items.bind(true))

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cha3qfds2e806" path="res://src/menus/main_menu/main_menu.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="1_tg0vl"]
-[ext_resource type="PackedScene" path="res://src/ui/stats/stats_overlay.tscn" id="2_stats"]
+[ext_resource type="PackedScene" uid="uid://hwp7ievh2dim" path="res://src/ui/stats/stats_overlay.tscn" id="2_stats"]
 [ext_resource type="PackedScene" uid="uid://bl81kmd4mf5h3" path="res://src/ui/settings_overlay/settings_overlay.tscn" id="3_settings"]
 [ext_resource type="PackedScene" uid="uid://dv5y7hlg428q4" path="res://src/ui/tutorial/tutorial_overlay.tscn" id="7_tutorial"]
 [ext_resource type="Texture2D" uid="uid://cl0n1ewfuhxak" path="res://assets/UI/main_menu.png" id="bg_tex"]
@@ -89,14 +89,6 @@ size_flags_vertical = 3
 theme_override_font_sizes/font_size = 30
 text = "Quit"
 
-[node name="StatsOverlay" parent="." unique_id=981208988 instance=ExtResource("2_stats")]
-visible = false
-layout_mode = 1
-
-[node name="TutorialOverlay" parent="." unique_id=474105659 instance=ExtResource("7_tutorial")]
-visible = false
-layout_mode = 1
-
 [node name="SettingsButton" type="Button" parent="." unique_id=606243941]
 custom_minimum_size = Vector2(66, 66)
 layout_mode = 1
@@ -110,6 +102,22 @@ offset_bottom = 90.0
 grow_horizontal = 0
 theme_type_variation = &"SettingsButton"
 
+[node name="StatsOverlay" parent="." unique_id=981208988 instance=ExtResource("2_stats")]
+visible = false
+layout_mode = 1
+
+[node name="TutorialOverlay" parent="." unique_id=474105659 instance=ExtResource("7_tutorial")]
+visible = false
+layout_mode = 1
+
 [node name="SettingsOverlay" parent="." unique_id=1820970403 instance=ExtResource("3_settings")]
 visible = false
 layout_mode = 1
+
+[connection signal="pressed" from="Actions/StartButton" to="." method="_open_level"]
+[connection signal="pressed" from="Actions/TutorialButton" to="." method="_open_tutorial"]
+[connection signal="pressed" from="Actions/StatsButton" to="." method="_open_stats"]
+[connection signal="pressed" from="Actions/SandboxButton" to="." method="_open_sandbox"]
+[connection signal="pressed" from="Actions/CreditsButton" to="." method="_open_credits"]
+[connection signal="pressed" from="Actions/QuitButton" to="." method="_quit_game"]
+[connection signal="pressed" from="SettingsButton" to="." method="_open_settings"]

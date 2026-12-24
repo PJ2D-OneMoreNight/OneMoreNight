@@ -26,17 +26,17 @@ color = Color(0, 0, 0, 0.65)
 
 [node name="Panel" type="PanelContainer" parent="." unique_id=296610354]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -230.0
-offset_top = -200.0
-offset_right = 230.0
-offset_bottom = 200.0
+anchors_preset = -1
+anchor_left = 0.06
+anchor_top = 0.064
+anchor_right = 0.94
+anchor_bottom = 0.8986111
+offset_left = 0.19998169
+offset_top = 0.27999878
+offset_right = -0.4800415
 grow_horizontal = 2
 grow_vertical = 2
+metadata/_edit_use_anchors_ = true
 
 [node name="Margin" type="MarginContainer" parent="Panel" unique_id=1418333368]
 layout_mode = 2
@@ -45,143 +45,172 @@ theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 20
 
-[node name="VBox" type="VBoxContainer" parent="Panel/Margin" unique_id=250096639]
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel/Margin" unique_id=510236550]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 69
 
-[node name="Header" type="HBoxContainer" parent="Panel/Margin/VBox" unique_id=1204631777]
+[node name="Header" type="HBoxContainer" parent="Panel/Margin/VBoxContainer" unique_id=1204631777]
 layout_mode = 2
+size_flags_vertical = 0
 
-[node name="Title" type="Label" parent="Panel/Margin/VBox/Header" unique_id=1782244364]
+[node name="Title" type="Label" parent="Panel/Margin/VBoxContainer/Header" unique_id=1782244364]
 layout_mode = 2
 size_flags_horizontal = 3
 theme = ExtResource("2_lkehj")
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 40
 text = "SETTINGS"
 vertical_alignment = 1
 
-[node name="CloseButton" type="Button" parent="Panel/Margin/VBox/Header" unique_id=989009973]
-custom_minimum_size = Vector2(42, 42)
+[node name="CloseButton" type="Button" parent="Panel/Margin/VBoxContainer/Header" unique_id=989009973]
+custom_minimum_size = Vector2(60, 60)
 layout_mode = 2
 theme_type_variation = &"CloseButton"
 icon = ExtResource("4_0ls2y")
 icon_alignment = 1
 expand_icon = true
 
-[node name="AudioControls" type="VBoxContainer" parent="Panel/Margin/VBox" unique_id=1893111151]
+[node name="Settings" type="HBoxContainer" parent="Panel/Margin/VBoxContainer" unique_id=960148935]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 49
+alignment = 1
+
+[node name="LeftControls" type="VBoxContainer" parent="Panel/Margin/VBoxContainer/Settings" unique_id=250096639]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 20
+
+[node name="AudioControls" type="VBoxContainer" parent="Panel/Margin/VBoxContainer/Settings/LeftControls" unique_id=1893111151]
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="MasterRow" type="HBoxContainer" parent="Panel/Margin/VBox/AudioControls" unique_id=100037558]
+[node name="MasterRow" type="HBoxContainer" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls" unique_id=100037558]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="MasterLabel" type="Label" parent="Panel/Margin/VBox/AudioControls/MasterRow" unique_id=740409528]
-custom_minimum_size = Vector2(120, 0)
+[node name="MasterLabel" type="Label" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/MasterRow" unique_id=740409528]
+custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 30
 text = "Master volume"
 vertical_alignment = 1
 
-[node name="MasterSlider" type="HSlider" parent="Panel/Margin/VBox/AudioControls/MasterRow" unique_id=921797565]
+[node name="MasterSlider" type="HSlider" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/MasterRow" unique_id=921797565]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
 value = 100.0
 
-[node name="MasterValue" type="Label" parent="Panel/Margin/VBox/AudioControls/MasterRow" unique_id=798369787]
+[node name="MasterValue" type="Label" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/MasterRow" unique_id=798369787]
 custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 25
 text = "100%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="MusicRow" type="HBoxContainer" parent="Panel/Margin/VBox/AudioControls" unique_id=1596089104]
+[node name="MusicRow" type="HBoxContainer" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls" unique_id=1596089104]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="MusicLabel" type="Label" parent="Panel/Margin/VBox/AudioControls/MusicRow" unique_id=1475079100]
-custom_minimum_size = Vector2(120, 0)
+[node name="MusicLabel" type="Label" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/MusicRow" unique_id=1475079100]
+custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 30
 text = "Music"
 vertical_alignment = 1
 
-[node name="MusicSlider" type="HSlider" parent="Panel/Margin/VBox/AudioControls/MusicRow" unique_id=641774358]
+[node name="MusicSlider" type="HSlider" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/MusicRow" unique_id=641774358]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
 value = 100.0
 
-[node name="MusicValue" type="Label" parent="Panel/Margin/VBox/AudioControls/MusicRow" unique_id=463521399]
+[node name="MusicValue" type="Label" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/MusicRow" unique_id=463521399]
 custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 25
 text = "100%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="SfxRow" type="HBoxContainer" parent="Panel/Margin/VBox/AudioControls" unique_id=1505228441]
+[node name="SfxRow" type="HBoxContainer" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls" unique_id=1505228441]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="SfxLabel" type="Label" parent="Panel/Margin/VBox/AudioControls/SfxRow" unique_id=1019549245]
-custom_minimum_size = Vector2(120, 0)
+[node name="SfxLabel" type="Label" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/SfxRow" unique_id=1019549245]
+custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 30
 text = "Sound effects"
 vertical_alignment = 1
 
-[node name="SfxSlider" type="HSlider" parent="Panel/Margin/VBox/AudioControls/SfxRow" unique_id=1405989451]
+[node name="SfxSlider" type="HSlider" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/SfxRow" unique_id=1405989451]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
 value = 100.0
 
-[node name="SfxValue" type="Label" parent="Panel/Margin/VBox/AudioControls/SfxRow" unique_id=1465877061]
+[node name="SfxValue" type="Label" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/SfxRow" unique_id=1465877061]
 custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 25
 text = "100%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="InterfaceRow" type="HBoxContainer" parent="Panel/Margin/VBox/AudioControls" unique_id=1406722648]
+[node name="InterfaceRow" type="HBoxContainer" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls" unique_id=1406722648]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="InterfaceLabel" type="Label" parent="Panel/Margin/VBox/AudioControls/InterfaceRow" unique_id=2082687191]
-custom_minimum_size = Vector2(120, 0)
+[node name="InterfaceLabel" type="Label" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/InterfaceRow" unique_id=2082687191]
+custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 30
 text = "Interface"
 vertical_alignment = 1
 
-[node name="InterfaceSlider" type="HSlider" parent="Panel/Margin/VBox/AudioControls/InterfaceRow" unique_id=1333044901]
+[node name="InterfaceSlider" type="HSlider" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/InterfaceRow" unique_id=1333044901]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
 value = 100.0
 
-[node name="InterfaceValue" type="Label" parent="Panel/Margin/VBox/AudioControls/InterfaceRow" unique_id=491391530]
+[node name="InterfaceValue" type="Label" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/InterfaceRow" unique_id=491391530]
 custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 25
 text = "100%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="DisplayControls" type="HBoxContainer" parent="Panel/Margin/VBox" unique_id=1398259210]
+[node name="FullscreenCheckBox" type="CheckBox" parent="Panel/Margin/VBoxContainer/Settings/LeftControls" unique_id=109061684]
 layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="FullscreenCheckBox" type="CheckBox" parent="Panel/Margin/VBox/DisplayControls" unique_id=109061684]
-layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 24
 text = "Fullscreen"
 
-[node name="PlacementControlsLabel" type="Label" parent="Panel/Margin/VBox" unique_id=596622803]
+[node name="RightControls" type="VBoxContainer" parent="Panel/Margin/VBoxContainer/Settings" unique_id=1980535228]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 57
+
+[node name="PlacementControlsLabel" type="Label" parent="Panel/Margin/VBoxContainer/Settings/RightControls" unique_id=596622803]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
 text = "Placement controls:"
+horizontal_alignment = 1
 
-[node name="PlacementControls" type="HBoxContainer" parent="Panel/Margin/VBox" unique_id=843667996]
+[node name="PlacementControls" type="HBoxContainer" parent="Panel/Margin/VBoxContainer/Settings/RightControls" unique_id=843667996]
 layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel/Margin/VBox/PlacementControls" unique_id=1865253093]
+[node name="Classic" type="VBoxContainer" parent="Panel/Margin/VBoxContainer/Settings/RightControls/PlacementControls" unique_id=1865253093]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ClassicControlsButton" type="TextureButton" parent="Panel/Margin/VBox/PlacementControls/VBoxContainer" unique_id=2027985707]
+[node name="ClassicControlsButton" type="TextureButton" parent="Panel/Margin/VBoxContainer/Settings/RightControls/PlacementControls/Classic" unique_id=2027985707]
 custom_minimum_size = Vector2(100, 100)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -191,16 +220,17 @@ texture_pressed = ExtResource("4_0ls2y")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="Panel/Margin/VBox/PlacementControls/VBoxContainer" unique_id=1023907617]
+[node name="Label" type="Label" parent="Panel/Margin/VBoxContainer/Settings/RightControls/PlacementControls/Classic" unique_id=1023907617]
 layout_mode = 2
+theme_override_font_sizes/font_size = 20
 text = "Classic"
 horizontal_alignment = 1
 
-[node name="VBoxContainer2" type="VBoxContainer" parent="Panel/Margin/VBox/PlacementControls" unique_id=1326729922]
+[node name="DragAndDrop" type="VBoxContainer" parent="Panel/Margin/VBoxContainer/Settings/RightControls/PlacementControls" unique_id=1326729922]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="DragAndDropControlsButton" type="TextureButton" parent="Panel/Margin/VBox/PlacementControls/VBoxContainer2" unique_id=1798644671]
+[node name="DragAndDropControlsButton" type="TextureButton" parent="Panel/Margin/VBoxContainer/Settings/RightControls/PlacementControls/DragAndDrop" unique_id=1798644671]
 custom_minimum_size = Vector2(100, 100)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -210,12 +240,13 @@ texture_pressed = ExtResource("4_0ls2y")
 ignore_texture_size = true
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="Panel/Margin/VBox/PlacementControls/VBoxContainer2" unique_id=2114849341]
+[node name="Label" type="Label" parent="Panel/Margin/VBoxContainer/Settings/RightControls/PlacementControls/DragAndDrop" unique_id=2114849341]
 layout_mode = 2
+theme_override_font_sizes/font_size = 20
 text = "Drag and drop
 (recommended for mobile)"
 horizontal_alignment = 1
 
-[connection signal="pressed" from="Panel/Margin/VBox/Header/CloseButton" to="." method="_on_close_button_pressed"]
-[connection signal="toggled" from="Panel/Margin/VBox/PlacementControls/VBoxContainer/ClassicControlsButton" to="." method="_on_classic_controls_button_toggled"]
-[connection signal="toggled" from="Panel/Margin/VBox/PlacementControls/VBoxContainer2/DragAndDropControlsButton" to="." method="_on_drag_and_drop_controls_button_toggled"]
+[connection signal="pressed" from="Panel/Margin/VBoxContainer/Header/CloseButton" to="." method="_on_close_button_pressed"]
+[connection signal="toggled" from="Panel/Margin/VBoxContainer/Settings/RightControls/PlacementControls/Classic/ClassicControlsButton" to="." method="_on_classic_controls_button_toggled"]
+[connection signal="toggled" from="Panel/Margin/VBoxContainer/Settings/RightControls/PlacementControls/DragAndDrop/DragAndDropControlsButton" to="." method="_on_drag_and_drop_controls_button_toggled"]
