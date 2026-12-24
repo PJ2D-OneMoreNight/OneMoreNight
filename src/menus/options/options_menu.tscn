@@ -18,19 +18,16 @@ script = ExtResource("1_cmhff")
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=1360259386]
 custom_minimum_size = Vector2(500, 300)
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -250.0
-offset_top = -150.0
-offset_right = 250.0
-offset_bottom = 150.0
+anchors_preset = -1
+anchor_left = 0.19921875
+anchor_top = 0.2125
+anchor_right = 0.801
+anchor_bottom = 0.787
 grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
+metadata/_edit_use_anchors_ = true
 
 [node name="MarginContainer" type="MarginContainer" parent="PanelContainer" unique_id=273511094]
 layout_mode = 2
@@ -44,7 +41,7 @@ theme_override_constants/separation = 38
 
 [node name="Title" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=1992211271]
 layout_mode = 2
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 48
 text = "Options"
 horizontal_alignment = 1
 
@@ -54,14 +51,17 @@ theme_override_constants/separation = 12
 
 [node name="ResumeButton" type="Button" parent="PanelContainer/MarginContainer/VBoxContainer/VBoxContainer" unique_id=1669768605]
 layout_mode = 2
+theme_override_font_sizes/font_size = 32
 text = "Resume"
 
 [node name="SettingsButton" type="Button" parent="PanelContainer/MarginContainer/VBoxContainer/VBoxContainer" unique_id=1293024248]
 layout_mode = 2
+theme_override_font_sizes/font_size = 32
 text = "Settings"
 
 [node name="GiveUpButton" type="Button" parent="PanelContainer/MarginContainer/VBoxContainer/VBoxContainer" unique_id=607078945]
 layout_mode = 2
+theme_override_font_sizes/font_size = 32
 text = "Give up"
 
 [node name="SettingsOverlay" parent="." unique_id=1464040589 instance=ExtResource("2_lgr3h")]

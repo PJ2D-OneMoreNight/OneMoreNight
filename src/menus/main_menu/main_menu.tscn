@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cha3qfds2e806" path="res://src/menus/main_menu/main_menu.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="1_tg0vl"]
-[ext_resource type="PackedScene" path="res://src/ui/stats/stats_overlay.tscn" id="2_stats"]
+[ext_resource type="PackedScene" uid="uid://hwp7ievh2dim" path="res://src/ui/stats/stats_overlay.tscn" id="2_stats"]
 [ext_resource type="PackedScene" uid="uid://bl81kmd4mf5h3" path="res://src/ui/settings_overlay/settings_overlay.tscn" id="3_settings"]
 [ext_resource type="PackedScene" uid="uid://dv5y7hlg428q4" path="res://src/ui/tutorial/tutorial_overlay.tscn" id="7_tutorial"]
 [ext_resource type="Texture2D" uid="uid://cl0n1ewfuhxak" path="res://assets/UI/main_menu.png" id="bg_tex"]
@@ -32,32 +32,38 @@ alignment = Vector2(0.3, 0)
 
 [node name="Actions" type="VBoxContainer" parent="." unique_id=244411886]
 layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 48.0
-offset_top = -440.0
-offset_right = 308.0
-offset_bottom = -48.0
+anchors_preset = -1
+anchor_left = 0.037
+anchor_top = 0.329
+anchor_right = 0.28
+anchor_bottom = 0.933
+offset_left = 0.6399994
+offset_top = 0.11999893
+offset_right = 0.6000061
+offset_bottom = 0.24005127
 grow_vertical = 0
 theme_override_constants/separation = 10
 alignment = 2
+metadata/_edit_use_anchors_ = true
 
 [node name="StartButton" type="Button" parent="Actions" unique_id=1535867554]
 custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 30
 text = "Play"
 
 [node name="TutorialButton" type="Button" parent="Actions" unique_id=1694182160]
 custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 30
 text = "Tutorial"
 
 [node name="StatsButton" type="Button" parent="Actions" unique_id=763079312]
 custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 30
 text = "Stats"
 
@@ -65,31 +71,26 @@ text = "Stats"
 visible = false
 custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 30
 text = "Sandbox"
 
 [node name="CreditsButton" type="Button" parent="Actions" unique_id=1314392212]
 custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 30
 text = "Credits"
 
 [node name="QuitButton" type="Button" parent="Actions" unique_id=1384555305]
 custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_font_sizes/font_size = 30
 text = "Quit"
 
-[node name="StatsOverlay" parent="." unique_id=981208988 instance=ExtResource("2_stats")]
-visible = false
-layout_mode = 1
-
-[node name="TutorialOverlay" parent="." unique_id=474105659 instance=ExtResource("7_tutorial")]
-visible = false
-layout_mode = 1
-
 [node name="SettingsButton" type="Button" parent="." unique_id=606243941]
-custom_minimum_size = Vector2(66, 66)
+custom_minimum_size = Vector2(80, 80)
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -101,6 +102,22 @@ offset_bottom = 90.0
 grow_horizontal = 0
 theme_type_variation = &"SettingsButton"
 
+[node name="StatsOverlay" parent="." unique_id=981208988 instance=ExtResource("2_stats")]
+visible = false
+layout_mode = 1
+
+[node name="TutorialOverlay" parent="." unique_id=474105659 instance=ExtResource("7_tutorial")]
+visible = false
+layout_mode = 1
+
 [node name="SettingsOverlay" parent="." unique_id=1820970403 instance=ExtResource("3_settings")]
 visible = false
 layout_mode = 1
+
+[connection signal="pressed" from="Actions/StartButton" to="." method="_open_level"]
+[connection signal="pressed" from="Actions/TutorialButton" to="." method="_open_tutorial"]
+[connection signal="pressed" from="Actions/StatsButton" to="." method="_open_stats"]
+[connection signal="pressed" from="Actions/SandboxButton" to="." method="_open_sandbox"]
+[connection signal="pressed" from="Actions/CreditsButton" to="." method="_open_credits"]
+[connection signal="pressed" from="Actions/QuitButton" to="." method="_quit_game"]
+[connection signal="pressed" from="SettingsButton" to="." method="_open_settings"]

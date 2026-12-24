@@ -41,16 +41,15 @@ color = Color(0, 0, 0, 0.65)
 
 [node name="Panel" type="PanelContainer" parent="." unique_id=1710185381]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 140.0
-offset_top = 108.0
-offset_right = -140.0
-offset_bottom = -40.0
+anchors_preset = -1
+anchor_left = 0.06015625
+anchor_top = 0.056
+anchor_right = 0.9398438
+anchor_bottom = 0.9444444
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_scoreboard")
+metadata/_edit_use_anchors_ = true
 
 [node name="Margin" type="MarginContainer" parent="Panel" unique_id=1574691379]
 layout_mode = 2
@@ -68,27 +67,27 @@ layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="InstructionsTab" type="Button" parent="Panel/Margin/VBox/Header" unique_id=1356041139]
-custom_minimum_size = Vector2(170, 42)
+custom_minimum_size = Vector2(215, 42)
 layout_mode = 2
+theme_override_font_sizes/font_size = 26
 toggle_mode = true
 button_pressed = true
 button_group = SubResource("ButtonGroup_sections")
 text = "Instructions"
 
 [node name="ItemsTab" type="Button" parent="Panel/Margin/VBox/Header" unique_id=216361964]
-custom_minimum_size = Vector2(170, 42)
+custom_minimum_size = Vector2(215, 42)
 layout_mode = 2
+theme_override_font_sizes/font_size = 26
 toggle_mode = true
 button_group = SubResource("ButtonGroup_sections")
 text = "Items"
 
-[node name="Spacer" type="Control" parent="Panel/Margin/VBox/Header" unique_id=1594115917]
-layout_mode = 2
-size_flags_horizontal = 3
-
 [node name="CloseButton" type="Button" parent="Panel/Margin/VBox/Header" unique_id=1264164324]
-custom_minimum_size = Vector2(42, 42)
+custom_minimum_size = Vector2(60, 60)
 layout_mode = 2
+size_flags_horizontal = 10
+size_flags_vertical = 4
 theme_type_variation = &"CloseButton"
 icon = ExtResource("5_6x3hl")
 icon_alignment = 1

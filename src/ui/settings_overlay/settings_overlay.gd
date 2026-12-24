@@ -2,18 +2,22 @@ class_name SettingsOverlay extends Control
 
 signal closed
 
-@onready var music_slider: HSlider = $Panel/Margin/VBox/AudioControls/MusicRow/MusicSlider
-@onready var music_value: Label = $Panel/Margin/VBox/AudioControls/MusicRow/MusicValue
-@onready var master_slider: HSlider = $Panel/Margin/VBox/AudioControls/MasterRow/MasterSlider
-@onready var master_value: Label = $Panel/Margin/VBox/AudioControls/MasterRow/MasterValue
-@onready var sfx_slider: HSlider = $Panel/Margin/VBox/AudioControls/SfxRow/SfxSlider
-@onready var sfx_value: Label = $Panel/Margin/VBox/AudioControls/SfxRow/SfxValue
-@onready var interface_slider: HSlider = $Panel/Margin/VBox/AudioControls/InterfaceRow/InterfaceSlider
-@onready var interface_value: Label = $Panel/Margin/VBox/AudioControls/InterfaceRow/InterfaceValue
-@onready var drag_and_drop_controls_button: TextureButton = $Panel/Margin/VBox/PlacementControls/VBoxContainer2/DragAndDropControlsButton
-@onready var display_controls: HBoxContainer = $Panel/Margin/VBox/DisplayControls
-@onready var fullscreen_check_box: CheckBox = $Panel/Margin/VBox/DisplayControls/FullscreenCheckBox
-@onready var classic_controls_button: TextureButton = $Panel/Margin/VBox/PlacementControls/VBoxContainer/ClassicControlsButton
+@onready var master_slider: HSlider = $Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/MasterRow/MasterSlider
+@onready var master_value: Label = $Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/MasterRow/MasterValue
+
+@onready var music_slider: HSlider = $Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/MusicRow/MusicSlider
+@onready var music_value: Label = $Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/MusicRow/MusicValue
+
+@onready var sfx_slider: HSlider = $Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/SfxRow/SfxSlider
+@onready var sfx_value: Label = $Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/SfxRow/SfxValue
+
+@onready var interface_slider: HSlider = $Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/InterfaceRow/InterfaceSlider
+@onready var interface_value: Label = $Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/InterfaceRow/InterfaceValue
+
+@onready var fullscreen_check_box: CheckBox = $Panel/Margin/VBoxContainer/Settings/LeftControls/FullscreenCheckBox
+
+@onready var classic_controls_button: TextureButton = $Panel/Margin/VBoxContainer/Settings/RightControls/PlacementControls/Classic/ClassicControlsButton
+@onready var drag_and_drop_controls_button: TextureButton = $Panel/Margin/VBoxContainer/Settings/RightControls/PlacementControls/DragAndDrop/DragAndDropControlsButton
 
 var _master_bus_index: int
 var _music_bus_index: int
@@ -36,7 +40,7 @@ func _ready() -> void:
 
 func _configure_fullscreen_check_box() -> void:
 	if not SettingsManager.can_toggle_fullscreen():
-		display_controls.hide()
+		fullscreen_check_box.hide()
 		return
 	fullscreen_check_box.set_pressed_no_signal(SettingsManager.is_fullscreen())
 	fullscreen_check_box.toggled.connect(SettingsManager.set_fullscreen)
