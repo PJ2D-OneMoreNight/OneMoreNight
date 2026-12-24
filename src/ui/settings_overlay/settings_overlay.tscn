@@ -99,7 +99,7 @@ vertical_alignment = 1
 [node name="MasterSlider" type="HSlider" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/MasterRow" unique_id=921797565]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
+size_flags_vertical = 1
 value = 100.0
 
 [node name="MasterValue" type="Label" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/MasterRow" unique_id=798369787]
@@ -124,7 +124,7 @@ vertical_alignment = 1
 [node name="MusicSlider" type="HSlider" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/MusicRow" unique_id=641774358]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
+size_flags_vertical = 1
 value = 100.0
 
 [node name="MusicValue" type="Label" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/MusicRow" unique_id=463521399]
@@ -149,7 +149,7 @@ vertical_alignment = 1
 [node name="SfxSlider" type="HSlider" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/SfxRow" unique_id=1405989451]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
+size_flags_vertical = 1
 value = 100.0
 
 [node name="SfxValue" type="Label" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/SfxRow" unique_id=1465877061]
@@ -174,7 +174,7 @@ vertical_alignment = 1
 [node name="InterfaceSlider" type="HSlider" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/InterfaceRow" unique_id=1333044901]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
+size_flags_vertical = 1
 value = 100.0
 
 [node name="InterfaceValue" type="Label" parent="Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/InterfaceRow" unique_id=491391530]
