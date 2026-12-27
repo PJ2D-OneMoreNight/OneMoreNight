@@ -29,7 +29,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"extend",
-"speed": 24.0
+"speed": 40.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -57,7 +57,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"retract",
-"speed": 20.0
+"speed": 40.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -81,10 +81,10 @@ rope_point = Vector2(39, 0)
 metadata/_edit_horizontal_guides_ = [64.0]
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1011641592]
-position = Vector2(50, 14)
-scale = Vector2(0.1, 0.1)
+position = Vector2(50, 1.5)
+scale = Vector2(0.125, 0.125)
 sprite_frames = SubResource("SpriteFrames_spikes")
-animation = &"extend"
+animation = &"extended"
 
 [node name="TriggerArea" type="Area2D" parent="." unique_id=1939276343]
 position = Vector2(48, 31)
