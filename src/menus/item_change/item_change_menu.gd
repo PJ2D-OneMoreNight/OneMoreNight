@@ -21,17 +21,27 @@ signal finished(swapped_item: bool)
 @onready var subtitle_label: RichTextLabel = $CenterContainer/Panel/Margin/VBox/SubTitle
 @onready var item_choices: Control = $CenterContainer/Panel/Margin/VBox/ItemChoices
 @onready var score_label: Label = $CenterContainer/Panel/Margin/VBox/ScoreLabel
+@onready var actions_container: HBoxContainer = $CenterContainer/Panel/Margin/VBox/Actions
 @onready var skip_button: Button = $CenterContainer/Panel/Margin/VBox/Actions/SkipButton
 
 ## Set by LevelMenu after _ready() runs. Buttons query this at drop time, not at creation time.
 var inventory: Inventory
 
 var _offered_scenes: Array[PackedScene] = []
+var _debug_mode: bool = false
+var _default_skip_text: String = ""
+
+
+func _ready() -> void:
+	_default_skip_text = skip_button.text
 
 
 ## Rolls a fresh set of offers and shows the menu. Called every time a level is completed.
 ## [param rank] is the rank achieved in the round and picks the title.
 func open(rank: String = "") -> void:
+	_debug_mode = false
+	actions_container.visible = false
+	skip_button.text = _default_skip_text
 	subtitle_label.text = RANK_TITLES.get(rank, RANK_TITLES["D"])
 	_offered_scenes = ItemsManager.get_random_item_scenes(ItemsManager.item_scenes.duplicate(), CHOICES_PER_ROUND)
 	score_label.text = "Total score: %.1f" % DamageManager.score
@@ -39,6 +49,18 @@ func open(rank: String = "") -> void:
 		_show_offers()
 	else:
 		_clear_item_choices()
+	show()
+
+
+## Opens the menu in debug mode with every item available to swap onto the shelf.
+func open_all() -> void:
+	_debug_mode = true
+	actions_container.visible = true
+	skip_button.text = "Close"
+	subtitle_label.text = "Debug: choose any item to swap."
+	_offered_scenes = ItemsManager.item_change_scenes.duplicate()
+	score_label.text = "Total score: %.1f" % DamageManager.score
+	_show_offers()
 	show()
 
 
@@ -66,7 +88,7 @@ func _on_button_dropped(_button: ItemChangeButton, item_scene: PackedScene) -> v
 		push_error("ItemChangeMenu: hovered spawner was not found in the inventory.")
 		return
 
-	if item_scene == null or ItemsManager.item_scenes.has(item_scene):
+	if item_scene == null or (not _debug_mode and ItemsManager.item_scenes.has(item_scene)):
 		push_error("ItemChangeMenu: replacement item scene is invalid or already owned.")
 		return
 
@@ -76,6 +98,7 @@ func _on_button_dropped(_button: ItemChangeButton, item_scene: PackedScene) -> v
 
 
 func _return_to_level(swapped_item: bool) -> void:
+	_debug_mode = false
 	finished.emit(swapped_item)
 
 
@@ -97,10 +120,22 @@ func _create_item_change_button(item_scene: PackedScene, index: int) -> ItemChan
 	button.item_scene = item_scene
 	var item_count := _offered_scenes.size()
 	var container_width := item_choices.size.x if item_choices.size.x > 0.0 else item_choices.custom_minimum_size.x
-	var spacing := 260.0 if item_count <= 2 else 180.0
-	var start := (container_width - spacing * (item_count - 1)) * 0.5
-	var x := start + spacing * index
-	button.position = Vector2(x, 100)
+	var container_height := item_choices.size.y if item_choices.size.y > 0.0 else item_choices.custom_minimum_size.y
+	if item_count <= 2:
+		var spacing := 260.0
+		var start := (container_width - spacing * (item_count - 1)) * 0.5
+		button.position = Vector2(start + spacing * index, 100.0)
+	else:
+		var cols := 4
+		var rows := ceili(float(item_count) / float(cols))
+		var col := index % cols
+		var row := index / cols
+		var items_in_row := mini(cols, item_count - row * cols)
+		var col_spacing := 180.0
+		var row_spacing := 140.0
+		var start_x := (container_width - col_spacing * (items_in_row - 1)) * 0.5
+		var start_y := (container_height - row_spacing * (rows - 1)) * 0.5
+		button.position = Vector2(start_x + col_spacing * col, start_y + row_spacing * row)
 	item_choices.add_child(button)
 	return button
 

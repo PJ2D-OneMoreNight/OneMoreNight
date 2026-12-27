@@ -78,7 +78,7 @@ func toggle_bloodied(index: int) -> PackedScene:
 		return null
 	if is_bloodied(current):
 		_refund_pending_purchase(current)
-	else:
+	elif not DebugManager.is_free_bloodied_enabled():
 		if not DamageManager.spend_blood(BLOODIED_SWAP_COST):
 			return null
 		_pending_purchases.append(replacement.resource_path)
