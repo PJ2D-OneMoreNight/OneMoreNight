@@ -10,20 +10,18 @@ enum State {
 }
 
 const TRIGGER_DELAY: float = 0.1
-const EXTEND_DURATION: float = 3.0
-const REARM_COOLDOWN: float = 3.0
+const EXTEND_DURATION: float = 0.5
+const REARM_COOLDOWN: float = 0.5
 const VELOCITY_DAMP_FACTOR: float = 0.15
 const DRAIN_INTERVAL: float = 0.1
 const DRAIN_AMOUNT: int = 1
 const FREEZE_DURATION: float = 0.2
 const SLOW_SPEED: float = 25.0
 const INITIAL_IMPALE_DAMAGE: float = 5.0
-const TICK_DAMAGE: float = 2.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var trigger_area: Area2D = $TriggerArea
 @onready var timer: Timer = $Timer
-@onready var damage_timer: Timer = $DamageTimer
 @onready var stakes_audio: AudioStreamPlayer2D = $StakesAudio
 
 var _state: State = State.READY
@@ -42,7 +40,6 @@ func _init() -> void:
 func _ready() -> void:
 	super._ready()
 	timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
-	damage_timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
 	trigger_area.monitoring = false
 	sprite.play(&"retracted")
 
@@ -79,7 +76,6 @@ func _on_activate() -> void:
 	_state = State.READY
 	_drain_timer = 0.0
 	timer.stop()
-	damage_timer.stop()
 	sprite.play(&"retracted")
 	trigger_area.set_deferred("monitoring", true)
 
@@ -88,7 +84,6 @@ func _on_deactivate() -> void:
 	_overlapping_parts.clear()
 	_drain_timer = 0.0
 	timer.stop()
-	damage_timer.stop()
 	_state = State.DISABLED
 	sprite.play(&"retracted")
 	trigger_area.set_deferred("monitoring", false)
@@ -103,7 +98,6 @@ func _trigger_spikes() -> void:
 	_state = State.EXTENDED
 	_drain_timer = 0.0
 	timer.start(EXTEND_DURATION)
-	damage_timer.start()
 	sprite.play(&"extend")
 	SFX_PITCH.play_sfx_2d(stakes_audio)
 	_slow_player()
@@ -112,7 +106,6 @@ func _trigger_spikes() -> void:
 		_stick_part(part)
 
 func _retract_spikes() -> void:
-	damage_timer.stop()
 	_release_stuck_parts()
 	sprite.play(&"retract")
 	_clean_parts()
@@ -124,7 +117,6 @@ func _retract_spikes() -> void:
 		timer.start(REARM_COOLDOWN)
 
 func _on_broken() -> void:
-	damage_timer.stop()
 	_release_stuck_parts()
 	_state = State.DISABLED
 	_overlapping_parts.clear()
@@ -184,12 +176,6 @@ func _on_timer_timeout() -> void:
 			_retract_spikes()
 		State.COOLDOWN:
 			_trigger_spikes()
-
-func _on_damage_timer_timeout() -> void:
-	for part in _stuck_parts:
-		if is_instance_valid(part) and is_instance_valid(part.player):
-			var player: Player = part.player
-			player.take_damage(TICK_DAMAGE, part, multiplier, self)
 
 func _stick_part(member: PlayerPart) -> void:
 	if not is_instance_valid(member):
