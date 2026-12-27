@@ -10,15 +10,14 @@ enum State {
 }
 
 const TRIGGER_DELAY: float = 0.1
-const EXTEND_DURATION: float = 0.5
-const REARM_COOLDOWN: float = 0.5
+const EXTEND_DURATION: float = 0.2
+const REARM_COOLDOWN: float = 0.3
 const VELOCITY_DAMP_FACTOR: float = 0.15
-const DRAIN_INTERVAL: float = 0.1
-const DRAIN_AMOUNT: int = 1
+const EXTEND_DURABILITY_COST: int = 1
 const FREEZE_DURATION: float = 0.2
 const KNOCKBACK_FREEZE_DELAY: float = 0.05
 const SLOW_SPEED: float = 25.0
-const INITIAL_IMPALE_DAMAGE: float = 5.0
+const INITIAL_IMPALE_DAMAGE: float = 3
 const IMPALE_KNOCKBACK_STRENGTH: float = 120.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -31,8 +30,6 @@ var _overlapping_parts: Array[PlayerPart] = []
 var _stuck_parts: Array[PlayerPart] = []
 var _pending_freeze_parts: Dictionary = {}
 var _frozen_parts: Dictionary = {}
-
-var _drain_timer: float = 0.0
 
 func _init() -> void:
 	grid_shape = [
@@ -49,13 +46,6 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _state != State.EXTENDED:
 		return
-
-	_drain_timer += delta
-	if _drain_timer >= DRAIN_INTERVAL:
-		_drain_timer -= DRAIN_INTERVAL
-		lose_durability(DRAIN_AMOUNT)
-		if _state != State.EXTENDED:
-			return
 
 	for part in _stuck_parts:
 		if not is_instance_valid(part):
@@ -87,7 +77,6 @@ func _physics_process(delta: float) -> void:
 
 func _on_activate() -> void:
 	_state = State.READY
-	_drain_timer = 0.0
 	timer.stop()
 	sprite.play(&"retracted")
 	trigger_area.set_deferred("monitoring", true)
@@ -95,7 +84,6 @@ func _on_activate() -> void:
 func _on_deactivate() -> void:
 	_release_stuck_parts()
 	_overlapping_parts.clear()
-	_drain_timer = 0.0
 	timer.stop()
 	_state = State.DISABLED
 	sprite.play(&"retracted")
@@ -109,7 +97,6 @@ func _trigger_spikes() -> void:
 	if _state == State.DISABLED:
 		return
 	_state = State.EXTENDED
-	_drain_timer = 0.0
 	timer.start(EXTEND_DURATION)
 	sprite.play(&"extend")
 	SFX_PITCH.play_sfx_2d(stakes_audio)
@@ -117,6 +104,8 @@ func _trigger_spikes() -> void:
 
 	for part in _overlapping_parts:
 		_stick_part(part)
+
+	lose_durability(EXTEND_DURABILITY_COST)
 
 func _retract_spikes() -> void:
 	_release_stuck_parts()

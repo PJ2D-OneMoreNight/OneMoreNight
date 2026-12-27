@@ -23,9 +23,9 @@ func _physics_process(_delta: float) -> void:
 func get_burst_damage() -> float:
 	return INITIAL_IMPALE_DAMAGE * BURST_DAMAGE_MULTIPLIER * burst_damage_ratio
 
-## Durability the regular spikes lose over a full extension.
+## Durability the regular spikes lose on each extension.
 func get_trigger_durability_cost() -> int:
-	return roundi(EXTEND_DURATION / DRAIN_INTERVAL) * DRAIN_AMOUNT
+	return EXTEND_DURABILITY_COST
 
 func _trigger_spikes() -> void:
 	if _state == State.DISABLED:

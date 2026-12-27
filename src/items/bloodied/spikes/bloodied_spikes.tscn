@@ -73,6 +73,7 @@ script = ExtResource("2_script")
 burst_damage_ratio = 0.8
 knockback_strength = 700.0
 extend_duration = 0.6
+max_durability = 5
 icon_texture = ExtResource("3_icon")
 description = "Bloodied stakes that no longer hold me down. They strike once, hard, and throw me right back out."
 

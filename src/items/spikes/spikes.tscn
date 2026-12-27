@@ -73,6 +73,7 @@ size = Vector2(96, 40)
 
 [node name="Spikes" type="Node2D" unique_id=1456543978]
 script = ExtResource("1_script")
+max_durability = 20
 icon_texture = ExtResource("2_y040u")
 multiplier_reduction = 0.15
 allowed_surfaces = 7
