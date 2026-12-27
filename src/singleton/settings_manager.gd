@@ -115,7 +115,7 @@ func set_control_method(style: LevelMenu.PlacementStyle) -> void:
 
 
 ## Whether this platform lets the game switch between windowed and fullscreen.
-static func can_toggle_fullscreen() -> bool:
+func can_toggle_fullscreen() -> bool:
 	return OS.get_name() not in NO_FULLSCREEN_PLATFORMS
 
 
