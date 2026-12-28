@@ -37,11 +37,14 @@ const TRANSITIONS: Dictionary[StateId, Array] = {
 	StateId.END: [],
 }
 
-const SITTING_TEXTURE: Texture2D = preload("res://assets/level/props/hunter_sitting.png")
-const STANDING_TEXTURE: Texture2D = preload("res://assets/level/props/hunter.png")
 const DAGGER_SCENE: PackedScene = preload("res://src/levels/props/hunter/dagger.tscn")
 const FOREARM_CLOSED_TEXTURE: Texture2D = preload("res://assets/level/props/hunter_forearm_closed.png")
 const FOREARM_OPEN_TEXTURE: Texture2D = preload("res://assets/level/props/hunter_forearm_open.png")
+
+const SITTING_ANIM: StringName = &"sitting"
+const GETTING_UP_ANIM: StringName = &"getting_up"
+const RUNNING_ANIM: StringName = &"running"
+const UP_ANIM: StringName = &"up"
 
 ## Shown at random, one at a time, while [b]SITTING[/b].
 const THOUGHTS: Array[String] = [
@@ -110,13 +113,11 @@ signal shot_fired
 @export_group("")
 
 @onready var thought_bubble: RichTextLabel = $ThoughtBubble
-@onready var sprite: Sprite2D = $Sprite2D
-## Where daggers are thrown from. A child of the sprite, so it follows the run.
-@onready var dagger_spawn: Marker2D = $Sprite2D/DaggerSpawn
-## Rotates around the shoulder. A child of the sprite, so it follows the bounce and the run.
-@onready var arm: Node2D = $Sprite2D/Arm
-## Rotates around the elbow.
-@onready var forearm: Sprite2D = $Sprite2D/Arm/Forearm
+@onready var sprite: AnimatedSprite2D = $Sprite
+## Where daggers are thrown from.
+@onready var dagger_spawn: Marker2D = $Sprite/Arm/Forearm/DaggerSpawn
+@onready var arm: Node2D = $Sprite/Arm
+@onready var forearm: Sprite2D = $Sprite/Arm/Forearm
 ## Where the sprite sits, as set in the scene.
 @onready var _sprite_home: Vector2 = sprite.position
 @onready var _sprite_scale: Vector2 = sprite.scale
@@ -195,36 +196,40 @@ func _clear_daggers() -> void:
 			dagger.queue_free()
 	_daggers.clear()
 
-## Switches the sprite between the sitting and the standing texture.
-## Sitting also puts the sprite back where it sits and stops any getting ready animation.
-## The arm only shows while standing, and either way goes back to rest.
+## Switches the sprite between the sitting and the standing animation.
+## Sitting also hides the arm, puts the sprite back where it sits and stops any getting ready
+## animation. Either way the arm goes back to rest.
 func set_standing(standing: bool) -> void:
-	sprite.texture = STANDING_TEXTURE if standing else SITTING_TEXTURE
-	arm.visible = standing
+	sprite.play(UP_ANIM if standing else SITTING_ANIM)
 	_kill_arm_tween()
 	_set_arm_pose(deg_to_rad(arm_rest_angle), 0.0)
 	_set_hand_open(false)
 	if not standing:
+		arm.visible = false
 		_kill_sprite_tween()
 		_set_trails_emitting(false)
 		sprite.position = _sprite_home
 		sprite.scale = _sprite_scale
 
-## Plays the getting ready animation: a bounce on the scale, then a dash with speed trails to
-## the shooting spot. Its [signal Tween.finished] marks the end of [b]GETTING_READY[/b].
+## Plays the getting ready animation: getting up with a bounce on the scale, then a dash with
+## speed trails to the shooting spot while running, and back to up.
+## Its [signal Tween.finished] marks the end of [b]GETTING_READY[/b].
 func play_getting_ready() -> Tween:
 	_kill_sprite_tween()
 	sprite.position = _sprite_home
 	sprite.scale = _sprite_scale * get_up_stretch
+	sprite.play(GETTING_UP_ANIM)
 
 	_sprite_tween = create_tween()
 	# Back overshoots once past the scene scale: a single little bounce.
 	_sprite_tween.tween_property(sprite, "scale", _sprite_scale, get_up_duration) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_sprite_tween.tween_callback(sprite.play.bind(RUNNING_ANIM))
 	_sprite_tween.tween_callback(_set_trails_emitting.bind(true))
 	_sprite_tween.tween_property(sprite, "position", _sprite_home + run_offset, run_duration) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_sprite_tween.tween_callback(_set_trails_emitting.bind(false))
+	_sprite_tween.tween_callback(sprite.play.bind(UP_ANIM))
 	return _sprite_tween
 
 ## Cocks the arm, from wherever it is, over [member aim_duration]. Played by [b]READY[/b].
@@ -454,6 +459,7 @@ class GettingReadyState extends HunterState:
 ## Aiming, cocking the arm. Shoots once the aim time is over, or gives up when out of daggers.
 class ReadyState extends HunterState:
 	func enter() -> void:
+		hunter.arm.visible = true
 		if hunter.has_ammo():
 			hunter.play_cock()
 
