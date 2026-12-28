@@ -1338,6 +1338,15 @@ func _run_placement_tutorial_steps() -> void:
 		inventory.get_slot_rects
 	):
 		return
+	if not await tutorial_coach.explain(
+		"Some will hurt me more than others.\n\n"
+			+ TutorialCoach.hint(
+				"This number multiplies the damage of each trap. Using the same trap again [b]lowers[/b] it, "
+				+ "so mix them up."
+			),
+		inventory.get_multiplier_rects
+	):
+		return
 
 	var place_hint := "Click a trap, then click where you want it in the room."
 	if placement_style == PlacementStyle.DRAG_AND_DROP:

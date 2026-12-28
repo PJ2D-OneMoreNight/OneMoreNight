@@ -179,6 +179,14 @@ func get_slot_rects() -> Array[Rect2]:
 	return rects
 
 
+## Where the multipliers of the shelf items are on screen, in viewport coordinates.
+func get_multiplier_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for spawner in get_item_spawners():
+		rects.append(TutorialCoach.get_control_rect(spawner.multiplier_container))
+	return rects
+
+
 ## Where the buttons that can turn an item bloodied right now are on screen, in viewport coordinates.
 func get_buyable_bloodied_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = []

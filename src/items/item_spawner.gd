@@ -4,6 +4,7 @@ class_name ItemSpawner extends TextureButton
 signal item_spawned(item: Item, scene: PackedScene, spawner: ItemSpawner)
 
 @onready var item_tooltip: ItemTooltip = $ItemTooltip
+@onready var multiplier_container: Control = $HBoxContainer
 @onready var multiplier_icon: TextureRect = $HBoxContainer/MultiplierIcon
 @onready var multiplier_label: Label = $HBoxContainer/MultiplierLabel
 
