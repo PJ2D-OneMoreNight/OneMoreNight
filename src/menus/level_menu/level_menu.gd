@@ -1392,28 +1392,53 @@ func _run_run_tutorial_steps() -> void:
 	)
 
 
-## First time in the item swap menu.
+## First time in the item swap menu, and first time a bloodied item can be bought there. Both can
+## happen at once: the swap itself comes last because it closes the menu.
 func _play_item_swap_tutorial() -> void:
-	if TutorialManager.is_seen(TutorialManager.ITEM_SWAP):
+	var show_swap := not TutorialManager.is_seen(TutorialManager.ITEM_SWAP)
+	var show_bloodied := (
+		not TutorialManager.is_seen(TutorialManager.BLOODIED)
+		and not inventory.get_buyable_bloodied_rects().is_empty()
+	)
+	if not show_swap and not show_bloodied:
 		return
 	tutorial_coach.begin()
-	await _run_item_swap_tutorial_steps()
+	await _run_item_swap_tutorial_steps(show_swap, show_bloodied)
 	tutorial_coach.end()
-	TutorialManager.mark_seen(TutorialManager.ITEM_SWAP)
+	if show_swap:
+		TutorialManager.mark_seen(TutorialManager.ITEM_SWAP)
+	if show_bloodied:
+		TutorialManager.mark_seen(TutorialManager.BLOODIED)
 
 
-func _run_item_swap_tutorial_steps() -> void:
-	if not await tutorial_coach.explain(
+func _run_item_swap_tutorial_steps(show_swap: bool, show_bloodied: bool) -> void:
+	if show_swap and not await tutorial_coach.explain(
 		"You survived the room, so swap one of your traps for one of these.\n\n"
 			+ "Every swap makes [b]all[/b] your multipliers go [b]up[/b], but shuffles them between your items.",
 		item_change_menu.get_offer_rects
 	):
 		return
-	await tutorial_coach.wait_for(
-		"Drag one of these onto the shelf item you want to replace.",
-		item_change_menu.get_offer_rects,
-		func() -> bool: return not item_change_layer.visible
-	)
+	if show_bloodied:
+		if not await tutorial_coach.explain(
+			"The damage you dealt beyond the target was kept as [b]blood[/b], and you have enough to soak an "
+				+ "item in it! [b]Bloodied[/b] items have their own twist.\n\n"
+				+ "Press a drop to buy one. The number is how many you can afford.",
+			inventory.get_buyable_bloodied_rects
+		):
+			return
+		if not await tutorial_coach.explain(
+			"Changed your mind? Press it again before swapping to clean the item and get the blood back.\n\n"
+				+ "Buy before you swap: after the swap it's time to place your traps.",
+			inventory.get_buyable_bloodied_rects,
+			not show_swap
+		):
+			return
+	if show_swap:
+		await tutorial_coach.wait_for(
+			"Drag one of these onto the shelf item you want to replace.",
+			item_change_menu.get_offer_rects,
+			func() -> bool: return not item_change_layer.visible
+		)
 
 
 func _get_player_rects() -> Array[Rect2]:
