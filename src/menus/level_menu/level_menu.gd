@@ -838,6 +838,7 @@ func _update_map_outline_visibility() -> void:
 	if has_started:
 		map.hide_outline()
 		_set_item_grid_visibility(false)
+		_set_player_highlighted(false)
 		return
 
 	var should_show := (
@@ -849,6 +850,13 @@ func _update_map_outline_visibility() -> void:
 	else:
 		map.hide_outline()
 	_set_item_grid_visibility(should_show)
+	_set_player_highlighted(not should_show and not is_transitioning)
+
+## The player blinks while nothing is selected, as a hint that she can be moved too.
+func _set_player_highlighted(value: bool) -> void:
+	var player := _get_map_player()
+	if player != null and player.highlighted != value:
+		player.highlighted = value
 
 func _set_item_grid_visibility(show_grids: bool) -> void:
 	for child in map.get_children():

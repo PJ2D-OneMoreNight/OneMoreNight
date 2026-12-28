@@ -8,6 +8,14 @@ const BLOOD_SPATTER = preload("res://src/player/blood_spatter.tscn")
 @onready var body_lower: PlayerPart = $BodyParts/BodyLower
 @onready var body_parts: Node2D = $BodyParts
 
+## Whether an outline blinks around her, showing that she can be moved.
+var highlighted: bool = false:
+	set(value):
+		highlighted = value
+		if _outline != null:
+			_outline.visible = highlighted
+var _outline: PlayerOutline = null
+
 var is_active: bool = false
 var dragged_body: RigidBody2D = null
 var drag_offset: Vector2 = Vector2.ZERO
@@ -49,7 +57,12 @@ func _ready() -> void:
 		body_part.body_entered.connect(Callable(self, "_on_body_part_body_entered").bind(body_part))
 		_last_body_velocities[body_part] = body_part.linear_velocity
 	bat.hide()
-	
+
+	_outline = PlayerOutline.new()
+	_outline.visible = highlighted
+	add_child(_outline)
+	_outline.setup(body_parts, get_grid_shape_size() * CELL_SIZE)
+
 	debug_velocity_overlay = Node2D.new()
 	debug_velocity_overlay.name = "DebugVelocityOverlay"
 	debug_velocity_overlay.z_index = 100
@@ -83,6 +96,7 @@ func is_idle() -> bool:
 
 func _on_activate() -> void:
 	is_active = false
+	highlighted = false
 	z_index = 100
 	
 	_start_enter_animation()
