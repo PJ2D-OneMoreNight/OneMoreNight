@@ -1308,7 +1308,10 @@ func _update_screen_blur(delta: float) -> void:
 
 ## First time playing: who Eadgyth is, how to move her, how to place the traps and what the shelf buttons do.
 func _play_placement_tutorial() -> void:
-	if sandbox_mode or TutorialManager.is_seen(TutorialManager.PLACEMENT):
+	if sandbox_mode:
+		return
+	TutorialManager.mark_played()
+	if TutorialManager.is_seen(TutorialManager.PLACEMENT):
 		return
 	tutorial_coach.begin()
 	await _run_placement_tutorial_steps()

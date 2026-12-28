@@ -51,6 +51,7 @@ func _on_replay_tutorials_pressed() -> void:
 ## Without any tutorial seen there is nothing to replay: they are all going to appear anyway.
 func _update_replay_tutorials_button() -> void:
 	var can_replay := TutorialManager.has_seen_any()
+	replay_tutorials_button.visible = TutorialManager.has_played()
 	replay_tutorials_button.disabled = not can_replay
 	replay_tutorials_button.text = "Replay tutorials" if can_replay else "Tutorials will play"
 

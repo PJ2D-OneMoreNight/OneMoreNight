@@ -4,6 +4,8 @@ extends Node
 
 const SAVE_PATH: String = "user://tutorials.cfg"
 const SAVE_SECTION: String = "seen"
+const PROGRESS_SECTION: String = "progress"
+const HAS_PLAYED_KEY: String = "has_played"
 
 ## First time placing traps in a room.
 const PLACEMENT: StringName = &"placement"
@@ -35,9 +37,24 @@ func has_seen_any() -> bool:
 	return _config.has_section(SAVE_SECTION)
 
 
+## Whether the player has ever been in a room. Until then the menus do not mention the tutorials,
+## which would spoil the story.
+func has_played() -> bool:
+	return _config.get_value(PROGRESS_SECTION, HAS_PLAYED_KEY, false) == true
+
+
+func mark_played() -> void:
+	if has_played():
+		return
+	_config.set_value(PROGRESS_SECTION, HAS_PLAYED_KEY, true)
+	_save()
+
+
 ## Forgets every tutorial, so they all appear again the next time they are due.
 func reset() -> void:
-	_config.clear()
+	if not has_seen_any():
+		return
+	_config.erase_section(SAVE_SECTION)
 	_save()
 
 
