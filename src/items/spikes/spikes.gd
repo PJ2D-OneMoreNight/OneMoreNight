@@ -10,28 +10,26 @@ enum State {
 }
 
 const TRIGGER_DELAY: float = 0.1
-const EXTEND_DURATION: float = 3.0
-const REARM_COOLDOWN: float = 3.0
+const EXTEND_DURATION: float = 0.2
+const REARM_COOLDOWN: float = 0.3
 const VELOCITY_DAMP_FACTOR: float = 0.15
-const DRAIN_INTERVAL: float = 0.1
-const DRAIN_AMOUNT: int = 1
+const EXTEND_DURABILITY_COST: int = 1
 const FREEZE_DURATION: float = 0.2
+const KNOCKBACK_FREEZE_DELAY: float = 0.05
 const SLOW_SPEED: float = 25.0
-const INITIAL_IMPALE_DAMAGE: float = 5.0
-const TICK_DAMAGE: float = 2.0
+const INITIAL_IMPALE_DAMAGE: float = 3
+const IMPALE_KNOCKBACK_STRENGTH: float = 120.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var trigger_area: Area2D = $TriggerArea
 @onready var timer: Timer = $Timer
-@onready var damage_timer: Timer = $DamageTimer
 @onready var stakes_audio: AudioStreamPlayer2D = $StakesAudio
 
 var _state: State = State.READY
 var _overlapping_parts: Array[PlayerPart] = []
 var _stuck_parts: Array[PlayerPart] = []
+var _pending_freeze_parts: Dictionary = {}
 var _frozen_parts: Dictionary = {}
-
-var _drain_timer: float = 0.0
 
 func _init() -> void:
 	grid_shape = [
@@ -42,7 +40,6 @@ func _init() -> void:
 func _ready() -> void:
 	super._ready()
 	timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
-	damage_timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
 	trigger_area.monitoring = false
 	sprite.play(&"retracted")
 
@@ -50,18 +47,21 @@ func _physics_process(delta: float) -> void:
 	if _state != State.EXTENDED:
 		return
 
-	_drain_timer += delta
-	if _drain_timer >= DRAIN_INTERVAL:
-		_drain_timer -= DRAIN_INTERVAL
-		lose_durability(DRAIN_AMOUNT)
-		if _state != State.EXTENDED:
-			return
-
 	for part in _stuck_parts:
 		if not is_instance_valid(part):
 			continue
 
-		if _frozen_parts.has(part):
+		if _pending_freeze_parts.has(part):
+			var delay_left: float = _pending_freeze_parts[part] - delta
+			if delay_left <= 0.0:
+				_pending_freeze_parts.erase(part)
+				part.linear_velocity = Vector2.ZERO
+				part.angular_velocity = 0.0
+				part.freeze = true
+				_frozen_parts[part] = FREEZE_DURATION
+			else:
+				_pending_freeze_parts[part] = delay_left
+		elif _frozen_parts.has(part):
 			var time_left: float = _frozen_parts[part] - delta
 			if time_left <= 0.0:
 				_frozen_parts.erase(part)
@@ -77,18 +77,14 @@ func _physics_process(delta: float) -> void:
 
 func _on_activate() -> void:
 	_state = State.READY
-	_drain_timer = 0.0
 	timer.stop()
-	damage_timer.stop()
 	sprite.play(&"retracted")
 	trigger_area.set_deferred("monitoring", true)
 
 func _on_deactivate() -> void:
 	_release_stuck_parts()
 	_overlapping_parts.clear()
-	_drain_timer = 0.0
 	timer.stop()
-	damage_timer.stop()
 	_state = State.DISABLED
 	sprite.play(&"retracted")
 	trigger_area.set_deferred("monitoring", false)
@@ -101,9 +97,7 @@ func _trigger_spikes() -> void:
 	if _state == State.DISABLED:
 		return
 	_state = State.EXTENDED
-	_drain_timer = 0.0
 	timer.start(EXTEND_DURATION)
-	damage_timer.start()
 	sprite.play(&"extend")
 	SFX_PITCH.play_sfx_2d(stakes_audio)
 	_slow_player()
@@ -111,8 +105,9 @@ func _trigger_spikes() -> void:
 	for part in _overlapping_parts:
 		_stick_part(part)
 
+	lose_durability(EXTEND_DURABILITY_COST)
+
 func _retract_spikes() -> void:
-	damage_timer.stop()
 	_release_stuck_parts()
 	sprite.play(&"retract")
 	_clean_parts()
@@ -124,7 +119,6 @@ func _retract_spikes() -> void:
 		timer.start(REARM_COOLDOWN)
 
 func _on_broken() -> void:
-	damage_timer.stop()
 	_release_stuck_parts()
 	_state = State.DISABLED
 	_overlapping_parts.clear()
@@ -162,6 +156,7 @@ func _on_trigger_area_body_exited(body: Node2D) -> void:
 	var member := body as PlayerPart
 	if member != null:
 		_overlapping_parts.erase(member)
+		_pending_freeze_parts.erase(member)
 		_frozen_parts.erase(member)
 		if _stuck_parts.has(member):
 			member.set_deferred("freeze", false)
@@ -185,31 +180,42 @@ func _on_timer_timeout() -> void:
 		State.COOLDOWN:
 			_trigger_spikes()
 
-func _on_damage_timer_timeout() -> void:
-	for part in _stuck_parts:
-		if is_instance_valid(part) and is_instance_valid(part.player):
-			var player: Player = part.player
-			player.take_damage(TICK_DAMAGE, part, multiplier, self)
-
 func _stick_part(member: PlayerPart) -> void:
 	if not is_instance_valid(member):
 		return
-	member.linear_velocity = Vector2.ZERO
-	member.angular_velocity = 0.0
-	member.set_deferred("freeze", true)
-	_frozen_parts[member] = FREEZE_DURATION
 	if not _stuck_parts.has(member):
 		_stuck_parts.append(member)
-		
+		_pending_freeze_parts[member] = KNOCKBACK_FREEZE_DELAY
+
 		var player := member.player
 		if player != null:
 			player.take_damage(INITIAL_IMPALE_DAMAGE, member, multiplier, self)
+		_apply_part_knockback.call_deferred(member)
+	else:
+		member.linear_velocity = Vector2.ZERO
+		member.angular_velocity = 0.0
+		member.set_deferred("freeze", true)
+		_frozen_parts[member] = FREEZE_DURATION
+
+func _apply_part_knockback(member: PlayerPart) -> void:
+	if not is_instance_valid(member):
+		return
+	var velocity: Vector2 = _get_spike_direction() * IMPALE_KNOCKBACK_STRENGTH
+	member.linear_velocity *= 0.1
+	member.apply_central_impulse(member.mass * velocity * member.gravity_scale)
+
+func _get_spike_direction() -> Vector2:
+	var direction: Vector2 = -sprite.global_transform.y
+	if direction.is_zero_approx():
+		return Vector2.UP
+	return direction.normalized()
 
 func _release_stuck_parts() -> void:
 	for part in _stuck_parts:
 		if is_instance_valid(part):
 			part.set_deferred("freeze", false)
 	_stuck_parts.clear()
+	_pending_freeze_parts.clear()
 	_frozen_parts.clear()
 
 func _slow_player() -> void:
@@ -225,6 +231,9 @@ func _slow_player() -> void:
 func _clean_parts() -> void:
 	_overlapping_parts = _overlapping_parts.filter(func(p: RigidBody2D) -> bool: return is_instance_valid(p) and p.is_inside_tree())
 	_stuck_parts = _stuck_parts.filter(func(p: RigidBody2D) -> bool: return is_instance_valid(p) and p.is_inside_tree())
+	for part in _pending_freeze_parts.keys():
+		if not is_instance_valid(part) or not part.is_inside_tree():
+			_pending_freeze_parts.erase(part)
 	for part in _frozen_parts.keys():
 		if not is_instance_valid(part) or not part.is_inside_tree():
 			_frozen_parts.erase(part)

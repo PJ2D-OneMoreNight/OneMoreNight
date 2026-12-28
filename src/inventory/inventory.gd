@@ -64,6 +64,8 @@ func _ready() -> void:
 		var button := _get_swap_button(shelf_slot)
 		if button != null:
 			button.pressed.connect(_on_swap_button_pressed.bind(shelf_slot))
+	DebugManager.debug_mode_toggled.connect(func(_enabled: bool) -> void: _refresh_swap_buttons())
+	DebugManager.free_bloodied_toggled.connect(func(_enabled: bool) -> void: _refresh_swap_buttons())
 
 func enable():
 	start_button.disabled = false

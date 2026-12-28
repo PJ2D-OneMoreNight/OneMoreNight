@@ -43,11 +43,12 @@ func refresh(item_scene: PackedScene, on_cooldown: bool = false) -> void:
 		tooltip_text = to_normal_tooltip
 		disabled = on_cooldown
 	else:
+		var is_free := DebugManager.is_free_bloodied_enabled()
 		var affordable := get_affordable_count()
 		icon = to_bloodied_icon
 		tooltip_text = to_bloodied_tooltip
-		disabled = on_cooldown or affordable < 1
-		count_label.text = str(affordable)
+		disabled = on_cooldown or (not is_free and affordable < 1)
+		count_label.text = "∞" if is_free else str(affordable)
 		count_label.modulate = disabled_count_color if disabled else Color.WHITE
 		count_label.show()
 	show()
