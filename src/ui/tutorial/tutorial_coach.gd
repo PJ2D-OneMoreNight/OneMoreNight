@@ -22,6 +22,8 @@ const MAX_HIGHLIGHTS: int = 8
 const HINT_COLOR: String = "#ffcc73"
 const DIM_ALPHA: float = 0.7
 const FADE_DURATION: float = 0.2
+## Seconds a bubble stays before a click can skip it, so a double click does not skip two.
+const MIN_BUBBLE_TIME: float = 0.3
 const HIGHLIGHT_PADDING: float = 6.0
 ## Space between the bubble and what it explains, and between the bubble and the screen borders.
 const BUBBLE_GAP: float = 24.0
@@ -31,14 +33,15 @@ const SCREEN_MARGIN: float = 16.0
 @onready var spotlight: ColorRect = $Blocker/Spotlight
 @onready var bubble: PanelContainer = $Bubble
 @onready var text_label: RichTextLabel = $Bubble/VBox/Text
-@onready var skip_button: Button = $Bubble/VBox/Buttons/SkipButton
-@onready var next_button: Button = $Bubble/VBox/Buttons/NextButton
+@onready var click_hint: Label = $Bubble/VBox/ClickHint
+@onready var skip_button: HoldButton = $SkipButton
 
 var _highlights: Callable = Callable()
 var _usable: Callable = Callable()
-## Condition that ends the current step. Invalid when the step ends with the Next button.
+## Condition that ends the current step. Invalid when the step ends with a click.
 var _done: Callable = Callable()
 var _step_active: bool = false
+var _step_time: float = 0.0
 ## True while this tutorial is what keeps the game paused.
 var _paused_game: bool = false
 var _tween: Tween
@@ -46,8 +49,9 @@ var _tween: Tween
 
 func _ready() -> void:
 	hide()
-	next_button.pressed.connect(_finish_step.bind(true))
-	skip_button.pressed.connect(_finish_step.bind(false))
+	blocker.gui_input.connect(_on_click_area_input)
+	bubble.gui_input.connect(_on_click_area_input)
+	skip_button.held.connect(_finish_step.bind(false))
 
 
 func _exit_tree() -> void:
@@ -70,13 +74,12 @@ func end() -> void:
 	_resume_game()
 
 
-## Explains [param highlights] until the player presses Next. The screen is dimmed and blocked, unless
-## [param usable] gives areas the player can try out meanwhile. On the [param last] step there is
-## nothing left to skip, so the only button closes the tutorial.
+## Explains [param highlights] until the player clicks anywhere. The screen is dimmed and blocked,
+## unless [param usable] gives areas the player can try out meanwhile: clicks there do not count.
+## On the [param last] step there is nothing left to skip, so the skip button is hidden.
 ## Returns false if the player skipped the tutorial.
 func explain(text: String, highlights: Callable, last: bool = false, usable: Callable = Callable()) -> bool:
 	skip_button.visible = not last
-	next_button.text = "Got it" if last else "Next"
 	return await _run_step(text, highlights, usable, Callable(), true)
 
 
@@ -94,7 +97,11 @@ func is_blocking(event: InputEvent) -> bool:
 	if not visible or not event is InputEventMouseButton or not event.is_pressed():
 		return false
 	var point: Vector2 = (event as InputEventMouseButton).position
-	return blocker._has_point(point) or bubble.get_global_rect().has_point(point)
+	return (
+		blocker._has_point(point)
+		or bubble.get_global_rect().has_point(point)
+		or (skip_button.visible and skip_button.get_global_rect().has_point(point))
+	)
 
 
 ## Text telling the player what to do, set apart from Eadgyth's thoughts by its colour.
@@ -108,14 +115,21 @@ static func get_control_rect(control: Control) -> Rect2:
 
 
 func _input(event: InputEvent) -> void:
+	if not visible:
+		return
 	# The pause belongs to the tutorial, so Esc must not open (or close) the options menu.
-	if visible and _paused_game and event.is_action_pressed("ui_cancel"):
+	if _paused_game and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
+	# Same as a click, for those playing with the keyboard.
+	elif _step_active and not _done.is_valid() and event.is_action_pressed("ui_accept"):
+		get_viewport().set_input_as_handled()
+		_skip_bubble()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not _step_active:
 		return
+	_step_time += delta
 	if _done.is_valid() and _done.call():
 		_finish_step(true)
 		return
@@ -127,15 +141,13 @@ func _run_step(text: String, highlights: Callable, usable: Callable, done: Calla
 	_usable = usable
 	_done = done
 	text_label.text = text
-	next_button.visible = not done.is_valid()
+	click_hint.visible = not done.is_valid()
 	blocker.blocking = blocking
 	# The keyboard must not press a button hidden behind the tutorial either.
-	if next_button.visible:
-		next_button.grab_focus()
-	else:
-		get_viewport().gui_release_focus()
+	get_viewport().gui_release_focus()
 
 	_step_active = true
+	_step_time = 0.0
 	_update_layout()
 	bubble.modulate.a = 0.0
 	if _tween != null:
@@ -149,6 +161,20 @@ func _run_step(text: String, highlights: Callable, usable: Callable, done: Calla
 
 	var go_on: bool = await _step_finished
 	return go_on
+
+
+func _on_click_area_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+		_skip_bubble()
+
+
+## Goes on to the next step, unless this one is waiting for the player to do something.
+func _skip_bubble() -> void:
+	if not _step_active or _done.is_valid() or _step_time < MIN_BUBBLE_TIME:
+		return
+	UiSound.play_click()
+	_finish_step(true)
 
 
 func _finish_step(go_on: bool) -> void:
@@ -217,6 +243,8 @@ func _get_bubble_position(rects: Array[Rect2]) -> Vector2:
 	]
 	for option in options:
 		var clamped := option.clamp(screen.position, screen.end - size)
-		if not Rect2(clamped, size).intersects(target):
+		var rect := Rect2(clamped, size)
+		var covers_skip := skip_button.visible and rect.intersects(skip_button.get_global_rect())
+		if not covers_skip and not rect.intersects(target):
 			return clamped
 	return screen.get_center() - size * 0.5
