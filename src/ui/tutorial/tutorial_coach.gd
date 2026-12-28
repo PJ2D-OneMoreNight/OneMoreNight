@@ -1,0 +1,214 @@
+class_name TutorialCoach
+extends CanvasLayer
+## Interactive tutorial shown on top of the game: highlights parts of the screen and explains them in
+## a bubble, one step at a time. The scene that owns it writes the tutorial as a sequence of awaits:
+## [codeblock]
+## coach.begin()
+## var go_on: bool = await coach.explain("This is you.", get_player_rects)
+## if go_on:
+##     await coach.wait_for("Place a trap.", get_shelf_rects, has_placed_trap)
+## coach.end()
+## [/codeblock]
+## The rects are given as Callables returning an Array[Rect2] in viewport coordinates. They are read
+## every frame, so the highlight follows its target when it moves or the window is resized.
+
+## Emitted when the step on screen ends. [param go_on] is false if the player skipped the tutorial.
+signal _step_finished(go_on: bool)
+
+## Must match the size of the `holes` array in tutorial_spotlight.gdshader.
+const MAX_HIGHLIGHTS: int = 8
+const DIM_ALPHA: float = 0.7
+const FADE_DURATION: float = 0.2
+const HIGHLIGHT_PADDING: float = 6.0
+## Space between the bubble and what it explains, and between the bubble and the screen borders.
+const BUBBLE_GAP: float = 24.0
+const SCREEN_MARGIN: float = 16.0
+
+@onready var blocker: TutorialBlocker = $Blocker
+@onready var spotlight: ColorRect = $Blocker/Spotlight
+@onready var bubble: PanelContainer = $Bubble
+@onready var text_label: RichTextLabel = $Bubble/VBox/Text
+@onready var skip_button: Button = $Bubble/VBox/Buttons/SkipButton
+@onready var next_button: Button = $Bubble/VBox/Buttons/NextButton
+
+var _highlights: Callable = Callable()
+var _usable: Callable = Callable()
+## Condition that ends the current step. Invalid when the step ends with the Next button.
+var _done: Callable = Callable()
+var _step_active: bool = false
+## True while this tutorial is what keeps the game paused.
+var _paused_game: bool = false
+var _tween: Tween
+
+
+func _ready() -> void:
+	hide()
+	next_button.pressed.connect(_finish_step.bind(true))
+	skip_button.pressed.connect(_finish_step.bind(false))
+
+
+func _exit_tree() -> void:
+	_resume_game()
+
+
+## Shows the tutorial. With [param pause_game] the game stays paused until [method end].
+func begin(pause_game: bool = false) -> void:
+	if pause_game:
+		_paused_game = true
+		get_tree().paused = true
+	bubble.modulate.a = 0.0
+	_set_dim(0.0)
+	show()
+
+
+func end() -> void:
+	_step_active = false
+	hide()
+	_resume_game()
+
+
+## Explains [param highlights] until the player presses Next. The screen is dimmed and blocked, unless
+## [param usable] gives areas the player can try out meanwhile. On the [param last] step there is
+## nothing left to skip, so the only button closes the tutorial.
+## Returns false if the player skipped the tutorial.
+func explain(text: String, highlights: Callable, last: bool = false, usable: Callable = Callable()) -> bool:
+	skip_button.visible = not last
+	next_button.text = "Got it" if last else "Next"
+	return await _run_step(text, highlights, usable, Callable(), true)
+
+
+## Asks the player to do something, and waits until [param done] returns true. Only the areas given by
+## [param usable] can be clicked, or the whole screen without it.
+## Returns false if the player skipped the tutorial.
+func wait_for(text: String, highlights: Callable, done: Callable, usable: Callable = Callable()) -> bool:
+	skip_button.show()
+	return await _run_step(text, highlights, usable, done, usable.is_valid())
+
+
+## Whether [param event] is a click that must not reach the game. For scripts that read the clicks in
+## _input(), which runs before the interface gets to stop them.
+func is_blocking(event: InputEvent) -> bool:
+	if not visible or not event is InputEventMouseButton or not event.is_pressed():
+		return false
+	var point: Vector2 = (event as InputEventMouseButton).position
+	return blocker._has_point(point) or bubble.get_global_rect().has_point(point)
+
+
+## Where [param control] is on screen, in viewport coordinates.
+static func get_control_rect(control: Control) -> Rect2:
+	return control.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, control.size)
+
+
+func _input(event: InputEvent) -> void:
+	# The pause belongs to the tutorial, so Esc must not open (or close) the options menu.
+	if visible and _paused_game and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+
+
+func _process(_delta: float) -> void:
+	if not _step_active:
+		return
+	if _done.is_valid() and _done.call():
+		_finish_step(true)
+		return
+	_update_layout()
+
+
+func _run_step(text: String, highlights: Callable, usable: Callable, done: Callable, blocking: bool) -> bool:
+	_highlights = highlights
+	_usable = usable
+	_done = done
+	text_label.text = text
+	next_button.visible = not done.is_valid()
+	blocker.blocking = blocking
+	# The keyboard must not press a button hidden behind the tutorial either.
+	if next_button.visible:
+		next_button.grab_focus()
+	else:
+		get_viewport().gui_release_focus()
+
+	_step_active = true
+	_update_layout()
+	bubble.modulate.a = 0.0
+	if _tween != null:
+		_tween.kill()
+	_tween = create_tween().set_parallel()
+	_tween.tween_property(bubble, "modulate:a", 1.0, FADE_DURATION)
+	var current_dim: float = spotlight.get_instance_shader_parameter(&"dim_alpha")
+	# Nothing is dimmed while the player has something to try out.
+	var dim := 0.0 if done.is_valid() or usable.is_valid() else DIM_ALPHA
+	_tween.tween_method(_set_dim, current_dim, dim, FADE_DURATION)
+
+	var go_on: bool = await _step_finished
+	return go_on
+
+
+func _finish_step(go_on: bool) -> void:
+	if not _step_active:
+		return
+	_step_active = false
+	_step_finished.emit(go_on)
+
+
+func _resume_game() -> void:
+	if not _paused_game:
+		return
+	_paused_game = false
+	get_tree().paused = false
+
+
+func _set_dim(alpha: float) -> void:
+	spotlight.set_instance_shader_parameter(&"dim_alpha", alpha)
+
+
+func _get_rects(source: Callable) -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	if source.is_valid():
+		rects.assign(source.call())
+	return rects
+
+
+func _update_layout() -> void:
+	var rects := _get_rects(_highlights)
+	blocker.usable_rects = _get_rects(_usable)
+
+	var holes := PackedVector4Array()
+	for rect: Rect2 in rects.slice(0, MAX_HIGHLIGHTS):
+		var hole := rect.grow(HIGHLIGHT_PADDING)
+		holes.append(Vector4(hole.position.x, hole.position.y, hole.size.x, hole.size.y))
+	var hole_count := holes.size()
+	holes.resize(MAX_HIGHLIGHTS) # array uniform needs its full length
+	var spotlight_material := spotlight.material as ShaderMaterial
+	spotlight_material.set_shader_parameter(&"holes", holes)
+	spotlight_material.set_shader_parameter(&"hole_count", hole_count)
+	spotlight_material.set_shader_parameter(&"screen_size", spotlight.size)
+
+	bubble.size = bubble.get_combined_minimum_size()
+	bubble.position = _get_bubble_position(rects)
+
+
+## Puts the bubble next to the highlighted area, on the first side where it fits.
+func _get_bubble_position(rects: Array[Rect2]) -> Vector2:
+	var screen := blocker.get_rect().grow(-SCREEN_MARGIN)
+	var size := bubble.size
+	# Out of the way of the player, who is trying something out in the room.
+	if _usable.is_valid():
+		return screen.position
+	if rects.is_empty():
+		return screen.get_center() - size * 0.5
+	var target := rects[0]
+	for rect in rects:
+		target = target.merge(rect)
+
+	var centered := target.get_center() - size * 0.5
+	var options: Array[Vector2] = [
+		Vector2(target.position.x - size.x - BUBBLE_GAP, centered.y),
+		Vector2(centered.x, target.end.y + BUBBLE_GAP),
+		Vector2(target.end.x + BUBBLE_GAP, centered.y),
+		Vector2(centered.x, target.position.y - size.y - BUBBLE_GAP),
+	]
+	for option in options:
+		var clamped := option.clamp(screen.position, screen.end - size)
+		if not Rect2(clamped, size).intersects(target):
+			return clamped
+	return screen.get_center() - size * 0.5

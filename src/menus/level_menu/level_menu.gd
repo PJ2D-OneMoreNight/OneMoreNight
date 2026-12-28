@@ -54,6 +54,7 @@ var inventory: Inventory
 @onready var item_change_layer: CanvasLayer = $ItemChangeLayer
 @onready var item_change_menu: ItemChangeMenu = $ItemChangeLayer/ItemChangeMenu
 @onready var level_advance_menu: LevelAdvanceMenu = $LevelAdvanceLayer/LevelAdvanceMenu
+@onready var tutorial_coach: TutorialCoach = $TutorialCoach
 @onready var camera: Camera2D = $Camera
 @onready var shake_blur_layer: CanvasLayer = $ShakeBlurLayer
 @onready var shake_blur_material: ShaderMaterial = $ShakeBlurLayer/ShakeBlur.material
@@ -733,6 +734,8 @@ func _on_next_level_button_pressed() -> void:
 
 func _input(event: InputEvent) -> void:
 	if get_tree().paused or has_started or map == null or is_transitioning or level_advance_menu.visible:
+		return
+	if tutorial_coach.is_blocking(event):
 		return
 
 	if placement_style == PlacementStyle.DRAG_AND_DROP:

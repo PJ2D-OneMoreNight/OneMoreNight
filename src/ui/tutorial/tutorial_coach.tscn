@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/tutorial/tutorial_coach.gd" id="1_coach"]
+[ext_resource type="Script" path="res://src/ui/tutorial/tutorial_blocker.gd" id="2_blocker"]
+[ext_resource type="Shader" path="res://resources/shaders/tutorial_spotlight.gdshader" id="3_spotlight"]
+[ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="4_theme"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_spotlight"]
+shader = ExtResource("3_spotlight")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bubble"]
+content_margin_left = 22.0
+content_margin_top = 18.0
+content_margin_right = 22.0
+content_margin_bottom = 18.0
+bg_color = Color(0.09, 0.03, 0.03, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.8, 0.45, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
+
+[node name="TutorialCoach" type="CanvasLayer"]
+layer = 4
+visible = false
+script = ExtResource("1_coach")
+
+[node name="Blocker" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_blocker")
+
+[node name="Spotlight" type="ColorRect" parent="Blocker"]
+material = SubResource("ShaderMaterial_spotlight")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Bubble" type="PanelContainer" parent="." groups=["ui_click"]]
+offset_right = 444.0
+offset_bottom = 180.0
+theme = ExtResource("4_theme")
+theme_override_styles/panel = SubResource("StyleBoxFlat_bubble")
+
+[node name="VBox" type="VBoxContainer" parent="Bubble"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Text" type="RichTextLabel" parent="Bubble/VBox"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 21
+theme_override_font_sizes/bold_font_size = 21
+bbcode_enabled = true
+fit_content = true
+
+[node name="Buttons" type="HBoxContainer" parent="Bubble/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 2
+
+[node name="SkipButton" type="Button" parent="Bubble/VBox/Buttons"]
+custom_minimum_size = Vector2(170, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 20
+text = "Skip tutorial"
+
+[node name="NextButton" type="Button" parent="Bubble/VBox/Buttons"]
+custom_minimum_size = Vector2(130, 56)
+layout_mode = 2
+theme_override_colors/font_focus_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "Next"
