@@ -180,6 +180,7 @@ func _spawn_blood_spatter(body_part: RigidBody2D) -> void:
 	var parent = get_parent()
 	if parent:
 		parent.add_child(spatter)
+		parent.move_child(spatter, 0)
 	else:
 		add_child(spatter)
 	spatter.global_position = body_part.global_position

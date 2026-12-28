@@ -80,6 +80,8 @@ var level_completed := false
 var is_transitioning := false
 ## Set when a level was completed. The item swap menu opens once the next level has zoomed in.
 var item_swap_pending := false
+## True when the item swap menu was opened from the debug overlay.
+var _debug_item_swap_active := false
 var default_next_level_text: String = ""
 var item_base_multipliers: Dictionary = {}
 var player_idle_time: float = 0.0
@@ -265,6 +267,7 @@ func _zoom_into_current_level() -> void:
 
 ## Shows the swap menu over the freshly loaded level, with the inventory as the drop target.
 func _open_item_swap() -> void:
+	_debug_item_swap_active = false
 	placement_hud.disable()
 	# The spawners are the drop targets of the swap, so they stay on (clicking them spawns nothing
 	# while transitioning). The Start / Clear Grid buttons stay off.
@@ -272,6 +275,22 @@ func _open_item_swap() -> void:
 	# The tooltips only show in the level itself, not over the swap menu.
 	inventory.set_tooltips_enabled(false)
 	item_change_menu.open(completed_rank)
+	item_change_layer.show()
+	inventory.set_bloodied_swap_visible(true)
+
+
+## Opens the item swap menu from the debug overlay with all items available.
+func open_debug_item_swap() -> void:
+	if has_started or is_transitioning or level_advance_menu.visible or item_change_layer.visible:
+		return
+	_cancel_equipped_item()
+	_deselect_item()
+	_debug_item_swap_active = true
+	is_transitioning = true
+	placement_hud.disable()
+	inventory.set_spawners_enabled(true)
+	inventory.set_tooltips_enabled(false)
+	item_change_menu.open_all()
 	item_change_layer.show()
 	inventory.set_bloodied_swap_visible(true)
 
@@ -322,14 +341,17 @@ func _complete_level() -> void:
 
 ## The player swapped an item or skipped: hand control back for item placement.
 func _on_item_change_finished(swapped_item: bool) -> void:
+	var from_debug := _debug_item_swap_active
+	_debug_item_swap_active = false
 	item_change_layer.hide()
 	inventory.set_bloodied_swap_visible(false)
 	ItemsManager.confirm_bloodied_purchases()
 	inventory.set_tooltips_enabled(true)
 	if swapped_item:
-		increase_damage_multipliers(0.1)
-		# Rebuild the inventory so the new item and the new multipliers are used.
-		_populate_inventory(true)
+		if not from_debug:
+			increase_damage_multipliers(0.1)
+		# Rebuild the inventory so the new item is used; debug swaps keep current multipliers.
+		_populate_inventory(not from_debug)
 	_enable_placement()
 	is_transitioning = false
 

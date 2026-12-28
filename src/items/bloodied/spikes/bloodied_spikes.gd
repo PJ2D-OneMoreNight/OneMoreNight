@@ -1,9 +1,11 @@
 class_name BloodiedSpikes extends Spikes
 ## Bloodied spikes: instead of holding the player and slowing them down, they
-## knock the player away and deal, at once, 80% of the damage the regular
-## spikes would deal over their whole extension.
+## knock the player away and deal a single burst of damage based on a constant
+## multiplier of the regular spikes' base impale damage.
 
-## Fraction of the regular spikes' full-extension damage dealt at once.
+const BURST_DAMAGE_MULTIPLIER: float = 1.4
+
+## Multiplier applied on top of the burst damage for tuning.
 @export_range(0.0, 2.0, 0.05) var burst_damage_ratio: float = 0.8
 @export var knockback_strength: float = 700.0
 ## The spikes only stay out long enough to be seen.
@@ -17,15 +19,13 @@ var _knocked_players: Array[Player] = []
 func _physics_process(_delta: float) -> void:
 	pass
 
-## Damage the regular spikes deal to one part over a full extension
-## (initial impale + every damage tick).
+## Burst damage dealt to one part on trigger.
 func get_burst_damage() -> float:
-	var ticks: int = floori(EXTEND_DURATION / damage_timer.wait_time)
-	return (INITIAL_IMPALE_DAMAGE + TICK_DAMAGE * ticks) * burst_damage_ratio
+	return INITIAL_IMPALE_DAMAGE * BURST_DAMAGE_MULTIPLIER * burst_damage_ratio
 
-## Durability the regular spikes lose over a full extension.
+## Durability the regular spikes lose on each extension.
 func get_trigger_durability_cost() -> int:
-	return roundi(EXTEND_DURATION / DRAIN_INTERVAL) * DRAIN_AMOUNT
+	return EXTEND_DURABILITY_COST
 
 func _trigger_spikes() -> void:
 	if _state == State.DISABLED:
