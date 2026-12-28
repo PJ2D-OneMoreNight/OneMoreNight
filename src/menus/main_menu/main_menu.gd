@@ -9,6 +9,8 @@ const CREDITS_SCENE_PATH: String = "res://src/menus/cutscenes/credits.tscn"
 @onready var tutorial_overlay: TutorialOverlay = $TutorialOverlay
 
 @onready var tutorial_button: Button = $Actions/TutorialButton
+## Takes the room of the tutorial button above the others while it is hidden, so they keep their size.
+@onready var tutorial_spacer: Control = $Actions/TutorialSpacer
 @onready var quit_button: Button = $Actions/QuitButton
 
 func _ready() -> void:
@@ -18,6 +20,7 @@ func _ready() -> void:
 	
 	# The tutorial tells who Eadgyth is and what she is up to: a spoiler before the first game.
 	tutorial_button.visible = TutorialManager.has_played()
+	tutorial_spacer.visible = not tutorial_button.visible
 	if OS.get_name() in ["Android", "iOS", "Web"]:
 		quit_button.hide()
 
