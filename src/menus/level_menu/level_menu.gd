@@ -1102,6 +1102,7 @@ func _on_restart_button_pressed() -> void:
 	DamageManager.reset_current_level()
 	SlowMotion.reset()
 	_restore_pre_run_placement()
+	_play_last_restart_tutorial()
 
 ## Reinstantiates all items back to their pre-run positions, orientations, and states.
 func _restore_pre_run_placement() -> void:
@@ -1427,6 +1428,26 @@ func _run_run_tutorial_steps() -> void:
 		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(running_hud.restart_button)],
 		true
 	)
+
+
+## First time using the last restart of a room: failing again ends the run.
+func _play_last_restart_tutorial() -> void:
+	if sandbox_mode or TutorialManager.is_seen(TutorialManager.LAST_RESTART):
+		return
+	if LevelManager.restarts_used_this_level < LevelManager.MAX_RESTARTS_PER_LEVEL:
+		return
+	tutorial_coach.begin()
+	await tutorial_coach.explain(
+		"I can't get back up forever. This is my last chance in this room.\n\n"
+			+ TutorialCoach.hint(
+				"You have [b]no restarts left[/b]. Place your traps carefully: if you don't reach rank "
+				+ "[b]D[/b] this time, your night is over."
+			),
+		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(inventory.start_button)],
+		true
+	)
+	tutorial_coach.end()
+	TutorialManager.mark_seen(TutorialManager.LAST_RESTART)
 
 
 ## First time in the item swap menu, and first time a bloodied item can be bought there. Both can

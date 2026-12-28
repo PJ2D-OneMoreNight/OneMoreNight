@@ -9,6 +9,8 @@ const SAVE_SECTION: String = "seen"
 const PLACEMENT: StringName = &"placement"
 ## First time a run is started.
 const FIRST_START: StringName = &"first_start"
+## First time using the last restart of a room.
+const LAST_RESTART: StringName = &"last_restart"
 ## First time in the item swap menu.
 const ITEM_SWAP: StringName = &"item_swap"
 ## First time there is enough blood to buy a bloodied item.
