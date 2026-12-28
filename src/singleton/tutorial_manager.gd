@@ -1,6 +1,6 @@
 extends Node
 ## Remembers which interactive tutorials the player has already gone through, so each one only
-## appears the first time. Delete [constant SAVE_PATH] to see them all again.
+## appears the first time. The settings have a button to see them all again.
 
 const SAVE_PATH: String = "user://tutorials.cfg"
 const SAVE_SECTION: String = "seen"
@@ -31,10 +31,24 @@ func is_seen(tutorial: StringName) -> bool:
 	return _config.get_value(SAVE_SECTION, String(tutorial), false) == true
 
 
+func has_seen_any() -> bool:
+	return _config.has_section(SAVE_SECTION)
+
+
+## Forgets every tutorial, so they all appear again the next time they are due.
+func reset() -> void:
+	_config.clear()
+	_save()
+
+
 func mark_seen(tutorial: StringName) -> void:
 	if is_seen(tutorial):
 		return
 	_config.set_value(SAVE_SECTION, String(tutorial), true)
+	_save()
+
+
+func _save() -> void:
 	var error := _config.save(SAVE_PATH)
 	if error != OK:
 		push_error("TutorialManager: could not save the seen tutorials (error %d)." % error)
