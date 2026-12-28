@@ -8,20 +8,18 @@
 [ext_resource type="Texture2D" uid="uid://bpmdk81fnec17" path="res://assets/UI/scoreboard.png" id="6_board"]
 [ext_resource type="SystemFont" path="res://resources/fonts/eadgyth_voice.tres" id="7_voice"]
 [ext_resource type="SystemFont" path="res://resources/fonts/eadgyth_voice_bold.tres" id="8_voice_bold"]
+[ext_resource type="Script" path="res://src/ui/tutorial/board_style_box.gd" id="9_board_box"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_spotlight"]
 shader = ExtResource("3_spotlight")
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bubble"]
+[sub_resource type="StyleBox" id="StyleBox_bubble"]
+script = ExtResource("9_board_box")
 content_margin_left = 40.0
 content_margin_top = 34.0
 content_margin_right = 40.0
 content_margin_bottom = 30.0
 texture = ExtResource("6_board")
-texture_margin_left = 135.0
-texture_margin_top = 95.0
-texture_margin_right = 135.0
-texture_margin_bottom = 95.0
 
 [node name="TutorialCoach" type="CanvasLayer"]
 layer = 4
@@ -52,7 +50,7 @@ custom_minimum_size = Vector2(500, 190)
 offset_right = 500.0
 offset_bottom = 190.0
 theme = ExtResource("4_theme")
-theme_override_styles/panel = SubResource("StyleBoxTexture_bubble")
+theme_override_styles/panel = SubResource("StyleBox_bubble")
 
 [node name="VBox" type="VBoxContainer" parent="Bubble"]
 layout_mode = 2
@@ -95,4 +93,3 @@ theme_override_font_sizes/font_size = 18
 text = "Hold to skip"
 script = ExtResource("5_hold")
 outline_color = Color(0.8, 0.04, 0.09, 1)
-corner_radius = 4.0
