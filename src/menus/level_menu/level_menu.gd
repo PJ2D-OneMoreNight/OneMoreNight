@@ -596,6 +596,8 @@ func start() -> void:
 		dragging_item = null
 		is_dragging_placed_item = false
 
+	_play_run_tutorial()
+
 func _on_start() -> void:
 	start()
 
@@ -1353,6 +1355,38 @@ func _run_placement_tutorial_steps() -> void:
 	await tutorial_coach.explain(
 		"If you don't want the work of cleaning the room yourself, press [b]Clean[/b] to remove every trap.",
 		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(inventory.clear_grid_button)],
+		true
+	)
+
+
+## First time starting a run: the ranks to aim for, and the Skip and Restart buttons.
+func _play_run_tutorial() -> void:
+	if sandbox_mode or TutorialManager.is_seen(TutorialManager.FIRST_START):
+		return
+	tutorial_coach.begin(true)
+	await _run_run_tutorial_steps()
+	tutorial_coach.end()
+	TutorialManager.mark_seen(TutorialManager.FIRST_START)
+
+
+func _run_run_tutorial_steps() -> void:
+	if not await tutorial_coach.explain(
+		"Your suffering fills this cross. Reach the first line to get rank [b]D[/b] and clear the room.\n\n"
+			+ "Keep going for [b]C[/b], [b]B[/b], [b]A[/b] and, at the very top, [b]S[/b].",
+		running_hud.get_rank_rects
+	):
+		return
+	if not await tutorial_coach.explain(
+		"Once you have rank [b]D[/b], press [b]%s[/b] to move on, or stay for a better rank."
+			% running_hud.next_level_button.text,
+		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(running_hud.next_level_button)]
+	):
+		return
+	await tutorial_coach.explain(
+		"Not dying enough? [b]Restart[/b] to change your traps and try again.\n\n"
+			+ "You only have [b]%d restarts[/b] in each room. Fail after that and the run is over."
+			% LevelManager.MAX_RESTARTS_PER_LEVEL,
+		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(running_hud.restart_button)],
 		true
 	)
 
