@@ -264,6 +264,7 @@ func _zoom_into_current_level() -> void:
 	else:
 		_enable_placement()
 		is_transitioning = false
+		_play_placement_tutorial()
 
 
 ## Shows the swap menu over the freshly loaded level, with the inventory as the drop target.
@@ -1296,5 +1297,88 @@ func _update_screen_blur(delta: float) -> void:
 	shake_blur_material.set_shader_parameter(&"blur_radius", blur_radius * intensity)
 	shake_blur_material.set_shader_parameter(&"grayscale_amount", intensity * GRAYSCALE_BLUR_FRACTION)
 	shake_blur_layer.visible = intensity > 0.0
+
+#endregion
+
+#region Tutorials
+
+## First time playing: who Eadgyth is, how to place the traps and what the shelf buttons do.
+func _play_placement_tutorial() -> void:
+	if sandbox_mode or TutorialManager.is_seen(TutorialManager.PLACEMENT):
+		return
+	tutorial_coach.begin()
+	await _run_placement_tutorial_steps()
+	tutorial_coach.end()
+	TutorialManager.mark_seen(TutorialManager.PLACEMENT)
+
+
+func _run_placement_tutorial_steps() -> void:
+	if not await tutorial_coach.explain(
+		"Here is [b]you[/b]: Eadgyth, a 400-year-old vampire who is bored of living forever.",
+		_get_player_rects
+	):
+		return
+	if not await tutorial_coach.explain(
+		"Here are the [b]traps[/b], left behind by the hunters who came for you. "
+			+ "None of them managed to kill you, so now it's your turn to try.",
+		inventory.get_slot_rects
+	):
+		return
+
+	var place_text := "Try to place one: click a trap, then click where you want it in the room."
+	if placement_style == PlacementStyle.DRAG_AND_DROP:
+		place_text = "Try to place one: drag a trap from the shelf into the room."
+	if not await tutorial_coach.wait_for(
+		place_text, inventory.get_slot_rects, _has_placed_trap, _get_placement_rects
+	):
+		return
+	# The classic controls keep the trap equipped, which would follow the mouse over the next steps.
+	_cancel_equipped_item()
+	_deselect_item()
+
+	if not await tutorial_coach.explain(
+		"When you feel that you have a good placement, press [b]Start[/b] and watch yourself suffer.",
+		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(inventory.start_button)]
+	):
+		return
+	var inspect_text := "Hover over the items on the shelf to see what they do. Try it!"
+	if _is_touch_device():
+		inspect_text = "Long-press the items on the shelf to see what they do. Try it!"
+	var go_on := await tutorial_coach.explain(
+		inspect_text, inventory.get_slot_rects, false, inventory.get_slot_rects
+	)
+	_cancel_equipped_item()
+	if not go_on:
+		return
+	await tutorial_coach.explain(
+		"If you don't want the work of cleaning the room yourself, press [b]Clean[/b] to remove every trap.",
+		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(inventory.clear_grid_button)],
+		true
+	)
+
+
+func _get_player_rects() -> Array[Rect2]:
+	var player := _get_map_player()
+	if player == null:
+		return []
+	var local_rect := Rect2(Vector2.ZERO, player.get_grid_shape_size() * Map.CELL_SIZE)
+	return [player.get_global_transform_with_canvas() * local_rect]
+
+
+## Everything needed to place a trap: the shelf items and the room.
+func _get_placement_rects() -> Array[Rect2]:
+	var rects := inventory.get_slot_rects()
+	rects.append(LevelAdvanceMenu.get_level_screen_rect(get_viewport()))
+	return rects
+
+
+func _has_placed_trap() -> bool:
+	return map != null and map.placed_items.any(
+		func(item: Item) -> bool: return is_instance_valid(item) and not item is Player
+	)
+
+
+static func _is_touch_device() -> bool:
+	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
 
 #endregion

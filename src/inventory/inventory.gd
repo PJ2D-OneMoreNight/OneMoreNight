@@ -171,6 +171,14 @@ func set_bloodied_swap_visible(value: bool) -> void:
 	_refresh_swap_buttons()
 
 
+## Where the shelf slots are on screen, in viewport coordinates.
+func get_slot_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for shelf_slot in _get_shelf_slots():
+		rects.append(TutorialCoach.get_control_rect(shelf_slot))
+	return rects
+
+
 func _refresh_swap_buttons() -> void:
 	for shelf_slot in _get_shelf_slots():
 		var button := _get_swap_button(shelf_slot)
