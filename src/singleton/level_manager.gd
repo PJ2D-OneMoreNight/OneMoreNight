@@ -50,6 +50,8 @@ func start_endless_run() -> void:
 
 
 func consume_level_restart() -> bool:
+	if DebugManager.is_infinite_restarts_enabled():
+		return true
 	if restarts_used_this_level >= MAX_RESTARTS_PER_LEVEL:
 		return false
 	restarts_used_this_level += 1

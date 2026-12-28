@@ -26,7 +26,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"getting_up",
-"speed": 15.0
+"speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
