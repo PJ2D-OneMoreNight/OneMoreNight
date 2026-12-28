@@ -38,7 +38,6 @@ const SHADER_PATHS: Array[String] = [
 	"res://resources/shaders/item_outline.gdshader",
 	"res://resources/shaders/crucifix_aura.gdshader",
 	"res://resources/shaders/map_grid.gdshader",
-	"res://resources/shaders/player_outline.gdshader",
 	"res://resources/shaders/progress_sections.gdshader",
 	"res://resources/shaders/shake_blur.gdshader",
 	"res://resources/shaders/smoke_ball.gdshader",
