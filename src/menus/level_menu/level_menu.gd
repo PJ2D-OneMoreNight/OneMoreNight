@@ -1305,7 +1305,7 @@ func _update_screen_blur(delta: float) -> void:
 
 #region Tutorials
 
-## First time playing: who Eadgyth is, how to place the traps and what the shelf buttons do.
+## First time playing: who Eadgyth is, how to move her, how to place the traps and what the shelf buttons do.
 func _play_placement_tutorial() -> void:
 	if sandbox_mode or TutorialManager.is_seen(TutorialManager.PLACEMENT):
 		return
@@ -1321,6 +1321,15 @@ func _run_placement_tutorial_steps() -> void:
 			+ "\n\nFour hundred years in this house. Every hunter who came for me has failed, and I'm so "
 			+ "bored of living forever.\n\nTonight, I'll do it myself.",
 		_get_player_rects
+	):
+		return
+	var start_cell := _get_map_player().grid_position
+	if not await tutorial_coach.wait_for(
+		"It's my house. I'll stand wherever I like.\n\n"
+			+ TutorialCoach.hint("Drag yourself to another spot in the room."),
+		_get_player_rects,
+		func() -> bool: return dragging_item == null and _get_map_player().grid_position != start_cell,
+		_get_room_rects
 	):
 		return
 	if not await tutorial_coach.explain(
@@ -1480,8 +1489,12 @@ func _get_player_rects() -> Array[Rect2]:
 ## Everything needed to place a trap: the shelf items and the room.
 func _get_placement_rects() -> Array[Rect2]:
 	var rects := inventory.get_slot_rects()
-	rects.append(LevelAdvanceMenu.get_level_screen_rect(get_viewport()))
+	rects.append_array(_get_room_rects())
 	return rects
+
+
+func _get_room_rects() -> Array[Rect2]:
+	return [LevelAdvanceMenu.get_level_screen_rect(get_viewport())]
 
 
 func _has_placed_trap() -> bool:
