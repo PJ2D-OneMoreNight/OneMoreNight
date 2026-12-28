@@ -1,6 +1,7 @@
 class_name InstructionsTutorial
 extends TutorialBook
 ## General instructions: the story, how to play, ranks and multipliers.
+## Told like the interactive tutorials: Eadgyth's thoughts, then what to do in a [method TutorialCoach.hint].
 
 
 func _build_pages() -> Array[Dictionary]:
@@ -8,45 +9,61 @@ func _build_pages() -> Array[Dictionary]:
 		{
 			"title": "One More Night",
 			"icon": preload("res://assets/tutorial/tutorial1.png"),
-			"text": "Eadgyth is a 400-year-old vampire who has seen it all, and she is bored of living forever.\n\n"
-				+ "Over the years, the hunters who came for her left behind a whole collection of weapons. None of them managed to kill her.\n\n"
-				+ "Now she wants to try what they couldn't.",
+			"text": TutorialCoach.hint("You are [b]Eadgyth[/b].") + "\n\n"
+				+ "Four hundred years in this house. I've seen it all, and I'm so bored of living forever.\n\n"
+				+ "Every hunter who came for me has failed. All they left behind is a fine collection of weapons.\n\n"
+				+ "Tonight, I'll do it myself.",
 		},
 		{
 			"title": "How To Play",
 			"icon": preload("res://assets/tutorial/tutorial2.png"),
-			"text": "Drag items from the shelf into the room.\n"
-				+ "Eadgyth is always present and can also move.\n"
-				+ "Press play and watch Eadgyth fall into your traps.\n"
-				+ "Deal enough damage to reach the room's target and move on.\n\n"
-				+ "You can restart each room [b]%d times[/b]. Fail after that and the run is over." % LevelManager.MAX_RESTARTS_PER_LEVEL,
+			"text": "It's my house. I'll stand wherever I like, and suffer however I like.\n\n"
+				+ TutorialCoach.hint(
+					"Drag traps from your shelf into the room. You can drag yourself too.\n"
+					+ "Press [b]Start[/b] and fall into your own traps.\n"
+					+ "Suffer enough to reach the room's target and move on.\n\n"
+					+ "You can restart each room [b]%d times[/b]. Fail after that and your night is over."
+					% LevelManager.MAX_RESTARTS_PER_LEVEL
+				),
 		},
 		{
 			"title": "Ranks",
 			"icon": preload("res://assets/tutorial/tutorial3.png"),
-			"text": "Reaching the room's target gives you rank [b]D[/b].\n\n"
-				+ "Deal even more damage to climb to [b]C[/b], [b]B[/b], [b]A[/b] and [b]S[/b].\n\n"
-				+ "The targets get higher in every room.\n\n"
-				+ "The more damage you deal beyond the target, the more [b]blood[/b] you collect to make your items bloodied.",
+			"text": "Is that enough for one room? Or can I take a little more?\n\n"
+				+ TutorialCoach.hint(
+					"Reaching the room's target gives you rank [b]D[/b]. "
+					+ "Suffer even more to climb to [b]C[/b], [b]B[/b], [b]A[/b] and [b]S[/b].\n\n"
+					+ "The targets get higher in every room.\n\n"
+					+ "The more you suffer beyond the target, the more [b]blood[/b] you collect to make your traps bloodied."
+				),
 		},
 		{
 			"title": "Multipliers",
 			"icon": preload("res://assets/tutorial/tutorial4.png"),
-			"text": "Each item has a multiplier that boosts the damage it deals. Hits to the head deal extra damage.\n\n"
-				+ "The multipliers are shuffled between your items in every room, so the best item keeps changing.\n\n"
-				+ "Using the same item more than once [b]lowers[/b] its multiplier.",
+			"text": "Some will hurt me more than others.\n\n"
+				+ TutorialCoach.hint(
+					"Each trap has a multiplier that boosts its damage. Hits to your head deal extra damage.\n\n"
+					+ "Every swap shuffles the multipliers between your traps, so the best one keeps changing.\n\n"
+					+ "Using the same trap more than once [b]lowers[/b] its multiplier."
+				),
 		},
 		{
 			"title": "Swapping Items",
-			"text": "After clearing a room, you can swap one of your items for a new one.\n\n"
-				+ "Every swap makes [b]all[/b] your multipliers go [b]up[/b] for the rest of the run.\n\n",
+			"text": "Still alive. How disappointing. But look what else the hunters left behind...\n\n"
+				+ TutorialCoach.hint(
+					"After clearing a room, you swap one of your traps for a new one.\n\n"
+					+ "Every swap makes [b]all[/b] your multipliers go [b]up[/b] for the rest of the run."
+				),
 		},
 		{
 			"title": "Bloodied Items",
 			"icon": preload("res://assets/tutorial/tutorial5.png"),
-			"text": "Every item has a [b]bloodied[/b] version with its own twist.\n\n"
-				+ "Any damage you deal beyond a room's target is kept as [b]blood[/b]. "
-				+ "Spend it after clearing a room to turn an item on your shelf bloodied.\n\n"
-				+ "Changing a bloodied item back to normal is [b]free[/b].",
+			"text": "So much of my blood on the floor. It would be a shame to waste it.\n\n"
+				+ TutorialCoach.hint(
+					"Every trap has a [b]bloodied[/b] version with its own twist.\n\n"
+					+ "Any damage you take beyond a room's target is kept as [b]blood[/b]. "
+					+ "Spend it after clearing a room to soak a trap on your shelf.\n\n"
+					+ "Cleaning a bloodied trap back to normal is [b]free[/b]."
+				),
 		},
 	]
