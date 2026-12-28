@@ -55,6 +55,8 @@ var inventory: Inventory
 @onready var item_change_menu: ItemChangeMenu = $ItemChangeLayer/ItemChangeMenu
 @onready var level_advance_menu: LevelAdvanceMenu = $LevelAdvanceLayer/LevelAdvanceMenu
 @onready var tutorial_coach: TutorialCoach = $TutorialCoach
+## True while the tutorial waits for the first trap, whose instructions depend on the controls.
+var _is_teaching_placement: bool = false
 @onready var camera: Camera2D = $Camera
 @onready var shake_blur_layer: CanvasLayer = $ShakeBlurLayer
 @onready var shake_blur_material: ShaderMaterial = $ShakeBlurLayer/ShakeBlur.material
@@ -135,6 +137,7 @@ func _ready() -> void:
 
 	# Initialize debug overlay with self reference for inspection
 	debug_ui.setup(self)
+	tutorial_coach.get_settings_rects = _get_settings_rects
 
 	if sandbox_mode:
 		if _start_level():
@@ -405,11 +408,13 @@ func _on_control_method_changed(style: PlacementStyle) -> void:
 	_cancel_equipped_item()
 	_deselect_item()
 	placement_style = style
+	if _is_teaching_placement:
+		tutorial_coach.set_text(_get_place_trap_text())
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Toggle pause / options menu
 	if event.is_action_pressed("ui_cancel"):
-		if get_tree().paused:
+		if options_menu.visible:
 			close_options()
 		else:
 			open_options()
@@ -1193,11 +1198,13 @@ func _restart_prop_scene(prop: Node2D) -> void:
 
 func open_options():
 	get_tree().paused = true
+	tutorial_coach.suspended = true
 	options_menu.open()
 
 func close_options():
 	if options_menu.menu_level == 0:
-		get_tree().paused = false
+		get_tree().paused = tutorial_coach.is_pausing_game()
+		tutorial_coach.suspended = false
 	options_menu.close()
 
 ## Ends the run on the end screen. Used both when the player loses and when they quit an endless run,
@@ -1352,15 +1359,15 @@ func _run_placement_tutorial_steps() -> void:
 	):
 		return
 
-	var place_hint := "Click a trap, then click where you want it in the room."
-	if placement_style == PlacementStyle.DRAG_AND_DROP:
-		place_hint = "Drag a trap from your shelf into the room."
-	if not await tutorial_coach.wait_for(
-		"Which one should I try first?\n\n" + TutorialCoach.hint(place_hint),
+	_is_teaching_placement = true
+	var has_placed: bool = await tutorial_coach.wait_for(
+		_get_place_trap_text(),
 		inventory.get_slot_rects,
 		_has_placed_trap,
 		_get_placement_rects
-	):
+	)
+	_is_teaching_placement = false
+	if not has_placed:
 		return
 	# The classic controls keep the trap equipped, which would follow the mouse over the next steps.
 	_cancel_equipped_item()
@@ -1509,6 +1516,21 @@ func _run_item_swap_tutorial_steps(show_swap: bool, show_bloodied: bool) -> void
 			item_change_menu.get_offer_rects,
 			func() -> bool: return not item_change_layer.visible
 		)
+
+
+func _get_place_trap_text() -> String:
+	var place_hint := "Click a trap, then click where you want it in the room."
+	if placement_style == PlacementStyle.DRAG_AND_DROP:
+		place_hint = "Drag a trap from your shelf into the room."
+	return "Which one should I try first?\n\n" + TutorialCoach.hint(place_hint)
+
+
+## The settings button on screen, if there is one within reach.
+func _get_settings_rects() -> Array[Rect2]:
+	for button: Button in [placement_hud.settings_button, running_hud.settings_button]:
+		if button.is_visible_in_tree():
+			return [TutorialCoach.get_control_rect(button)]
+	return []
 
 
 func _get_player_rects() -> Array[Rect2]:

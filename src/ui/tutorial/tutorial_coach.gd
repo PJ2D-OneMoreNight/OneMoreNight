@@ -11,6 +11,7 @@ extends CanvasLayer
 ## [/codeblock]
 ## The bubbles are Eadgyth's own thoughts, as the player [i]is[/i] her. What to do is said apart from
 ## them, in a [method hint].
+## The settings stay within reach during the whole tutorial, see [member get_settings_rects].
 ## The rects are given as Callables returning an Array[Rect2] in viewport coordinates. They are read
 ## every frame, so the highlight follows its target when it moves or the window is resized.
 
@@ -36,6 +37,16 @@ const SCREEN_MARGIN: float = 16.0
 @onready var click_hint: Label = $Bubble/VBox/ClickHint
 @onready var skip_button: HoldButton = $SkipButton
 
+## Returns the settings buttons on screen: they can always be clicked, and are not dimmed.
+var get_settings_rects: Callable = Callable()
+## While true (the settings are open) the tutorial is hidden and waits.
+var suspended: bool = false:
+	set(value):
+		suspended = value
+		visible = _running and not suspended
+
+## True from [method begin] to [method end].
+var _running: bool = false
 var _highlights: Callable = Callable()
 var _usable: Callable = Callable()
 ## Condition that ends the current step. Invalid when the step ends with a click.
@@ -65,13 +76,25 @@ func begin(pause_game: bool = false) -> void:
 		get_tree().paused = true
 	bubble.modulate.a = 0.0
 	_set_dim(0.0)
-	show()
+	_running = true
+	visible = not suspended
 
 
 func end() -> void:
 	_step_active = false
+	_running = false
 	hide()
 	_resume_game()
+
+
+## Whether the game is paused because of the tutorial, so closing the settings must not resume it.
+func is_pausing_game() -> bool:
+	return _paused_game
+
+
+## Changes the text of the bubble on screen.
+func set_text(text: String) -> void:
+	text_label.text = text
 
 
 ## Explains [param highlights] until the player clicks anywhere. The screen is dimmed and blocked,
@@ -117,17 +140,14 @@ static func get_control_rect(control: Control) -> Rect2:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
-	# The pause belongs to the tutorial, so Esc must not open (or close) the options menu.
-	if _paused_game and event.is_action_pressed("ui_cancel"):
-		get_viewport().set_input_as_handled()
 	# Same as a click, for those playing with the keyboard.
-	elif _step_active and not _done.is_valid() and event.is_action_pressed("ui_accept"):
+	if _step_active and not _done.is_valid() and event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
 		_skip_bubble()
 
 
 func _process(delta: float) -> void:
-	if not _step_active:
+	if not _step_active or suspended:
 		return
 	_step_time += delta
 	if _done.is_valid() and _done.call():
@@ -204,17 +224,22 @@ func _get_rects(source: Callable) -> Array[Rect2]:
 
 func _update_layout() -> void:
 	var rects := _get_rects(_highlights)
-	blocker.usable_rects = _get_rects(_usable)
+	var settings_rects := _get_rects(get_settings_rects)
+	blocker.usable_rects = _get_rects(_usable) + settings_rects
 
 	var holes := PackedVector4Array()
-	for rect: Rect2 in rects.slice(0, MAX_HIGHLIGHTS):
+	for rect: Rect2 in rects.slice(0, MAX_HIGHLIGHTS - settings_rects.size()):
 		var hole := rect.grow(HIGHLIGHT_PADDING)
 		holes.append(Vector4(hole.position.x, hole.position.y, hole.size.x, hole.size.y))
+	var outlined_count := holes.size()
+	for rect in settings_rects:
+		holes.append(Vector4(rect.position.x, rect.position.y, rect.size.x, rect.size.y))
 	var hole_count := holes.size()
 	holes.resize(MAX_HIGHLIGHTS) # array uniform needs its full length
 	var spotlight_material := spotlight.material as ShaderMaterial
 	spotlight_material.set_shader_parameter(&"holes", holes)
 	spotlight_material.set_shader_parameter(&"hole_count", hole_count)
+	spotlight_material.set_shader_parameter(&"outlined_count", outlined_count)
 	spotlight_material.set_shader_parameter(&"screen_size", spotlight.size)
 
 	bubble.size = bubble.get_combined_minimum_size()
