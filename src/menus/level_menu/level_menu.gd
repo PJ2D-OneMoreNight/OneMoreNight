@@ -1317,20 +1317,20 @@ func _play_placement_tutorial() -> void:
 
 func _run_placement_tutorial_steps() -> void:
 	if not await tutorial_coach.explain(
-		"Here is [b]you[/b]: Eadgyth, a 400-year-old vampire who is bored of living forever.",
+		"This is [b]me[/b]: Eadgyth. I'm 400 years old, and I'm bored of living forever.",
 		_get_player_rects
 	):
 		return
 	if not await tutorial_coach.explain(
-		"Here are the [b]traps[/b], left behind by the hunters who came for you. "
-			+ "None of them managed to kill you, so now it's your turn to try.",
+		"These are my [b]traps[/b], left behind by the hunters who came for me. "
+			+ "None of them managed to kill me, so now it's my turn to try.",
 		inventory.get_slot_rects
 	):
 		return
 
-	var place_text := "Try to place one: click a trap, then click where you want it in the room."
+	var place_text := "Let me try one: I click a trap, then click where I want it in the room."
 	if placement_style == PlacementStyle.DRAG_AND_DROP:
-		place_text = "Try to place one: drag a trap from the shelf into the room."
+		place_text = "Let me try one: I drag a trap from the shelf into the room."
 	if not await tutorial_coach.wait_for(
 		place_text, inventory.get_slot_rects, _has_placed_trap, _get_placement_rects
 	):
@@ -1340,13 +1340,13 @@ func _run_placement_tutorial_steps() -> void:
 	_deselect_item()
 
 	if not await tutorial_coach.explain(
-		"When you feel that you have a good placement, press [b]Start[/b] and watch yourself suffer.",
+		"When I'm happy with where everything is, I press [b]Start[/b] and let myself suffer.",
 		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(inventory.start_button)]
 	):
 		return
-	var inspect_text := "Hover over the items on the shelf to see what they do. Try it!"
+	var inspect_text := "What did this one do again? If I hover over the items on my shelf, I'll remember."
 	if _is_touch_device():
-		inspect_text = "Long-press the items on the shelf to see what they do. Try it!"
+		inspect_text = "What did this one do again? If I long-press the items on my shelf, I'll remember."
 	var go_on := await tutorial_coach.explain(
 		inspect_text, inventory.get_slot_rects, false, inventory.get_slot_rects
 	)
@@ -1354,7 +1354,7 @@ func _run_placement_tutorial_steps() -> void:
 	if not go_on:
 		return
 	await tutorial_coach.explain(
-		"If you don't want the work of cleaning the room yourself, press [b]Clean[/b] to remove every trap.",
+		"I'm not cleaning this room by hand. Pressing [b]Clean[/b] removes every trap for me.",
 		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(inventory.clear_grid_button)],
 		true
 	)
@@ -1372,20 +1372,20 @@ func _play_run_tutorial() -> void:
 
 func _run_run_tutorial_steps() -> void:
 	if not await tutorial_coach.explain(
-		"Your suffering fills this cross. Reach the first line to get rank [b]D[/b] and clear the room.\n\n"
-			+ "Keep going for [b]C[/b], [b]B[/b], [b]A[/b] and, at the very top, [b]S[/b].",
+		"My suffering fills this cross. At the first line I get rank [b]D[/b], enough to clear the room.\n\n"
+			+ "But I can take more: [b]C[/b], [b]B[/b], [b]A[/b] and, at the very top, [b]S[/b].",
 		running_hud.get_rank_rects
 	):
 		return
 	if not await tutorial_coach.explain(
-		"Once you have rank [b]D[/b], press [b]%s[/b] to move on, or stay for a better rank."
+		"Once I have rank [b]D[/b], I can press [b]%s[/b] to move on, or stay for a better rank."
 			% running_hud.next_level_button.text,
 		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(running_hud.next_level_button)]
 	):
 		return
 	await tutorial_coach.explain(
-		"Not dying enough? [b]Restart[/b] to change your traps and try again.\n\n"
-			+ "You only have [b]%d restarts[/b] in each room. Fail after that and the run is over."
+		"Not dying enough? I can [b]Restart[/b], change my traps and try again.\n\n"
+			+ "I only have [b]%d restarts[/b] in each room. If I fail after that, my night is over."
 			% LevelManager.MAX_RESTARTS_PER_LEVEL,
 		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(running_hud.restart_button)],
 		true
@@ -1413,29 +1413,29 @@ func _play_item_swap_tutorial() -> void:
 
 func _run_item_swap_tutorial_steps(show_swap: bool, show_bloodied: bool) -> void:
 	if show_swap and not await tutorial_coach.explain(
-		"You survived the room, so swap one of your traps for one of these.\n\n"
-			+ "Every swap makes [b]all[/b] your multipliers go [b]up[/b], but shuffles them between your items.",
+		"I survived that room, so I'll swap one of my traps for one of these.\n\n"
+			+ "Every swap makes [b]all[/b] my multipliers go [b]up[/b], but shuffles them between my items.",
 		item_change_menu.get_offer_rects
 	):
 		return
 	if show_bloodied:
 		if not await tutorial_coach.explain(
-			"The damage you dealt beyond the target was kept as [b]blood[/b], and you have enough to soak an "
+			"I kept the [b]blood[/b] from all the damage beyond the target, and I have enough to soak an "
 				+ "item in it! [b]Bloodied[/b] items have their own twist.\n\n"
-				+ "Press a drop to buy one. The number is how many you can afford.",
+				+ "I press a drop to buy one. The number is how many I can afford.",
 			inventory.get_buyable_bloodied_rects
 		):
 			return
 		if not await tutorial_coach.explain(
-			"Changed your mind? Press it again before swapping to clean the item and get the blood back.\n\n"
-				+ "Buy before you swap: after the swap it's time to place your traps.",
+			"If I change my mind, I press it again before swapping to clean the item and get my blood back.\n\n"
+				+ "I should buy before I swap: after the swap it's time to place my traps.",
 			inventory.get_buyable_bloodied_rects,
 			not show_swap
 		):
 			return
 	if show_swap:
 		await tutorial_coach.wait_for(
-			"Drag one of these onto the shelf item you want to replace.",
+			"Now I drag one of these onto the shelf item I want to replace.",
 			item_change_menu.get_offer_rects,
 			func() -> bool: return not item_change_layer.visible
 		)
