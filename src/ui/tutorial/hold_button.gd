@@ -1,7 +1,7 @@
 class_name HoldButton
 extends Button
-## Button that has to be held down for a while. An outline fills around it meanwhile, and goes back
-## to empty when it is released too soon.
+## Button that has to be held down for a while. An outline fills around it meanwhile, following the
+## shape of its texture, and goes back to empty when it is released too soon.
 
 ## Emitted once the button has been held for [member hold_duration].
 signal held
@@ -10,9 +10,14 @@ signal held
 @export var hold_duration: float = 2.0
 @export var outline_color: Color = Color(1, 0.8, 0.45)
 @export var outline_width: float = 4.0
-@export var corner_radius: float = 10.0
 
-const CORNER_POINTS: int = 8
+## Alpha from which a pixel of the texture is part of the shape.
+const SHAPE_ALPHA: float = 0.5
+## How much the outline may stray from the exact shape, in pixels. Smooths it.
+const SHAPE_TOLERANCE: float = 1.0
+
+## Shape of the texture of the button, in pixels of the texture.
+var _texture_shape: PackedVector2Array = []
 
 var _holding: bool = false
 var _held_time: float = 0.0
@@ -22,6 +27,7 @@ func _ready() -> void:
 	button_down.connect(_start_hold)
 	button_up.connect(_cancel_hold)
 	set_process(false)
+	_texture_shape = _get_texture_shape()
 
 
 func _notification(what: int) -> void:
@@ -73,20 +79,64 @@ func _cancel_hold() -> void:
 	queue_redraw()
 
 
-## The border of the button, clockwise from the middle of the top side.
+## The border of the button, clockwise from the middle of the top side and back to it.
 func _get_outline_points() -> PackedVector2Array:
-	var radius := minf(corner_radius, minf(size.x, size.y) * 0.5)
-	var top_middle := Vector2(size.x * 0.5, 0.0)
-	var centers: Array[Vector2] = [
-		Vector2(size.x - radius, radius),
-		Vector2(size.x - radius, size.y - radius),
-		Vector2(radius, size.y - radius),
-		Vector2(radius, radius),
-	]
-	var points := PackedVector2Array([top_middle])
-	for corner in centers.size():
-		for i in CORNER_POINTS + 1:
-			var angle := (corner - 1 + i / float(CORNER_POINTS)) * PI * 0.5
-			points.append(centers[corner] + Vector2.from_angle(angle) * radius)
-	points.append(top_middle)
+	var shape := PackedVector2Array()
+	var box := get_theme_stylebox("normal") as StyleBoxTexture
+	for point in _texture_shape:
+		var texture_size := box.texture.get_size()
+		shape.append(Vector2(
+			_fit_axis(point.x, texture_size.x, size.x, box.texture_margin_left, box.texture_margin_right),
+			_fit_axis(point.y, texture_size.y, size.y, box.texture_margin_top, box.texture_margin_bottom)
+		))
+	if shape.is_empty():
+		shape = [Vector2.ZERO, Vector2(size.x, 0.0), size, Vector2(0.0, size.y)]
+
+	# Cut the side that crosses the middle of the top, to start from there.
+	var middle := size.x * 0.5
+	var start_index := 0
+	var start := Vector2(middle, INF)
+	for i in shape.size():
+		var from := shape[i]
+		var to := shape[(i + 1) % shape.size()]
+		if from.x <= middle and to.x > middle:
+			var y := remap(middle, from.x, to.x, from.y, to.y)
+			if y < start.y:
+				start.y = y
+				start_index = i + 1
+	var points := PackedVector2Array([start])
+	for i in shape.size():
+		points.append(shape[(start_index + i) % shape.size()])
+	points.append(start)
 	return points
+
+
+## The outline of the opaque part of the texture of the button, clockwise. Empty without a texture.
+func _get_texture_shape() -> PackedVector2Array:
+	var box := get_theme_stylebox("normal") as StyleBoxTexture
+	if box == null or box.texture == null:
+		return PackedVector2Array()
+	var image := box.texture.get_image()
+	if image == null:
+		return PackedVector2Array()
+	if image.is_compressed():
+		image.decompress()
+	var bitmap := BitMap.new()
+	bitmap.create_from_image_alpha(image, SHAPE_ALPHA)
+	var shape := PackedVector2Array()
+	for polygon in bitmap.opaque_to_polygons(Rect2i(Vector2i.ZERO, image.get_size()), SHAPE_TOLERANCE):
+		if polygon.size() > shape.size():
+			shape = polygon
+	# Godot's "clockwise" is with the Y axis up, the opposite of what is seen on screen.
+	if Geometry2D.is_polygon_clockwise(shape):
+		shape.reverse()
+	return shape
+
+
+## Where a point of the texture ends up in the button: the margins keep their size, the rest stretches.
+func _fit_axis(value: float, from: float, to: float, margin_start: float, margin_end: float) -> float:
+	if value <= margin_start:
+		return value
+	if value >= from - margin_end:
+		return to - (from - value)
+	return remap(value, margin_start, from - margin_end, margin_start, to - margin_end)
