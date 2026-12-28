@@ -279,6 +279,7 @@ func _open_item_swap() -> void:
 	item_change_menu.open(completed_rank)
 	item_change_layer.show()
 	inventory.set_bloodied_swap_visible(true)
+	_play_item_swap_tutorial()
 
 
 ## Opens the item swap menu from the debug overlay with all items available.
@@ -1388,6 +1389,30 @@ func _run_run_tutorial_steps() -> void:
 			% LevelManager.MAX_RESTARTS_PER_LEVEL,
 		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(running_hud.restart_button)],
 		true
+	)
+
+
+## First time in the item swap menu.
+func _play_item_swap_tutorial() -> void:
+	if TutorialManager.is_seen(TutorialManager.ITEM_SWAP):
+		return
+	tutorial_coach.begin()
+	await _run_item_swap_tutorial_steps()
+	tutorial_coach.end()
+	TutorialManager.mark_seen(TutorialManager.ITEM_SWAP)
+
+
+func _run_item_swap_tutorial_steps() -> void:
+	if not await tutorial_coach.explain(
+		"You survived the room, so swap one of your traps for one of these.\n\n"
+			+ "Every swap makes [b]all[/b] your multipliers go [b]up[/b], but shuffles them between your items.",
+		item_change_menu.get_offer_rects
+	):
+		return
+	await tutorial_coach.wait_for(
+		"Drag one of these onto the shelf item you want to replace.",
+		item_change_menu.get_offer_rects,
+		func() -> bool: return not item_change_layer.visible
 	)
 
 

@@ -110,18 +110,6 @@ layout_mode = 2
 text = "Total Score: XXX"
 horizontal_alignment = 1
 
-[node name="Instruction" type="Label" parent="CenterContainer/Panel/Margin/VBox" unique_id=1357715019]
-layout_mode = 2
-theme_override_font_sizes/font_size = 25
-text = "Choose one of these items to swap."
-horizontal_alignment = 1
-
-[node name="Instruction2" type="Label" parent="CenterContainer/Panel/Margin/VBox" unique_id=577567278]
-layout_mode = 2
-theme_override_font_sizes/font_size = 17
-text = "Drag an item to one of the ones in the shelf to swap them."
-horizontal_alignment = 1
-
 [node name="Actions" type="HBoxContainer" parent="CenterContainer/Panel/Margin/VBox" unique_id=1530253827]
 visible = false
 layout_mode = 2

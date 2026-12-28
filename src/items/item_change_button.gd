@@ -71,6 +71,11 @@ func get_global_resting_position() -> Vector2:
 	return _resting_position
 
 
+## Where the item is on screen, in viewport coordinates.
+func get_screen_rect() -> Rect2:
+	return collision.get_global_transform_with_canvas() * collision.shape.get_rect()
+
+
 func _process(delta: float) -> void:
 	var target_position: Vector2
 	var target_rotation := 0.0
