@@ -23,9 +23,11 @@ func _play_first_win_tutorial() -> void:
 		return
 	tutorial_coach.begin()
 	await tutorial_coach.explain(
-		"I went through every room and I'm still alive. But my night doesn't have to end here!\n\n"
-			+ "I can [b]Continue[/b] through random rooms, keeping my items and score. "
-			+ "The targets keep getting higher. How far can I go?",
+		"Every room of my own house, and I'm still standing. Is that really all it can do to me?\n\n"
+			+ TutorialCoach.hint(
+				"Press [b]Continue[/b] to go on through random rooms with your traps and score. "
+				+ "The targets keep getting higher: how much can you take?"
+			),
 		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(continue_button)],
 		true
 	)

@@ -9,6 +9,8 @@ extends CanvasLayer
 ##     await coach.wait_for("Place a trap.", get_shelf_rects, has_placed_trap)
 ## coach.end()
 ## [/codeblock]
+## The bubbles are Eadgyth's own thoughts, as the player [i]is[/i] her. What to do is said apart from
+## them, in a [method hint].
 ## The rects are given as Callables returning an Array[Rect2] in viewport coordinates. They are read
 ## every frame, so the highlight follows its target when it moves or the window is resized.
 
@@ -17,6 +19,7 @@ signal _step_finished(go_on: bool)
 
 ## Must match the size of the `holes` array in tutorial_spotlight.gdshader.
 const MAX_HIGHLIGHTS: int = 8
+const HINT_COLOR: String = "#ffcc73"
 const DIM_ALPHA: float = 0.7
 const FADE_DURATION: float = 0.2
 const HIGHLIGHT_PADDING: float = 6.0
@@ -92,6 +95,11 @@ func is_blocking(event: InputEvent) -> bool:
 		return false
 	var point: Vector2 = (event as InputEventMouseButton).position
 	return blocker._has_point(point) or bubble.get_global_rect().has_point(point)
+
+
+## Text telling the player what to do, set apart from Eadgyth's thoughts by its colour.
+static func hint(text: String) -> String:
+	return "[color=%s]%s[/color]" % [HINT_COLOR, text]
 
 
 ## Where [param control] is on screen, in viewport coordinates.
