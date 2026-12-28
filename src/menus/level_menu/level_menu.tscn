@@ -106,14 +106,14 @@ visible = false
 [node name="TutorialCoach" parent="." instance=ExtResource("12_coach")]
 
 [node name="OptionsLayer" type="CanvasLayer" parent="." unique_id=2094413607]
-layer = 5
+layer = 6
 
 [node name="OptionsMenu" parent="OptionsLayer" unique_id=1360259386 instance=ExtResource("9_8kpkr")]
 visible = false
 
 [node name="DEBUG_UI" parent="." unique_id=1160694127 instance=ExtResource("10_dxuqj")]
 process_mode = 1
-layer = 6
+layer = 7
 
 [node name="Camera" type="Camera2D" parent="." unique_id=1321705949]
 position = Vector2(640, 360)

@@ -3,7 +3,14 @@ class_name ItemSpawner extends TextureButton
 
 signal item_spawned(item: Item, scene: PackedScene, spawner: ItemSpawner)
 
-@onready var item_tooltip: ItemTooltip = $ItemTooltip
+## Space between the right side of the tooltip and the right side of the spawner.
+const TOOLTIP_OFFSET: float = 227.355
+## The tooltip grows in height if its text needs it.
+const TOOLTIP_SIZE: Vector2 = Vector2(217, 219)
+
+## Keeps the tooltip above the tutorials.
+@onready var tooltip_layer: CanvasLayer = $TooltipLayer
+@onready var item_tooltip: ItemTooltip = $TooltipLayer/ItemTooltip
 @onready var multiplier_container: Control = $HBoxContainer
 @onready var multiplier_icon: TextureRect = $HBoxContainer/MultiplierIcon
 @onready var multiplier_label: Label = $HBoxContainer/MultiplierLabel
@@ -22,6 +29,9 @@ var tooltip_enabled: bool = true
 func _ready() -> void:
 	item_tooltip.item_scene = item_scene
 	item_tooltip.disappear(true)
+	item_tooltip.minimum_size_changed.connect(_place_tooltip)
+	visibility_changed.connect(_update_tooltip_layer)
+	_update_tooltip_layer()
 	_outline_material = material
 	material = null
 	mouse_entered.connect(_on_mouse_entered)
@@ -111,14 +121,14 @@ func set_tooltip_enabled(value: bool) -> void:
 	if not tooltip_enabled:
 		_hide_tooltip()
 	elif enabled and is_hovered():
-		item_tooltip.appear()
+		_show_tooltip()
 
 func _on_mouse_entered() -> void:
 	if not enabled:
 		return
 	material = _outline_material
 	if tooltip_enabled:
-		item_tooltip.appear()
+		_show_tooltip()
 
 func _on_mouse_exited() -> void:
 	_hide_hover_effects()
@@ -126,6 +136,25 @@ func _on_mouse_exited() -> void:
 func _hide_hover_effects() -> void:
 	material = null
 	_hide_tooltip()
+
+func _show_tooltip() -> void:
+	_place_tooltip()
+	item_tooltip.appear()
+
+## The tooltip is in its own layer, so it does not follow the spawner by itself.
+func _place_tooltip() -> void:
+	var rect := get_global_transform_with_canvas() * Rect2(Vector2.ZERO, size)
+	item_tooltip.size = TOOLTIP_SIZE
+	var top := rect.get_center().y - item_tooltip.size.y * 0.5
+	var lowest_top := maxf(0.0, get_viewport_rect().size.y - item_tooltip.size.y)
+	item_tooltip.position = Vector2(
+		rect.end.x - TOOLTIP_OFFSET - item_tooltip.size.x,
+		clampf(top, 0.0, lowest_top)
+	)
+
+## Nor does it hide with it.
+func _update_tooltip_layer() -> void:
+	tooltip_layer.visible = is_visible_in_tree()
 
 func _hide_tooltip() -> void:
 	if item_tooltip.visible and item_tooltip.modulate.a > 0.0:
