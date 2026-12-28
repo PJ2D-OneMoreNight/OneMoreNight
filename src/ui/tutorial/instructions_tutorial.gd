@@ -4,6 +4,12 @@ extends TutorialBook
 ## Told like the interactive tutorials: Eadgyth's thoughts, then what to do in a [method TutorialCoach.hint].
 
 
+func _ready() -> void:
+	page_content.add_theme_font_override("normal_font", preload("res://resources/fonts/eadgyth_voice.tres"))
+	page_content.add_theme_font_override("bold_font", preload("res://resources/fonts/eadgyth_voice_bold.tres"))
+	super._ready()
+
+
 func _build_pages() -> Array[Dictionary]:
 	return [
 		{

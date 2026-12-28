@@ -20,7 +20,11 @@ signal _step_finished(go_on: bool)
 
 ## Must match the size of the `holes` array in tutorial_spotlight.gdshader.
 const MAX_HIGHLIGHTS: int = 8
-const HINT_COLOR: String = "#ffcc73"
+const HINT_COLOR: String = "#bfb8ae"
+## Colour of the words in bold of a [method hint].
+const HINT_BOLD_COLOR: String = "#ece7df"
+const HINT_FONT: String = "res://assets/fonts/ZenKakuGothicNew-Medium.ttf"
+const HINT_FONT_SIZE: int = 17
 const DIM_ALPHA: float = 0.7
 const FADE_DURATION: float = 0.2
 ## Seconds a bubble stays before a click can skip it, so a double click does not skip two.
@@ -127,9 +131,13 @@ func is_blocking(event: InputEvent) -> bool:
 	)
 
 
-## Text telling the player what to do, set apart from Eadgyth's thoughts by its colour.
+## Text telling the player what to do: smaller, greyer and in the font of the interface, so that
+## Eadgyth's thoughts stand out from it.
 static func hint(text: String) -> String:
-	return "[color=%s]%s[/color]" % [HINT_COLOR, text]
+	var emphasized := text.replace("[b]", "[color=%s]" % HINT_BOLD_COLOR).replace("[/b]", "[/color]")
+	return "[font=%s][font_size=%d][color=%s]%s[/color][/font_size][/font]" % [
+		HINT_FONT, HINT_FONT_SIZE, HINT_COLOR, emphasized
+	]
 
 
 ## Where [param control] is on screen, in viewport coordinates.

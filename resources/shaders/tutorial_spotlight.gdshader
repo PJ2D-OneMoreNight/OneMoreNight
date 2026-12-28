@@ -8,9 +8,9 @@ uniform vec4 holes[MAX_HOLES]; // x, y, width, height in pixels of the canvas
 uniform int hole_count = 0;
 uniform int outlined_count = 0; // the holes after these ones get no outline
 uniform vec4 dim_color : source_color = vec4(0.03, 0.0, 0.0, 1.0);
-uniform vec4 line_color : source_color = vec4(1.0, 0.8, 0.45, 1.0);
-uniform float corner_radius = 12.0;
-uniform float line_width = 3.0;
+uniform vec4 line_color : source_color = vec4(0.86, 0.82, 0.76, 1.0);
+uniform float corner_radius = 3.0;
+uniform float line_width = 2.5;
 instance uniform float dim_alpha = 0.0;
 
 float rounded_box(vec2 point, vec4 rect) {
