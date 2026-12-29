@@ -8,6 +8,8 @@
 [ext_resource type="Texture2D" uid="uid://bchvclc3ljffd" path="res://assets/level/props/hunter_getting_up.png" id="4_whd1s"]
 [ext_resource type="Texture2D" uid="uid://bfme5xfy53r6x" path="res://assets/level/props/hunter_forearm_closed.png" id="5_whd1s"]
 [ext_resource type="Texture2D" uid="uid://bwffx2ayelrn5" path="res://assets/level/props/hunter.png" id="6_y4kop"]
+[ext_resource type="Texture2D" uid="uid://b6y3oax3dogg1" path="res://assets/level/props/hunter_running_1.png" id="7_5h0xp"]
+[ext_resource type="Texture2D" uid="uid://gh1jqlkj1kr1" path="res://assets/level/props/hunter_running_2.png" id="8_gwixa"]
 
 [sub_resource type="Gradient" id="Gradient_trail"]
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1)
@@ -30,7 +32,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("6_y4kop")
+"texture": ExtResource("7_5h0xp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_gwixa")
 }],
 "loop": 1,
 "name": &"running",
@@ -94,7 +99,7 @@ target = NodePath("../Sprite/TrailLegs")
 position = Vector2(32, 192)
 scale = Vector2(0.096, 0.096)
 sprite_frames = SubResource("SpriteFrames_nlwiv")
-animation = &"getting_up"
+animation = &"running"
 offset = Vector2(0, -1000)
 
 [node name="TrailHead" type="Node2D" parent="Sprite" unique_id=1250629595]
