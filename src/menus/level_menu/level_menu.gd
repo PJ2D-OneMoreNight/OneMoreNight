@@ -1359,8 +1359,23 @@ func _run_placement_tutorial_steps() -> void:
 	):
 		return
 
+	var inspect_hint := "Hover over the traps on your shelf to remember what they do."
+	if _is_touch_device():
+		inspect_hint = "Long-press the traps on your shelf to remember what they do."
+	var go_on := await tutorial_coach.explain(
+		"What did each of these do again? My memory isn't what it was two centuries ago.\n\n"
+			+ TutorialCoach.hint(inspect_hint),
+		inventory.get_slot_rects,
+		false,
+		inventory.get_slot_rects
+	)
+	_cancel_equipped_item()
+	if not go_on:
+		return
+
 	_is_teaching_placement = true
-	var has_placed: bool = await tutorial_coach.wait_for(
+	# The shelf already works in the step before, so there may be a trap in the room by now.
+	var has_placed: bool = _has_placed_trap() or await tutorial_coach.wait_for(
 		_get_place_trap_text(),
 		inventory.get_slot_rects,
 		_has_placed_trap,
@@ -1378,19 +1393,6 @@ func _run_placement_tutorial_steps() -> void:
 			+ TutorialCoach.hint("When you're happy with your traps, press [b]Start[/b] and suffer."),
 		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(inventory.start_button)]
 	):
-		return
-	var inspect_hint := "Hover over the traps on your shelf to remember what they do."
-	if _is_touch_device():
-		inspect_hint = "Long-press the traps on your shelf to remember what they do."
-	var go_on := await tutorial_coach.explain(
-		"What did this one do again? My memory isn't what it was two centuries ago.\n\n"
-			+ TutorialCoach.hint(inspect_hint),
-		inventory.get_slot_rects,
-		false,
-		inventory.get_slot_rects
-	)
-	_cancel_equipped_item()
-	if not go_on:
 		return
 	if not await tutorial_coach.explain(
 		"What a mess. At my age, I refuse to tidy up by hand.\n\n"
