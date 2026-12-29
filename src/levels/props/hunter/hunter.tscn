@@ -10,6 +10,8 @@
 [ext_resource type="Texture2D" uid="uid://bwffx2ayelrn5" path="res://assets/level/props/hunter.png" id="6_y4kop"]
 [ext_resource type="Texture2D" uid="uid://b6y3oax3dogg1" path="res://assets/level/props/hunter_running_1.png" id="7_5h0xp"]
 [ext_resource type="Texture2D" uid="uid://gh1jqlkj1kr1" path="res://assets/level/props/hunter_running_2.png" id="8_gwixa"]
+[ext_resource type="Texture2D" uid="uid://c6xcltf1tyw3k" path="res://assets/level/props/hunter_running_3.png" id="9_gwixa"]
+[ext_resource type="Texture2D" uid="uid://dqsrojtk73fj1" path="res://assets/level/props/hunter_running_4.png" id="10_mik0f"]
 
 [sub_resource type="Gradient" id="Gradient_trail"]
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1)
@@ -36,6 +38,12 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": ExtResource("8_gwixa")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_gwixa")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_mik0f")
 }],
 "loop": 1,
 "name": &"running",
@@ -112,6 +120,7 @@ position = Vector2(300, -1150)
 position = Vector2(300, -450)
 
 [node name="Arm" type="Node2D" parent="Sprite" unique_id=598003526]
+visible = false
 show_behind_parent = true
 position = Vector2(208.38792, -1435.413)
 rotation = -1.5707964
