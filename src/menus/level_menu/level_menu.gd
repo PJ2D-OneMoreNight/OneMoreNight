@@ -1392,10 +1392,19 @@ func _run_placement_tutorial_steps() -> void:
 	_cancel_equipped_item()
 	if not go_on:
 		return
-	await tutorial_coach.explain(
+	if not await tutorial_coach.explain(
 		"What a mess. At my age, I refuse to tidy up by hand.\n\n"
 			+ TutorialCoach.hint("Press [b]Clean[/b] to remove every trap at once."),
-		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(inventory.clear_grid_button)],
+		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(inventory.clear_grid_button)]
+	):
+		return
+	# Nothing in particular to look at: from here on the player is on their own.
+	await tutorial_coach.explain(
+		"Enough thinking. The night is short, and I have dying to do.\n\n"
+			+ TutorialCoach.hint(
+				"Now it's up to you. Set up your traps, press [b]Start[/b] and try to beat this room."
+			),
+		Callable(),
 		true
 	)
 
