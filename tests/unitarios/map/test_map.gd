@@ -1,7 +1,7 @@
-extends "res://testes/auxiliares/teste_base.gd"
+extends "res://tests/auxiliares/teste_base.gd"
 ## Sala de 20x14: teto em y=0, chão em y=13, paredes em x=0 e x=19.
 
-const Sala := preload("res://testes/auxiliares/sala.gd")
+const Sala := preload("res://tests/auxiliares/sala.gd")
 const ALHO: String = "res://src/items/garlic/garlic.tscn"
 const ESTACAS: String = "res://src/items/spikes/spikes.tscn"
 const TRAMPOLIM: String = "res://src/items/jumper/jumper.tscn"

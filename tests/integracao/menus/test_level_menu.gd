@@ -1,4 +1,4 @@
-extends "res://testes/auxiliares/teste_base.gd"
+extends "res://tests/auxiliares/teste_base.gd"
 
 const CENA: String = "res://src/menus/level_menu/level_menu.tscn"
 const ALHO: String = "res://src/items/garlic/garlic.tscn"

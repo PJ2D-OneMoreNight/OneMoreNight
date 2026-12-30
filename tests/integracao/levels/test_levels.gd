@@ -1,6 +1,6 @@
-extends "res://testes/auxiliares/teste_base.gd"
+extends "res://tests/auxiliares/teste_base.gd"
 
-const Sala := preload("res://testes/auxiliares/sala.gd")
+const Sala := preload("res://tests/auxiliares/sala.gd")
 
 
 func _mapa_do_nivel(indice: int) -> Map:

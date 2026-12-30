@@ -1,4 +1,4 @@
-extends "res://testes/auxiliares/teste_base.gd"
+extends "res://tests/auxiliares/teste_base.gd"
 ## SlowMotion, TutorialManager, SettingsManager e BloodManager.
 
 const SFX_PITCH: Script = preload("res://src/audio/sfx_pitch.gd")

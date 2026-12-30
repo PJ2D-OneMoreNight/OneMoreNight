@@ -4,16 +4,16 @@ Não é preciso instalar nada: o corredor é um script deste projeto.
 
 ## Correr
 
-- **No editor:** abrir `testes/auxiliares/correr_testes.tscn` e carregar em F6. O resultado sai no Output.
+- **No editor:** abrir `tests/auxiliares/correr_testes.tscn` e carregar em F6. O resultado sai no Output.
 - **Na linha de comandos** (o código de saída é 0 se passar tudo):
 
   ```bash
-  godot --headless --path . res://testes/auxiliares/correr_testes.tscn
-  godot --headless --path . res://testes/auxiliares/correr_testes.tscn -- filtro=inventory
+  godot --headless --path . res://tests/auxiliares/correr_testes.tscn
+  godot --headless --path . res://tests/auxiliares/correr_testes.tscn -- filtro=inventory
   ```
 
   Com `--headless`, o teste da passagem de nível completa é saltado, porque precisa de janela.
-- **Performance:** abrir `testes/performance/medir_performance.tscn` e carregar em F6. Demora cerca de 40 s,
+- **Performance:** abrir `tests/performance/medir_performance.tscn` e carregar em F6. Demora cerca de 40 s,
   mostra os valores por nível e guarda um CSV. No Inspector dá para mudar o número de armadilhas, a duração
   e usar as versões bloodied.
 
@@ -36,7 +36,7 @@ Alguns testes provocam erros de propósito, que aparecem a vermelho no Output. O
 Criar um ficheiro `test_*.gd` em `unitarios/` ou `integracao/`. Cada função começada por `test_` é um teste:
 
 ```gdscript
-extends "res://testes/auxiliares/teste_base.gd"
+extends "res://tests/auxiliares/teste_base.gd"
 
 
 func test_exemplo() -> void:

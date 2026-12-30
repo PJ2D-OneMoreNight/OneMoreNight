@@ -1,4 +1,4 @@
-extends "res://testes/auxiliares/teste_base.gd"
+extends "res://tests/auxiliares/teste_base.gd"
 
 
 func test_dano_soma_pontos_e_sangue() -> void:

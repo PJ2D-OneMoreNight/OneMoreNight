@@ -1,4 +1,4 @@
-extends "res://testes/auxiliares/teste_base.gd"
+extends "res://tests/auxiliares/teste_base.gd"
 
 var _popup_original
 

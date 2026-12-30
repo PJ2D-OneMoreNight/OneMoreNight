@@ -3,7 +3,7 @@ extends Node
 ## Abrir medir_performance.tscn e carregar em F6. O resultado sai na consola e num CSV,
 ## para comparar dispositivos. Não passa nem falha: só mede.
 
-const DadosDeTeste := preload("res://testes/auxiliares/dados_de_teste.gd")
+const DadosDeTeste := preload("res://tests/auxiliares/dados_de_teste.gd")
 const CENA_LEVEL_MENU: String = "res://src/menus/level_menu/level_menu.tscn"
 ## Segundos à espera que o morcego chegue e os shaders compilem, sem medir.
 const AQUECIMENTO: float = 3.0

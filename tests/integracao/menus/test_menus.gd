@@ -1,4 +1,4 @@
-extends "res://testes/auxiliares/teste_base.gd"
+extends "res://tests/auxiliares/teste_base.gd"
 
 const MENU_PRINCIPAL: String = "res://src/menus/main_menu/main_menu.tscn"
 

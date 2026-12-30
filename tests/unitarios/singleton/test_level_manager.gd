@@ -1,4 +1,4 @@
-extends "res://testes/auxiliares/teste_base.gd"
+extends "res://tests/auxiliares/teste_base.gd"
 
 
 func test_run_normal_passa_pelos_niveis_por_ordem() -> void:

@@ -1,11 +1,11 @@
 extends Node
-## Corre todos os test_*.gd de testes/unitarios e testes/integracao.
-## No editor: abrir correr_testes.tscn e carregar em F6. Ver testes/README.md para a linha de comandos.
+## Corre todos os test_*.gd de tests/unitarios e tests/integracao.
+## No editor: abrir correr_testes.tscn e carregar em F6. Ver tests/README.md para a linha de comandos.
 
-const TesteBase := preload("res://testes/auxiliares/teste_base.gd")
-const ApanhaErros := preload("res://testes/auxiliares/apanha_erros.gd")
-const DadosDeTeste := preload("res://testes/auxiliares/dados_de_teste.gd")
-const PASTAS: Array[String] = ["res://testes/unitarios", "res://testes/integracao"]
+const TesteBase := preload("res://tests/auxiliares/teste_base.gd")
+const ApanhaErros := preload("res://tests/auxiliares/apanha_erros.gd")
+const DadosDeTeste := preload("res://tests/auxiliares/dados_de_teste.gd")
+const PASTAS: Array[String] = ["res://tests/unitarios", "res://tests/integracao"]
 
 var _apanha_erros := ApanhaErros.new()
 var _passaram: int = 0
@@ -59,7 +59,7 @@ func _correr() -> void:
 
 
 func _correr_ficheiro(ficheiro: String) -> void:
-	var nome_curto := ficheiro.trim_prefix("res://testes/").trim_suffix(".gd")
+	var nome_curto := ficheiro.trim_prefix("res://tests/").trim_suffix(".gd")
 	print("\n", nome_curto)
 	var script := load(ficheiro) as GDScript
 	if script == null or not script.can_instantiate():

@@ -1,8 +1,8 @@
-extends "res://testes/auxiliares/teste_base.gd"
+extends "res://tests/auxiliares/teste_base.gd"
 ## A Eadgyth cai de verdade em cima das armadilhas, com a física a correr.
 ## A física não é sempre igual, por isso só se verifica que há reação, e não os valores.
 
-const Sala := preload("res://testes/auxiliares/sala.gd")
+const Sala := preload("res://tests/auxiliares/sala.gd")
 ## Tempo que o morcego demora a chegar, com folga.
 const TEMPO_DE_ENTRADA: float = 4.0
 

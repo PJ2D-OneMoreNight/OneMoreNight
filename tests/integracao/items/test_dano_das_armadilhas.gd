@@ -1,8 +1,8 @@
-extends "res://testes/auxiliares/teste_base.gd"
+extends "res://tests/auxiliares/teste_base.gd"
 ## Dano exato de cada armadilha. O contacto é simulado: chama-se a função que o sinal da
 ## física chamaria, por isso os valores são sempre os mesmos.
 
-const Sala := preload("res://testes/auxiliares/sala.gd")
+const Sala := preload("res://tests/auxiliares/sala.gd")
 const MULTIPLICADOR: float = 1.5
 
 var mapa: Map

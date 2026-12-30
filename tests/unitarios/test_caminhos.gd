@@ -1,4 +1,4 @@
-extends "res://testes/auxiliares/teste_base.gd"
+extends "res://tests/auxiliares/teste_base.gd"
 ## Um caminho "res://" escrito num script não dá erro enquanto não for usado. Este teste
 ## encontra os que ficaram para trás quando se mudou um ficheiro de pasta.
 

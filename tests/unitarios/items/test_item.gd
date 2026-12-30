@@ -1,6 +1,6 @@
-extends "res://testes/auxiliares/teste_base.gd"
+extends "res://tests/auxiliares/teste_base.gd"
 
-const ItemSimples := preload("res://testes/auxiliares/item_simples.gd")
+const ItemSimples := preload("res://tests/auxiliares/item_simples.gd")
 const FORMA_L: Array = [[1, 0], [1, 0], [1, 1]]
 
 
