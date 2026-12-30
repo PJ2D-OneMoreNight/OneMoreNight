@@ -2,10 +2,14 @@
 
 [ext_resource type="Texture2D" uid="uid://ls6pbymiyqve" path="res://assets/level/props/dagger.png" id="1_3hdqv"]
 [ext_resource type="Script" uid="uid://k7qmti1r2068" path="res://src/levels/props/hunter/dagger.gd" id="2_dagger"]
+[ext_resource type="Script" uid="uid://cfly3n817koxe" path="res://src/items/silver_mace/speed_trail.gd" id="3_a6obh"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_3hdqv"]
 radius = 22.452648
 height = 337.94284
+
+[sub_resource type="Gradient" id="Gradient_a6obh"]
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1)
 
 [node name="Dagger" type="Area2D" unique_id=1867031336]
 scale = Vector2(0.13, 0.13)
@@ -19,5 +23,17 @@ position = Vector2(-7.215, 0)
 rotation = 1.5707964
 shape = SubResource("CapsuleShape2D_3hdqv")
 
+[node name="SpeedTrail" type="Line2D" parent="." unique_id=770290354 node_paths=PackedStringArray("target")]
+show_behind_parent = true
+top_level = true
+width = 3.0
+gradient = SubResource("Gradient_a6obh")
+script = ExtResource("3_a6obh")
+target = NodePath("../Sprite2D/TrailTarget")
+metadata/_custom_type_script = "uid://cfly3n817koxe"
+
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1701646323]
 texture = ExtResource("1_3hdqv")
+
+[node name="TrailTarget" type="Node2D" parent="Sprite2D" unique_id=1477803714]
+position = Vector2(-175, 0)

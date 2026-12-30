@@ -108,13 +108,13 @@ animation = &"running"
 offset = Vector2(0, -1000)
 
 [node name="TrailHead" type="Node2D" parent="Sprite" unique_id=1250629595]
-position = Vector2(300, -1750)
+position = Vector2(91.690315, -1142.1813)
 
 [node name="TrailBody" type="Node2D" parent="Sprite" unique_id=375547601]
-position = Vector2(300, -1150)
+position = Vector2(111.33426, -837.54364)
 
 [node name="TrailLegs" type="Node2D" parent="Sprite" unique_id=2019793094]
-position = Vector2(300, -450)
+position = Vector2(174.43082, -572.9377)
 
 [node name="Arm" type="Node2D" parent="Sprite" unique_id=598003526]
 visible = false
