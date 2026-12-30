@@ -1,0 +1,51 @@
+# Testes
+
+Não é preciso instalar nada: o corredor é um script deste projeto.
+
+## Correr
+
+- **No editor:** abrir `testes/auxiliares/correr_testes.tscn` e carregar em F6. O resultado sai no Output.
+- **Na linha de comandos** (o código de saída é 0 se passar tudo):
+
+  ```bash
+  godot --headless --path . res://testes/auxiliares/correr_testes.tscn
+  godot --headless --path . res://testes/auxiliares/correr_testes.tscn -- filtro=inventory
+  ```
+
+  Com `--headless`, o teste da passagem de nível completa é saltado, porque precisa de janela.
+- **Performance:** abrir `testes/performance/medir_performance.tscn` e carregar em F6. Demora cerca de 40 s,
+  mostra os valores por nível e guarda um CSV. No Inspector dá para mudar o número de armadilhas, a duração
+  e usar as versões bloodied.
+
+Os testes usam uma pasta de dados própria (`OneMoreNight-testes`), por isso não mexem nos highscores,
+conquistas nem definições de quem os corre.
+
+Alguns testes provocam erros de propósito, que aparecem a vermelho no Output. O que conta é o resumo no fim.
+
+## Pastas
+
+| Pasta | O que tem |
+|---|---|
+| `unitarios/` | Lógica isolada: singletons, itens e mapa |
+| `integracao/` | Cenas a correr: armadilhas, inventário, níveis e menus |
+| `performance/` | Medição de FPS e física por nível |
+| `auxiliares/` | Corredor, base dos testes e sala vazia para testar |
+
+## Escrever um teste
+
+Criar um ficheiro `test_*.gd` em `unitarios/` ou `integracao/`. Cada função começada por `test_` é um teste:
+
+```gdscript
+extends "res://testes/auxiliares/teste_base.gd"
+
+
+func test_exemplo() -> void:
+	DamageManager.add_damage(10.0)
+	perto(DamageManager.score, 10.0, "pontos")
+```
+
+- Verificações: `igual`, `perto`, `verdade`, `falso`.
+- `juntar(no)` e `criar_cena(caminho)` põem um nó na árvore e apagam-no no fim.
+- `esperar_frames`, `esperar_fisica` e `esperar_ate` esperam pelo jogo (com `await`).
+- `esperar_erro("texto")` declara um `push_error` que o teste provoca de propósito. Qualquer outro erro faz o
+  teste falhar.
