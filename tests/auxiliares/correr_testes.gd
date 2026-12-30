@@ -46,6 +46,7 @@ func _correr() -> void:
 
 	OS.remove_logger(_apanha_erros)
 	DadosDeTeste.repor_estado()
+	DadosDeTeste.apagar()
 	print("\n%d passaram, %d falharam, %d saltados (%.1f s)" % [
 		_passaram, _falhados.size(), _saltados, (Time.get_ticks_msec() - inicio) / 1000.0
 	])

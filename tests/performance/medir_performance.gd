@@ -1,7 +1,7 @@
 extends Node
 ## Enche cada nível de armadilhas, começa a run e mede os FPS e o tempo de física.
-## Abrir medir_performance.tscn e carregar em F6. O resultado sai na consola e num CSV,
-## para comparar dispositivos. Não passa nem falha: só mede.
+## Abrir medir_performance.tscn e carregar em F6. Os resultados saem no Output no fim,
+## para comparar dispositivos, e não fica nada guardado. Não passa nem falha: só mede.
 
 const DadosDeTeste := preload("res://tests/auxiliares/dados_de_teste.gd")
 const CENA_LEVEL_MENU: String = "res://src/menus/level_menu/level_menu.tscn"
@@ -23,23 +23,14 @@ func _ready() -> void:
 	DadosDeTeste.repor_estado()
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
-	seed(1)
 
 	var linhas: Array[String] = [COLUNAS]
-	print("\n", COLUNAS)
 	for indice in LevelManager.LEVEL_SCENES.size():
-		var linha := await _medir_nivel(indice)
-		linhas.append(linha)
-		print(linha)
+		print("A medir o nível %d..." % (indice + 1))
+		linhas.append(await _medir_nivel(indice))
 
-	var caminho := "user://performance.csv"
-	var ficheiro := FileAccess.open(caminho, FileAccess.WRITE)
-	if ficheiro == null:
-		printerr("Não foi possível guardar o CSV.")
-	else:
-		ficheiro.store_string("\n".join(linhas) + "\n")
-		ficheiro.close()
-		print("\nGuardado em ", ProjectSettings.globalize_path(caminho))
+	print("\nResultados:\n", "\n".join(linhas))
+	DadosDeTeste.apagar()
 	get_tree().quit()
 
 
@@ -85,10 +76,13 @@ func _medir_nivel(indice: int) -> String:
 	])
 
 
-## Coloca as armadilhas em sítios válidos ao acaso (sempre os mesmos, por causa do seed).
+## Coloca as armadilhas em sítios válidos ao acaso (sempre os mesmos em cada nível).
 func _encher(mapa: Map) -> int:
 	var limites := mapa.get_used_rect()
 	var colocadas := 0
+	# Gerador próprio: o do jogo também é usado por outras coisas e mudava os sítios.
+	var sorte := RandomNumberGenerator.new()
+	sorte.seed = 1
 	for i in armadilhas:
 		var cena: PackedScene = ItemsManager.item_change_scenes[i % ItemsManager.item_change_scenes.size()]
 		if bloodied:
@@ -98,7 +92,9 @@ func _encher(mapa: Map) -> int:
 		item.deactivate()
 		var colocado := false
 		for tentativa in 400:
-			var celula := limites.position + Vector2i(randi() % limites.size.x, randi() % limites.size.y)
+			var celula := limites.position + Vector2i(
+				sorte.randi_range(0, limites.size.x - 1), sorte.randi_range(0, limites.size.y - 1)
+			)
 			var sitio := mapa.find_placement_at(item, celula)
 			if not sitio.is_empty():
 				colocado = mapa.place_item(item, sitio["cell"], sitio["rotation"])
