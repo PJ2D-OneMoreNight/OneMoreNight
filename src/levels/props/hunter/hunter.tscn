@@ -24,9 +24,6 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": ExtResource("4_whd1s")
-}, {
-"duration": 1.0,
-"texture": ExtResource("6_y4kop")
 }],
 "loop": 0,
 "name": &"getting_up",
@@ -47,7 +44,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"running",
-"speed": 5.0
+"speed": 8.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -69,7 +66,7 @@ animations = [{
 [node name="Hunter" type="Node2D" unique_id=1020111747 groups=["props"]]
 script = ExtResource("1_k0i0x")
 get_up_stretch = Vector2(1, 1.2)
-get_up_duration = 0.75
+get_up_duration = 0.4
 run_offset = Vector2(-192, 0)
 run_duration = 0.6
 thought_duration = 4.0
