@@ -13,9 +13,11 @@ Não é preciso instalar nada: o corredor é um script deste projeto.
   ```
 
   Com `--headless`, o teste da passagem de nível completa é saltado, porque precisa de janela.
-- **Performance:** abrir `tests/performance/medir_performance.tscn` e carregar em F6. Demora cerca de 40 s,
-  mostra os valores por nível no fim e fecha. No Inspector dá para mudar o número de armadilhas, a duração
-  e usar as versões bloodied.
+- **Performance no PC:** abrir `tests/performance/medir_performance.tscn` e carregar em F6. Demora cerca de 40 s,
+  mostra os valores por nível no Output e fecha. No Inspector dá para mudar o número de armadilhas, a duração e
+  usar as versões bloodied.
+- **Performance no Android:** exportar o preset `Android performance` e instalar o APK. É uma app à parte, ao lado
+  do jogo. Mede logo ao abrir, mostra os resultados no ecrã e fecha com um toque.
 
 Os testes usam uma pasta de dados temporária (`OneMoreNight-testes`), por isso não mexem nos highscores,
 conquistas nem definições de quem os corre. É apagada no fim. Se fecharem a meio, é apagada na vez seguinte.
