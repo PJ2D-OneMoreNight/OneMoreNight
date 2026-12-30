@@ -17,7 +17,6 @@ const RANK_TITLES: Dictionary[String, String] = {
 ## Emitted when the player is done with this menu, either by swapping an item or skipping.
 signal finished(swapped_item: bool)
 
-@onready var instruction_label: Label = $CenterContainer/Panel/Margin/VBox/Instruction
 @onready var subtitle_label: RichTextLabel = $CenterContainer/Panel/Margin/VBox/SubTitle
 @onready var item_choices: Control = $CenterContainer/Panel/Margin/VBox/ItemChoices
 @onready var score_label: Label = $CenterContainer/Panel/Margin/VBox/ScoreLabel
@@ -62,6 +61,15 @@ func open_all() -> void:
 	score_label.text = "Total score: %.1f" % DamageManager.score
 	_show_offers()
 	show()
+
+
+## Where the offered items are on screen, in viewport coordinates.
+func get_offer_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for child in item_choices.get_children():
+		if child is ItemChangeButton:
+			rects.append(child.get_screen_rect())
+	return rects
 
 
 func _show_offers() -> void:

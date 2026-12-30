@@ -1,6 +1,7 @@
 class_name PlacementHUD extends MarginContainer
 
 @onready var inventory: Inventory = $VBoxContainer/Inventory
+@onready var settings_button: Button = $VBoxContainer/MarginContainer/SettingsButton
 
 signal opened_options
 signal started

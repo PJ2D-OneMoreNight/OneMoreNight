@@ -41,6 +41,7 @@ const SHADER_PATHS: Array[String] = [
 	"res://resources/shaders/progress_sections.gdshader",
 	"res://resources/shaders/shake_blur.gdshader",
 	"res://resources/shaders/smoke_ball.gdshader",
+	"res://resources/shaders/tutorial_spotlight.gdshader",
 ]
 
 ## Frames the warm-up nodes stay drawn; particles need a few to run their process shader.

@@ -6,17 +6,15 @@
 [ext_resource type="PackedScene" uid="uid://blr21b48cxu3g" path="res://src/ui/tutorial/instructions_tutorial.tscn" id="3_instructions"]
 [ext_resource type="PackedScene" uid="uid://cqvkkku6xqhfr" path="res://src/ui/tutorial/items_tutorial.tscn" id="4_items"]
 [ext_resource type="Texture2D" uid="uid://c5u4jed2mkkkp" path="res://assets/UI/close_icon.png" id="5_6x3hl"]
+[ext_resource type="Script" path="res://src/ui/tutorial/board_style_box.gd" id="6_board_box"]
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_scoreboard"]
+[sub_resource type="StyleBox" id="StyleBox_scoreboard"]
+script = ExtResource("6_board_box")
 content_margin_left = 44.0
 content_margin_top = 36.0
 content_margin_right = 44.0
 content_margin_bottom = 36.0
 texture = ExtResource("2_scoreboard")
-texture_margin_left = 160.0
-texture_margin_top = 100.0
-texture_margin_right = 160.0
-texture_margin_bottom = 100.0
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_sections"]
 
@@ -48,7 +46,7 @@ anchor_right = 0.9398438
 anchor_bottom = 0.9444444
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_scoreboard")
+theme_override_styles/panel = SubResource("StyleBox_scoreboard")
 metadata/_edit_use_anchors_ = true
 
 [node name="Margin" type="MarginContainer" parent="Panel" unique_id=1574691379]

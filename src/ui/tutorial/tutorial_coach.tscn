@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/tutorial/tutorial_coach.gd" id="1_coach"]
+[ext_resource type="Script" path="res://src/ui/tutorial/tutorial_blocker.gd" id="2_blocker"]
+[ext_resource type="Shader" path="res://resources/shaders/tutorial_spotlight.gdshader" id="3_spotlight"]
+[ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="4_theme"]
+[ext_resource type="Script" path="res://src/ui/tutorial/hold_button.gd" id="5_hold"]
+[ext_resource type="Texture2D" uid="uid://bpmdk81fnec17" path="res://assets/UI/scoreboard.png" id="6_board"]
+[ext_resource type="SystemFont" path="res://resources/fonts/eadgyth_voice.tres" id="7_voice"]
+[ext_resource type="SystemFont" path="res://resources/fonts/eadgyth_voice_bold.tres" id="8_voice_bold"]
+[ext_resource type="Script" path="res://src/ui/tutorial/board_style_box.gd" id="9_board_box"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_spotlight"]
+shader = ExtResource("3_spotlight")
+
+[sub_resource type="StyleBox" id="StyleBox_bubble"]
+script = ExtResource("9_board_box")
+content_margin_left = 40.0
+content_margin_top = 34.0
+content_margin_right = 40.0
+content_margin_bottom = 30.0
+texture = ExtResource("6_board")
+
+[node name="TutorialCoach" type="CanvasLayer"]
+layer = 4
+visible = false
+script = ExtResource("1_coach")
+
+[node name="Blocker" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_blocker")
+
+[node name="Spotlight" type="ColorRect" parent="Blocker"]
+material = SubResource("ShaderMaterial_spotlight")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Bubble" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(500, 190)
+offset_right = 500.0
+offset_bottom = 190.0
+theme = ExtResource("4_theme")
+theme_override_styles/panel = SubResource("StyleBox_bubble")
+
+[node name="VBox" type="VBoxContainer" parent="Bubble"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Text" type="RichTextLabel" parent="Bubble/VBox"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/normal_font = ExtResource("7_voice")
+theme_override_fonts/bold_font = ExtResource("8_voice_bold")
+theme_override_font_sizes/normal_font_size = 24
+theme_override_font_sizes/bold_font_size = 24
+bbcode_enabled = true
+fit_content = true
+
+[node name="ClickHint" type="Label" parent="Bubble/VBox"]
+modulate = Color(1, 1, 1, 0.45)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Click anywhere to skip"
+horizontal_alignment = 2
+
+[node name="SkipButton" type="Button" parent="."]
+custom_minimum_size = Vector2(160, 46)
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -62.0
+offset_right = 176.0
+offset_bottom = -16.0
+grow_vertical = 0
+focus_mode = 0
+theme = ExtResource("4_theme")
+theme_override_font_sizes/font_size = 18
+text = "Hold to skip"
+script = ExtResource("5_hold")
+outline_color = Color(0.8, 0.04, 0.09, 1)

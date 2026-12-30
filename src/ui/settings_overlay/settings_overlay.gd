@@ -16,6 +16,8 @@ signal closed
 
 @onready var fullscreen_check_box: CheckBox = $Panel/Margin/VBoxContainer/Settings/LeftControls/FullscreenCheckBox
 
+@onready var replay_tutorials_button: Button = $Panel/Margin/VBoxContainer/Settings/LeftControls/ReplayTutorialsButton
+
 @onready var classic_controls_button: TextureButton = $Panel/Margin/VBoxContainer/Settings/RightControls/PlacementControls/Classic/ClassicControlsButton
 @onready var drag_and_drop_controls_button: TextureButton = $Panel/Margin/VBoxContainer/Settings/RightControls/PlacementControls/DragAndDrop/DragAndDropControlsButton
 
@@ -36,6 +38,22 @@ func _ready() -> void:
 	interface_slider.value_changed.connect(_on_interface_volume_changed)
 	_update_control_method_buttons(SettingsManager.get_control_method())
 	_configure_fullscreen_check_box()
+	replay_tutorials_button.pressed.connect(_on_replay_tutorials_pressed)
+	visibility_changed.connect(_update_replay_tutorials_button)
+	_update_replay_tutorials_button()
+
+
+func _on_replay_tutorials_pressed() -> void:
+	TutorialManager.reset()
+	_update_replay_tutorials_button()
+
+
+## Without any tutorial seen there is nothing to replay: they are all going to appear anyway.
+func _update_replay_tutorials_button() -> void:
+	var can_replay := TutorialManager.has_seen_any()
+	replay_tutorials_button.visible = TutorialManager.has_played()
+	replay_tutorials_button.disabled = not can_replay
+	replay_tutorials_button.text = "Replay tutorials" if can_replay else "Tutorials will play"
 
 
 func _configure_fullscreen_check_box() -> void:

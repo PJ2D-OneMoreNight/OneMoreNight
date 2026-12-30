@@ -46,6 +46,13 @@ theme_override_constants/separation = 10
 alignment = 2
 metadata/_edit_use_anchors_ = true
 
+[node name="TutorialSpacer" type="Control" parent="Actions"]
+visible = false
+custom_minimum_size = Vector2(260, 64)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
 [node name="StartButton" type="Button" parent="Actions" unique_id=1535867554]
 custom_minimum_size = Vector2(260, 64)
 layout_mode = 2

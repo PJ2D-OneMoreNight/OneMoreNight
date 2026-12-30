@@ -191,6 +191,13 @@ size_flags_horizontal = 0
 theme_override_font_sizes/font_size = 24
 text = "Fullscreen"
 
+[node name="ReplayTutorialsButton" type="Button" parent="Panel/Margin/VBoxContainer/Settings/LeftControls"]
+custom_minimum_size = Vector2(280, 60)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 24
+text = "Replay tutorials"
+
 [node name="RightControls" type="VBoxContainer" parent="Panel/Margin/VBoxContainer/Settings" unique_id=1980535228]
 layout_mode = 2
 size_flags_horizontal = 3

@@ -171,6 +171,35 @@ func set_bloodied_swap_visible(value: bool) -> void:
 	_refresh_swap_buttons()
 
 
+## Where the shelf slots are on screen, in viewport coordinates.
+func get_slot_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for shelf_slot in _get_shelf_slots():
+		rects.append(TutorialCoach.get_control_rect(shelf_slot))
+	return rects
+
+
+## Where the multipliers of the shelf items are on screen, in viewport coordinates.
+func get_multiplier_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for spawner in get_item_spawners():
+		rects.append(TutorialCoach.get_control_rect(spawner.multiplier_container))
+	return rects
+
+
+## Where the buttons that can turn an item bloodied right now are on screen, in viewport coordinates.
+func get_buyable_bloodied_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for shelf_slot in _get_shelf_slots():
+		var button := _get_swap_button(shelf_slot)
+		var spawner := _get_slot_spawner(shelf_slot)
+		if button == null or spawner == null or not button.visible or button.disabled:
+			continue
+		if not ItemsManager.is_bloodied(spawner.item_scene):
+			rects.append(TutorialCoach.get_control_rect(button))
+	return rects
+
+
 func _refresh_swap_buttons() -> void:
 	for shelf_slot in _get_shelf_slots():
 		var button := _get_swap_button(shelf_slot)
