@@ -13,7 +13,8 @@ extends CanvasLayer
 ## them, in a [method hint].
 ## The settings stay within reach during the whole tutorial, see [member get_settings_rects].
 ## The rects are given as Callables returning an Array[Rect2] in viewport coordinates. They are read
-## every frame, so the highlight follows its target when it moves or the window is resized.
+## every frame, so the highlight follows its target when it moves or the window is resized. The bubble
+## does not: it stays still during the whole step, so it can be read.
 
 ## Emitted when the step on screen ends. [param go_on] is false if the player skipped the tutorial.
 signal _step_finished(go_on: bool)
@@ -29,6 +30,7 @@ const DIM_ALPHA: float = 0.7
 const FADE_DURATION: float = 0.2
 ## Seconds a bubble stays before a click can skip it, so a double click does not skip two.
 const MIN_BUBBLE_TIME: float = 0.3
+const PLACING_FRAMES: int = 3
 const HIGHLIGHT_PADDING: float = 6.0
 ## Space between the bubble and what it explains, and between the bubble and the screen borders.
 const BUBBLE_GAP: float = 24.0
@@ -57,6 +59,11 @@ var _usable: Callable = Callable()
 var _done: Callable = Callable()
 var _step_active: bool = false
 var _step_time: float = 0.0
+## Frames left in which the bubble can still be placed: the layout of a menu that has just opened
+## takes a couple of them to settle.
+var _placing_frames: int = 0
+## Sizes of the screen and of the bubble when it was placed. It is only placed again if they change.
+var _placed_sizes: Array[Vector2] = []
 ## True while this tutorial is what keeps the game paused.
 var _paused_game: bool = false
 var _tween: Tween
@@ -176,6 +183,7 @@ func _run_step(text: String, highlights: Callable, usable: Callable, done: Calla
 
 	_step_active = true
 	_step_time = 0.0
+	_placing_frames = PLACING_FRAMES
 	_update_layout()
 	bubble.modulate.a = 0.0
 	if _tween != null:
@@ -251,7 +259,11 @@ func _update_layout() -> void:
 	spotlight_material.set_shader_parameter(&"screen_size", spotlight.size)
 
 	bubble.size = bubble.get_combined_minimum_size()
-	bubble.position = _get_bubble_position(rects)
+	var sizes: Array[Vector2] = [blocker.size, bubble.size]
+	if _placing_frames > 0 or sizes != _placed_sizes:
+		_placing_frames -= 1
+		_placed_sizes = sizes
+		bubble.position = _get_bubble_position(rects)
 
 
 ## Puts the bubble next to the highlighted area, on the first side where it fits.

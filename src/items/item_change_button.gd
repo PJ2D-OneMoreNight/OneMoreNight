@@ -71,9 +71,12 @@ func get_global_resting_position() -> Vector2:
 	return _resting_position
 
 
-## Where the item is on screen, in viewport coordinates.
+## Where the item hangs on screen, in viewport coordinates. It does not follow the item while it swings
+## or is dragged.
 func get_screen_rect() -> Rect2:
-	return collision.get_global_transform_with_canvas() * collision.shape.get_rect()
+	var at_rest := get_global_transform_with_canvas()
+	at_rest.origin = get_global_resting_position()
+	return at_rest * collision.shape.get_rect()
 
 
 func _process(delta: float) -> void:
