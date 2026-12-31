@@ -13,6 +13,9 @@ const DRAG_FOLLOW_SPEED: float = 12.0
 const DRAG_ROTATION_SPEED: float = 10.0
 const DRAG_TILT_FACTOR: float = 0.015
 const MAX_DRAG_TILT: float = 30.0
+## Frame the tutorial puts around the item, from its resting position. The same for every item, whatever
+## its shape, with more room below for the ones that hang lower (the mace).
+const FRAME: Rect2 = Rect2(-100, -100, 200, 230)
 
 @export var item_scene: PackedScene
 
@@ -71,12 +74,10 @@ func get_global_resting_position() -> Vector2:
 	return _resting_position
 
 
-## Where the item hangs on screen, in viewport coordinates. It does not follow the item while it swings
-## or is dragged.
-func get_screen_rect() -> Rect2:
-	var at_rest := get_global_transform_with_canvas()
-	at_rest.origin = get_global_resting_position()
-	return at_rest * collision.shape.get_rect()
+## Frame around the place where the item hangs on screen, in viewport coordinates. It does not follow
+## the item while it swings or is dragged.
+func get_frame_rect() -> Rect2:
+	return Rect2(get_global_resting_position() + FRAME.position, FRAME.size)
 
 
 func _process(delta: float) -> void:

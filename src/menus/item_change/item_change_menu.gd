@@ -68,7 +68,7 @@ func get_offer_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	for child in item_choices.get_children():
 		if child is ItemChangeButton:
-			rects.append(child.get_screen_rect())
+			rects.append(child.get_frame_rect())
 	return rects
 
 
