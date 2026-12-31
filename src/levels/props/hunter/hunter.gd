@@ -54,7 +54,7 @@ const THOUGHTS: Array[String] = [
 	"It seems I won't be her meal tonight",
 ]
 
-const START_THOUGHT: String = "Its her"
+const START_THOUGHT: String = "It's her"
 const NO_AMMO_THOUGHT: String = "Damn, I'm out"
 
 signal state_changed(from: StateId, to: StateId)
