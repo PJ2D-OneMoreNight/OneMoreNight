@@ -1,6 +1,6 @@
 extends Node2D
 
-const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu.tscn"
+const MAIN_MENU_SCENE_PATH: String = "res://src/menus/main_menu/main_menu.tscn"
 
 @onready var level_menu: LevelMenu = $LevelMenu
 @onready var back_button: Button = $HUD/BackButton

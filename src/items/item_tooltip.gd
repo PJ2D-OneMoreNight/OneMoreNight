@@ -18,6 +18,7 @@ class_name ItemTooltip extends PanelContainer
 		
 			title.text = item.name
 			description.text = item.description
+			item.free()
 
 var tween: Tween
 
