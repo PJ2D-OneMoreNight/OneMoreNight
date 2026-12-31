@@ -31,6 +31,9 @@ const FADE_DURATION: float = 0.2
 ## Seconds a bubble stays before a click can skip it, so a double click does not skip two.
 const MIN_BUBBLE_TIME: float = 0.3
 const PLACING_FRAMES: int = 3
+## Seconds a finger can stay on an area the player is looking at and still count as a tap. Longer is a
+## long-press, which shows what is there.
+const MAX_TAP_TIME: float = 0.3
 const HIGHLIGHT_PADDING: float = 6.0
 ## Space between the bubble and what it explains, and between the bubble and the screen borders.
 const BUBBLE_GAP: float = 24.0
@@ -59,6 +62,8 @@ var _usable: Callable = Callable()
 var _done: Callable = Callable()
 var _step_active: bool = false
 var _step_time: float = 0.0
+## Value of [member _step_time] when an area the player can look at was pressed, or -1.
+var _press_time: float = -1.0
 ## Frames left in which the bubble can still be placed: the layout of a menu that has just opened
 ## takes a couple of them to settle.
 var _placing_frames: int = 0
@@ -109,7 +114,7 @@ func set_text(text: String) -> void:
 
 
 ## Explains [param highlights] until the player clicks anywhere. The screen is dimmed and blocked,
-## unless [param usable] gives areas the player can try out meanwhile: clicks there do not count.
+## unless [param usable] gives areas the player can look at meanwhile, by hovering or long-pressing them.
 ## On the [param last] step there is nothing left to skip, so the skip button is hidden.
 ## Returns false if the player skipped the tutorial.
 func explain(text: String, highlights: Callable, last: bool = false, usable: Callable = Callable()) -> bool:
@@ -159,6 +164,25 @@ func _input(event: InputEvent) -> void:
 	if _step_active and not _done.is_valid() and event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
 		_skip_bubble()
+	elif _step_active and not _done.is_valid() and event is InputEventMouseButton:
+		_check_usable_click(event as InputEventMouseButton)
+
+
+## The blocker lets the usable areas through, so the clicks on them that skip the bubble are found here.
+func _check_usable_click(click: InputEventMouseButton) -> void:
+	if click.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if click.pressed:
+		var is_usable := _get_rects(_usable).any(func(rect: Rect2) -> bool: return rect.has_point(click.position))
+		_press_time = _step_time if is_usable else -1.0
+		return
+	if _press_time < 0.0:
+		return
+	var held_time := _step_time - _press_time
+	_press_time = -1.0
+	var is_touch := click.device == InputEvent.DEVICE_ID_EMULATION
+	if not is_touch or held_time <= MAX_TAP_TIME:
+		_skip_bubble()
 
 
 func _process(delta: float) -> void:
@@ -183,6 +207,7 @@ func _run_step(text: String, highlights: Callable, usable: Callable, done: Calla
 
 	_step_active = true
 	_step_time = 0.0
+	_press_time = -1.0
 	_placing_frames = PLACING_FRAMES
 	_update_layout()
 	bubble.modulate.a = 0.0

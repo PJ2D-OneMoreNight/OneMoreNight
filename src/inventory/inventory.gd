@@ -90,6 +90,12 @@ func set_tooltips_enabled(value: bool) -> void:
 	for spawner in get_item_spawners():
 		spawner.set_tooltip_enabled(value)
 
+## Turns taking items from the shelf on or off, without changing their outline and tooltip. Only for the
+## spawners that are on the shelf now.
+func set_spawning_enabled(value: bool) -> void:
+	for spawner in get_item_spawners():
+		spawner.spawning_enabled = value
+
 ## Fills the shelves with [param item_pool]. Works without a [member map] too (e.g. before the first
 ## level loads); the spawners then get theirs once one is assigned to them.
 func populate(item_pool: Array[PackedScene]) -> void:
