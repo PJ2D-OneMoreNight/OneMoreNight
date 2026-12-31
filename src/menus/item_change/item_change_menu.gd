@@ -21,12 +21,15 @@ signal finished(swapped_item: bool)
 @onready var item_choices: Control = $CenterContainer/Panel/Margin/VBox/ItemChoices
 @onready var score_label: Label = $CenterContainer/Panel/Margin/VBox/ScoreLabel
 @onready var actions_container: HBoxContainer = $CenterContainer/Panel/Margin/VBox/Actions
+## Above the tutorial, for the item being dragged.
+@onready var drag_layer: CanvasLayer = $DragLayer
 @onready var skip_button: Button = $CenterContainer/Panel/Margin/VBox/Actions/SkipButton
 
 ## Set by LevelMenu after _ready() runs. Buttons query this at drop time, not at creation time.
 var inventory: Inventory
 
 var _offered_scenes: Array[PackedScene] = []
+var _offer_buttons: Array[ItemChangeButton] = []
 var _debug_mode: bool = false
 var _default_skip_text: String = ""
 
@@ -66,9 +69,8 @@ func open_all() -> void:
 ## Where the offered items are on screen, in viewport coordinates.
 func get_offer_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
-	for child in item_choices.get_children():
-		if child is ItemChangeButton:
-			rects.append(child.get_frame_rect())
+	for button in _offer_buttons:
+		rects.append(button.get_frame_rect())
 	return rects
 
 
@@ -126,6 +128,7 @@ func _create_item_change_button(item_scene: PackedScene, index: int) -> ItemChan
 		return null
 
 	button.item_scene = item_scene
+	button.drag_layer = drag_layer
 	var item_count := _offered_scenes.size()
 	var container_width := item_choices.size.x if item_choices.size.x > 0.0 else item_choices.custom_minimum_size.x
 	var container_height := item_choices.size.y if item_choices.size.y > 0.0 else item_choices.custom_minimum_size.y
@@ -145,13 +148,15 @@ func _create_item_change_button(item_scene: PackedScene, index: int) -> ItemChan
 		var start_y := (container_height - row_spacing * (rows - 1)) * 0.5
 		button.position = Vector2(start_x + col_spacing * col, start_y + row_spacing * row)
 	item_choices.add_child(button)
+	_offer_buttons.append(button)
 	return button
 
 
 func _clear_item_choices() -> void:
-	for child in item_choices.get_children():
-		item_choices.remove_child(child)
-		child.queue_free()
+	for button in _offer_buttons:
+		button.get_parent().remove_child(button)
+		button.queue_free()
+	_offer_buttons.clear()
 
 
 func _on_skip_button_pressed() -> void:
@@ -159,5 +164,8 @@ func _on_skip_button_pressed() -> void:
 
 
 func _on_visibility_changed() -> void:
+	# A layer does not hide with its parent.
+	if drag_layer != null:
+		drag_layer.visible = is_visible_in_tree()
 	if visible:
 		score_label.text = "Total score: %.1f" % DamageManager.score

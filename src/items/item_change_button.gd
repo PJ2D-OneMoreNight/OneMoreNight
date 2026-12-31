@@ -19,12 +19,18 @@ const FRAME: Rect2 = Rect2(-100, -100, 200, 230)
 
 @export var item_scene: PackedScene
 
+## Layer the item moves to while it is away from its place, so it goes over the tutorial. Set by
+## [ItemChangeMenu].
+var drag_layer: CanvasLayer
+
 var item: Item
 var dragging: bool = false
 var drag_offset: Vector2 = Vector2.ZERO
 
 ## Resting position in the local coordinates of the parent container.
 var _resting_position: Vector2 = Vector2.ZERO
+## Parent of the button while it is in its place.
+var _home: Node
 
 ## Fixed global-space position of the rope anchor (computed once on the first _process frame,
 ## so the parent layout is settled). Stored globally so it stays put as the button is dragged.
@@ -33,6 +39,7 @@ var _rope_anchor_set: bool = false
 
 func _ready() -> void:
 	input_pickable = true
+	_home = get_parent()
 
 	if item_scene == null:
 		push_error("ItemChangeButton: no item scene was assigned.")
@@ -66,7 +73,7 @@ func _ready() -> void:
 ## Uses get_global_transform_with_canvas() on the Control parent so the result is
 ## in the same coordinate space as Node2D.global_position / to_global().
 func get_global_resting_position() -> Vector2:
-	var parent := get_parent()
+	var parent := _home
 	if parent is Control:
 		return (parent as Control).get_global_transform_with_canvas() * _resting_position
 	elif parent is CanvasItem:
@@ -102,6 +109,7 @@ func _process(delta: float) -> void:
 		global_position = target_position
 		if not dragging:
 			z_index = 0
+			_move_to(_home)
 
 	var rotation_weight := 1.0 - exp(-DRAG_ROTATION_SPEED * delta)
 	item_container.rotation = lerp_angle(item_container.rotation, deg_to_rad(target_rotation), rotation_weight)
@@ -140,7 +148,15 @@ func _on_input_event(
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		dragging = true
 		drag_offset = global_position - event.global_position
+		# Physics objects cannot change parent in the middle of their own input event.
+		_move_to.call_deferred(drag_layer)
 		get_viewport().set_input_as_handled()
+
+
+## Changes the parent of the button without moving it on screen.
+func _move_to(new_parent: Node) -> void:
+	if new_parent != null and get_parent() != new_parent:
+		reparent(new_parent)
 
 
 func _on_mouse_entered() -> void:

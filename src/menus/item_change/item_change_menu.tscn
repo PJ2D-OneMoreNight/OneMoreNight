@@ -120,5 +120,8 @@ alignment = 1
 layout_mode = 2
 text = "Skip (temporary)"
 
+[node name="DragLayer" type="CanvasLayer" parent="."]
+layer = 5
+
 [connection signal="visibility_changed" from="." to="." method="_on_visibility_changed"]
 [connection signal="pressed" from="CenterContainer/Panel/Margin/VBox/Actions/SkipButton" to="." method="_on_skip_button_pressed"]
