@@ -25,6 +25,8 @@ var _outline_material: Material
 var enabled: bool = true
 ## Whether hovering shows the tooltip (while [member enabled]). Set by [Inventory].
 var tooltip_enabled: bool = true
+## Whether clicking takes an item from the shelf (while [member enabled]). Set by [Inventory].
+var spawning_enabled: bool = true
 
 func _ready() -> void:
 	item_tooltip.item_scene = item_scene
@@ -53,7 +55,8 @@ func init_button_texture() -> void:
 	stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 
 func _on_button_down() -> void:
-	spawn_item()
+	if spawning_enabled:
+		spawn_item()
 
 func spawn_item() -> Item:
 	if item_scene == null:

@@ -1362,6 +1362,8 @@ func _run_placement_tutorial_steps() -> void:
 	var inspect_hint := "Hover over the traps on your shelf to remember what they do."
 	if _is_touch_device():
 		inspect_hint = "Long-press the traps on your shelf to remember what they do."
+	# Only to look at: a click on a trap goes on to the next step instead of taking it.
+	inventory.set_spawning_enabled(false)
 	var go_on := await tutorial_coach.explain(
 		"What did each of these do again? My memory isn't what it was two centuries ago.\n\n"
 			+ TutorialCoach.hint(inspect_hint),
@@ -1369,13 +1371,12 @@ func _run_placement_tutorial_steps() -> void:
 		false,
 		inventory.get_slot_rects
 	)
-	_cancel_equipped_item()
+	inventory.set_spawning_enabled(true)
 	if not go_on:
 		return
 
 	_is_teaching_placement = true
-	# The shelf already works in the step before, so there may be a trap in the room by now.
-	var has_placed: bool = _has_placed_trap() or await tutorial_coach.wait_for(
+	var has_placed: bool = await tutorial_coach.wait_for(
 		_get_place_trap_text(),
 		inventory.get_slot_rects,
 		_has_placed_trap,
