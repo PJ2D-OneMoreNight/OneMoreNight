@@ -4,6 +4,8 @@ class_name Dagger extends Area2D
 ## a child of that body, so it follows it from then on.
 ## A dagger that hits the player also makes them take more damage from everything for the rest of the run.
 
+@onready var speed_trail: SpeedTrail = $SpeedTrail
+
 const STAB_DAMAGE: float = 50
 ## Added to the player's damage taken multiplier by each dagger that hits them.
 const DAMAGE_TAKEN_BONUS: float = 0.1
@@ -31,6 +33,7 @@ func _ready() -> void:
 func launch(dir: Vector2) -> void:
 	direction = dir.normalized()
 	rotation = direction.angle()
+	speed_trail.emitting = true
 
 func is_lodged() -> bool:
 	return _lodged
@@ -65,6 +68,7 @@ func _on_body_entered(body: Node2D) -> void:
 
 func _lodge() -> void:
 	_lodged = true
+	speed_trail.emitting = false
 	set_physics_process(false)
 	set_deferred("monitoring", false)
 	# Deferred: reparenting removes the area from the tree, which is not allowed mid physics step.

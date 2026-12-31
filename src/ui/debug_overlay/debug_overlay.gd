@@ -8,6 +8,7 @@ class_name DebugOverlay extends CanvasLayer
 @onready var physics_speed_slider: HSlider = $MarginContainer/VBoxContainer/PhysicsSpeedSlider
 @onready var swap_items_button: Button = $MarginContainer/VBoxContainer/SwapItemsButton
 @onready var free_bloodied_button: Button = $MarginContainer/VBoxContainer/FreeBloodiedButton
+@onready var infinite_restarts_button: Button = $MarginContainer/VBoxContainer/InfiniteRestartsButton
 @onready var player_body_info_label: Label = $MarginContainer/VBoxContainer/PlayerBodyInfoLabel
 @onready var blood_label: Label = $MarginContainer/VBoxContainer/BloodLabel
 
@@ -26,6 +27,8 @@ func setup(p_level_menu: LevelMenu) -> void:
 	swap_items_button.pressed.connect(_on_swap_items_button_pressed)
 	free_bloodied_button.toggled.connect(_on_free_bloodied_button_toggled)
 	free_bloodied_button.set_pressed_no_signal(DebugManager.free_bloodied)
+	infinite_restarts_button.toggled.connect(_on_infinite_restarts_button_toggled)
+	infinite_restarts_button.set_pressed_no_signal(DebugManager.infinite_restarts)
 	_update_pause_button_label()
 	DebugManager.debug_mode_toggled.connect(_on_debug_mode_toggled)
 	_on_debug_mode_toggled(DebugManager.debug_mode)
@@ -167,3 +170,6 @@ func _on_swap_items_button_pressed() -> void:
 
 func _on_free_bloodied_button_toggled(toggled_on: bool) -> void:
 	DebugManager.set_free_bloodied(toggled_on)
+
+func _on_infinite_restarts_button_toggled(toggled_on: bool) -> void:
+	DebugManager.infinite_restarts = toggled_on
