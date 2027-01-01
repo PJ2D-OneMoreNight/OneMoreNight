@@ -5,8 +5,6 @@ signal item_spawned(item: Item, scene: PackedScene, spawner: ItemSpawner)
 
 ## Space between the right side of the tooltip and the right side of the spawner.
 const TOOLTIP_OFFSET: float = 227.355
-## The tooltip grows in height if its text needs it.
-const TOOLTIP_SIZE: Vector2 = Vector2(217, 219)
 
 ## Keeps the tooltip above the tutorials.
 @onready var tooltip_layer: CanvasLayer = $TooltipLayer
@@ -147,7 +145,7 @@ func _show_tooltip() -> void:
 ## The tooltip is in its own layer, so it does not follow the spawner by itself.
 func _place_tooltip() -> void:
 	var rect := get_global_transform_with_canvas() * Rect2(Vector2.ZERO, size)
-	item_tooltip.size = TOOLTIP_SIZE
+	item_tooltip.size = item_tooltip.target_size
 	var top := rect.get_center().y - item_tooltip.size.y * 0.5
 	var lowest_top := maxf(0.0, get_viewport_rect().size.y - item_tooltip.size.y)
 	item_tooltip.position = Vector2(
