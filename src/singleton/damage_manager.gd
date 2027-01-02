@@ -3,7 +3,6 @@ extends Node
 const HIGHSCORES_PATH: String = "user://highscores.cfg"
 const BASE_DAMAGE_THRESHOLD: float = 1000.0
 const RANKS: Array[String] = ["F", "D", "C", "B", "A", "S"]
-const RANK_THRESHOLD_MULTIPLIER: float = 1.15
 const BASE_DAMAGE_MULTIPLIERS: Array[float] = [2.0, 1.7, 1.5, 1.2]
 ## Level after which the threshold grows by a fixed [constant LINEAR_THRESHOLD_STEP] per level.
 const LINEAR_THRESHOLD_FROM_LEVEL: int = 3
@@ -53,14 +52,8 @@ func get_threshold_for_level(level_number: int) -> float:
 
 
 func get_rank_thresholds_for_target(target: float) -> Array[float]:
-	var thresholds: Array[float] = []
 	var threshold := target
-	for i in range(len(RANKS)):
-		thresholds.append(threshold)
-		if i == 0: # Ignore F rank
-			continue
-		threshold *= RANK_THRESHOLD_MULTIPLIER
-	return thresholds
+	return [threshold, threshold, threshold*1.2, threshold*1.4, threshold*1.6, threshold*2]
 
 
 func get_rank_thresholds_for_level(level_number: int) -> Array[float]:

@@ -1,11 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://hwp7ievh2dim"]
 
-[ext_resource type="Script" path="res://src/ui/stats/stats_overlay.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://107o2hwgtkhv" path="res://assets/UI/button_red.png" id="2_button"]
+[ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="1_6ooc7"]
+[ext_resource type="Script" uid="uid://b0ldw3rnkis0n" path="res://src/ui/stats/stats_overlay.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://c5u4jed2mkkkp" path="res://assets/UI/close_icon.png" id="3_close"]
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_close"]
-texture = ExtResource("2_button")
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_leaderboard"]
 content_margin_left = 16.0
@@ -23,16 +20,17 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="StatsOverlay" type="Control" groups=["ui_click"]]
+[node name="StatsOverlay" type="Control" unique_id=64359448 groups=["ui_click"]]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_6ooc7")
 script = ExtResource("1_script")
 
-[node name="Backdrop" type="ColorRect" parent="."]
+[node name="Backdrop" type="ColorRect" parent="." unique_id=529085531]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -41,7 +39,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.65)
 
-[node name="Layout" type="BoxContainer" parent="."]
+[node name="Layout" type="BoxContainer" parent="." unique_id=490112078]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.08
@@ -52,68 +50,67 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 20
 
-[node name="Panel" type="PanelContainer" parent="Layout"]
+[node name="Panel" type="PanelContainer" parent="Layout" unique_id=1161029915]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Margin" type="MarginContainer" parent="Layout/Panel"]
+[node name="Margin" type="MarginContainer" parent="Layout/Panel" unique_id=1192023072]
 layout_mode = 2
 theme_override_constants/margin_left = 28
 theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 28
 theme_override_constants/margin_bottom = 24
 
-[node name="VBox" type="VBoxContainer" parent="Layout/Panel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Layout/Panel/Margin" unique_id=438866368]
 layout_mode = 2
 theme_override_constants/separation = 18
 
-[node name="Header" type="HBoxContainer" parent="Layout/Panel/Margin/VBox"]
+[node name="Header" type="HBoxContainer" parent="Layout/Panel/Margin/VBox" unique_id=309576139]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Layout/Panel/Margin/VBox/Header"]
+[node name="Title" type="Label" parent="Layout/Panel/Margin/VBox/Header" unique_id=1970248917]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 37
 text = "ACHIEVEMENTS"
 vertical_alignment = 1
 
-[node name="CloseButton" type="Button" parent="Layout/Panel/Margin/VBox/Header"]
-custom_minimum_size = Vector2(42, 42)
+[node name="CloseButton" type="Button" parent="Layout/Panel/Margin/VBox/Header" unique_id=1514900812]
+custom_minimum_size = Vector2(60, 60)
 layout_mode = 2
-theme_override_constants/icon_max_width = 30
-theme_override_styles/normal = SubResource("StyleBoxTexture_close")
+theme_type_variation = &"CloseButton"
 icon = ExtResource("3_close")
 icon_alignment = 1
 expand_icon = true
 
-[node name="Scroll" type="ScrollContainer" parent="Layout/Panel/Margin/VBox"]
+[node name="Scroll" type="ScrollContainer" parent="Layout/Panel/Margin/VBox" unique_id=345343705]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="AchievementList" type="VBoxContainer" parent="Layout/Panel/Margin/VBox/Scroll"]
+[node name="AchievementList" type="VBoxContainer" parent="Layout/Panel/Margin/VBox/Scroll" unique_id=438900196]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 18
 
-[node name="LeaderboardBox" type="PanelContainer" parent="Layout"]
+[node name="LeaderboardBox" type="PanelContainer" parent="Layout" unique_id=1328044506]
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 size_flags_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_leaderboard")
 
-[node name="VBox" type="VBoxContainer" parent="Layout/LeaderboardBox"]
+[node name="VBox" type="VBoxContainer" parent="Layout/LeaderboardBox" unique_id=1757481085]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="ScoresTitle" type="Label" parent="Layout/LeaderboardBox/VBox"]
+[node name="ScoresTitle" type="Label" parent="Layout/LeaderboardBox/VBox" unique_id=1458954188]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.8, 0.45, 1)
 theme_override_font_sizes/font_size = 20
 text = "TOP SCORES"
 horizontal_alignment = 1
 
-[node name="ScoreList" type="VBoxContainer" parent="Layout/LeaderboardBox/VBox"]
+[node name="ScoreList" type="VBoxContainer" parent="Layout/LeaderboardBox/VBox" unique_id=1078286951]
 layout_mode = 2
 theme_override_constants/separation = 8

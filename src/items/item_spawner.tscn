@@ -21,19 +21,10 @@ material = SubResource("ShaderMaterial_2rjqw")
 theme = ExtResource("2_cqqy7")
 script = ExtResource("1_2rjqw")
 
-[node name="ItemTooltip" parent="." unique_id=1203517595 instance=ExtResource("3_gkp7j")]
-layout_mode = 1
-anchors_preset = 6
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -444.355
-offset_top = -109.5
-offset_right = -227.35501
-offset_bottom = 109.5
-grow_horizontal = 0
-grow_vertical = 2
+[node name="TooltipLayer" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="ItemTooltip" parent="TooltipLayer" unique_id=1203517595 instance=ExtResource("3_gkp7j")]
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1666362331]
 layout_mode = 1

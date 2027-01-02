@@ -28,7 +28,7 @@ theme_override_constants/separation = 14
 [node name="PageTitle" type="Label" parent="VBox" unique_id=886989237]
 layout_mode = 2
 theme = ExtResource("3_8rmsi")
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 45
 text = "Page title"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -42,6 +42,7 @@ alignment = 1
 [node name="PageContent" type="RichTextLabel" parent="VBox/Body" unique_id=2103083357]
 custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_override_font_sizes/normal_font_size = 20
 theme_override_font_sizes/bold_font_size = 20
@@ -53,6 +54,7 @@ fit_content = true
 visible = false
 custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
+size_flags_horizontal = 3
 expand_mode = 1
 stretch_mode = 5
 
@@ -61,19 +63,21 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="PreviousButton" type="Button" parent="VBox/Footer" unique_id=2018159753]
-custom_minimum_size = Vector2(140, 48)
+custom_minimum_size = Vector2(170, 67)
 layout_mode = 2
+theme_override_font_sizes/font_size = 25
 text = "Back"
 
 [node name="PageCounter" type="Label" parent="VBox/Footer" unique_id=1957322350]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 26
 text = "1 / 1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="NextButton" type="Button" parent="VBox/Footer" unique_id=1769096535]
-custom_minimum_size = Vector2(140, 48)
+custom_minimum_size = Vector2(170, 67)
 layout_mode = 2
+theme_override_font_sizes/font_size = 25
 text = "Next"

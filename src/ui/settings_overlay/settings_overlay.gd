@@ -2,16 +2,24 @@ class_name SettingsOverlay extends Control
 
 signal closed
 
-@onready var music_slider: HSlider = $Panel/Margin/VBox/AudioControls/MusicRow/MusicSlider
-@onready var music_value: Label = $Panel/Margin/VBox/AudioControls/MusicRow/MusicValue
-@onready var master_slider: HSlider = $Panel/Margin/VBox/AudioControls/MasterRow/MasterSlider
-@onready var master_value: Label = $Panel/Margin/VBox/AudioControls/MasterRow/MasterValue
-@onready var sfx_slider: HSlider = $Panel/Margin/VBox/AudioControls/SfxRow/SfxSlider
-@onready var sfx_value: Label = $Panel/Margin/VBox/AudioControls/SfxRow/SfxValue
-@onready var interface_slider: HSlider = $Panel/Margin/VBox/AudioControls/InterfaceRow/InterfaceSlider
-@onready var interface_value: Label = $Panel/Margin/VBox/AudioControls/InterfaceRow/InterfaceValue
-@onready var drag_and_drop_controls_button: TextureButton = $Panel/Margin/VBox/PlacementControls/VBoxContainer2/DragAndDropControlsButton
-@onready var classic_controls_button: TextureButton = $Panel/Margin/VBox/PlacementControls/VBoxContainer/ClassicControlsButton
+@onready var master_slider: HSlider = $Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/MasterRow/MasterSlider
+@onready var master_value: Label = $Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/MasterRow/MasterValue
+
+@onready var music_slider: HSlider = $Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/MusicRow/MusicSlider
+@onready var music_value: Label = $Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/MusicRow/MusicValue
+
+@onready var sfx_slider: HSlider = $Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/SfxRow/SfxSlider
+@onready var sfx_value: Label = $Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/SfxRow/SfxValue
+
+@onready var interface_slider: HSlider = $Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/InterfaceRow/InterfaceSlider
+@onready var interface_value: Label = $Panel/Margin/VBoxContainer/Settings/LeftControls/AudioControls/InterfaceRow/InterfaceValue
+
+@onready var fullscreen_check_box: CheckBox = $Panel/Margin/VBoxContainer/Settings/LeftControls/FullscreenCheckBox
+
+@onready var replay_tutorials_button: Button = $Panel/Margin/VBoxContainer/Settings/LeftControls/ReplayTutorialsButton
+
+@onready var classic_controls_button: TextureButton = $Panel/Margin/VBoxContainer/Settings/RightControls/PlacementControls/Classic/ClassicControlsButton
+@onready var drag_and_drop_controls_button: TextureButton = $Panel/Margin/VBoxContainer/Settings/RightControls/PlacementControls/DragAndDrop/DragAndDropControlsButton
 
 var _master_bus_index: int
 var _music_bus_index: int
@@ -29,6 +37,33 @@ func _ready() -> void:
 	sfx_slider.value_changed.connect(_on_sfx_volume_changed)
 	interface_slider.value_changed.connect(_on_interface_volume_changed)
 	_update_control_method_buttons(SettingsManager.get_control_method())
+	_configure_fullscreen_check_box()
+	replay_tutorials_button.pressed.connect(_on_replay_tutorials_pressed)
+	visibility_changed.connect(_update_replay_tutorials_button)
+	_update_replay_tutorials_button()
+
+
+func _on_replay_tutorials_pressed() -> void:
+	TutorialManager.reset()
+	_update_replay_tutorials_button()
+
+
+## Without any tutorial seen there is nothing to replay: they are all going to appear anyway.
+func _update_replay_tutorials_button() -> void:
+	var can_replay := TutorialManager.has_seen_any()
+	replay_tutorials_button.visible = TutorialManager.has_played()
+	replay_tutorials_button.disabled = not can_replay
+	replay_tutorials_button.text = "Replay tutorials" if can_replay else "Tutorials will play"
+
+
+func _configure_fullscreen_check_box() -> void:
+	if not SettingsManager.can_toggle_fullscreen():
+		fullscreen_check_box.hide()
+		return
+	fullscreen_check_box.set_pressed_no_signal(SettingsManager.is_fullscreen())
+	fullscreen_check_box.toggled.connect(SettingsManager.set_fullscreen)
+	# Keep the box in sync when the fullscreen key is pressed while the overlay is open.
+	SettingsManager.fullscreen_changed.connect(fullscreen_check_box.set_pressed_no_signal)
 
 
 func _configure_bus_slider(bus_name: StringName, setting: StringName, slider: HSlider, value_label: Label) -> int:

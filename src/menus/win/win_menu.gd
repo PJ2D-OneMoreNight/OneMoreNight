@@ -6,6 +6,7 @@ const LEVEL_MENU_SCENE_PATH: String = "res://src/menus/level_menu/level_menu.tsc
 @onready var back_button: Button = $CenterContainer/Panel/Margin/VBox/Actions/BackButton
 @onready var continue_button: Button = $CenterContainer/Panel/Margin/VBox/Actions/ContinueButton
 @onready var score_label: Label = $CenterContainer/Panel/Margin/VBox/ScoreLabel
+@onready var tutorial_coach: TutorialCoach = $TutorialCoach
 
 
 func _ready() -> void:
@@ -13,6 +14,25 @@ func _ready() -> void:
 	# Score and blood are kept, so the run can still continue as an endless run.
 	DamageManager.save_highscore()
 	AchievementManager.unlock(AchievementManager.GAME_COMPLETED_ID)
+	_play_first_win_tutorial()
+
+
+## First time winning: the run does not have to end here.
+func _play_first_win_tutorial() -> void:
+	if TutorialManager.is_seen(TutorialManager.FIRST_WIN):
+		return
+	tutorial_coach.begin()
+	await tutorial_coach.explain(
+		"Every room of my own house, and I'm still standing. Is that really all it can do to me?\n\n"
+			+ TutorialCoach.hint(
+				"Press [b]Continue[/b] to go on through random rooms with your traps and score. "
+				+ "The targets keep getting higher: how much can you take?"
+			),
+		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(continue_button)],
+		true
+	)
+	tutorial_coach.end()
+	TutorialManager.mark_seen(TutorialManager.FIRST_WIN)
 
 func return_to_main_menu() -> void:
 	var error := get_tree().change_scene_to_file(MAIN_MENU_SCENE_PATH)

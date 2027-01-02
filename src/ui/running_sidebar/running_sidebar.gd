@@ -10,6 +10,7 @@ const BAR_FILL_BOTTOM_PX: float = 50.0
 const MAX_SECTIONS: int = 16
 
 @onready var settings_button: Button = $VBoxContainer/TopBar/SettingsButton
+@onready var score_section: Control = $VBoxContainer/TopBar/ScoreSection
 @onready var damage_label: Label = $VBoxContainer/TopBar/ScoreSection/HBoxContainer/DamageLabel
 @onready var damage_progress_bar: TextureProgressBar = $VBoxContainer/ContentMargin/ContentVBox/ProgressSection/DamageProgressBar
 @onready var next_level_button: Button = $VBoxContainer/ActionsRow/NextLevelButton
@@ -95,6 +96,15 @@ func set_damage(damage: float, target: float) -> void:
 	# Particles
 	full_meter_particles_a.visible = rank_index >= RANK_A_INDEX
 	full_meter_particles_s.visible = rank_index == last_index
+
+## Where the rank and its progress bar are on screen, in viewport coordinates.
+func get_rank_rects() -> Array[Rect2]:
+	# The bar draws its texture at its own size, which is not the size of the control.
+	var cross_rect := Rect2(Vector2.ZERO, damage_progress_bar.texture_under.get_size())
+	return [
+		TutorialCoach.get_control_rect(score_section),
+		damage_progress_bar.get_global_transform_with_canvas() * cross_rect,
+	]
 
 func set_next_level_disabled(disabled: bool) -> void:
 	next_level_button.disabled = disabled

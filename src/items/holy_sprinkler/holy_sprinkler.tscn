@@ -71,6 +71,7 @@ texture = ExtResource("3_water")
 lifetime = 0.95
 randomness = 0.4
 visibility_rect = Rect2(-400, -700, 800, 720)
+local_coords = true
 process_material = ExtResource("4_water_mat")
 
 [node name="TriggerArea" type="Area2D" parent="Spray" unique_id=800231523]

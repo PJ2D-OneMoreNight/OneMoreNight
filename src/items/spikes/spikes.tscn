@@ -29,7 +29,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"extend",
-"speed": 24.0
+"speed": 40.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -57,7 +57,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"retract",
-"speed": 20.0
+"speed": 40.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -73,6 +73,7 @@ size = Vector2(96, 40)
 
 [node name="Spikes" type="Node2D" unique_id=1456543978]
 script = ExtResource("1_script")
+max_durability = 20
 icon_texture = ExtResource("2_y040u")
 multiplier_reduction = 0.15
 allowed_surfaces = 7
@@ -81,10 +82,10 @@ rope_point = Vector2(39, 0)
 metadata/_edit_horizontal_guides_ = [64.0]
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1011641592]
-position = Vector2(50, 14)
-scale = Vector2(0.1, 0.1)
+position = Vector2(50, 1.5)
+scale = Vector2(0.125, 0.125)
 sprite_frames = SubResource("SpriteFrames_spikes")
-animation = &"retracted"
+animation = &"extended"
 
 [node name="TriggerArea" type="Area2D" parent="." unique_id=1939276343]
 position = Vector2(48, 31)
@@ -97,9 +98,6 @@ shape = SubResource("RectangleShape2D_trigger")
 [node name="Timer" type="Timer" parent="." unique_id=495602157]
 one_shot = true
 
-[node name="DamageTimer" type="Timer" parent="." unique_id=149817293]
-wait_time = 0.5
-
 [node name="StakesAudio" type="AudioStreamPlayer2D" parent="." unique_id=755244641]
 stream = ExtResource("7_stakes")
 bus = &"sfx_spikes"
@@ -109,4 +107,3 @@ bus = &"sfx_spikes"
 [connection signal="body_entered" from="TriggerArea" to="." method="_on_trigger_area_body_entered"]
 [connection signal="body_exited" from="TriggerArea" to="." method="_on_trigger_area_body_exited"]
 [connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
-[connection signal="timeout" from="DamageTimer" to="." method="_on_damage_timer_timeout"]

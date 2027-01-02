@@ -4,29 +4,23 @@ const FIRST_CUTSCENE_SCENE_PATH: String = "res://src/menus/cutscenes/first_cutsc
 const SANDBOX_SCENE_PATH: String = "res://src/menus/sandbox/sandbox.tscn"
 const CREDITS_SCENE_PATH: String = "res://src/menus/cutscenes/credits.tscn"
 
-@onready var stats_overlay: Control = $StatsOverlay
+@onready var stats_overlay: StatsOverlay = $StatsOverlay
 @onready var settings_overlay: SettingsOverlay = $SettingsOverlay
-@onready var stats_button: Button = $Actions/StatsButton
-@onready var credits_button: Button = $Actions/CreditsButton
-@onready var settings_button: Button = $SettingsButton
-@onready var start_button: Button = $Actions/StartButton
-@onready var sandbox_button: Button = $Actions/SandboxButton
-@onready var tutorial_button: Button = $Actions/TutorialButton
 @onready var tutorial_overlay: TutorialOverlay = $TutorialOverlay
+
+@onready var tutorial_button: Button = $Actions/TutorialButton
+## Takes the room of the tutorial button above the others while it is hidden, so they keep their size.
+@onready var tutorial_spacer: Control = $Actions/TutorialSpacer
 @onready var quit_button: Button = $Actions/QuitButton
 
-
 func _ready() -> void:
-	stats_button.pressed.connect(stats_overlay.show)
-	credits_button.pressed.connect(_change_scene.bind(CREDITS_SCENE_PATH))
-	settings_button.pressed.connect(_open_settings)
-	start_button.pressed.connect(_open_level)
-	sandbox_button.pressed.connect(_open_sandbox)
-	tutorial_button.pressed.connect(tutorial_overlay.open)
-	quit_button.pressed.connect(_quit_game)
-
 	settings_overlay.closed.connect(settings_overlay.hide)
+	stats_overlay.closed.connect(stats_overlay.hide)
+	tutorial_overlay.closed.connect(tutorial_overlay.hide)
 	
+	# The tutorial tells who Eadgyth is and what she is up to: a spoiler before the first game.
+	tutorial_button.visible = TutorialManager.has_played()
+	tutorial_spacer.visible = not tutorial_button.visible
 	if OS.get_name() in ["Android", "iOS", "Web"]:
 		quit_button.hide()
 
@@ -68,3 +62,15 @@ func _change_scene(scene_path: String) -> void:
 	var error := get_tree().change_scene_to_file(scene_path)
 	if error != OK:
 		push_error("MainMenu: could not open %s (error %d)." % [scene_path, error])
+
+
+func _open_credits() -> void:
+	_change_scene(CREDITS_SCENE_PATH)
+
+
+func _open_stats() -> void:
+	stats_overlay.show()
+
+
+func _open_tutorial() -> void:
+	tutorial_overlay.open()

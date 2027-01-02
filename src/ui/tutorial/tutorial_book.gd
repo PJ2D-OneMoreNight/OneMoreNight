@@ -48,9 +48,13 @@ func _process(delta: float) -> void:
 	_animation_time += delta
 	var frame := int(_animation_time * ANIMATION_FPS) % (ANIMATION_COLUMNS * ANIMATION_ROWS)
 	var frame_size := _animation_atlas.region.size
+	@warning_ignore("integer_division")
+	var row := frame / ANIMATION_COLUMNS
+	var column := frame % ANIMATION_COLUMNS
+
 	_animation_atlas.region.position = Vector2(
-		(frame % ANIMATION_COLUMNS) * frame_size.x,
-		(frame / ANIMATION_COLUMNS) * frame_size.y
+		column * frame_size.x,
+		row * frame_size.y
 	)
 
 

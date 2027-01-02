@@ -64,6 +64,8 @@ func _ready() -> void:
 		var button := _get_swap_button(shelf_slot)
 		if button != null:
 			button.pressed.connect(_on_swap_button_pressed.bind(shelf_slot))
+	DebugManager.debug_mode_toggled.connect(func(_enabled: bool) -> void: _refresh_swap_buttons())
+	DebugManager.free_bloodied_toggled.connect(func(_enabled: bool) -> void: _refresh_swap_buttons())
 
 func enable():
 	start_button.disabled = false
@@ -87,6 +89,12 @@ func set_tooltips_enabled(value: bool) -> void:
 	_tooltips_enabled = value
 	for spawner in get_item_spawners():
 		spawner.set_tooltip_enabled(value)
+
+## Turns taking items from the shelf on or off, without changing their outline and tooltip. Only for the
+## spawners that are on the shelf now.
+func set_spawning_enabled(value: bool) -> void:
+	for spawner in get_item_spawners():
+		spawner.spawning_enabled = value
 
 ## Fills the shelves with [param item_pool]. Works without a [member map] too (e.g. before the first
 ## level loads); the spawners then get theirs once one is assigned to them.
@@ -167,6 +175,35 @@ func replace_item(old_spawner: ItemSpawner, replacement_scene: PackedScene) -> I
 func set_bloodied_swap_visible(value: bool) -> void:
 	_bloodied_swap_visible = value
 	_refresh_swap_buttons()
+
+
+## Where the shelf slots are on screen, in viewport coordinates.
+func get_slot_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for shelf_slot in _get_shelf_slots():
+		rects.append(TutorialCoach.get_control_rect(shelf_slot))
+	return rects
+
+
+## Where the multipliers of the shelf items are on screen, in viewport coordinates.
+func get_multiplier_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for spawner in get_item_spawners():
+		rects.append(TutorialCoach.get_control_rect(spawner.multiplier_container))
+	return rects
+
+
+## Where the buttons that can turn an item bloodied right now are on screen, in viewport coordinates.
+func get_buyable_bloodied_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for shelf_slot in _get_shelf_slots():
+		var button := _get_swap_button(shelf_slot)
+		var spawner := _get_slot_spawner(shelf_slot)
+		if button == null or spawner == null or not button.visible or button.disabled:
+			continue
+		if not ItemsManager.is_bloodied(spawner.item_scene):
+			rects.append(TutorialCoach.get_control_rect(button))
+	return rects
 
 
 func _refresh_swap_buttons() -> void:

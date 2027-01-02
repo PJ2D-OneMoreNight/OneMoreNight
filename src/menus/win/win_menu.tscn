@@ -3,6 +3,7 @@
 [ext_resource type="Theme" uid="uid://0dg3jfnxtwir" path="res://resources/themes/ui_theme.tres" id="1_51hto"]
 [ext_resource type="Script" uid="uid://blhauqkmnh1dk" path="res://src/menus/win/win_menu.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://cl0n1ewfuhxak" path="res://assets/UI/main_menu.png" id="bg_tex"]
+[ext_resource type="PackedScene" path="res://src/ui/tutorial/tutorial_coach.tscn" id="2_coach"]
 [ext_resource type="Script" uid="uid://bfeap8ci0gjr" path="res://src/ui/cover_background/cover_background.gd" id="cover_bg"]
 
 [node name="WinMenu" type="Control" unique_id=1903465181 groups=["ui_click"]]
@@ -77,6 +78,8 @@ text = "Back to menu"
 custom_minimum_size = Vector2(200, 56)
 layout_mode = 2
 text = "Continue"
+
+[node name="TutorialCoach" parent="." instance=ExtResource("2_coach")]
 
 [connection signal="pressed" from="CenterContainer/Panel/Margin/VBox/Actions/BackButton" to="." method="_on_back_button_pressed"]
 [connection signal="pressed" from="CenterContainer/Panel/Margin/VBox/Actions/ContinueButton" to="." method="_on_continue_button_pressed"]

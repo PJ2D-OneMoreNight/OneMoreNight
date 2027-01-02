@@ -20,7 +20,9 @@ enum PlacementState {
 
 signal durability_changed(current_durability: int)
 signal broken
+@warning_ignore("unused_signal")
 signal placed ## Emitted by [Map] when this item is placed on the grid.
+@warning_ignore("unused_signal")
 signal released ## Emitted by [Map] when this item is released from the grid.
 
 # Should move this somewhere else

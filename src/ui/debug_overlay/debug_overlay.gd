@@ -6,6 +6,9 @@ class_name DebugOverlay extends CanvasLayer
 @onready var physics_pause_button: Button = $MarginContainer/VBoxContainer/PhysicsPauseButton
 @onready var physics_speed_label: Label = $MarginContainer/VBoxContainer/PhysicsSpeedLabel
 @onready var physics_speed_slider: HSlider = $MarginContainer/VBoxContainer/PhysicsSpeedSlider
+@onready var swap_items_button: Button = $MarginContainer/VBoxContainer/SwapItemsButton
+@onready var free_bloodied_button: Button = $MarginContainer/VBoxContainer/FreeBloodiedButton
+@onready var infinite_restarts_button: Button = $MarginContainer/VBoxContainer/InfiniteRestartsButton
 @onready var player_body_info_label: Label = $MarginContainer/VBoxContainer/PlayerBodyInfoLabel
 @onready var blood_label: Label = $MarginContainer/VBoxContainer/BloodLabel
 
@@ -21,6 +24,11 @@ func setup(p_level_menu: LevelMenu) -> void:
 	level_menu = p_level_menu
 	physics_pause_button.pressed.connect(_on_physics_pause_button_pressed)
 	physics_speed_slider.value_changed.connect(_on_physics_speed_slider_value_changed)
+	swap_items_button.pressed.connect(_on_swap_items_button_pressed)
+	free_bloodied_button.toggled.connect(_on_free_bloodied_button_toggled)
+	free_bloodied_button.set_pressed_no_signal(DebugManager.free_bloodied)
+	infinite_restarts_button.toggled.connect(_on_infinite_restarts_button_toggled)
+	infinite_restarts_button.set_pressed_no_signal(DebugManager.infinite_restarts)
 	_update_pause_button_label()
 	DebugManager.debug_mode_toggled.connect(_on_debug_mode_toggled)
 	_on_debug_mode_toggled(DebugManager.debug_mode)
@@ -35,6 +43,7 @@ func _process(_delta: float) -> void:
 		update_fps_display()
 		blood_label.text = "Blood: %d" % DamageManager.get_blood()
 		update_player_info(_get_player())
+		_update_swap_items_button()
 
 func _physics_process(_delta: float) -> void:
 	if get_tree().paused:
@@ -144,3 +153,23 @@ func _on_debug_mode_toggled(enabled: bool) -> void:
 	visible = enabled
 	if not enabled:
 		PhysicsServer2D.set_active(true)
+
+func _update_swap_items_button() -> void:
+	var can_swap := (
+		level_menu != null
+		and not level_menu.has_started
+		and not level_menu.is_transitioning
+		and not level_menu.level_advance_menu.visible
+		and not level_menu.item_change_layer.visible
+	)
+	swap_items_button.disabled = not can_swap
+
+func _on_swap_items_button_pressed() -> void:
+	if level_menu != null:
+		level_menu.open_debug_item_swap()
+
+func _on_free_bloodied_button_toggled(toggled_on: bool) -> void:
+	DebugManager.set_free_bloodied(toggled_on)
+
+func _on_infinite_restarts_button_toggled(toggled_on: bool) -> void:
+	DebugManager.infinite_restarts = toggled_on

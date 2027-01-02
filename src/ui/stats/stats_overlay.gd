@@ -1,7 +1,9 @@
-extends Control
+class_name StatsOverlay extends Control
 ## The player's stats: a panel with every achievement (unlocked or not) in a scrollable list, and the
 ## top scores in a small box of their own beside it. Everything is filled in again each time the
 ## overlay is opened.
+
+signal closed
 
 const CARD_SCENE: PackedScene = preload("res://src/ui/achievements/achievement_card.tscn")
 ## How many of the best scores are shown.
@@ -28,7 +30,7 @@ var _cards: Array[Control] = []
 
 func _ready() -> void:
 	visibility_changed.connect(_on_visibility_changed)
-	close_button.pressed.connect(hide)
+	close_button.pressed.connect(closed.emit)
 	if is_mobile():
 		layout.anchor_left = mobile_side_margin
 		layout.anchor_right = 1.0 - mobile_side_margin

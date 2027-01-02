@@ -54,6 +54,9 @@ var inventory: Inventory
 @onready var item_change_layer: CanvasLayer = $ItemChangeLayer
 @onready var item_change_menu: ItemChangeMenu = $ItemChangeLayer/ItemChangeMenu
 @onready var level_advance_menu: LevelAdvanceMenu = $LevelAdvanceLayer/LevelAdvanceMenu
+@onready var tutorial_coach: TutorialCoach = $TutorialCoach
+## True while the tutorial waits for the first trap, whose instructions depend on the controls.
+var _is_teaching_placement: bool = false
 @onready var camera: Camera2D = $Camera
 @onready var shake_blur_layer: CanvasLayer = $ShakeBlurLayer
 @onready var shake_blur_material: ShaderMaterial = $ShakeBlurLayer/ShakeBlur.material
@@ -80,6 +83,8 @@ var level_completed := false
 var is_transitioning := false
 ## Set when a level was completed. The item swap menu opens once the next level has zoomed in.
 var item_swap_pending := false
+## True when the item swap menu was opened from the debug overlay.
+var _debug_item_swap_active := false
 var default_next_level_text: String = ""
 var item_base_multipliers: Dictionary = {}
 var player_idle_time: float = 0.0
@@ -132,6 +137,7 @@ func _ready() -> void:
 
 	# Initialize debug overlay with self reference for inspection
 	debug_ui.setup(self)
+	tutorial_coach.get_settings_rects = _get_settings_rects
 
 	if sandbox_mode:
 		if _start_level():
@@ -261,10 +267,12 @@ func _zoom_into_current_level() -> void:
 	else:
 		_enable_placement()
 		is_transitioning = false
+		_play_placement_tutorial()
 
 
 ## Shows the swap menu over the freshly loaded level, with the inventory as the drop target.
 func _open_item_swap() -> void:
+	_debug_item_swap_active = false
 	placement_hud.disable()
 	# The spawners are the drop targets of the swap, so they stay on (clicking them spawns nothing
 	# while transitioning). The Start / Clear Grid buttons stay off.
@@ -272,6 +280,23 @@ func _open_item_swap() -> void:
 	# The tooltips only show in the level itself, not over the swap menu.
 	inventory.set_tooltips_enabled(false)
 	item_change_menu.open(completed_rank)
+	item_change_layer.show()
+	inventory.set_bloodied_swap_visible(true)
+	_play_item_swap_tutorial()
+
+
+## Opens the item swap menu from the debug overlay with all items available.
+func open_debug_item_swap() -> void:
+	if has_started or is_transitioning or level_advance_menu.visible or item_change_layer.visible:
+		return
+	_cancel_equipped_item()
+	_deselect_item()
+	_debug_item_swap_active = true
+	is_transitioning = true
+	placement_hud.disable()
+	inventory.set_spawners_enabled(true)
+	inventory.set_tooltips_enabled(false)
+	item_change_menu.open_all()
 	item_change_layer.show()
 	inventory.set_bloodied_swap_visible(true)
 
@@ -322,14 +347,17 @@ func _complete_level() -> void:
 
 ## The player swapped an item or skipped: hand control back for item placement.
 func _on_item_change_finished(swapped_item: bool) -> void:
+	var from_debug := _debug_item_swap_active
+	_debug_item_swap_active = false
 	item_change_layer.hide()
 	inventory.set_bloodied_swap_visible(false)
 	ItemsManager.confirm_bloodied_purchases()
 	inventory.set_tooltips_enabled(true)
 	if swapped_item:
-		increase_damage_multipliers(0.1)
-		# Rebuild the inventory so the new item and the new multipliers are used.
-		_populate_inventory(true)
+		if not from_debug:
+			increase_damage_multipliers(0.1)
+		# Rebuild the inventory so the new item is used; debug swaps keep current multipliers.
+		_populate_inventory(not from_debug)
 	_enable_placement()
 	is_transitioning = false
 
@@ -380,11 +408,13 @@ func _on_control_method_changed(style: PlacementStyle) -> void:
 	_cancel_equipped_item()
 	_deselect_item()
 	placement_style = style
+	if _is_teaching_placement:
+		tutorial_coach.set_text(_get_place_trap_text())
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Toggle pause / options menu
 	if event.is_action_pressed("ui_cancel"):
-		if get_tree().paused:
+		if options_menu.visible:
 			close_options()
 		else:
 			open_options()
@@ -572,6 +602,8 @@ func start() -> void:
 		dragging_item = null
 		is_dragging_placed_item = false
 
+	_play_run_tutorial()
+
 func _on_start() -> void:
 	start()
 
@@ -711,6 +743,8 @@ func _on_next_level_button_pressed() -> void:
 
 func _input(event: InputEvent) -> void:
 	if get_tree().paused or has_started or map == null or is_transitioning or level_advance_menu.visible:
+		return
+	if tutorial_coach.is_blocking(event):
 		return
 
 	if placement_style == PlacementStyle.DRAG_AND_DROP:
@@ -1073,6 +1107,7 @@ func _on_restart_button_pressed() -> void:
 	DamageManager.reset_current_level()
 	SlowMotion.reset()
 	_restore_pre_run_placement()
+	_play_last_restart_tutorial()
 
 ## Reinstantiates all items back to their pre-run positions, orientations, and states.
 func _restore_pre_run_placement() -> void:
@@ -1163,11 +1198,13 @@ func _restart_prop_scene(prop: Node2D) -> void:
 
 func open_options():
 	get_tree().paused = true
+	tutorial_coach.suspended = true
 	options_menu.open()
 
 func close_options():
 	if options_menu.menu_level == 0:
-		get_tree().paused = false
+		get_tree().paused = tutorial_coach.is_pausing_game()
+		tutorial_coach.suspended = false
 	options_menu.close()
 
 ## Ends the run on the end screen. Used both when the player loses and when they quit an endless run,
@@ -1271,5 +1308,269 @@ func _update_screen_blur(delta: float) -> void:
 	shake_blur_material.set_shader_parameter(&"blur_radius", blur_radius * intensity)
 	shake_blur_material.set_shader_parameter(&"grayscale_amount", intensity * GRAYSCALE_BLUR_FRACTION)
 	shake_blur_layer.visible = intensity > 0.0
+
+#endregion
+
+#region Tutorials
+
+## First time playing: who Eadgyth is, how to move her, how to place the traps and what the shelf buttons do.
+func _play_placement_tutorial() -> void:
+	if sandbox_mode:
+		return
+	TutorialManager.mark_played()
+	if TutorialManager.is_seen(TutorialManager.PLACEMENT):
+		return
+	tutorial_coach.begin()
+	await _run_placement_tutorial_steps()
+	tutorial_coach.end()
+	TutorialManager.mark_seen(TutorialManager.PLACEMENT)
+
+
+func _run_placement_tutorial_steps() -> void:
+	if not await tutorial_coach.explain(
+		TutorialCoach.hint("You are [b]Eadgyth[/b].")
+			+ "\n\nFour hundred years in this house. Every hunter who came for me has failed, and I'm so "
+			+ "bored of living forever.\n\nTonight, I'll do it myself.",
+		_get_player_rects
+	):
+		return
+	var start_cell := _get_map_player().grid_position
+	if not await tutorial_coach.wait_for(
+		"It's my house. I'll stand wherever I like.\n\n"
+			+ TutorialCoach.hint("Drag yourself to another spot in the room."),
+		_get_player_rects,
+		func() -> bool: return dragging_item == null and _get_map_player().grid_position != start_cell,
+		_get_room_rects
+	):
+		return
+	if not await tutorial_coach.explain(
+		"The hunters left me all these [b]traps[/b]. How thoughtful.\n\n"
+			+ "They never worked in their hands. Maybe they will in mine.",
+		inventory.get_slot_rects
+	):
+		return
+	if not await tutorial_coach.explain(
+		"Some will hurt me more than others.\n\n"
+			+ TutorialCoach.hint(
+				"This number multiplies the damage of each trap. Using the same trap again [b]lowers[/b] it, "
+				+ "so mix them up."
+			),
+		inventory.get_multiplier_rects
+	):
+		return
+
+	var inspect_hint := "Hover over the traps on your shelf to remember what they do."
+	if _is_touch_device():
+		inspect_hint = "Long-press the traps on your shelf to remember what they do."
+	# Only to look at: a click on a trap goes on to the next step instead of taking it.
+	inventory.set_spawning_enabled(false)
+	var go_on := await tutorial_coach.explain(
+		"What did each of these do again? My memory isn't what it was two centuries ago.\n\n"
+			+ TutorialCoach.hint(inspect_hint),
+		inventory.get_slot_rects,
+		false,
+		inventory.get_slot_rects
+	)
+	inventory.set_spawning_enabled(true)
+	if not go_on:
+		return
+
+	_is_teaching_placement = true
+	var has_placed: bool = await tutorial_coach.wait_for(
+		_get_place_trap_text(),
+		inventory.get_slot_rects,
+		_has_placed_trap,
+		_get_placement_rects
+	)
+	_is_teaching_placement = false
+	if not has_placed:
+		return
+	# The classic controls keep the trap equipped, which would follow the mouse over the next steps.
+	_cancel_equipped_item()
+	_deselect_item()
+
+	if not await tutorial_coach.explain(
+		"Oh, this is going to hurt. I can't wait.\n\n"
+			+ TutorialCoach.hint("When you're happy with your traps, press [b]Start[/b] and suffer."),
+		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(inventory.start_button)]
+	):
+		return
+	if not await tutorial_coach.explain(
+		"What a mess. At my age, I refuse to tidy up by hand.\n\n"
+			+ TutorialCoach.hint("Press [b]Clean[/b] to remove every trap at once."),
+		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(inventory.clear_grid_button)]
+	):
+		return
+	# Nothing in particular to look at: from here on the player is on their own.
+	await tutorial_coach.explain(
+		"Enough thinking. The night is short, and I have dying to do.\n\n"
+			+ TutorialCoach.hint(
+				"Now it's up to you. Set up your traps, press [b]Start[/b] and try to beat this room."
+			),
+		Callable(),
+		true
+	)
+
+
+## First time starting a run: the ranks to aim for, and the Skip and Restart buttons.
+func _play_run_tutorial() -> void:
+	if sandbox_mode or TutorialManager.is_seen(TutorialManager.FIRST_START):
+		return
+	tutorial_coach.begin(true)
+	await _run_run_tutorial_steps()
+	tutorial_coach.end()
+	TutorialManager.mark_seen(TutorialManager.FIRST_START)
+
+
+func _run_run_tutorial_steps() -> void:
+	if not await tutorial_coach.explain(
+		"Here it comes. Every wound fills this cross with my pain.\n\n"
+			+ TutorialCoach.hint(
+				"Reach the first line for rank [b]D[/b] to clear the room. Keep suffering for [b]C[/b], "
+				+ "[b]B[/b], [b]A[/b] and, at the very top, [b]S[/b]."
+			),
+		running_hud.get_rank_rects
+	):
+		return
+	if not await tutorial_coach.explain(
+		"Is that enough for one room? Or can I take a little more?\n\n"
+			+ TutorialCoach.hint(
+				"From rank [b]D[/b] on, press [b]%s[/b] to move on, or stay for a better rank."
+				% running_hud.next_level_button.text
+			),
+		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(running_hud.next_level_button)]
+	):
+		return
+	await tutorial_coach.explain(
+		"If this doesn't hurt enough, I'll get back up, move my traps around and try again.\n\n"
+			+ TutorialCoach.hint(
+				"Press [b]Restart[/b] to try again. You can only do it [b]%d times[/b] in each room."
+				% LevelManager.MAX_RESTARTS_PER_LEVEL
+			),
+		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(running_hud.restart_button)],
+		true
+	)
+
+
+## First time using the last restart of a room: failing again ends the run.
+func _play_last_restart_tutorial() -> void:
+	if sandbox_mode or TutorialManager.is_seen(TutorialManager.LAST_RESTART):
+		return
+	if LevelManager.restarts_used_this_level < LevelManager.MAX_RESTARTS_PER_LEVEL:
+		return
+	tutorial_coach.begin()
+	await tutorial_coach.explain(
+		"I can't get back up forever. This is my last chance in this room.\n\n"
+			+ TutorialCoach.hint(
+				"You have [b]no restarts left[/b]. Place your traps carefully: if you don't reach rank "
+				+ "[b]D[/b] this time, your night is over."
+			),
+		func() -> Array[Rect2]: return [TutorialCoach.get_control_rect(inventory.start_button)],
+		true
+	)
+	tutorial_coach.end()
+	TutorialManager.mark_seen(TutorialManager.LAST_RESTART)
+
+
+## First time in the item swap menu, and first time a bloodied item can be bought there. Both can
+## happen at once: the swap itself comes last because it closes the menu.
+func _play_item_swap_tutorial() -> void:
+	var show_swap := not TutorialManager.is_seen(TutorialManager.ITEM_SWAP)
+	var show_bloodied := (
+		not TutorialManager.is_seen(TutorialManager.BLOODIED)
+		and not inventory.get_buyable_bloodied_rects().is_empty()
+	)
+	if not show_swap and not show_bloodied:
+		return
+	tutorial_coach.begin()
+	await _run_item_swap_tutorial_steps(show_swap, show_bloodied)
+	tutorial_coach.end()
+	if show_swap:
+		TutorialManager.mark_seen(TutorialManager.ITEM_SWAP)
+	if show_bloodied:
+		TutorialManager.mark_seen(TutorialManager.BLOODIED)
+
+
+func _run_item_swap_tutorial_steps(show_swap: bool, show_bloodied: bool) -> void:
+	if show_swap and not await tutorial_coach.explain(
+		"Still alive. How disappointing.\n\nBut look what else the hunters left behind...\n\n"
+			+ TutorialCoach.hint(
+				"Swap one of your traps for one of these. Every swap makes [b]all[/b] your multipliers go "
+				+ "[b]up[/b], but shuffles them between your traps."
+			),
+		item_change_menu.get_offer_rects
+	):
+		return
+	if show_bloodied:
+		if not await tutorial_coach.explain(
+			"So much of my [b]blood[/b] on the floor. It would be a shame to waste it.\n\n"
+				+ TutorialCoach.hint(
+					"Press a drop to soak that trap in your blood and give it a new twist. The number is how "
+					+ "many you can afford.\n\nThe more you suffer beyond a room's target, the more blood you get."
+				),
+			inventory.get_buyable_bloodied_rects
+		):
+			return
+		if not await tutorial_coach.explain(
+			"And if I regret it? I've had four hundred years of regrets, one more is nothing.\n\n"
+				+ TutorialCoach.hint(
+					"Press it again to clean the trap and get your blood back. Decide before you swap: "
+					+ "after that, it's final."
+				),
+			inventory.get_buyable_bloodied_rects,
+			not show_swap
+		):
+			return
+	if show_swap:
+		await tutorial_coach.wait_for(
+			"Which one will finally do it?\n\n"
+				+ TutorialCoach.hint("Drag one of these onto the trap on your shelf you want to replace."),
+			item_change_menu.get_offer_rects,
+			func() -> bool: return not item_change_layer.visible
+		)
+
+
+func _get_place_trap_text() -> String:
+	var place_hint := "Click a trap, then click where you want it in the room."
+	if placement_style == PlacementStyle.DRAG_AND_DROP:
+		place_hint = "Drag a trap from your shelf into the room."
+	return "Which one should I try first?\n\n" + TutorialCoach.hint(place_hint)
+
+
+## The settings button on screen, if there is one within reach.
+func _get_settings_rects() -> Array[Rect2]:
+	for button: Button in [placement_hud.settings_button, running_hud.settings_button]:
+		if button.is_visible_in_tree():
+			return [TutorialCoach.get_control_rect(button)]
+	return []
+
+
+func _get_player_rects() -> Array[Rect2]:
+	var player := _get_map_player()
+	if player == null:
+		return []
+	var local_rect := Rect2(Vector2.ZERO, player.get_grid_shape_size() * Map.CELL_SIZE)
+	return [player.get_global_transform_with_canvas() * local_rect]
+
+
+## Everything needed to place a trap: the shelf items and the room.
+func _get_placement_rects() -> Array[Rect2]:
+	var rects := inventory.get_slot_rects()
+	rects.append_array(_get_room_rects())
+	return rects
+
+
+func _get_room_rects() -> Array[Rect2]:
+	return [LevelAdvanceMenu.get_level_screen_rect(get_viewport())]
+
+
+func _has_placed_trap() -> bool:
+	return map != null and map.placed_items.any(
+		func(item: Item) -> bool: return is_instance_valid(item) and not item is Player
+	)
+
+
+static func _is_touch_device() -> bool:
+	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
 
 #endregion

@@ -17,7 +17,7 @@ const SCENE_PATHS: Array[String] = [
 	"res://src/items/crucifix/crucifix.tscn",
 	"res://src/items/holy_sprinkler/holy_sprinkler.tscn",
 	"res://src/items/shotgun/shotgun.tscn",
-	"res://src/items/sunlight_beam/sunlight_beam.tscn",
+	"res://src/levels/props/sunlight_beam/sunlight_beam.tscn",
 	"res://src/items/bloodied/garlic/bloodied_garlic.tscn",
 	"res://src/items/bloodied/spikes/bloodied_spikes.tscn",
 	"res://src/items/bloodied/jumper/bloodied_jumper.tscn",
@@ -41,6 +41,7 @@ const SHADER_PATHS: Array[String] = [
 	"res://resources/shaders/progress_sections.gdshader",
 	"res://resources/shaders/shake_blur.gdshader",
 	"res://resources/shaders/smoke_ball.gdshader",
+	"res://resources/shaders/tutorial_spotlight.gdshader",
 ]
 
 ## Frames the warm-up nodes stay drawn; particles need a few to run their process shader.

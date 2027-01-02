@@ -60,6 +60,23 @@ max_value = 1.0
 step = 0.01
 value = 1.0
 
+[node name="SwapItemsButton" type="Button" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Swap Items"
+
+[node name="FreeBloodiedButton" type="Button" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 0
+toggle_mode = true
+text = "Free Bloodied"
+
+[node name="InfiniteRestartsButton" type="Button" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 0
+toggle_mode = true
+text = "Infinite Restarts"
+
 [node name="PlayerBodyInfoLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=928680326]
 layout_mode = 2
 size_flags_horizontal = 0
